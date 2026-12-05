@@ -90,7 +90,7 @@ var
   scoreableInterface_: IScoreableInterface;
 begin
         sourceLayerInterface := TAllBinaryLayer(TJava.ToObject(hashtable.get(TJava.Box(TJava.Box(Self.smallIntegerSingletonFactory.getAt(0))))));
-        angle := Integer(hashtable.get(TJava.Box(TJava.Box(Self.smallIntegerSingletonFactory.getAt(1)))));
+        angle := TJava.UnboxInt(hashtable.get(TJava.Box(TJava.Box(Self.smallIntegerSingletonFactory.getAt(1)))));
         scoreableInterface_ := (TJava.ToObject(sourceLayerInterface) as IScoreableInterface);
         Exit(Self.weaponLayerCircularStaticPool.getInstanceWeaponLayer(sourceLayerInterface, x, y, z, (angle), 0, Self.weaponProperties, scoreableInterface_));
 end;

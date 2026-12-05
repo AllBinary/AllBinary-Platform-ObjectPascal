@@ -148,7 +148,7 @@ end;
 
 procedure TRotationAnimation.adjustFrame(angle_: SmallInt);
 begin
-        Self.setFrame(Self.frameUtil.getFrameForAngle(angle_, Integer(Trunc(Self.angleInfo.getAngleIncrementInfo().getAngleIncrement()))));
+        Self.setFrame(Self.frameUtil.getFrameForAngle(angle_, Integer(TJava.ToIntegral(Self.angleInfo.getAngleIncrementInfo().getAngleIncrement()))));
 end;
     
 

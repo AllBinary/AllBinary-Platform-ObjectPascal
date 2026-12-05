@@ -145,7 +145,7 @@ begin
             endIndex := 0;
             while (index) >= (0) do begin
                 startIndex := index;
-                index := text.indexOf(#10, startIndex);
+                index := (PosEx(TJava.ToString(#10), text, (startIndex) + 1) - 1);
                 endIndex := index;
                 if (index) < (0) then begin
                     endIndex := System.Length(text);

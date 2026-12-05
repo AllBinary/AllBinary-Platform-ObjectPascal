@@ -54,19 +54,19 @@ end;
 
 function TVectorUtil.getSize(anyType: TObject): Integer;
 var
-  vector_: TJavaVector<TObject>;
+  vector: TJavaVector<TObject>;
 begin
-        vector_ := TJavaVector<TObject>(TJava.ToObject(anyType));
-        Exit(vector_.size());
+        vector := TJavaVector<TObject>(TJava.ToObject(anyType));
+        Exit(vector.size());
 end;
     
 
 function TVectorUtil.elementAt(anyType: TObject; index: Integer): TObject;
 var
-  vector_: TJavaVector<TObject>;
+  vector: TJavaVector<TObject>;
 begin
-        vector_ := TJavaVector<TObject>(TJava.ToObject(anyType));
-        Exit(TJava.Box(vector_.elementAt(index)));
+        vector := TJavaVector<TObject>(TJava.ToObject(anyType));
+        Exit(TJava.Box(vector.elementAt(index)));
 end;
 
 initialization

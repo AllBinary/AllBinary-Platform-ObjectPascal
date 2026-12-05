@@ -86,7 +86,7 @@ var
   div_: Integer;
 begin
         div_ := (((High(Integer)) div (range))) + (1);
-        Exit(Integer(Trunc((TJava.Divide(Self.rand.nextInt(), div_)))));
+        Exit(Integer(TJava.ToIntegral((TJava.Divide(Self.rand.nextInt(), div_)))));
 end;
     
 

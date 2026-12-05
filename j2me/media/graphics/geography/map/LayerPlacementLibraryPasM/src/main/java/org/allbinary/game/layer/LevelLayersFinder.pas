@@ -79,7 +79,7 @@ begin
         
         while Self.enumerationUtil.hasMoreElements(enumeration) do begin
             layerHashtableCanBeNull := TABHashtable<TObject, TObject>(TJava.ToObject(hashtable.get(TJava.Box(TJava.Box(Self.enumerationUtil.nextElement(enumeration))))));
-            integerCanBeNull := Integer(layerHashtableCanBeNull.get(TJava.Box(TJava.Box(TABLayer.ID))));
+            integerCanBeNull := TJava.UnboxInt(layerHashtableCanBeNull.get(TJava.Box(TJava.Box(TABLayer.ID))));
             cachedIntegerCanBeNull := smallIntegerSingletonFactory_.getAt((integerCanBeNull));
             if not (list.contains(TJava.Box(cachedIntegerCanBeNull))) then begin
                 list.add(TJava.Box(cachedIntegerCanBeNull));

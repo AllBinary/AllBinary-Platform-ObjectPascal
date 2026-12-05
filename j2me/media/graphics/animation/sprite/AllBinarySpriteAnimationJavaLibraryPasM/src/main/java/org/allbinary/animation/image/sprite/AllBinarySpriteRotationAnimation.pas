@@ -49,7 +49,7 @@ uses
 
 constructor TAllBinarySpriteRotationAnimation.Create(sprite_: TSprite; image_: TImage; animationBehavior_: TAnimationBehavior);
 begin
-        inherited Create(sprite_, image_, TAngleInfo.getInstance(SmallInt(Trunc((TJava.Divide(TAngleFactory.getInstance().TOTAL_ANGLE, sprite_.getRawFrameCount()))))), animationBehavior_);
+        inherited Create(sprite_, image_, TAngleInfo.getInstance(SmallInt(TJava.ToIntegral((TJava.Divide(TAngleFactory.getInstance().TOTAL_ANGLE, sprite_.getRawFrameCount()))))), animationBehavior_);
         Self.angleInfo.adjustAngle(Self.sprite.getFrame());
 end;
     
@@ -98,7 +98,7 @@ end;
 
 procedure TAllBinarySpriteRotationAnimation.adjustFrame(angle_: SmallInt);
 begin
-        Self.setFrame(Self.frameUtil.getFrameForAngle(angle_, Integer(Trunc(Self.angleInfo.getAngleIncrementInfo().getAngleIncrement()))));
+        Self.setFrame(Self.frameUtil.getFrameForAngle(angle_, Integer(TJava.ToIntegral(Self.angleInfo.getAngleIncrementInfo().getAngleIncrement()))));
 end;
 
 initialization

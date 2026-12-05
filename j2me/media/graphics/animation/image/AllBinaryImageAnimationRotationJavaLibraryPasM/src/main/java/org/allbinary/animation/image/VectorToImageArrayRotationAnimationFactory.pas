@@ -68,7 +68,7 @@ var
 begin
         angleFactory_ := TAngleFactory.getInstance();
         Self.angleIncrement := TJava.Divide(angleFactory_.TOTAL_ANGLE, TGameConfigurationCentral.getInstance().getGameControlFidelity());
-        Self.imageArray := TImageToRotationImageArrayUtil.getInstance().generate(Self.getImage(), Self.getAngleIncrement(), Integer(Trunc(angleFactory_.TOTAL_ANGLE)));
+        Self.imageArray := TImageToRotationImageArrayUtil.getInstance().generate(Self.getImage(), Self.getAngleIncrement(), Integer(TJava.ToIntegral(angleFactory_.TOTAL_ANGLE)));
 end;
     
 
@@ -76,9 +76,9 @@ end;
 function TVectorToImageArrayRotationAnimationFactory.getInstance(instanceId: Integer): TAnimation;
 begin
         if ((Self.animationFactoryInitializationVisitor.dx) <> (0)) or ((Self.animationFactoryInitializationVisitor.dy) <> (0)) then begin
-            Exit(TAdjustedImageArrayRotationAnimation.Create(Self.imageArray, TAngleInfo.getInstance(SmallInt(Self.getAngleIncrement())), Integer(Trunc(TAngleFactory.getInstance().TOTAL_ANGLE)), Self.animationFactoryInitializationVisitor.dx, Self.animationFactoryInitializationVisitor.dy, Self.animationBehaviorFactory.getOrCreateInstance()));
+            Exit(TAdjustedImageArrayRotationAnimation.Create(Self.imageArray, TAngleInfo.getInstance(SmallInt(Self.getAngleIncrement())), Integer(TJava.ToIntegral(TAngleFactory.getInstance().TOTAL_ANGLE)), Self.animationFactoryInitializationVisitor.dx, Self.animationFactoryInitializationVisitor.dy, Self.animationBehaviorFactory.getOrCreateInstance()));
         end else begin
-            Exit(TAdjustedImageArrayRotationAnimation.createAnimation(Self.imageArray, TAngleInfo.getInstance(SmallInt(Self.angleIncrement)), Integer(Trunc(TAngleFactory.getInstance().TOTAL_ANGLE)), Self.animationBehaviorFactory.getOrCreateInstance()));
+            Exit(TAdjustedImageArrayRotationAnimation.createAnimation(Self.imageArray, TAngleInfo.getInstance(SmallInt(Self.angleIncrement)), Integer(TJava.ToIntegral(TAngleFactory.getInstance().TOTAL_ANGLE)), Self.animationBehaviorFactory.getOrCreateInstance()));
         end;
 end;
     

@@ -33,7 +33,7 @@ type
     procedure InitFields;
         class function createAnimation(anyType: TObject; animationBehavior_: TAnimationBehavior): TImageArrayRotationAnimation; static;
         constructor Create(imageArray: TArray<TImage>; angleInfo_: TAngleInfo; totalAngle: Integer; animationBehavior_: TAnimationBehavior);
-        procedure init(imageArray: TArray<TImage>; angleInfo_: TAngleInfo; totalAngle: Integer);
+        procedure initImageArray(imageArray: TArray<TImage>; angleInfo_: TAngleInfo; totalAngle: Integer);
         procedure setImageArray(imageArray: TArray<TImage>); override;
   end;
 
@@ -64,12 +64,12 @@ constructor TImageArrayRotationAnimation.Create(imageArray: TArray<TImage>; angl
 begin
         inherited Create(imageArray, angleInfo_, animationBehavior_);
         InitFields;
-        Self.init(imageArray, angleInfo_, totalAngle);
+        Self.initImageArray(imageArray, angleInfo_, totalAngle);
 end;
     
 
 // throws Exception
-procedure TImageArrayRotationAnimation.init(imageArray: TArray<TImage>; angleInfo_: TAngleInfo; totalAngle: Integer);
+procedure TImageArrayRotationAnimation.initImageArray(imageArray: TArray<TImage>; angleInfo_: TAngleInfo; totalAngle: Integer);
 begin
         Self.expectedTotalFrames := TJava.Divide(totalAngle, Self.angleInfo.getAngleIncrementInfo().getAngleIncrement());
         Self.angleInfo.adjustAngle(0);

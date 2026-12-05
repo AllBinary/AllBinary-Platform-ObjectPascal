@@ -135,8 +135,8 @@ begin
             y := lastTrackingLayerInterface.getYP();
             yDistance := ((ownerLayerInterface.getYP()) - (y)) - (ownerLayerInterface.getHeight());
             xDistance := ((ownerLayerInterface.getXP()) - (x)) - (ownerLayerInterface.getWidth());
-            absXDistance := Abs(xDistance);
-            absYDistance := Abs(yDistance);
+            absXDistance := System.Abs(xDistance);
+            absYDistance := System.Abs(yDistance);
             if (absYDistance) <= (100) then begin
                 if (absXDistance) < ((Self.getFiringDistance()) div (2)) then begin
                     directionCompositeInterface_ := (TJava.ToObject(Self.getOwnerLayerInterface()) as IDirectionCompositeInterface);

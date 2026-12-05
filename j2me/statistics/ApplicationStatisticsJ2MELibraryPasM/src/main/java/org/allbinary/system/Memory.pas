@@ -53,9 +53,9 @@ var
 begin
         stringBuffer := TStringMaker.Create();
         stringBuffer.append('Memory: Free: ');
-        stringBuffer.appendlong(Int64(Trunc(TJava.FreeMemory)));
+        stringBuffer.appendlong(Int64(TJava.ToIntegral(TJava.FreeMemory)));
         stringBuffer.append(' Total: ');
-        stringBuffer.appendlong(Int64(Trunc(TJava.TotalMemory)));
+        stringBuffer.appendlong(Int64(TJava.ToIntegral(TJava.TotalMemory)));
         Exit(stringBuffer.toString());
 end;
 

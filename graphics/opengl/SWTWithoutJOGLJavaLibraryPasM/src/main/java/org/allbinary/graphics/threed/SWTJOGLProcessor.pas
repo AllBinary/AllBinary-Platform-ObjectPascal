@@ -27,6 +27,13 @@ uses
 
 type
   {AB:TYPES}
+  TSWTJOGLProcessor = class; {AB:FORWARD}
+  TSWTJOGLProcessor_Anon_glHolder_1 = class; {AB:FORWARD}
+  TSWTJOGLProcessor_Anon_glHolder_1 = class(TGLHolder)
+  public
+        constructor Create;
+        procedure run(renderer: TObject); override;
+  end;
   // SWTWithoutJOGL
   TSWTJOGLProcessor = class(TInterfacedObject, IRunnable)
   public
@@ -60,16 +67,21 @@ type
 implementation
 
 {AB:CODE}
+    
+
+    constructor TSWTJOGLProcessor_Anon_glHolder_1.Create;
+begin
+            inherited Create();
+end;
+    
+
+    procedure TSWTJOGLProcessor_Anon_glHolder_1.run(renderer: TObject);
+begin
+end;
 
 procedure TSWTJOGLProcessor.InitFields;
 begin
-  Self.glHolder := TGLHolder.Create() (* Java anonymous class body: implement it as a named class
-        
-
-    procedure T.run(renderer: TObject);
-begin
-end;
-*);
+  Self.glHolder := TSWTJOGLProcessor_Anon_glHolder_1.Create();
 end;
 
 function TSWTJOGLProcessor.JavaObject: TObject;

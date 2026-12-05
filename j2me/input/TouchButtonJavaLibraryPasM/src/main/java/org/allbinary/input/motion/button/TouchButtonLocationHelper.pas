@@ -73,8 +73,8 @@ begin
     InitFields;
         buttonSize := TCommonButtons.getInstance().STANDARD_BUTTON_SIZE;
         displayInfo := TDisplayInfoSingleton.getInstance();
-        Self.totalColumns := Round(((1.0 * (displayInfo.getLastWidth()))) / (buttonSize));
-        Self.totalRows := Round(((1.0 * (displayInfo.getLastHeight()))) / (buttonSize));
+        Self.totalColumns := System.Round(((1.0 * (displayInfo.getLastWidth()))) / (buttonSize));
+        Self.totalRows := System.Round(((1.0 * (displayInfo.getLastHeight()))) / (buttonSize));
         Self.columnsRemainder := (displayInfo.getLastWidth()) mod (buttonSize);
         Self.columnsRemainderHalf := (TJava.SignedRightShift(Self.columnsRemainder, 1));
         Self.rowsRemainder := (displayInfo.getLastHeight()) mod (buttonSize);

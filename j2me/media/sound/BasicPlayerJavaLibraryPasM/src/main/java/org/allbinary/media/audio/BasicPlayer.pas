@@ -39,8 +39,8 @@ type
     function JavaObject: TObject;
         constructor Create;
         function getContentType: string; virtual;
-        function getControl(controlType: string): IControl; virtual;
-        function getControls: TArray<IControl>; virtual;
+        function getControl(controlType: string): TControl; virtual;
+        function getControls: TArray<TControl>; virtual;
         procedure close; virtual;
         procedure addPlayerListener(playerListener_: IPlayerListener); virtual;
         procedure removePlayerListener(playerListener_: IPlayerListener); virtual;
@@ -95,13 +95,13 @@ begin
 end;
     
 
-function TBasicPlayer.getControl(controlType: string): IControl;
+function TBasicPlayer.getControl(controlType: string): TControl;
 begin
         Exit(TNullControl.Create());
 end;
     
 
-function TBasicPlayer.getControls: TArray<IControl>;
+function TBasicPlayer.getControls: TArray<TControl>;
 begin
         Exit(nil);
 end;

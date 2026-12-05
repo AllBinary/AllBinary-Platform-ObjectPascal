@@ -165,7 +165,7 @@ begin
                     if Self.logged then begin
                     end else begin
                         Self.logged := True;
-                        TPreLogUtil.put(TStringMaker.Create().append('painting beyond maxx: ').appendint(Integer(Trunc(Self.rectangle.getMaxX()))).toString(), TJava.Box(Self), Self.canvasStrings.PAINT);
+                        TPreLogUtil.put(TStringMaker.Create().append('painting beyond maxx: ').appendint(Integer(TJava.ToIntegral(Self.rectangle.getMaxX()))).toString(), TJava.Box(Self), Self.canvasStrings.PAINT);
                     end;
                 end;
                 dx := Self.multipleScrollSelectionHorizontalFormTypeItemIndexPaintable.paint(graphics_, index, item, dx, dy);

@@ -58,11 +58,11 @@ end;
 function TPlatformAssetManager.getResourceAsStream(resource: string): TInputStream;
 var
   resourceUtil_: TResourceUtil;
-  inputStream_: TInputStream;
+  inputStream: TInputStream;
 begin
         resourceUtil_ := TResourceUtil.getInstance();
-        inputStream_ := resourceUtil_.getResourceAsStream(resource);
-        Exit(inputStream_);
+        inputStream := resourceUtil_.getResourceAsStream(resource);
+        Exit(inputStream);
 end;
 
 initialization

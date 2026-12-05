@@ -36,7 +36,7 @@ type
     procedure InitFields;
     constructor Create;
         class function getInstance: TBasicCryptUtil; static;
-        function getDecryptedInputStream(inputStream_: TInputStream; cryptInterface_: ICryptInterface): TInputStream; virtual;
+        function getDecryptedInputStream(inputStream: TInputStream; cryptInterface_: ICryptInterface): TInputStream; virtual;
   end;
 
 implementation
@@ -64,7 +64,7 @@ end;
     
 
 // throws Exception
-function TBasicCryptUtil.getDecryptedInputStream(inputStream_: TInputStream; cryptInterface_: ICryptInterface): TInputStream;
+function TBasicCryptUtil.getDecryptedInputStream(inputStream: TInputStream; cryptInterface_: ICryptInterface): TInputStream;
 var
   buffer: TByteArrayOutputStream;
   ch: Integer;
@@ -75,7 +75,7 @@ begin
         buffer := TByteArrayOutputStream.Create;
         
         while True do begin
-            ch := inputStream_.read();
+            ch := inputStream.read();
             if (ch) = (-1) then begin
                 Break;
             end;

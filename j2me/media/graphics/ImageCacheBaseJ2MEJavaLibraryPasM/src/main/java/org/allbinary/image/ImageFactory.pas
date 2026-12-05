@@ -35,8 +35,8 @@ type
         class function getInstance: TImageFactory; static;
         function createImageUrl(url: string): TImage; virtual;
         function createImage(caller: string; width: Integer; height: Integer): TImage; virtual;
-        function createImageFromInputStream(key: TObject; inputStream_: TInputStream): TImage; overload; virtual;
-        function createImageFromInputStream(inputStream_: TInputStream): TImage; overload; virtual;
+        function createImageFromInputStream(key: TObject; inputStream: TInputStream): TImage; overload; virtual;
+        function createImageFromInputStream(inputStream: TInputStream): TImage; overload; virtual;
   end;
 
 implementation
@@ -73,19 +73,19 @@ end;
     
 
 // throws Exception
-function TImageFactory.createImageFromInputStream(key: TObject; inputStream_: TInputStream): TImage;
+function TImageFactory.createImageFromInputStream(key: TObject; inputStream: TInputStream): TImage;
 var
   image_: TImage;
 begin
-        image_ := TMIDPUtil.getInstance().createImageFromInputStream(inputStream_);
+        image_ := TMIDPUtil.getInstance().createImageFromInputStream(inputStream);
         Exit(image_);
 end;
     
 
 // throws Exception
-function TImageFactory.createImageFromInputStream(inputStream_: TInputStream): TImage;
+function TImageFactory.createImageFromInputStream(inputStream: TInputStream): TImage;
 begin
-        Exit(TMIDPUtil.getInstance().createImageFromInputStream(inputStream_));
+        Exit(TMIDPUtil.getInstance().createImageFromInputStream(inputStream));
 end;
 
 initialization

@@ -55,7 +55,7 @@ end;
 
 function TJ2SEMath.round(value: Single): Integer;
 begin
-        Exit(Round(value));
+        Exit(System.Round(value));
 end;
     
 

@@ -90,7 +90,7 @@ var
 begin
         size := Self.idList.size();
         for index := 0 to size - 1 do begin
-            integer_ := Integer(Self.idList.objectArray[index]);
+            integer_ := TJava.UnboxInt(Self.idList.objectArray[index]);
             Self.delete_(abeClientInformation, (integer_));
         end;
         Self.clear();

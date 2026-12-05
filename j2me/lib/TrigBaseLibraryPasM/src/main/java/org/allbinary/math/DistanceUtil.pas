@@ -66,7 +66,7 @@ var
 begin
         dx := (x1) - (x2);
         dy := (y1) - (y2);
-        Exit(Integer(Trunc(Self.mathUtil.sqrt((((dx) * (dx))) + (((dy) * (dy)))))));
+        Exit(Integer(TJava.ToIntegral(Self.mathUtil.sqrt((((dx) * (dx))) + (((dy) * (dy)))))));
 end;
 
 initialization

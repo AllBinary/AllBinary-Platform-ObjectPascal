@@ -646,7 +646,7 @@ var
 begin
         threadFactoryUtil_ := TThreadFactoryUtil.getInstance();
         Self.thread := threadFactoryUtil_.getInstanceGameCanvasRunnable(Self.allbinaryGameCanvasRunnableInterface);
-        Self.logUtil.putF(TStringMaker.Create().append('Thread Priority: ').appendint(Integer(Trunc(5))).toString(), TJava.Box(Self), 'startGameCanvasRunnableInterface');
+        Self.logUtil.putF(TStringMaker.Create().append('Thread Priority: ').appendint(Integer(TJava.ToIntegral(5))).toString(), TJava.Box(Self), 'startGameCanvasRunnableInterface');
         Self.allbinaryGameCanvasRunnableInterface.setThread(Self.thread);
         threadFactoryUtil_.start(Self.thread);
 end;

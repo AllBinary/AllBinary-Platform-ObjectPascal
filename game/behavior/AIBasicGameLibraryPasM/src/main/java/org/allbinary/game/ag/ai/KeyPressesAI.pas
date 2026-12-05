@@ -67,7 +67,7 @@ begin
         objectArray := THashtableUtil.getInstance().getKeysAsArray(hashtable);
         size := System.Length(objectArray);
         for index := 0 to size - 1 do begin
-            Self.keys[index] := Integer(hashtable.get(TJava.Box(TJava.Box(objectArray[index]))));
+            Self.keys[index] := TJava.UnboxInt(hashtable.get(TJava.Box(TJava.Box(objectArray[index]))));
         end;
 end;
     

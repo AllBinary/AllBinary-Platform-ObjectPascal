@@ -200,7 +200,7 @@ begin
         size2 := list.size();
         
         for index := 0 to size2 - 1 do begin
-            integer_ := Integer(list.objectArray[index]);
+            integer_ := TJava.UnboxInt(list.objectArray[index]);
             keyValuePersistance_.delete_(abeClientInformation, (integer_));
         end;
 end;

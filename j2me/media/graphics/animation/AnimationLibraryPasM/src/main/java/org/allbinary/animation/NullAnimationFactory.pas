@@ -23,10 +23,17 @@ unit NullAnimationFactory;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, ScaleProperties, Animation, AnimationInterfaceFactoryInterface, ProceduralAnimationInterfaceFactoryInterface, BasicAnimationInterfaceFactoryInterface;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, ScaleProperties, Animation, AnimationInterfaceFactoryInterface, ProceduralAnimationInterfaceFactoryInterface, BasicAnimationInterfaceFactoryInterface;
 
 type
   {AB:TYPES}
+  TNullAnimationFactory = class; {AB:FORWARD}
+  TNullAnimationFactory_Anon_NULL_ANIMATION_1 = class; {AB:FORWARD}
+  TNullAnimationFactory_Anon_NULL_ANIMATION_1 = class(TAnimation)
+  public
+        constructor Create;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
+  end;
   TNullAnimationFactory = class(TInterfacedObject, IAnimationInterfaceFactoryInterface, IProceduralAnimationInterfaceFactoryInterface, IBasicAnimationInterfaceFactoryInterface)
   public
     NULL_ANIMATION: TAnimation;
@@ -43,21 +50,23 @@ type
   end;
 
 implementation
-uses
-  Graphics;
-
 
 {AB:CODE}
+    
+
+    constructor TNullAnimationFactory_Anon_NULL_ANIMATION_1.Create;
+begin
+            inherited Create();
+end;
+    
+
+    procedure TNullAnimationFactory_Anon_NULL_ANIMATION_1.paintXY(graphics_: TGraphics; x: Integer; y: Integer);
+begin
+end;
 
 procedure TNullAnimationFactory.InitFields;
 begin
-  Self.NULL_ANIMATION := TAnimation.Create() (* Java anonymous class body: implement it as a named class
-        
-
-    procedure T.paintXY(graphics: TGraphics; x: Integer; y: Integer);
-begin
-end;
-*);
+  Self.NULL_ANIMATION := TNullAnimationFactory_Anon_NULL_ANIMATION_1.Create();
   Self.EMPTY_ARRAY := nil;
 end;
 

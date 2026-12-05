@@ -76,7 +76,7 @@ var
   type_: Integer;
   artificialIntelligenceInterfaceFactoryInterface_: IArtificialIntelligenceInterfaceFactoryInterface;
 begin
-        typeInteger := Integer(hashtable.get(TJava.Box(TJava.Box(TBasicAI.ID))));
+        typeInteger := TJava.UnboxInt(hashtable.get(TJava.Box(TJava.Box(TBasicAI.ID))));
         type_ := (typeInteger);
         artificialIntelligenceInterfaceFactoryInterface_ := (TJava.ToObject(Self.list.objectArray[(type_) - (1)]) as IArtificialIntelligenceInterfaceFactoryInterface);
         Exit(artificialIntelligenceInterfaceFactoryInterface_);

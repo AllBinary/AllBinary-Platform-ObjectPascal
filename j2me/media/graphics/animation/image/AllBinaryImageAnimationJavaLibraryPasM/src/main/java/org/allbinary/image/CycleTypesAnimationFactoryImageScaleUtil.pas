@@ -133,8 +133,8 @@ begin
             scaleY := (((1.0 * (scaleProperties_.scaleHeight)))) / (((1.0 * (animationFactoryInitializationVisitor_.height))));
             if ((((scaleX) = (1.0)) and ((scaleY) = (1.0)))) or ((((scaleX) = (0.0)) or ((scaleY) = (0.0)))) then begin
             end else begin
-                animationFactoryInitializationVisitor_.dx := Integer(Trunc(((animationFactoryInitializationVisitor_.originalDx) * (scaleX))));
-                animationFactoryInitializationVisitor_.dy := Integer(Trunc(((animationFactoryInitializationVisitor_.originalDy) * (scaleY))));
+                animationFactoryInitializationVisitor_.dx := Integer(TJava.ToIntegral(((animationFactoryInitializationVisitor_.originalDx) * (scaleX))));
+                animationFactoryInitializationVisitor_.dy := Integer(TJava.ToIntegral(((animationFactoryInitializationVisitor_.originalDy) * (scaleY))));
             end;
         end else begin
         end;
@@ -202,8 +202,8 @@ procedure TBaseImageAnimationFactory.setInitialScale(scaleProperties_: TScalePro
 begin
         Self.scaleProperties := scaleProperties_;
         if Self.scaleProperties.shouldScale then begin
-            Self.scaleProperties.scaleWidth := Integer(Trunc(((Self.animationFactoryInitializationVisitor.width) * (Self.scaleProperties.scaleX))));
-            Self.scaleProperties.scaleHeight := Integer(Trunc(((Self.animationFactoryInitializationVisitor.height) * (Self.scaleProperties.scaleY))));
+            Self.scaleProperties.scaleWidth := Integer(TJava.ToIntegral(((Self.animationFactoryInitializationVisitor.width) * (Self.scaleProperties.scaleX))));
+            Self.scaleProperties.scaleHeight := Integer(TJava.ToIntegral(((Self.animationFactoryInitializationVisitor.height) * (Self.scaleProperties.scaleY))));
         end else begin
         end;
 end;
@@ -232,7 +232,7 @@ begin
         stringBuffer := TStringMaker.Create();
         stringBuffer.append(inherited toString());
         stringBuffer.append(commonLabels_.HEIGHT_LABEL);
-        stringBuffer.appendint(Integer(Trunc(Self.image.getHeight())));
+        stringBuffer.appendint(Integer(TJava.ToIntegral(Self.image.getHeight())));
         stringBuffer.append(commonSeps_.SPACE);
         stringBuffer.append(Self.animationFactoryInitializationVisitor.toString());
         Exit(stringBuffer.toString());

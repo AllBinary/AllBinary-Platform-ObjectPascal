@@ -92,8 +92,8 @@ var
   yVector: Integer;
 begin
         scaleFactorValue := Self.speedBasicDecimal.getScaledFactorValue();
-        xVector := Integer(Trunc((TJava.Divide(Self.axisMathVectorUtil.calculateX(radius, angle), scaleFactorValue))));
-        yVector := Integer(Trunc((TJava.Divide(Self.axisMathVectorUtil.calculateY(radius, angle), scaleFactorValue))));
+        xVector := Integer(TJava.ToIntegral((TJava.Divide(Self.axisMathVectorUtil.calculateX(radius, angle), scaleFactorValue))));
+        yVector := Integer(TJava.ToIntegral((TJava.Divide(Self.axisMathVectorUtil.calculateY(radius, angle), scaleFactorValue))));
         layer.moveDXYZ(xVector, yVector, 0);
 end;
     

@@ -68,7 +68,7 @@ var
 begin
         dx := (((layerInterface.getXP()) + (layerInterface.getHalfWidth()))) - (((layerInterface2.getXP()) + (layerInterface2.getHalfWidth())));
         dy := (((layerInterface.getYP()) + (layerInterface.getHalfHeight()))) - (((layerInterface2.getYP()) + (layerInterface2.getHalfHeight())));
-        Exit(Integer(Trunc(Self.mathUtil.sqrt((((dx) * (dx))) + (((dy) * (dy)))))));
+        Exit(Integer(TJava.ToIntegral(Self.mathUtil.sqrt((((dx) * (dx))) + (((dy) * (dy)))))));
 end;
     
 
@@ -81,7 +81,7 @@ begin
         dx := (((layerInterface.getXP()) + (layerInterface.getHalfWidth()))) - (((layerInterface2.getXP()) + (layerInterface2.getHalfWidth())));
         dy := (((layerInterface.getYP()) + (layerInterface.getHalfHeight()))) - (((layerInterface2.getYP()) + (layerInterface2.getHalfHeight())));
         dz := (((layerInterface.getZP()) + (layerInterface.getHalfDepth()))) - (((layerInterface2.getZP()) + (layerInterface2.getHalfDepth())));
-        Exit(Integer(Trunc(Self.mathUtil.sqrt(((((dx) * (dx))) + (((dy) * (dy)))) + (((dz) * (dz)))))));
+        Exit(Integer(TJava.ToIntegral(Self.mathUtil.sqrt(((((dx) * (dx))) + (((dy) * (dy)))) + (((dz) * (dz)))))));
 end;
     
 
@@ -92,7 +92,7 @@ var
 begin
         dx := (layerInterface.getXP()) - (point.getX());
         dy := (layerInterface.getYP()) - (point.getY());
-        Exit(Integer(Trunc(Self.mathUtil.sqrt((((dx) * (dx))) + (((dy) * (dy)))))));
+        Exit(Integer(TJava.ToIntegral(Self.mathUtil.sqrt((((dx) * (dx))) + (((dy) * (dy)))))));
 end;
 
 initialization

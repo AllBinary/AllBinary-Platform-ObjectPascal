@@ -84,7 +84,7 @@ var
   fileOutputStream: TOutputStream;
   resourceUtil_: TResourceUtil;
   filePath: string;
-  inputStream_: TInputStream;
+  inputStream: TInputStream;
   fileStreamFactory_: TFileStreamFactory;
   b: Integer;
   index: Integer;
@@ -94,14 +94,14 @@ begin
         try
             resourceUtil_ := TResourceUtil.getInstance();
             filePath := TLicenseInitInfoUtil.getInstance().INITFILENAME;
-            inputStream_ := resourceUtil_.getResourceAsStream(filePath);
+            inputStream := resourceUtil_.getResourceAsStream(filePath);
             Self.logUtil.putF('Writing Default License File', TJava.Box(Self), Self.commonStrings.INIT);
             fileStreamFactory_ := TFileStreamFactory.getInstance();
             fileOutputStream := fileStreamFactory_.getFileOutputStreamInstance(TStringUtil.getInstance().EMPTY_STRING, filePath);
             
             index := 0;
             while True do begin
-                b := inputStream_.read();
+                b := inputStream.read();
                 if (b) = (-1) then begin
                     Break;
                 end;

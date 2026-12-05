@@ -97,7 +97,7 @@ end;
 
 function TViewPosition.getZ2: Integer;
 begin
-        Exit(Integer(Trunc(((Self.getZ()) + (Self.allbinaryLayer.getDepth())))));
+        Exit(Integer(TJava.ToIntegral(((Self.getZ()) + (Self.allbinaryLayer.getDepth())))));
 end;
     
 

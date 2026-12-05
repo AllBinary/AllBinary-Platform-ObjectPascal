@@ -190,7 +190,7 @@ begin
         Self.setX(TJava.SignedRightShift(((Self.displayInfo.getLastWidth()) - (Self.width)), 1));
         Self.point.setX(Self.getX());
         Self.point.setY(Self.getY());
-        time := Integer(Self.gameNotification.timeList.removeAt(0));
+        time := TJava.UnboxInt(Self.gameNotification.timeList.removeAt(0));
         iTime := ((time)) * (1000);
         if (iTime) = (0) then begin
             iTime := 500;
@@ -221,7 +221,7 @@ begin
         Self.setX(TJava.SignedRightShift(((Self.displayInfo.getLastWidth()) - (Self.width)), 1));
         Self.point.setX(Self.getX());
         Self.point.setY(Self.getY());
-        time := Integer(Self.permanentGameNotification.timeList.objectArray[index]);
+        time := TJava.UnboxInt(Self.permanentGameNotification.timeList.objectArray[index]);
         Self.timeDelayHelper.delay := ((time)) * (1000);
         Self.setBasicColorP(TBasicColor(TJava.ToObject(Self.permanentGameNotification.colorList.objectArray[index])));
         Self.circularIndexUtil.next();

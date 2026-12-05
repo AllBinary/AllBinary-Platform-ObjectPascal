@@ -66,7 +66,7 @@ var
   totalAngle: Integer;
   angleIncrement: Integer;
 begin
-        totalAngle := Integer(Trunc(TAngleFactory.getInstance().TOTAL_ANGLE));
+        totalAngle := Integer(TJava.ToIntegral(TAngleFactory.getInstance().TOTAL_ANGLE));
         angleIncrement := ((totalAngle) div (TGameConfigurationCentral.getInstance().getGameControlFidelity()));
         Exit(TPooledImageArrayRotationAnimationFactory.Create(image_, image_.getWidth(), image_.getHeight(), -(TJava.SignedRightShift(image_.getWidth(), 2)), -(TJava.SignedRightShift(image_.getHeight(), 2)), angleIncrement, animationBehaviorFactory_));
 end;
@@ -78,7 +78,7 @@ var
   totalAngle: Integer;
   angleIncrement: Integer;
 begin
-        totalAngle := Integer(Trunc(TAngleFactory.getInstance().TOTAL_ANGLE));
+        totalAngle := Integer(TJava.ToIntegral(TAngleFactory.getInstance().TOTAL_ANGLE));
         angleIncrement := ((totalAngle) div (TGameConfigurationCentral.getInstance().getGameControlFidelity()));
         Exit(TPooledImageArrayRotationAnimationFactory.Create(image_, image_.getWidth(), image_.getHeight(), dx, dy, angleIncrement, animationBehaviorFactory_));
 end;
@@ -92,7 +92,7 @@ begin
     inherited Create;
     InitFields;
         Self.animationBehaviorFactory := animationBehaviorFactory_;
-        totalAngle := Integer(Trunc(TAngleFactory.getInstance().TOTAL_ANGLE));
+        totalAngle := Integer(TJava.ToIntegral(TAngleFactory.getInstance().TOTAL_ANGLE));
         imageArray := TImageToRotationImageArrayUtil.getInstance().generate(image_, angleIncrement, totalAngle);
         Self.allBinaryImageRotationAnimationInfo := TJava.Box(TImageArrayRotationAnimationInfo.Create(imageArray, angleIncrement, totalAngle, dx, dy));
 end;

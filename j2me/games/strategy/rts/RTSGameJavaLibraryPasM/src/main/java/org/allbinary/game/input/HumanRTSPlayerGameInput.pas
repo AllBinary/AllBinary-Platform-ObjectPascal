@@ -18,100 +18,16 @@ unit HumanRTSPlayerGameInput;
 
 {$mode delphi}{$H+}
 {$interfaces corba}
+{$modeswitch typehelpers}
 
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, RTSFormInput, MultiSelectPaintable, RTSGameStrings, RTSLayer, RTSLayerInfoPaintable, RTSPlayerLayerInterface, GameStateFactory, EndLevelNoBuildingSelectedTouchButtonsBuilder, EndLevelTouchButtonsBuilder, NoBuildingSelectedTouchButtonsBuilder, RTSTouchButtonsBuilder, SelectBuildingSound, BasicArrayList, CommonSeps, StringMaker, LogUtil, BooleanFactory, AllBinaryGameCanvas, AllBinaryGameLayerManager, GameNotificationEvent, GameNotificationEventHandler, CollidableDestroyableDamageableLayer, GPoint, PointFactory, BasicColorFactory, ScrollSelectionForm, ABCustomItem, NullInitUpdatePaintable, TouchButtonsBuilderFactory, MotionGestureInput, TouchMotionGestureFactory, BaseMotionGestureEventListener, BasicMotionGesturesHandler, MotionGestureEvent, AllBinaryLayerManager, SmallIntegerSingletonFactory, CommonLabels, StringUtil, RectangleCollisionUtil, ErrorSound, BasicGeographicMap, GeographicMapCellPosition, GeographicMapCompositeInterface, ViewPositionBase, LayerPositionFinderInterface, SelectRTSLayerVisitorFactoryInterface, RTSPlayerGameInput;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, RTSFormInput, MultiSelectPaintable, RTSLayer, RTSLayerInfoPaintable, RTSPlayerLayerInterface, GameStateFactory, BasicArrayList, AllBinaryGameCanvas, AllBinaryGameLayerManager, GameNotificationEvent, CollidableDestroyableDamageableLayer, GPoint, ScrollSelectionForm, TouchButtonsBuilderFactory, MotionGestureInput, TouchMotionGestureFactory, BaseMotionGestureEventListener, MotionGestureEvent, AllBinaryLayerManager, RectangleCollisionUtil, GeographicMapCellPosition, LayerPositionFinderInterface, SelectRTSLayerVisitorFactoryInterface, RTSPlayerGameInput, EventListenerInterface;
 
 type
-  TJavaVector<E> = class
-  private
-    FItems: TArray<E>;
-    procedure DeleteAt(const AIndex: Integer);
-  public
-    constructor Create; overload;
-    constructor Create(const AInitialCapacity: Integer); overload;
-    function add(const AItem: E): Boolean; overload;
-    procedure add(const AIndex: Integer; const AItem: E); overload;
-    procedure addElement(const AItem: E);
-    function get(const AIndex: Integer): E;
-    function elementAt(const AIndex: Integer): E;
-    function set_(const AIndex: Integer; const AItem: E): E;
-    procedure setElementAt(const AItem: E; const AIndex: Integer);
-    function remove(const AIndex: Integer): E; overload;
-    function remove(const AObject: TObject): Boolean; overload;
-    function removeElement(const AItem: E): Boolean;
-    procedure removeElementAt(const AIndex: Integer);
-    function contains(const AItem: E): Boolean;
-    function size: Integer;
-    function isEmpty: Boolean;
-    procedure clear;
-    function toArray: TArray<E>;
-  end;
-
-  TJavaRandom = class
-  public
-    constructor Create; overload;
-    constructor Create(const ASeed: Int64); overload;
-    procedure setSeed(const ASeed: Int64);
-    function nextInt: Integer; overload;
-    function nextInt(const ABound: Integer): Integer; overload;
-  end;
-
-  TJava = class
-  public
-    class function NewArray<T>(const ALength: Integer): TArray<T>; static;
-    class function NewArray2<T>(const ALength1, ALength2: Integer): TArray<TArray<T>>; static;
-    class function NewArray3<T>(const ALength1, ALength2, ALength3: Integer): TArray<TArray<TArray<T>>>; static;
-    class procedure ArrayCopy<T>(const ASource: TArray<T>; const ASourcePos: Integer; var ADestination: TArray<T>; const ADestinationPos, ALength: Integer); overload; static;
-    class procedure ArrayCopy(const ASource: TArray<WideChar>; const ASourcePos: Integer; var ADestination: TArray<WideChar>; const ADestinationPos, ALength: Integer); overload; static;
-    class procedure ArrayCopy(const ASource: TObject; const ASourcePos: Integer; ADestination: TObject; const ADestinationPos, ALength: Integer); overload; static;
-    class procedure GetChars(const ASource: string; const ASourceStart, ASourceEnd: Integer; var ADestination: TArray<WideChar>; const ADestinationStart: Integer); static;
-    class function NewString(const AValue: string): string; overload; static;
-    class function NewString(const AValue: TArray<WideChar>; const AOffset: Integer = 0; const ACount: Integer = -1): string; overload; static;
-    class function NewString(const AValue: TArray<ShortInt>; const AOffset: Integer = 0; const ACount: Integer = -1): string; overload; static;
-    class function NewString(const AValue: TArray<ShortInt>; const AEncoding: string): string; overload; static;
-    class function GetBytes(const AValue: string): TArray<ShortInt>; static;
-    class function ToString(const AValue: string): string; overload; static;
-    class function ToString(const AValue: WideChar): string; overload; static;
-    class function ToString(const AValue: Boolean): string; overload; static;
-    class function ToString(const AValue: Integer): string; overload; static;
-    class function ToString(const AValue: Int64): string; overload; static;
-    class function ToString(const AValue: Double): string; overload; static;
-    class function ToString(const AValue: TObject): string; overload; static;
-    class function BoxString(const AValue: string): TObject; static;
-    class function UnboxString(const AValue: TObject): string; static;
-    class function LongBitsToDouble(const ABits: Int64): Double; static;
-    class function IntBitsToFloat(const ABits: Integer): Single; static;
-    class function HashCode(const AValue: TObject): Integer; static;
-    class function GetProperty(const AName: string): string; static;
-    class function FreeMemory: Int64; static;
-    class function TotalMemory: Int64; static;
-    class function MaxMemory: Int64; static;
-    class function SignedRightShift(const AValue, AShift: Integer): Integer; overload; static;
-    class function SignedRightShift(const AValue: Int64; const AShift: Integer): Int64; overload; static;
-    class procedure Wait(const AValue: TObject; const ATimeoutMillis: Int64); static;
-    class procedure MonitorEnter(const AValue: TObject); static;
-    class procedure MonitorExit(const AValue: TObject); static;
-    class procedure PrintStackTrace(const AException: SysUtils.Exception; const AStream: TStringStream); static;
-    class function EnumerationHasMoreElements(const AEnumeration: TObject): Boolean; static;
-    class function EnumerationNextElement(const AEnumeration: TObject): TObject; static;
-    class function InterfaceToString(const AValue: Pointer): string; static;
-    class function Assign<T>(var ADestination: T; const AValue: T): T; static;
-    class function IfThen<T>(const ACondition: Boolean; const ATrue, AFalse: T): T; static;
-    class function PreInc(var AValue: Integer): Integer; overload; static;
-    class function PostInc(var AValue: Integer): Integer; overload; static;
-    class function PreDec(var AValue: Integer): Integer; overload; static;
-    class function PostDec(var AValue: Integer): Integer; overload; static;
-    class function PreInc(var AValue: Int64): Int64; overload; static;
-    class function PostInc(var AValue: Int64): Int64; overload; static;
-    class function PreDec(var AValue: Int64): Int64; overload; static;
-    class function PostDec(var AValue: Int64): Int64; overload; static;
-    class procedure Nothing; static;
-  end;
-
-  THumanRTSPlayerGameInput = class(TRTSPlayerGameInput, IBaseMotionGestureEventListener)
+  {AB:TYPES}
+  THumanRTSPlayerGameInput = class(TRTSPlayerGameInput, IBaseMotionGestureEventListener, IEventListenerInterface)
   public
     isDragging: Boolean;
     gameStateFactory: TGameStateFactory;
@@ -131,506 +47,31 @@ type
     SPACE: string;
     multiSelectPaintable: TMultiSelectPaintable;
     procedure InitFields;
-        constructor Create(gameCanvas: TAllBinaryGameCanvas; inputList: TBasicArrayList; playerInputId: Integer; towerInfoPaintable: TRTSLayerInfoPaintable; rtsPlayerLayerInterface: IRTSPlayerLayerInterface; layerPositionFinderInterface: ILayerPositionFinderInterface; selectRTSLayerVisitorFactoryInterface: ISelectRTSLayerVisitorFactoryInterface; touchButtonsBuilderFactory: TTouchButtonsBuilderFactory);
-        procedure setAllBinaryGameLayerManager(allBinaryGameLayerManager: TAllBinaryGameLayerManager); virtual;
+    function JavaObject: TObject;
+        constructor Create(gameCanvas: TAllBinaryGameCanvas; inputList: TBasicArrayList; playerInputId: Integer; towerInfoPaintable: TRTSLayerInfoPaintable; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerPositionFinderInterface_: ILayerPositionFinderInterface; selectRTSLayerVisitorFactoryInterface_: ISelectRTSLayerVisitorFactoryInterface; touchButtonsBuilderFactory_: TTouchButtonsBuilderFactory);
+        procedure setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager); virtual;
         function processDraggingMotionInput(layerManager: TAllBinaryLayerManager): Boolean;
         procedure makeSelection;
         procedure processSelectionBoxMotionInput(layerManager: TAllBinaryLayerManager);
         procedure processMotionInput(layerManager: TAllBinaryLayerManager); virtual;
         procedure setSelectedRtsFormInput(selectedRtsFormInput: TRTSFormInput); virtual;
-        procedure updateFormForLayer(rtsLayer: TRTSLayer);
-        procedure updateForm(scrollSelectionForm: TScrollSelectionForm; rtfFormInput: TRTSFormInput);
-        procedure setSelectedRTSLayer(rtSLayer: TCollidableDestroyableDamageableLayer; geographicMapCellPosition: TGeographicMapCellPosition); virtual;
+        procedure updateFormForLayer(rtsLayer_: TRTSLayer);
+        procedure updateForm(scrollSelectionForm_: TScrollSelectionForm; rtfFormInput: TRTSFormInput);
+        procedure setSelectedRTSLayer(rtSLayer_: TCollidableDestroyableDamageableLayer; geographicMapCellPosition_: TGeographicMapCellPosition); virtual;
         procedure updatePaintable; virtual;
-        procedure paint(graphics: TGraphics); virtual;
-        procedure onMotionGestureEvent(motionGestureEvent: TMotionGestureEvent); virtual;
-        procedure onScrolledMotionGestureEvent(motionGestureEvent: TMotionGestureEvent); virtual;
+        procedure paint(graphics_: TGraphics); virtual;
+        procedure onMotionGestureEvent(motionGestureEvent_: TMotionGestureEvent); virtual;
+        procedure onScrolledMotionGestureEvent(motionGestureEvent_: TMotionGestureEvent); virtual;
         function getSelectedRtsLayer: TCollidableDestroyableDamageableLayer;
         procedure setSelectedRtsLayer(selectedRtsLayer: TCollidableDestroyableDamageableLayer);
   end;
 
 implementation
+uses
+  RTSGameStrings, EndLevelNoBuildingSelectedTouchButtonsBuilder, EndLevelTouchButtonsBuilder, NoBuildingSelectedTouchButtonsBuilder, RTSTouchButtonsBuilder, SelectBuildingSound, CommonSeps, StringMaker, LogUtil, BooleanFactory, GameNotificationEventHandler, PointFactory, BasicColorFactory, ABCustomItem, NullInitUpdatePaintable, BasicMotionGesturesHandler, SmallIntegerSingletonFactory, CommonLabels, StringUtil, ErrorSound, BasicGeographicMap, GeographicMapCompositeInterface, ViewPositionBase;
 
 
-constructor TJavaVector<E>.Create;
-begin
-  inherited Create;
-end;
-
-constructor TJavaVector<E>.Create(const AInitialCapacity: Integer);
-begin
-  inherited Create;
-end;
-
-procedure TJavaVector<E>.DeleteAt(const AIndex: Integer);
-var
-  I, LastIndex: Integer;
-begin
-  LastIndex := Length(FItems) - 1;
-  for I := AIndex to LastIndex - 1 do FItems[I] := FItems[I + 1];
-  SetLength(FItems, LastIndex);
-end;
-
-function TJavaVector<E>.add(const AItem: E): Boolean;
-begin
-  addElement(AItem);
-  Result := True;
-end;
-
-procedure TJavaVector<E>.add(const AIndex: Integer; const AItem: E);
-var
-  I, Count: Integer;
-begin
-  Count := Length(FItems);
-  SetLength(FItems, Count + 1);
-  for I := Count downto AIndex + 1 do FItems[I] := FItems[I - 1];
-  FItems[AIndex] := AItem;
-end;
-
-procedure TJavaVector<E>.addElement(const AItem: E);
-var
-  I: Integer;
-begin
-  I := Length(FItems);
-  SetLength(FItems, I + 1);
-  FItems[I] := AItem;
-end;
-
-function TJavaVector<E>.get(const AIndex: Integer): E;
-begin
-  Result := FItems[AIndex];
-end;
-
-function TJavaVector<E>.elementAt(const AIndex: Integer): E;
-begin
-  Result := FItems[AIndex];
-end;
-
-function TJavaVector<E>.set_(const AIndex: Integer; const AItem: E): E;
-begin
-  Result := FItems[AIndex];
-  FItems[AIndex] := AItem;
-end;
-
-procedure TJavaVector<E>.setElementAt(const AItem: E; const AIndex: Integer);
-begin
-  FItems[AIndex] := AItem;
-end;
-
-function TJavaVector<E>.remove(const AIndex: Integer): E;
-begin
-  Result := FItems[AIndex];
-  DeleteAt(AIndex);
-end;
-
-function TJavaVector<E>.remove(const AObject: TObject): Boolean;
-var
-  I: Integer;
-begin
-  for I := 0 to Length(FItems) - 1 do
-    if Pointer(FItems[I]) = Pointer(AObject) then begin
-      DeleteAt(I);
-      Exit(True);
-    end;
-  Result := False;
-end;
-
-function TJavaVector<E>.removeElement(const AItem: E): Boolean;
-var
-  I: Integer;
-begin
-  for I := 0 to Length(FItems) - 1 do
-    if FItems[I] = AItem then begin
-      DeleteAt(I);
-      Exit(True);
-    end;
-  Result := False;
-end;
-
-procedure TJavaVector<E>.removeElementAt(const AIndex: Integer);
-begin
-  DeleteAt(AIndex);
-end;
-
-function TJavaVector<E>.contains(const AItem: E): Boolean;
-var
-  I: Integer;
-begin
-  for I := 0 to Length(FItems) - 1 do
-    if FItems[I] = AItem then Exit(True);
-  Result := False;
-end;
-
-function TJavaVector<E>.size: Integer;
-begin
-  Result := Length(FItems);
-end;
-
-function TJavaVector<E>.isEmpty: Boolean;
-begin
-  Result := Length(FItems) = 0;
-end;
-
-procedure TJavaVector<E>.clear;
-begin
-  SetLength(FItems, 0);
-end;
-
-function TJavaVector<E>.toArray: TArray<E>;
-begin
-  Result := Copy(FItems);
-end;
-
-
-constructor TJavaRandom.Create;
-begin
-  inherited Create;
-  Randomize;
-end;
-
-constructor TJavaRandom.Create(const ASeed: Int64);
-begin
-  inherited Create;
-  setSeed(ASeed);
-end;
-
-procedure TJavaRandom.setSeed(const ASeed: Int64);
-begin
-  RandSeed := Integer(ASeed xor (ASeed shr 32));
-end;
-
-function TJavaRandom.nextInt: Integer;
-begin
-  Result := Random(High(Integer));
-  if Random(2) = 0 then Result := -Result;
-end;
-
-function TJavaRandom.nextInt(const ABound: Integer): Integer;
-begin
-  if ABound <= 0 then raise SysUtils.Exception.Create('bound must be positive');
-  Result := Random(ABound);
-end;
-
-
-class function TJava.NewArray<T>(const ALength: Integer): TArray<T>;
-begin
-  Result := nil;
-  SetLength(Result, ALength);
-end;
-
-class function TJava.NewArray2<T>(const ALength1, ALength2: Integer): TArray<TArray<T>>;
-var
-  I: Integer;
-begin
-  Result := nil;
-  SetLength(Result, ALength1);
-  for I := 0 to ALength1 - 1 do
-    SetLength(Result[I], ALength2);
-end;
-
-class function TJava.NewArray3<T>(const ALength1, ALength2, ALength3: Integer): TArray<TArray<TArray<T>>>;
-var
-  I, J: Integer;
-begin
-  Result := nil;
-  SetLength(Result, ALength1);
-  for I := 0 to ALength1 - 1 do begin
-    SetLength(Result[I], ALength2);
-    for J := 0 to ALength2 - 1 do
-      SetLength(Result[I][J], ALength3);
-  end;
-end;
-
-class procedure TJava.ArrayCopy<T>(const ASource: TArray<T>; const ASourcePos: Integer; var ADestination: TArray<T>; const ADestinationPos, ALength: Integer);
-var
-  I: Integer;
-  Values: TArray<T>;
-begin
-  Values := nil;
-  SetLength(Values, ALength);
-  for I := 0 to ALength - 1 do
-    Values[I] := ASource[ASourcePos + I];
-  for I := 0 to ALength - 1 do
-    ADestination[ADestinationPos + I] := Values[I];
-end;
-
-class procedure TJava.ArrayCopy(const ASource: TArray<WideChar>; const ASourcePos: Integer; var ADestination: TArray<WideChar>; const ADestinationPos, ALength: Integer);
-var
-  I: Integer;
-  Values: TArray<WideChar>;
-begin
-  Values := nil;
-  SetLength(Values, ALength);
-  for I := 0 to ALength - 1 do Values[I] := ASource[ASourcePos + I];
-  for I := 0 to ALength - 1 do ADestination[ADestinationPos + I] := Values[I];
-end;
-
-class procedure TJava.ArrayCopy(const ASource: TObject; const ASourcePos: Integer; ADestination: TObject; const ADestinationPos, ALength: Integer);
-begin
-  { Java Object-erased arrays cannot be inspected without their element type. }
-end;
-
-class procedure TJava.GetChars(const ASource: string; const ASourceStart, ASourceEnd: Integer; var ADestination: TArray<WideChar>; const ADestinationStart: Integer);
-var
-  I: Integer;
-begin
-  for I := ASourceStart to ASourceEnd - 1 do
-    ADestination[ADestinationStart + I - ASourceStart] := ASource[I + 1];
-end;
-
-class function TJava.NewString(const AValue: string): string;
-begin
-  Result := AValue;
-end;
-
-class function TJava.NewString(const AValue: TArray<WideChar>; const AOffset: Integer; const ACount: Integer): string;
-var
-  I, Count: Integer;
-begin
-  Count := ACount;
-  if Count < 0 then Count := Length(AValue) - AOffset;
-  SetLength(Result, Count);
-  for I := 0 to Count - 1 do Result[I + 1] := AValue[AOffset + I];
-end;
-
-class function TJava.NewString(const AValue: TArray<ShortInt>; const AOffset: Integer; const ACount: Integer): string;
-var
-  I, Count: Integer;
-begin
-  Count := ACount;
-  if Count < 0 then Count := Length(AValue) - AOffset;
-  SetLength(Result, Count);
-  for I := 0 to Count - 1 do Result[I + 1] := Char(Byte(AValue[AOffset + I]));
-end;
-
-class function TJava.NewString(const AValue: TArray<ShortInt>; const AEncoding: string): string;
-begin
-  Result := NewString(AValue, 0, Length(AValue));
-end;
-
-class function TJava.GetBytes(const AValue: string): TArray<ShortInt>;
-var
-  I: Integer;
-begin
-  Result := nil;
-  SetLength(Result, Length(AValue));
-  for I := 1 to Length(AValue) do
-    Result[I - 1] := ShortInt(Byte(AValue[I]));
-end;
-
-class function TJava.ToString(const AValue: string): string;
-begin
-  Result := AValue;
-end;
-
-class function TJava.ToString(const AValue: WideChar): string;
-begin
-  Result := AValue;
-end;
-
-class function TJava.ToString(const AValue: Boolean): string;
-begin
-  Result := BoolToStr(AValue, True);
-end;
-
-class function TJava.ToString(const AValue: Integer): string;
-begin
-  Result := IntToStr(AValue);
-end;
-
-class function TJava.ToString(const AValue: Int64): string;
-begin
-  Result := IntToStr(AValue);
-end;
-
-class function TJava.ToString(const AValue: Double): string;
-begin
-  Result := FloatToStr(AValue);
-end;
-
-class function TJava.ToString(const AValue: TObject): string;
-begin
-  if AValue = nil then Result := 'null' else if AValue is TStringStream then Result := TStringStream(AValue).DataString else Result := AValue.ClassName;
-end;
-
-class function TJava.BoxString(const AValue: string): TObject;
-begin
-  Result := TStringStream.Create(AValue);
-end;
-
-class function TJava.UnboxString(const AValue: TObject): string;
-begin
-  if AValue = nil then Result := '' else if AValue is TStringStream then Result := TStringStream(AValue).DataString else Result := AValue.ClassName;
-end;
-
-class function TJava.GetProperty(const AName: string): string;
-begin
-  Result := GetEnvironmentVariable(AName);
-  if AName = 'user.home' then begin
-    Result := GetEnvironmentVariable('USERPROFILE');
-    if Result = '' then Result := GetEnvironmentVariable('HOME');
-  end else if AName = 'os.name' then begin
-    Result := GetEnvironmentVariable('OS');
-    if Result = '' then Result := {$IFDEF WINDOWS}'Windows'{$ELSE}'Unix'{$ENDIF};
-  end else if AName = 'os.arch' then begin
-    Result := GetEnvironmentVariable('PROCESSOR_ARCHITECTURE');
-    if Result = '' then Result := {$IFDEF CPU64}'64-bit'{$ELSE}'32-bit'{$ENDIF};
-  end else if AName = 'os.version' then
-    Result := GetEnvironmentVariable('OS');
-end;
-
-class function TJava.FreeMemory: Int64;
-var
-  HeapStatus: THeapStatus;
-begin
-  HeapStatus := GetHeapStatus;
-  Result := HeapStatus.TotalFree;
-end;
-
-class function TJava.TotalMemory: Int64;
-var
-  HeapStatus: THeapStatus;
-begin
-  HeapStatus := GetHeapStatus;
-  Result := Int64(HeapStatus.TotalAllocated) + Int64(HeapStatus.TotalFree);
-end;
-
-class function TJava.MaxMemory: Int64;
-var
-  HeapStatus: THeapStatus;
-begin
-  HeapStatus := GetHeapStatus;
-  Result := HeapStatus.TotalAddrSpace;
-end;
-
-class function TJava.LongBitsToDouble(const ABits: Int64): Double;
-begin
-  Result := 0.0;
-  Move(ABits, Result, SizeOf(Result));
-end;
-
-class function TJava.IntBitsToFloat(const ABits: Integer): Single;
-begin
-  Result := 0.0;
-  Move(ABits, Result, SizeOf(Result));
-end;
-
-class function TJava.HashCode(const AValue: TObject): Integer;
-begin
-  if AValue = nil then Result := 0 else Result := Integer(PtrUInt(AValue));
-end;
-
-class function TJava.SignedRightShift(const AValue, AShift: Integer): Integer;
-var
-  Shift: Integer;
-begin
-  Shift := AShift and 31;
-  if Shift = 0 then Result := AValue
-  else if AValue >= 0 then Result := AValue shr Shift
-  else Result := not (not AValue shr Shift);
-end;
-
-class function TJava.SignedRightShift(const AValue: Int64; const AShift: Integer): Int64;
-var
-  Shift: Integer;
-begin
-  Shift := AShift and 63;
-  if Shift = 0 then Result := AValue
-  else if AValue >= 0 then Result := AValue shr Shift
-  else Result := not (not AValue shr Shift);
-end;
-
-class procedure TJava.Wait(const AValue: TObject; const ATimeoutMillis: Int64);
-begin
-  if ATimeoutMillis > 0 then Sleep(Cardinal(ATimeoutMillis));
-end;
-
-class procedure TJava.MonitorEnter(const AValue: TObject);
-begin
-  { FPC has no TObject monitor equivalent. }
-end;
-
-class procedure TJava.MonitorExit(const AValue: TObject);
-begin
-end;
-
-class procedure TJava.PrintStackTrace(const AException: SysUtils.Exception; const AStream: TStringStream);
-begin
-  if (AException <> nil) and (AStream <> nil) then
-    AStream.WriteString(AException.ClassName + ': ' + AException.Message);
-end;
-
-class function TJava.EnumerationHasMoreElements(const AEnumeration: TObject): Boolean;
-begin
-  Result := (AEnumeration is TList) and (TList(AEnumeration).Count > 0);
-end;
-
-class function TJava.EnumerationNextElement(const AEnumeration: TObject): TObject;
-var
-  List: TList;
-begin
-  Result := nil;
-  if not (AEnumeration is TList) then Exit;
-  List := TList(AEnumeration);
-  if List.Count = 0 then Exit;
-  Result := TObject(List[0]);
-  List.Delete(0);
-end;
-
-class function TJava.InterfaceToString(const AValue: Pointer): string;
-begin
-  if AValue = nil then Result := 'null' else Result := 'interface';
-end;
-
-class function TJava.Assign<T>(var ADestination: T; const AValue: T): T;
-begin
-  ADestination := AValue;
-  Result := AValue;
-end;
-
-class function TJava.IfThen<T>(const ACondition: Boolean; const ATrue, AFalse: T): T;
-begin
-  if ACondition then Result := ATrue else Result := AFalse;
-end;
-
-class function TJava.PreInc(var AValue: Integer): Integer;
-begin
-  Inc(AValue); Result := AValue;
-end;
-class function TJava.PostInc(var AValue: Integer): Integer;
-begin
-  Result := AValue; Inc(AValue);
-end;
-class function TJava.PreDec(var AValue: Integer): Integer;
-begin
-  Dec(AValue); Result := AValue;
-end;
-class function TJava.PostDec(var AValue: Integer): Integer;
-begin
-  Result := AValue; Dec(AValue);
-end;
-
-class function TJava.PreInc(var AValue: Int64): Int64;
-begin
-  Inc(AValue); Result := AValue;
-end;
-class function TJava.PostInc(var AValue: Int64): Int64;
-begin
-  Result := AValue; Inc(AValue);
-end;
-class function TJava.PreDec(var AValue: Int64): Int64;
-begin
-  Dec(AValue); Result := AValue;
-end;
-class function TJava.PostDec(var AValue: Int64): Int64;
-begin
-  Result := AValue; Dec(AValue);
-end;
-
-class procedure TJava.Nothing;
-begin
-end;
-
+{AB:CODE}
 
 procedure THumanRTSPlayerGameInput.InitFields;
 begin
@@ -652,29 +93,34 @@ begin
   Self.SPACE := TCommonSeps.getInstance().SPACE;
   Self.multiSelectPaintable := TMultiSelectPaintable.Create();
 end;
+
+function THumanRTSPlayerGameInput.JavaObject: TObject;
+begin
+  Result := Self;
+end;
     
 
-constructor THumanRTSPlayerGameInput.Create(gameCanvas: TAllBinaryGameCanvas; inputList: TBasicArrayList; playerInputId: Integer; towerInfoPaintable: TRTSLayerInfoPaintable; rtsPlayerLayerInterface: IRTSPlayerLayerInterface; layerPositionFinderInterface: ILayerPositionFinderInterface; selectRTSLayerVisitorFactoryInterface: ISelectRTSLayerVisitorFactoryInterface; touchButtonsBuilderFactory: TTouchButtonsBuilderFactory);
+constructor THumanRTSPlayerGameInput.Create(gameCanvas: TAllBinaryGameCanvas; inputList: TBasicArrayList; playerInputId: Integer; towerInfoPaintable: TRTSLayerInfoPaintable; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerPositionFinderInterface_: ILayerPositionFinderInterface; selectRTSLayerVisitorFactoryInterface_: ISelectRTSLayerVisitorFactoryInterface; touchButtonsBuilderFactory_: TTouchButtonsBuilderFactory);
 var
-  basicColorFactory: TBasicColorFactory;
+  basicColorFactory_: TBasicColorFactory;
 begin
-        inherited Create(gameCanvas, inputList, playerInputId, towerInfoPaintable, rtsPlayerLayerInterface, layerPositionFinderInterface, selectRTSLayerVisitorFactoryInterface);
+        inherited Create(gameCanvas, inputList, playerInputId, towerInfoPaintable, rtsPlayerLayerInterface_, layerPositionFinderInterface_, selectRTSLayerVisitorFactoryInterface_);
         InitFields;
-        Self.touchButtonsBuilderFactory := touchButtonsBuilderFactory;
-        basicColorFactory := TBasicColorFactory.getInstance();
-        Self.notYoursGameNotificationEvent := TGameNotificationEvent.Create(Self, TRTSGameStrings.getInstance().NOT_YOURS, TSmallIntegerSingletonFactory.getInstance().getAt(2), basicColorFactory.PINK, TBooleanFactory.getInstance().FALSE_);
+        Self.touchButtonsBuilderFactory := touchButtonsBuilderFactory_;
+        basicColorFactory_ := TBasicColorFactory.getInstance();
+        Self.notYoursGameNotificationEvent := TGameNotificationEvent.Create(TJava.Box(Self), TRTSGameStrings.getInstance().NOT_YOURS, TSmallIntegerSingletonFactory.getInstance().getAt(2), basicColorFactory_.PINK, TBooleanFactory.getInstance().FALSE_);
         TBasicMotionGesturesHandler.getInstance().addListenerInterface(Self);
 end;
     
 
 // throws Exception
-procedure THumanRTSPlayerGameInput.setAllBinaryGameLayerManager(allBinaryGameLayerManager: TAllBinaryGameLayerManager);
+procedure THumanRTSPlayerGameInput.setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager);
 var
-  geographicMapCompositeInterface: IGeographicMapCompositeInterface;
+  geographicMapCompositeInterface_: IGeographicMapCompositeInterface;
   geographicMapInterface: TBasicGeographicMap;
 begin
-        geographicMapCompositeInterface := IGeographicMapCompositeInterface(Pointer(allBinaryGameLayerManager));
-        geographicMapInterface := geographicMapCompositeInterface.getGeographicMapInterface()[0];
+        geographicMapCompositeInterface_ := (TJava.ToObject(allBinaryGameLayerManager_) as IGeographicMapCompositeInterface);
+        geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
         Self.notYoursGameNotificationEvent.setBasicColorP(geographicMapInterface.getForegroundBasicColor());
 end;
     
@@ -682,36 +128,36 @@ end;
 // throws Exception
 function THumanRTSPlayerGameInput.processDraggingMotionInput(layerManager: TAllBinaryLayerManager): Boolean;
 var
-  motionGestureEvent: TMotionGestureEvent;
-  motionGestureInput: TMotionGestureInput;
-  rtsFormInput: TRTSFormInput;
+  motionGestureEvent_: TMotionGestureEvent;
+  motionGestureInput_: TMotionGestureInput;
+  rtsFormInput_: TRTSFormInput;
   point: TGPoint;
   previousRtsFormInput: TRTSFormInput;
 begin
-        motionGestureEvent := TMotionGestureEvent(Self.getMotionGestureInputList().get((Self.getMotionGestureInputList().size()) - (1)));
-        motionGestureInput := motionGestureEvent.getMotionGesture();
-        rtsFormInput := Self.getSelectedRtsFormInput();
-        if (motionGestureInput) = (Self.PRESSED) then begin
-            point := motionGestureEvent.getCurrentPoint();
+        motionGestureEvent_ := TMotionGestureEvent(TJava.ToObject(Self.getMotionGestureInputList().get((Self.getMotionGestureInputList().size()) - (1))));
+        motionGestureInput_ := motionGestureEvent_.getMotionGesture();
+        rtsFormInput_ := Self.getSelectedRtsFormInput();
+        if (motionGestureInput_) = (Self.PRESSED) then begin
+            point := motionGestureEvent_.getCurrentPoint();
             if Self.getRtsPlayerLayerInterface().getCurrentScrollSelectionForm().isInForm(point) then begin
-                Self.isDragging := rtsFormInput.processSticky(Self.getSelectedRtsLayer(), Self.getRtsPlayerLayerInterface(), layerManager, point);
+                Self.isDragging := rtsFormInput_.processSticky(Self.getSelectedRtsLayer(), Self.getRtsPlayerLayerInterface(), layerManager, point);
             end;
-        end else if (motionGestureInput) = (Self.RELEASED) then begin
-            point := motionGestureEvent.getCurrentPoint();
+        end else if (motionGestureInput_) = (Self.RELEASED) then begin
+            point := motionGestureEvent_.getCurrentPoint();
             if Self.getRtsPlayerLayerInterface().getCurrentScrollSelectionForm().isInForm(point) then begin
-                rtsFormInput.processAtPoint(Self.getSelectedRtsLayer(), Self.getRtsPlayerLayerInterface(), layerManager, point);
-            end else if rtsFormInput.isStickyItemSelected() then begin
-                previousRtsFormInput := rtsFormInput;
-                Self.select(motionGestureEvent);
+                rtsFormInput_.processAtPoint(Self.getSelectedRtsLayer(), Self.getRtsPlayerLayerInterface(), layerManager, point);
+            end else if rtsFormInput_.isStickyItemSelected() then begin
+                previousRtsFormInput := rtsFormInput_;
+                Self.select(motionGestureEvent_);
                 Self.getSelectedBuildingPlayerGameInput().selectAllPreselected();
                 previousRtsFormInput.processAtPoint(Self.getSelectedRtsLayer(), Self.getRtsPlayerLayerInterface(), layerManager, point);
                 Self.getSelectedBuildingPlayerGameInput().deselectAllPreselected();
             end else begin
-                Self.select(motionGestureEvent);
+                Self.select(motionGestureEvent_);
             end;
-            rtsFormInput.setStickyItemSelected(False);
-            rtsFormInput.setSelectedStickyItem(TABCustomItem.getNullInstance());
-            rtsFormInput.setSelectedStickyItemIndex(-1);
+            rtsFormInput_.setStickyItemSelected(False);
+            rtsFormInput_.setSelectedStickyItem(TABCustomItem.getNullInstance());
+            rtsFormInput_.setSelectedStickyItemIndex(-1);
             Exit(True);
         end;
         Exit(False);
@@ -726,7 +172,7 @@ var
   rectX2: Integer;
   rectY2: Integer;
   stringBuffer: TStringMaker;
-  rtsLayer: TRTSLayer;
+  rtsLayer_: TRTSLayer;
   viewPosition: TViewPositionBase;
   index: Integer;
   gameLayer: TCollidableDestroyableDamageableLayer;
@@ -754,29 +200,29 @@ begin
         stringBuffer.appendint(rectX2);
         stringBuffer.append(Self.SPACE);
         stringBuffer.appendint(rectY2);
-        Self.logUtil.putF(stringBuffer.toString(), Self, Self.METHOD);
+        Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.METHOD);
         
         for index := (rtsLayerList.size()) - (1) downto 0 do begin
-            rtsLayer := TRTSLayer(rtsLayerList.get(index));
+            rtsLayer_ := TRTSLayer(TJava.ToObject(rtsLayerList.get(index)));
             stringBuffer.delete_(0, stringBuffer.length());
-            viewPosition := rtsLayer.getViewPosition();
+            viewPosition := rtsLayer_.getViewPosition();
             stringBuffer.append(Self.POSSIBLE);
-            stringBuffer.append(rtsLayer.getName());
+            stringBuffer.append(rtsLayer_.getName());
             stringBuffer.append(Self.SPACE);
             stringBuffer.append(Self.AT);
-            stringBuffer.appendint(Integer(Trunc(((viewPosition.getX()) + (rtsLayer.getHalfWidth())))));
+            stringBuffer.appendint(Integer(TJava.ToIntegral(((viewPosition.getX()) + (rtsLayer_.getHalfWidth())))));
             stringBuffer.append(Self.SPACE);
-            stringBuffer.appendint(Integer(Trunc(((viewPosition.getY()) + (rtsLayer.getHalfHeight())))));
-            Self.logUtil.putF(stringBuffer.toString(), Self, Self.METHOD);
-            if Self.rectangleCollisionUtil.isInside(rectX1, rectY1, rectX2, rectY2, (viewPosition.getX()) + (rtsLayer.getHalfWidth()), (viewPosition.getY()) + (rtsLayer.getHalfHeight())) then begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.ADDING).append(rtsLayer.getName()).toString(), Self, Self.METHOD);
-                rtsLayer.select();
-                Self.getSelectedBuildingPlayerGameInput().addSelectedRTSLayer(rtsLayer);
+            stringBuffer.appendint(Integer(TJava.ToIntegral(((viewPosition.getY()) + (rtsLayer_.getHalfHeight())))));
+            Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.METHOD);
+            if Self.rectangleCollisionUtil.isInside(rectX1, rectY1, rectX2, rectY2, (viewPosition.getX()) + (rtsLayer_.getHalfWidth()), (viewPosition.getY()) + (rtsLayer_.getHalfHeight())) then begin
+                Self.logUtil.putF(TStringMaker.Create().append(Self.ADDING).append(rtsLayer_.getName()).toString(), TJava.Box(Self), Self.METHOD);
+                rtsLayer_.select();
+                Self.getSelectedBuildingPlayerGameInput().addSelectedRTSLayer(rtsLayer_);
             end;
         end;
         gameLayer := Self.getSelectedBuildingPlayerGameInput().getLastSelectedRtsLayer();
         if (gameLayer) <> (TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
-            lastRTSLayer := TRTSLayer(gameLayer);
+            lastRTSLayer := TRTSLayer(TJava.ToObject(gameLayer));
             if (lastRTSLayer.getScrollSelectionForm()) <> (TScrollSelectionForm.getNullScrollSelectionForm()) then begin
                 Self.updateForm(lastRTSLayer.getScrollSelectionForm(), lastRTSLayer.getRTSFormInput());
                 Self.setSelectedRtsLayer(lastRTSLayer);
@@ -789,19 +235,19 @@ end;
 // throws Exception
 procedure THumanRTSPlayerGameInput.processSelectionBoxMotionInput(layerManager: TAllBinaryLayerManager);
 var
-  motionGestureEvent: TMotionGestureEvent;
-  motionGestureInput: TMotionGestureInput;
+  motionGestureEvent_: TMotionGestureEvent;
+  motionGestureInput_: TMotionGestureInput;
   point: TGPoint;
   index: Integer;
 begin
         for index := (Self.getMotionGestureInputList().size()) - (1) downto 0 do begin
-            motionGestureEvent := TMotionGestureEvent(Self.getMotionGestureInputList().get(index));
-            motionGestureInput := motionGestureEvent.getMotionGesture();
-            point := motionGestureEvent.getCurrentPoint();
-            if (motionGestureInput) = (Self.touchMotionGestureFactory.PRESSED) then begin
+            motionGestureEvent_ := TMotionGestureEvent(TJava.ToObject(Self.getMotionGestureInputList().get(index)));
+            motionGestureInput_ := motionGestureEvent_.getMotionGesture();
+            point := motionGestureEvent_.getCurrentPoint();
+            if (motionGestureInput_) = (Self.touchMotionGestureFactory.PRESSED) then begin
                 Self.startPoint := point;
                 Self.endPoint := point;
-            end else if (motionGestureInput) = (Self.touchMotionGestureFactory.RELEASED) then begin
+            end else if (motionGestureInput_) = (Self.touchMotionGestureFactory.RELEASED) then begin
                 Self.endPoint := point;
                 Self.makeSelection();
                 Self.startPoint := TPointFactory.getInstance().ZERO_ZERO;
@@ -833,24 +279,24 @@ end;
 
 procedure THumanRTSPlayerGameInput.setSelectedRtsFormInput(selectedRtsFormInput: TRTSFormInput);
 var
-  logUtil: TLogUtil;
+  logUtil_: TLogUtil;
 begin
-        logUtil := TLogUtil.getInstance();
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().START).append(TStringUtil.getInstance().toString(selectedRtsFormInput)).toString(), Self, 'setSelectedRtsFormInput');
+        logUtil_ := TLogUtil.getInstance();
+        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().START).append(TStringUtil.getInstance().toString(selectedRtsFormInput)).toString(), TJava.Box(Self), 'setSelectedRtsFormInput');
         inherited setSelectedRtsFormInput(selectedRtsFormInput);
         Self.setSelectedRtsLayer(TCollidableDestroyableDamageableLayer.getNullInstance());
 end;
     
 
-procedure THumanRTSPlayerGameInput.updateFormForLayer(rtsLayer: TRTSLayer);
+procedure THumanRTSPlayerGameInput.updateFormForLayer(rtsLayer_: TRTSLayer);
 var
-  scrollSelectionForm: TScrollSelectionForm;
+  scrollSelectionForm_: TScrollSelectionForm;
 begin
-        scrollSelectionForm := rtsLayer.getScrollSelectionForm();
-        if ((scrollSelectionForm) <> (TScrollSelectionForm.getNullScrollSelectionForm())) and ((Self.getRtsPlayerLayerInterface().getGroupInterface()[0]) = (rtsLayer.getGroupInterface()[0])) then begin
-            Self.updateForm(scrollSelectionForm, rtsLayer.getRTSFormInput());
+        scrollSelectionForm_ := rtsLayer_.getScrollSelectionForm();
+        if ((scrollSelectionForm_) <> (TScrollSelectionForm.getNullScrollSelectionForm())) and ((Self.getRtsPlayerLayerInterface().getGroupInterface()[0]) = (rtsLayer_.getGroupInterface()[0])) then begin
+            Self.updateForm(scrollSelectionForm_, rtsLayer_.getRTSFormInput());
             Self.getSelectedBuildingPlayerGameInput().setSelectedRTSLayer(TCollidableDestroyableDamageableLayer.getNullInstance());
-            Self.setSelectedRtsLayer(rtsLayer);
+            Self.setSelectedRtsLayer(rtsLayer_);
         end else begin
             Self.getRtsPlayerLayerInterface().setCurrentScrollSelectionForm(Self.getRtsPlayerLayerInterface().getBuildingScrollSelectionForm());
             Self.setSelectedRtsFormInput(Self.getRtsPlayerLayerInterface().getRTSFormInput());
@@ -859,62 +305,62 @@ begin
 end;
     
 
-procedure THumanRTSPlayerGameInput.updateForm(scrollSelectionForm: TScrollSelectionForm; rtfFormInput: TRTSFormInput);
+procedure THumanRTSPlayerGameInput.updateForm(scrollSelectionForm_: TScrollSelectionForm; rtfFormInput: TRTSFormInput);
 begin
-        Self.getRtsPlayerLayerInterface().setCurrentScrollSelectionForm(scrollSelectionForm);
+        Self.getRtsPlayerLayerInterface().setCurrentScrollSelectionForm(scrollSelectionForm_);
         Self.setSelectedRtsFormInput(rtfFormInput);
 end;
     
 
 // throws Exception
-procedure THumanRTSPlayerGameInput.setSelectedRTSLayer(rtSLayer: TCollidableDestroyableDamageableLayer; geographicMapCellPosition: TGeographicMapCellPosition);
+procedure THumanRTSPlayerGameInput.setSelectedRTSLayer(rtSLayer_: TCollidableDestroyableDamageableLayer; geographicMapCellPosition_: TGeographicMapCellPosition);
 var
   gameCanvas: TAllBinaryGameCanvas;
-  endLevelNoBuildingSelectedTouchButtonsBuilder: TEndLevelNoBuildingSelectedTouchButtonsBuilder;
-  rtsLayer: TRTSLayer;
-  endLevelTouchButtonsBuilder: TEndLevelTouchButtonsBuilder;
+  endLevelNoBuildingSelectedTouchButtonsBuilder_: TEndLevelNoBuildingSelectedTouchButtonsBuilder;
+  rtsLayer_: TRTSLayer;
+  endLevelTouchButtonsBuilder_: TEndLevelTouchButtonsBuilder;
 begin
-        if ((rtSLayer) <> (TCollidableDestroyableDamageableLayer.getNullInstance())) and ((Self.getRtsPlayerLayerInterface().getGroupInterface()[0]) <> (rtSLayer.getGroupInterface()[0])) then begin
+        if ((rtSLayer_) <> (TCollidableDestroyableDamageableLayer.getNullInstance())) and ((Self.getRtsPlayerLayerInterface().getGroupInterface()[0]) <> (rtSLayer_.getGroupInterface()[0])) then begin
             Self.getRtsPlayerLayerInterface().add(TErrorSound.getInstance());
             TGameNotificationEventHandler.getInstance().fireEvent(Self.notYoursGameNotificationEvent);
             Exit;
         end;
         gameCanvas := Self.getGameCanvas();
-        if (rtSLayer) <> (TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
+        if (rtSLayer_) <> (TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
             Self.getRtsPlayerLayerInterface().add(TSelectBuildingSound.getInstance());
-            rtsLayer := TRTSLayer(rtSLayer);
-            rtsLayer.select();
-            Self.updateFormForLayer(rtsLayer);
+            rtsLayer_ := TRTSLayer(TJava.ToObject(rtSLayer_));
+            rtsLayer_.select();
+            Self.updateFormForLayer(rtsLayer_);
             if (gameCanvas.getGameState()) = (Self.gameStateFactory.PLAYING_GAME_STATE) then begin
-                if rtsLayer.isSelfUpgradeable() then begin
+                if rtsLayer_.isSelfUpgradeable() then begin
                     gameCanvas.updateCurrentTouchInputFactory(TRTSTouchButtonsBuilder.Create());
                 end else begin
                     gameCanvas.updateCurrentTouchInputFactory(TNoBuildingSelectedTouchButtonsBuilder.Create());
                 end;
             end else begin
-                endLevelTouchButtonsBuilder := TEndLevelTouchButtonsBuilder.Create();
+                endLevelTouchButtonsBuilder_ := TEndLevelTouchButtonsBuilder.Create();
                 if (Self.touchButtonsBuilderFactory) <> (nil) then begin
-                    endLevelTouchButtonsBuilder.add(Self.touchButtonsBuilderFactory.getInstance());
+                    endLevelTouchButtonsBuilder_.add(Self.touchButtonsBuilderFactory.getInstance());
                 end;
-                gameCanvas.updateCurrentTouchInputFactory(endLevelTouchButtonsBuilder);
+                gameCanvas.updateCurrentTouchInputFactory(endLevelTouchButtonsBuilder_);
             end;
         end else begin
-            Self.logUtil.putF('Set Player Default Form', Self, 'setSelectedRTSLayer');
+            Self.logUtil.putF('Set Player Default Form', TJava.Box(Self), 'setSelectedRTSLayer');
             Self.getRtsPlayerLayerInterface().setCurrentScrollSelectionForm(Self.getRtsPlayerLayerInterface().getBuildingScrollSelectionForm());
             Self.setSelectedRtsFormInput(Self.getRtsPlayerLayerInterface().getRTSFormInput());
             Self.getSelectedBuildingPlayerGameInput().setSelectedRTSLayer(TCollidableDestroyableDamageableLayer.getNullInstance());
             if (gameCanvas.getGameState()) = (Self.gameStateFactory.PLAYING_GAME_STATE) then begin
                 gameCanvas.updateCurrentTouchInputFactory(TNoBuildingSelectedTouchButtonsBuilder.Create());
             end else begin
-                endLevelNoBuildingSelectedTouchButtonsBuilder := TEndLevelNoBuildingSelectedTouchButtonsBuilder.Create();
+                endLevelNoBuildingSelectedTouchButtonsBuilder_ := TEndLevelNoBuildingSelectedTouchButtonsBuilder.Create();
                 if (Self.touchButtonsBuilderFactory) <> (nil) then begin
-                    endLevelNoBuildingSelectedTouchButtonsBuilder.add(Self.touchButtonsBuilderFactory.getInstance());
+                    endLevelNoBuildingSelectedTouchButtonsBuilder_.add(Self.touchButtonsBuilderFactory.getInstance());
                 end;
-                gameCanvas.updateCurrentTouchInputFactory(endLevelNoBuildingSelectedTouchButtonsBuilder);
+                gameCanvas.updateCurrentTouchInputFactory(endLevelNoBuildingSelectedTouchButtonsBuilder_);
             end;
         end;
-        Self.getSelectedRtsFormInput().setSelectedGeographicCellPosition(geographicMapCellPosition);
-        Self.getSelectedBuildingPlayerGameInput().setSelectedRTSLayer(rtSLayer);
+        Self.getSelectedRtsFormInput().setSelectedGeographicCellPosition(geographicMapCellPosition_);
+        Self.getSelectedBuildingPlayerGameInput().setSelectedRTSLayer(rtSLayer_);
         Self.updatePaintable();
 end;
     
@@ -922,36 +368,36 @@ end;
 procedure THumanRTSPlayerGameInput.updatePaintable;
 var
   list: TBasicArrayList;
-  rtsLayer: TRTSLayer;
-  geographicMapCompositeInterface: IGeographicMapCompositeInterface;
+  rtsLayer_: TRTSLayer;
+  geographicMapCompositeInterface_: IGeographicMapCompositeInterface;
   geographicMapInterface: TBasicGeographicMap;
 begin
         list := Self.getSelectedBuildingPlayerGameInput().getSelectedBasicArrayList();
         if (list.size()) > (1) then begin
-            geographicMapCompositeInterface := IGeographicMapCompositeInterface(Pointer(Self.getGameCanvas()));
-            geographicMapInterface := geographicMapCompositeInterface.getGeographicMapInterface()[0];
+            geographicMapCompositeInterface_ := (TJava.ToObject(Self.getGameCanvas()) as IGeographicMapCompositeInterface);
+            geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
             Self.multiSelectPaintable.setBasicColorP(geographicMapInterface.getForegroundBasicColor());
             Self.multiSelectPaintable.update(list);
             Self.getRTSLayerInfoPaintable().updateRTSLayerInfoSelection(Self.multiSelectPaintable);
         end else if (list.size()) = (1) then begin
-            rtsLayer := TRTSLayer(list.get(0));
-            Self.getRTSLayerInfoPaintable().updateRTSLayerInfoSelection(rtsLayer.createHudPaintable());
+            rtsLayer_ := TRTSLayer(TJava.ToObject(list.get(0)));
+            Self.getRTSLayerInfoPaintable().updateRTSLayerInfoSelection(rtsLayer_.createHudPaintable());
         end else begin
             Self.getRTSLayerInfoPaintable().updateRTSLayerInfoInit(TNullInitUpdatePaintable.getInstance());
         end;
 end;
     
 
-procedure THumanRTSPlayerGameInput.paint(graphics: TGraphics);
+procedure THumanRTSPlayerGameInput.paint(graphics_: TGraphics);
 var
   rectX1: Integer;
   rectY1: Integer;
   rectX2: Integer;
   rectY2: Integer;
 begin
-        inherited paint(graphics);
+        inherited paint(graphics_);
         if ((Self.startPoint) <> (TPointFactory.getInstance().ZERO_ZERO)) and ((Self.endPoint) <> (TPointFactory.getInstance().ZERO_ZERO)) then begin
-            graphics.setColor(TBasicColorFactory.getInstance().RED.intValue());
+            graphics_.setColor(TBasicColorFactory.getInstance().RED.intValue());
             rectX1 := Self.startPoint.getX();
             rectY1 := Self.startPoint.getY();
             rectX2 := Self.endPoint.getX();
@@ -964,18 +410,18 @@ begin
                 rectY2 := rectY1;
                 rectY1 := Self.endPoint.getY();
             end;
-            graphics.drawRect(rectX1, rectY1, (rectX2) - (rectX1), (rectY2) - (rectY1));
+            graphics_.drawRect(rectX1, rectY1, (rectX2) - (rectX1), (rectY2) - (rectY1));
         end;
 end;
     
 
-procedure THumanRTSPlayerGameInput.onMotionGestureEvent(motionGestureEvent: TMotionGestureEvent);
+procedure THumanRTSPlayerGameInput.onMotionGestureEvent(motionGestureEvent_: TMotionGestureEvent);
 begin
-        Self.getMotionGestureInputList().add(motionGestureEvent);
+        Self.getMotionGestureInputList().add(motionGestureEvent_);
 end;
     
 
-procedure THumanRTSPlayerGameInput.onScrolledMotionGestureEvent(motionGestureEvent: TMotionGestureEvent);
+procedure THumanRTSPlayerGameInput.onScrolledMotionGestureEvent(motionGestureEvent_: TMotionGestureEvent);
 begin
 end;
     
@@ -992,6 +438,8 @@ begin
 end;
 
 initialization
+  {AB:INITIALIZATION}
+  {AB:END}
 
 end.
 

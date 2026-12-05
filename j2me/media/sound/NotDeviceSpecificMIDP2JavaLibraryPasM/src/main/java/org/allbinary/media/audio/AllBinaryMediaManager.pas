@@ -98,14 +98,14 @@ end;
 // throws Exception
 class function TAllBinaryMediaManager.createPlayer(resource: string): IPlayer;
 var
-  inputStream_: TInputStream;
+  inputStream: TInputStream;
 begin
         if TFeatures.getInstance().isFeature(TGameFeatureFactory.getInstance().SOUND) then begin
             if (TTsUtil.getInstance().compareTo(resource, TManager.TONE_DEVICE_LOCATOR)) = (0) then begin
                 Exit(TManager.createPlayer(resource));
             end else begin
-                inputStream_ := TResourceUtil.getInstance().getResourceAsStream(resource);
-                Exit(TMIDPUtil.getInstance().createPlayerFromInputStream(inputStream_, TAudioContentTypeDataFactory.getInstance().MIME_AUDIO_WAV.getName()));
+                inputStream := TResourceUtil.getInstance().getResourceAsStream(resource);
+                Exit(TMIDPUtil.getInstance().createPlayerFromInputStream(inputStream, TAudioContentTypeDataFactory.getInstance().MIME_AUDIO_WAV.getName()));
             end;
         end else begin
             Exit(TNoPlayer.NO_PLAYER);

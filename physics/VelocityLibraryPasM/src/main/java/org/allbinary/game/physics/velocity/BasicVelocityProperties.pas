@@ -178,13 +178,13 @@ end;
 
 procedure TBasicVelocityProperties.setVelocity(magnitude: Int64; angle_: TAngle; otherAngle: TAngle);
 begin
-        Self.setVelocityi(magnitude, Integer(Trunc(angle_.getValue())), Integer(Trunc(otherAngle.getValue())));
+        Self.setVelocityi(magnitude, Integer(TJava.ToIntegral(angle_.getValue())), Integer(TJava.ToIntegral(otherAngle.getValue())));
 end;
     
 
 procedure TBasicVelocityProperties.addVelocity(magnitude: Int64; angle_: TAngle; otherAngle: TAngle);
 begin
-        Self.addVelocityi(magnitude, Integer(Trunc(angle_.getValue())), Integer(Trunc(otherAngle.getValue())));
+        Self.addVelocityi(magnitude, Integer(TJava.ToIntegral(angle_.getValue())), Integer(TJava.ToIntegral(otherAngle.getValue())));
 end;
     
 

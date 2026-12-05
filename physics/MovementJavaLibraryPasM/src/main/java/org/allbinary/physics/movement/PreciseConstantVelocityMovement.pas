@@ -61,9 +61,9 @@ var
 begin
         mathUtil_ := TMathUtil.getInstance();
         velocityProperties := Self.getVelocityProperties();
-        Self.accumulatedX := Integer(Trunc(((Self.accumulatedX) + (velocityProperties.getVelocityXBasicDecimalP().getUnscaled()))));
-        Self.accumulatedY := Integer(Trunc(((Self.accumulatedY) + (velocityProperties.getVelocityYBasicDecimalP().getUnscaled()))));
-        Self.accumulatedZ := Integer(Trunc(((Self.accumulatedZ) + (velocityProperties.getVelocityZBasicDecimalP().getUnscaled()))));
+        Self.accumulatedX := Integer(TJava.ToIntegral(((Self.accumulatedX) + (velocityProperties.getVelocityXBasicDecimalP().getUnscaled()))));
+        Self.accumulatedY := Integer(TJava.ToIntegral(((Self.accumulatedY) + (velocityProperties.getVelocityYBasicDecimalP().getUnscaled()))));
+        Self.accumulatedZ := Integer(TJava.ToIntegral(((Self.accumulatedZ) + (velocityProperties.getVelocityZBasicDecimalP().getUnscaled()))));
         layer.moveDXYZ((Self.accumulatedX) div (Self.factorValue), (Self.accumulatedY) div (Self.factorValue), (Self.accumulatedZ) div (Self.factorValue));
         if (mathUtil_.abs(Self.accumulatedX)) > (Self.factorValue) then begin
             Self.accumulatedX := 0;

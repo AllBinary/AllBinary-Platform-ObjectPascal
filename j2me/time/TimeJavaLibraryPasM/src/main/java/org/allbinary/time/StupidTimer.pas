@@ -53,7 +53,7 @@ var
   result_: Boolean;
   result2: Boolean;
 begin
-        result_ := Boolean(visitorInterface.visit(Self.nullUtil.NULL_OBJECT));
+        result_ := TJava.UnboxBoolean(visitorInterface.visit(Self.nullUtil.NULL_OBJECT));
         result2 := (result_);
         Exit(result2);
 end;

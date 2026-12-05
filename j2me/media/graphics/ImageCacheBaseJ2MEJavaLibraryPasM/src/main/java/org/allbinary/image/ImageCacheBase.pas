@@ -48,7 +48,7 @@ type
         function get(caller: string; width: Integer; height: Integer): TImage; virtual;
         function getWithKey(key: TObject): TImage; virtual;
         function createImage(caller: string; width: Integer; height: Integer): TImage; virtual;
-        function createImageFromInputStream(key: TObject; inputStream_: TInputStream): TImage; virtual;
+        function createImageFromInputStream(key: TObject; inputStream: TInputStream): TImage; virtual;
         function toString: string; virtual;
         function getHashtableP: TABHashtable<TObject, TObject>; virtual;
         procedure init(image_: TImage); virtual;
@@ -170,9 +170,9 @@ end;
     
 
 // throws Exception
-function TImageCacheBase.createImageFromInputStream(key: TObject; inputStream_: TInputStream): TImage;
+function TImageCacheBase.createImageFromInputStream(key: TObject; inputStream: TInputStream): TImage;
 begin
-        Exit(Self.imageFactory.createImageFromInputStream(TJava.Box(key), inputStream_));
+        Exit(Self.imageFactory.createImageFromInputStream(TJava.Box(key), inputStream));
 end;
     
 

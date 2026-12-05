@@ -33,8 +33,8 @@ type
         constructor Create;
         procedure close; override;
         function getContentType: string; override;
-        function getControl(controlType: string): IControl; override;
-        function getControls: TArray<IControl>; override;
+        function getControl(controlType: string): TControl; override;
+        function getControls: TArray<TControl>; override;
   end;
 
 implementation
@@ -62,13 +62,13 @@ begin
 end;
     
 
-function TNoPlayer.getControl(controlType: string): IControl;
+function TNoPlayer.getControl(controlType: string): TControl;
 begin
         Exit(TNullControl.Create());
 end;
     
 
-function TNoPlayer.getControls: TArray<IControl>;
+function TNoPlayer.getControls: TArray<TControl>;
 begin
         Exit(nil);
 end;

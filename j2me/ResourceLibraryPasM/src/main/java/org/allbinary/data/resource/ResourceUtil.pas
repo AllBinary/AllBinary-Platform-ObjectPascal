@@ -85,16 +85,16 @@ end;
 // throws Exception
 function TResourceUtil.getResourceAsStream(resource: string): TInputStream;
 var
-  inputStream_: TInputStream;
+  inputStream: TInputStream;
 begin
-        inputStream_ := Self.getResourceAsStreamAtStart(resource, 2);
-        if (inputStream_) = (nil) then begin
-            inputStream_ := Self.getResourceAsStreamAtStart(resource, 1);
-            if (inputStream_) = (nil) then begin
+        inputStream := Self.getResourceAsStreamAtStart(resource, 2);
+        if (inputStream) = (nil) then begin
+            inputStream := Self.getResourceAsStreamAtStart(resource, 1);
+            if (inputStream) = (nil) then begin
                 raise SysUtils.Exception.Create(TStringMaker.Create().append('Unable to obtain: ').append(resource).toString());
             end;
         end;
-        Exit(inputStream_);
+        Exit(inputStream);
 end;
     
 
@@ -104,26 +104,26 @@ var
   commonSeps_: TCommonSeps;
   index: Integer;
   resourcePath: string;
-  inputStream_: TInputStream;
+  inputStream: TInputStream;
   classLoader: TClassLoader;
 begin
         commonSeps_ := TCommonSeps.getInstance();
         index := (Pos(TJava.ToString(commonSeps_.COLON), resource) - 1);
         resourcePath := Copy(resource, ((index) + (startIndex)) + 1, MaxInt);
-        inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-        if (inputStream_) <> (nil) then begin
-            Exit(inputStream_);
+        inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
+        if (inputStream) <> (nil) then begin
+            Exit(inputStream);
         end;
         classLoader := TClassLoader(TJava.ToObject(TResourceUtil.classLoader));
-        inputStream_ := classLoader.getResourceAsStream(resourcePath);
-        if (inputStream_) <> (nil) then begin
-            Exit(inputStream_);
+        inputStream := classLoader.getResourceAsStream(resourcePath);
+        if (inputStream) <> (nil) then begin
+            Exit(inputStream);
         end;
-        inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-        if (inputStream_) <> (nil) then begin
-            Exit(inputStream_);
+        inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
+        if (inputStream) <> (nil) then begin
+            Exit(inputStream);
         end;
-        Exit(inputStream_);
+        Exit(inputStream);
 end;
     
 

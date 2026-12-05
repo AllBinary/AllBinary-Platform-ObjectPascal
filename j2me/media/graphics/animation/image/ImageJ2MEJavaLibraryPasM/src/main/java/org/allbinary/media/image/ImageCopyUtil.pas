@@ -117,8 +117,8 @@ begin
             Self.logUtil.put(Self.NO_COPY, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_, TJava.Box(SysUtils.Exception.Create('')));
             Exit(originalImage);
         end;
-        newWidth := Integer(Trunc(((originalImage.getWidth()) * (canvasScale))));
-        newHeight := Integer(Trunc(((originalImage.getHeight()) * (canvasScale))));
+        newWidth := Integer(TJava.ToIntegral(((originalImage.getWidth()) * (canvasScale))));
+        newHeight := Integer(TJava.ToIntegral(((originalImage.getHeight()) * (canvasScale))));
         if resize then begin
             if (newWidth) < (newHeight) then begin
                 newWidth := newHeight;

@@ -87,32 +87,32 @@ end;
 // throws Exception
 function TResourceUtil.getResourceAsStream(resource: string): TInputStream;
 var
-  inputStream_: TInputStream;
+  inputStream: TInputStream;
 begin
-        inputStream_ := Self.getResourceAsStreamAtStart(resource, 2);
-        if (inputStream_) = (nil) then begin
-            inputStream_ := Self.getResourceAsStreamAtStart(resource, 1);
-            if (inputStream_) = (nil) then begin
+        inputStream := Self.getResourceAsStreamAtStart(resource, 2);
+        if (inputStream) = (nil) then begin
+            inputStream := Self.getResourceAsStreamAtStart(resource, 1);
+            if (inputStream) = (nil) then begin
                 raise SysUtils.Exception.Create(TStringMaker.Create().append('Unable to obtain: ').append(resource).toString());
             end;
         end;
-        Exit(inputStream_);
+        Exit(inputStream);
 end;
     
 
 // throws Exception
 function TResourceUtil.getResourceAsStreamAtStart(resource: string; startIndex: Integer): TInputStream;
 var
-  inputStream_: TInputStream;
+  inputStream: TInputStream;
   byteArray: TArray<ShortInt>;
 begin
-        inputStream_ := TFileInputStream.Create(TStringMaker.Create().append(Self.path).append(resource).append(Self.ext).toString());
-        if (inputStream_) <> (nil) then begin
-            byteArray := TJava.NewArray<ShortInt>(inputStream_.available());
-            TStreamUtil.getInstance().getByteArray(inputStream_, TByteArrayOutputStream.Create, byteArray);
+        inputStream := TFileInputStream.Create(TStringMaker.Create().append(Self.path).append(resource).append(Self.ext).toString());
+        if (inputStream) <> (nil) then begin
+            byteArray := TJava.NewArray<ShortInt>(inputStream.available());
+            TStreamUtil.getInstance().getByteArray(inputStream, TByteArrayOutputStream.Create, byteArray);
             Exit(TByteArrayInputStream.Create(byteArray));
         end;
-        Exit(inputStream_);
+        Exit(inputStream);
 end;
     
 

@@ -18,99 +18,15 @@ unit SVGAsJSONSimpleLoader;
 
 {$mode delphi}{$H+}
 {$interfaces corba}
+{$modeswitch typehelpers}
 
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, GraphicsStrings, PrimitiveIntUtil, StringMaker, PositionStrings, CommonSeps, BasicArrayList, BasicArrayListD, JSONArray, JSONException, JSONObject, ShapeTypeFactory, ShapeType;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GraphicsStrings, BasicArrayList, JSONObject, ShapeTypeFactory, ShapeType;
 
 type
-  TJavaVector<E> = class
-  private
-    FItems: TArray<E>;
-    procedure DeleteAt(const AIndex: Integer);
-  public
-    constructor Create; overload;
-    constructor Create(const AInitialCapacity: Integer); overload;
-    function add(const AItem: E): Boolean; overload;
-    procedure add(const AIndex: Integer; const AItem: E); overload;
-    procedure addElement(const AItem: E);
-    function get(const AIndex: Integer): E;
-    function elementAt(const AIndex: Integer): E;
-    function set_(const AIndex: Integer; const AItem: E): E;
-    procedure setElementAt(const AItem: E; const AIndex: Integer);
-    function remove(const AIndex: Integer): E; overload;
-    function remove(const AObject: TObject): Boolean; overload;
-    function removeElement(const AItem: E): Boolean;
-    procedure removeElementAt(const AIndex: Integer);
-    function contains(const AItem: E): Boolean;
-    function size: Integer;
-    function isEmpty: Boolean;
-    procedure clear;
-    function toArray: TArray<E>;
-  end;
-
-  TJavaRandom = class
-  public
-    constructor Create; overload;
-    constructor Create(const ASeed: Int64); overload;
-    procedure setSeed(const ASeed: Int64);
-    function nextInt: Integer; overload;
-    function nextInt(const ABound: Integer): Integer; overload;
-  end;
-
-  TJava = class
-  public
-    class function NewArray<T>(const ALength: Integer): TArray<T>; static;
-    class function NewArray2<T>(const ALength1, ALength2: Integer): TArray<TArray<T>>; static;
-    class function NewArray3<T>(const ALength1, ALength2, ALength3: Integer): TArray<TArray<TArray<T>>>; static;
-    class procedure ArrayCopy<T>(const ASource: TArray<T>; const ASourcePos: Integer; var ADestination: TArray<T>; const ADestinationPos, ALength: Integer); overload; static;
-    class procedure ArrayCopy(const ASource: TArray<WideChar>; const ASourcePos: Integer; var ADestination: TArray<WideChar>; const ADestinationPos, ALength: Integer); overload; static;
-    class procedure ArrayCopy(const ASource: TObject; const ASourcePos: Integer; ADestination: TObject; const ADestinationPos, ALength: Integer); overload; static;
-    class procedure GetChars(const ASource: string; const ASourceStart, ASourceEnd: Integer; var ADestination: TArray<WideChar>; const ADestinationStart: Integer); static;
-    class function NewString(const AValue: string): string; overload; static;
-    class function NewString(const AValue: TArray<WideChar>; const AOffset: Integer = 0; const ACount: Integer = -1): string; overload; static;
-    class function NewString(const AValue: TArray<ShortInt>; const AOffset: Integer = 0; const ACount: Integer = -1): string; overload; static;
-    class function NewString(const AValue: TArray<ShortInt>; const AEncoding: string): string; overload; static;
-    class function GetBytes(const AValue: string): TArray<ShortInt>; static;
-    class function ToString(const AValue: string): string; overload; static;
-    class function ToString(const AValue: WideChar): string; overload; static;
-    class function ToString(const AValue: Boolean): string; overload; static;
-    class function ToString(const AValue: Integer): string; overload; static;
-    class function ToString(const AValue: Int64): string; overload; static;
-    class function ToString(const AValue: Double): string; overload; static;
-    class function ToString(const AValue: TObject): string; overload; static;
-    class function BoxString(const AValue: string): TObject; static;
-    class function UnboxString(const AValue: TObject): string; static;
-    class function LongBitsToDouble(const ABits: Int64): Double; static;
-    class function IntBitsToFloat(const ABits: Integer): Single; static;
-    class function HashCode(const AValue: TObject): Integer; static;
-    class function GetProperty(const AName: string): string; static;
-    class function FreeMemory: Int64; static;
-    class function TotalMemory: Int64; static;
-    class function MaxMemory: Int64; static;
-    class function SignedRightShift(const AValue, AShift: Integer): Integer; overload; static;
-    class function SignedRightShift(const AValue: Int64; const AShift: Integer): Int64; overload; static;
-    class procedure Wait(const AValue: TObject; const ATimeoutMillis: Int64); static;
-    class procedure MonitorEnter(const AValue: TObject); static;
-    class procedure MonitorExit(const AValue: TObject); static;
-    class procedure PrintStackTrace(const AException: SysUtils.Exception; const AStream: TStringStream); static;
-    class function EnumerationHasMoreElements(const AEnumeration: TObject): Boolean; static;
-    class function EnumerationNextElement(const AEnumeration: TObject): TObject; static;
-    class function InterfaceToString(const AValue: Pointer): string; static;
-    class function Assign<T>(var ADestination: T; const AValue: T): T; static;
-    class function IfThen<T>(const ACondition: Boolean; const ATrue, AFalse: T): T; static;
-    class function PreInc(var AValue: Integer): Integer; overload; static;
-    class function PostInc(var AValue: Integer): Integer; overload; static;
-    class function PreDec(var AValue: Integer): Integer; overload; static;
-    class function PostDec(var AValue: Integer): Integer; overload; static;
-    class function PreInc(var AValue: Int64): Int64; overload; static;
-    class function PostInc(var AValue: Int64): Int64; overload; static;
-    class function PreDec(var AValue: Int64): Int64; overload; static;
-    class function PostDec(var AValue: Int64): Int64; overload; static;
-    class procedure Nothing; static;
-  end;
-
+  {AB:TYPES}
   TSVGAsJSONSimpleLoader = class(TObject)
   public
     graphicsStrings: TGraphicsStrings;
@@ -137,8 +53,8 @@ type
     constructor Create;
         class function getInstance: TSVGAsJSONSimpleLoader; static;
         function load(svgAsJson: string): TArray<TArray<Integer>>; virtual;
-        procedure addShapes(pointVector: TBasicArrayList; value: TObject; shapeType: TShapeType);
-        procedure addShape(pointVector: TBasicArrayList; value: TObject; shapeType: TShapeType);
+        procedure addShapes(pointVector: TBasicArrayList; value: TObject; shapeType_: TShapeType);
+        procedure addShape(pointVector: TBasicArrayList; value: TObject; shapeType_: TShapeType);
         procedure addLine(pointVector: TBasicArrayList; line: TJSONObject);
         procedure addCircle(pointVector: TBasicArrayList; circle: TJSONObject);
         procedure addRectangle(pointVector: TBasicArrayList; rectangle: TJSONObject);
@@ -154,489 +70,10 @@ type
 
 implementation
 uses
-  Number;
+  PrimitiveIntUtil, StringMaker, PositionStrings, CommonSeps, BasicArrayListD, JSONArray, JSONException;
 
 
-
-constructor TJavaVector<E>.Create;
-begin
-  inherited Create;
-end;
-
-constructor TJavaVector<E>.Create(const AInitialCapacity: Integer);
-begin
-  inherited Create;
-end;
-
-procedure TJavaVector<E>.DeleteAt(const AIndex: Integer);
-var
-  I, LastIndex: Integer;
-begin
-  LastIndex := Length(FItems) - 1;
-  for I := AIndex to LastIndex - 1 do FItems[I] := FItems[I + 1];
-  SetLength(FItems, LastIndex);
-end;
-
-function TJavaVector<E>.add(const AItem: E): Boolean;
-begin
-  addElement(AItem);
-  Result := True;
-end;
-
-procedure TJavaVector<E>.add(const AIndex: Integer; const AItem: E);
-var
-  I, Count: Integer;
-begin
-  Count := Length(FItems);
-  SetLength(FItems, Count + 1);
-  for I := Count downto AIndex + 1 do FItems[I] := FItems[I - 1];
-  FItems[AIndex] := AItem;
-end;
-
-procedure TJavaVector<E>.addElement(const AItem: E);
-var
-  I: Integer;
-begin
-  I := Length(FItems);
-  SetLength(FItems, I + 1);
-  FItems[I] := AItem;
-end;
-
-function TJavaVector<E>.get(const AIndex: Integer): E;
-begin
-  Result := FItems[AIndex];
-end;
-
-function TJavaVector<E>.elementAt(const AIndex: Integer): E;
-begin
-  Result := FItems[AIndex];
-end;
-
-function TJavaVector<E>.set_(const AIndex: Integer; const AItem: E): E;
-begin
-  Result := FItems[AIndex];
-  FItems[AIndex] := AItem;
-end;
-
-procedure TJavaVector<E>.setElementAt(const AItem: E; const AIndex: Integer);
-begin
-  FItems[AIndex] := AItem;
-end;
-
-function TJavaVector<E>.remove(const AIndex: Integer): E;
-begin
-  Result := FItems[AIndex];
-  DeleteAt(AIndex);
-end;
-
-function TJavaVector<E>.remove(const AObject: TObject): Boolean;
-var
-  I: Integer;
-begin
-  for I := 0 to Length(FItems) - 1 do
-    if Pointer(FItems[I]) = Pointer(AObject) then begin
-      DeleteAt(I);
-      Exit(True);
-    end;
-  Result := False;
-end;
-
-function TJavaVector<E>.removeElement(const AItem: E): Boolean;
-var
-  I: Integer;
-begin
-  for I := 0 to Length(FItems) - 1 do
-    if FItems[I] = AItem then begin
-      DeleteAt(I);
-      Exit(True);
-    end;
-  Result := False;
-end;
-
-procedure TJavaVector<E>.removeElementAt(const AIndex: Integer);
-begin
-  DeleteAt(AIndex);
-end;
-
-function TJavaVector<E>.contains(const AItem: E): Boolean;
-var
-  I: Integer;
-begin
-  for I := 0 to Length(FItems) - 1 do
-    if FItems[I] = AItem then Exit(True);
-  Result := False;
-end;
-
-function TJavaVector<E>.size: Integer;
-begin
-  Result := Length(FItems);
-end;
-
-function TJavaVector<E>.isEmpty: Boolean;
-begin
-  Result := Length(FItems) = 0;
-end;
-
-procedure TJavaVector<E>.clear;
-begin
-  SetLength(FItems, 0);
-end;
-
-function TJavaVector<E>.toArray: TArray<E>;
-begin
-  Result := Copy(FItems);
-end;
-
-
-constructor TJavaRandom.Create;
-begin
-  inherited Create;
-  Randomize;
-end;
-
-constructor TJavaRandom.Create(const ASeed: Int64);
-begin
-  inherited Create;
-  setSeed(ASeed);
-end;
-
-procedure TJavaRandom.setSeed(const ASeed: Int64);
-begin
-  RandSeed := Integer(ASeed xor (ASeed shr 32));
-end;
-
-function TJavaRandom.nextInt: Integer;
-begin
-  Result := Random(High(Integer));
-  if Random(2) = 0 then Result := -Result;
-end;
-
-function TJavaRandom.nextInt(const ABound: Integer): Integer;
-begin
-  if ABound <= 0 then raise SysUtils.Exception.Create('bound must be positive');
-  Result := Random(ABound);
-end;
-
-
-class function TJava.NewArray<T>(const ALength: Integer): TArray<T>;
-begin
-  Result := nil;
-  SetLength(Result, ALength);
-end;
-
-class function TJava.NewArray2<T>(const ALength1, ALength2: Integer): TArray<TArray<T>>;
-var
-  I: Integer;
-begin
-  Result := nil;
-  SetLength(Result, ALength1);
-  for I := 0 to ALength1 - 1 do
-    SetLength(Result[I], ALength2);
-end;
-
-class function TJava.NewArray3<T>(const ALength1, ALength2, ALength3: Integer): TArray<TArray<TArray<T>>>;
-var
-  I, J: Integer;
-begin
-  Result := nil;
-  SetLength(Result, ALength1);
-  for I := 0 to ALength1 - 1 do begin
-    SetLength(Result[I], ALength2);
-    for J := 0 to ALength2 - 1 do
-      SetLength(Result[I][J], ALength3);
-  end;
-end;
-
-class procedure TJava.ArrayCopy<T>(const ASource: TArray<T>; const ASourcePos: Integer; var ADestination: TArray<T>; const ADestinationPos, ALength: Integer);
-var
-  I: Integer;
-  Values: TArray<T>;
-begin
-  Values := nil;
-  SetLength(Values, ALength);
-  for I := 0 to ALength - 1 do
-    Values[I] := ASource[ASourcePos + I];
-  for I := 0 to ALength - 1 do
-    ADestination[ADestinationPos + I] := Values[I];
-end;
-
-class procedure TJava.ArrayCopy(const ASource: TArray<WideChar>; const ASourcePos: Integer; var ADestination: TArray<WideChar>; const ADestinationPos, ALength: Integer);
-var
-  I: Integer;
-  Values: TArray<WideChar>;
-begin
-  Values := nil;
-  SetLength(Values, ALength);
-  for I := 0 to ALength - 1 do Values[I] := ASource[ASourcePos + I];
-  for I := 0 to ALength - 1 do ADestination[ADestinationPos + I] := Values[I];
-end;
-
-class procedure TJava.ArrayCopy(const ASource: TObject; const ASourcePos: Integer; ADestination: TObject; const ADestinationPos, ALength: Integer);
-begin
-  { Java Object-erased arrays cannot be inspected without their element type. }
-end;
-
-class procedure TJava.GetChars(const ASource: string; const ASourceStart, ASourceEnd: Integer; var ADestination: TArray<WideChar>; const ADestinationStart: Integer);
-var
-  I: Integer;
-begin
-  for I := ASourceStart to ASourceEnd - 1 do
-    ADestination[ADestinationStart + I - ASourceStart] := ASource[I + 1];
-end;
-
-class function TJava.NewString(const AValue: string): string;
-begin
-  Result := AValue;
-end;
-
-class function TJava.NewString(const AValue: TArray<WideChar>; const AOffset: Integer; const ACount: Integer): string;
-var
-  I, Count: Integer;
-begin
-  Count := ACount;
-  if Count < 0 then Count := Length(AValue) - AOffset;
-  SetLength(Result, Count);
-  for I := 0 to Count - 1 do Result[I + 1] := AValue[AOffset + I];
-end;
-
-class function TJava.NewString(const AValue: TArray<ShortInt>; const AOffset: Integer; const ACount: Integer): string;
-var
-  I, Count: Integer;
-begin
-  Count := ACount;
-  if Count < 0 then Count := Length(AValue) - AOffset;
-  SetLength(Result, Count);
-  for I := 0 to Count - 1 do Result[I + 1] := Char(Byte(AValue[AOffset + I]));
-end;
-
-class function TJava.NewString(const AValue: TArray<ShortInt>; const AEncoding: string): string;
-begin
-  Result := NewString(AValue, 0, Length(AValue));
-end;
-
-class function TJava.GetBytes(const AValue: string): TArray<ShortInt>;
-var
-  I: Integer;
-begin
-  Result := nil;
-  SetLength(Result, Length(AValue));
-  for I := 1 to Length(AValue) do
-    Result[I - 1] := ShortInt(Byte(AValue[I]));
-end;
-
-class function TJava.ToString(const AValue: string): string;
-begin
-  Result := AValue;
-end;
-
-class function TJava.ToString(const AValue: WideChar): string;
-begin
-  Result := AValue;
-end;
-
-class function TJava.ToString(const AValue: Boolean): string;
-begin
-  Result := BoolToStr(AValue, True);
-end;
-
-class function TJava.ToString(const AValue: Integer): string;
-begin
-  Result := IntToStr(AValue);
-end;
-
-class function TJava.ToString(const AValue: Int64): string;
-begin
-  Result := IntToStr(AValue);
-end;
-
-class function TJava.ToString(const AValue: Double): string;
-begin
-  Result := FloatToStr(AValue);
-end;
-
-class function TJava.ToString(const AValue: TObject): string;
-begin
-  if AValue = nil then Result := 'null' else if AValue is TStringStream then Result := TStringStream(AValue).DataString else Result := AValue.ClassName;
-end;
-
-class function TJava.BoxString(const AValue: string): TObject;
-begin
-  Result := TStringStream.Create(AValue);
-end;
-
-class function TJava.UnboxString(const AValue: TObject): string;
-begin
-  if AValue = nil then Result := '' else if AValue is TStringStream then Result := TStringStream(AValue).DataString else Result := AValue.ClassName;
-end;
-
-class function TJava.GetProperty(const AName: string): string;
-begin
-  Result := GetEnvironmentVariable(AName);
-  if AName = 'user.home' then begin
-    Result := GetEnvironmentVariable('USERPROFILE');
-    if Result = '' then Result := GetEnvironmentVariable('HOME');
-  end else if AName = 'os.name' then begin
-    Result := GetEnvironmentVariable('OS');
-    if Result = '' then Result := {$IFDEF WINDOWS}'Windows'{$ELSE}'Unix'{$ENDIF};
-  end else if AName = 'os.arch' then begin
-    Result := GetEnvironmentVariable('PROCESSOR_ARCHITECTURE');
-    if Result = '' then Result := {$IFDEF CPU64}'64-bit'{$ELSE}'32-bit'{$ENDIF};
-  end else if AName = 'os.version' then
-    Result := GetEnvironmentVariable('OS');
-end;
-
-class function TJava.FreeMemory: Int64;
-var
-  HeapStatus: THeapStatus;
-begin
-  HeapStatus := GetHeapStatus;
-  Result := HeapStatus.TotalFree;
-end;
-
-class function TJava.TotalMemory: Int64;
-var
-  HeapStatus: THeapStatus;
-begin
-  HeapStatus := GetHeapStatus;
-  Result := Int64(HeapStatus.TotalAllocated) + Int64(HeapStatus.TotalFree);
-end;
-
-class function TJava.MaxMemory: Int64;
-var
-  HeapStatus: THeapStatus;
-begin
-  HeapStatus := GetHeapStatus;
-  Result := HeapStatus.TotalAddrSpace;
-end;
-
-class function TJava.LongBitsToDouble(const ABits: Int64): Double;
-begin
-  Result := 0.0;
-  Move(ABits, Result, SizeOf(Result));
-end;
-
-class function TJava.IntBitsToFloat(const ABits: Integer): Single;
-begin
-  Result := 0.0;
-  Move(ABits, Result, SizeOf(Result));
-end;
-
-class function TJava.HashCode(const AValue: TObject): Integer;
-begin
-  if AValue = nil then Result := 0 else Result := Integer(PtrUInt(AValue));
-end;
-
-class function TJava.SignedRightShift(const AValue, AShift: Integer): Integer;
-var
-  Shift: Integer;
-begin
-  Shift := AShift and 31;
-  if Shift = 0 then Result := AValue
-  else if AValue >= 0 then Result := AValue shr Shift
-  else Result := not (not AValue shr Shift);
-end;
-
-class function TJava.SignedRightShift(const AValue: Int64; const AShift: Integer): Int64;
-var
-  Shift: Integer;
-begin
-  Shift := AShift and 63;
-  if Shift = 0 then Result := AValue
-  else if AValue >= 0 then Result := AValue shr Shift
-  else Result := not (not AValue shr Shift);
-end;
-
-class procedure TJava.Wait(const AValue: TObject; const ATimeoutMillis: Int64);
-begin
-  if ATimeoutMillis > 0 then Sleep(Cardinal(ATimeoutMillis));
-end;
-
-class procedure TJava.MonitorEnter(const AValue: TObject);
-begin
-  { FPC has no TObject monitor equivalent. }
-end;
-
-class procedure TJava.MonitorExit(const AValue: TObject);
-begin
-end;
-
-class procedure TJava.PrintStackTrace(const AException: SysUtils.Exception; const AStream: TStringStream);
-begin
-  if (AException <> nil) and (AStream <> nil) then
-    AStream.WriteString(AException.ClassName + ': ' + AException.Message);
-end;
-
-class function TJava.EnumerationHasMoreElements(const AEnumeration: TObject): Boolean;
-begin
-  Result := (AEnumeration is TList) and (TList(AEnumeration).Count > 0);
-end;
-
-class function TJava.EnumerationNextElement(const AEnumeration: TObject): TObject;
-var
-  List: TList;
-begin
-  Result := nil;
-  if not (AEnumeration is TList) then Exit;
-  List := TList(AEnumeration);
-  if List.Count = 0 then Exit;
-  Result := TObject(List[0]);
-  List.Delete(0);
-end;
-
-class function TJava.InterfaceToString(const AValue: Pointer): string;
-begin
-  if AValue = nil then Result := 'null' else Result := 'interface';
-end;
-
-class function TJava.Assign<T>(var ADestination: T; const AValue: T): T;
-begin
-  ADestination := AValue;
-  Result := AValue;
-end;
-
-class function TJava.IfThen<T>(const ACondition: Boolean; const ATrue, AFalse: T): T;
-begin
-  if ACondition then Result := ATrue else Result := AFalse;
-end;
-
-class function TJava.PreInc(var AValue: Integer): Integer;
-begin
-  Inc(AValue); Result := AValue;
-end;
-class function TJava.PostInc(var AValue: Integer): Integer;
-begin
-  Result := AValue; Inc(AValue);
-end;
-class function TJava.PreDec(var AValue: Integer): Integer;
-begin
-  Dec(AValue); Result := AValue;
-end;
-class function TJava.PostDec(var AValue: Integer): Integer;
-begin
-  Result := AValue; Dec(AValue);
-end;
-
-class function TJava.PreInc(var AValue: Int64): Int64;
-begin
-  Inc(AValue); Result := AValue;
-end;
-class function TJava.PostInc(var AValue: Int64): Int64;
-begin
-  Result := AValue; Inc(AValue);
-end;
-class function TJava.PreDec(var AValue: Int64): Int64;
-begin
-  Dec(AValue); Result := AValue;
-end;
-class function TJava.PostDec(var AValue: Int64): Int64;
-begin
-  Result := AValue; Dec(AValue);
-end;
-
-class procedure TJava.Nothing;
-begin
-end;
-
+{AB:CODE}
 
 procedure TSVGAsJSONSimpleLoader.InitFields;
 begin
@@ -657,7 +94,7 @@ begin
   Self.ERROR_INVALID_NUMBER_PREFIX := 'Invalid number for key: ';
   Self.ERROR_EXPECTED_OBJECT_PREFIX := 'Expected object for: ';
   Self.EMPTY_POINTS := TPrimitiveIntUtil.getTwoDimensionalArrayInstance();
-  Self.SHAPE_SEPARATOR := [1000, 1000];
+  Self.SHAPE_SEPARATOR := TArray<Integer>.Create(1000, 1000);
   Self.CIRCLE_SEGMENTS := 16;
 end;
 
@@ -681,27 +118,30 @@ var
   svgValue: TObject;
   svg: TJSONObject;
   pointVector: TBasicArrayList;
-  keys: TObject;
+  objectArray: TArray<TObject>;
+  size: Integer;
   key: string;
   value: TObject;
+  index: Integer;
 begin
         if (svgAsJson) = ('') then begin
             Exit(Self.EMPTY_POINTS);
         end;
         try
             root := TJSONObject.Create(svgAsJson);
-            svgValue := root.opt(Self.KEY_SVG);
-            svg := TJava.IfThen<Variant>((svgValue) = (nil), root, Self.asObject(svgValue, Self.KEY_SVG));
+            svgValue := TJava.Box(root.opt(Self.KEY_SVG));
+            svg := TJava.IfThen<TJSONObject>((svgValue) = (nil), root, Self.asObject(svgValue, Self.KEY_SVG));
             pointVector := TBasicArrayListD.Create();
-            keys := svg.keys();
-            while TJava.EnumerationHasMoreElements(keys) do begin
-                key := string(TJava.EnumerationNextElement(keys));
-                value := svg.opt(key);
-                if Self.shapeTypeFactory.KEY_LINE.equals(key) then begin
+            objectArray := svg.keysAsArray();
+            size := System.Length(objectArray);
+            for index := 0 to size - 1 do begin
+                key := TJava.UnboxString(TJava.ToObject(objectArray[index]));
+                value := TJava.Box(svg.opt(key));
+                if TJava.Equals(Self.shapeTypeFactory.KEY_LINE, key) then begin
                     Self.addShapes(pointVector, value, Self.shapeTypeFactory.LINE);
                 end else if Self.shapeTypeFactory.equals(key) then begin
                     Self.addShapes(pointVector, value, Self.shapeTypeFactory.CIRCLE);
-                end else if (Self.shapeTypeFactory.KEY_RECT.equals(key)) or (Self.shapeTypeFactory.KEY_RECTANGLE.equals(key)) then begin
+                end else if (TJava.Equals(Self.shapeTypeFactory.KEY_RECT, key)) or (TJava.Equals(Self.shapeTypeFactory.KEY_RECTANGLE, key)) then begin
                     Self.addShapes(pointVector, value, Self.shapeTypeFactory.RECTANGLE);
                 end;
             end;
@@ -715,33 +155,33 @@ end;
     
 
 // throws Exception
-procedure TSVGAsJSONSimpleLoader.addShapes(pointVector: TBasicArrayList; value: TObject; shapeType: TShapeType);
+procedure TSVGAsJSONSimpleLoader.addShapes(pointVector: TBasicArrayList; value: TObject; shapeType_: TShapeType);
 var
   array_: TJSONArray;
   size: Integer;
   index: Integer;
 begin
-        if (value is TJSONArray) then begin
-            array_ := TJSONArray(value);
+        if (TJava.ToObject(value) is TJSONArray) then begin
+            array_ := TJSONArray(TJava.ToObject(value));
             size := array_.length();
             for index := 0 to size - 1 do begin
-                Self.addShape(pointVector, array_.opt(index), shapeType);
+                Self.addShape(pointVector, array_.opt(index), shapeType_);
             end;
         end else begin
-            Self.addShape(pointVector, value, shapeType);
+            Self.addShape(pointVector, value, shapeType_);
         end;
 end;
     
 
 // throws Exception
-procedure TSVGAsJSONSimpleLoader.addShape(pointVector: TBasicArrayList; value: TObject; shapeType: TShapeType);
+procedure TSVGAsJSONSimpleLoader.addShape(pointVector: TBasicArrayList; value: TObject; shapeType_: TShapeType);
 var
   shape: TJSONObject;
 begin
-        shape := Self.asObject(value, shapeType.getName());
-        if (shapeType) = (Self.shapeTypeFactory.LINE) then begin
+        shape := Self.asObject(value, shapeType_.getName());
+        if (shapeType_) = (Self.shapeTypeFactory.LINE) then begin
             Self.addLine(pointVector, shape);
-        end else if (shapeType) = (Self.shapeTypeFactory.CIRCLE) then begin
+        end else if (shapeType_) = (Self.shapeTypeFactory.CIRCLE) then begin
             Self.addCircle(pointVector, shape);
         end else begin
             Self.addRectangle(pointVector, shape);
@@ -773,9 +213,9 @@ begin
         cy := Self.readInt(circle, Self.KEY_CY);
         radius := Self.readInt(circle, Self.KEY_R);
         for index := 0 to Self.CIRCLE_SEGMENTS do begin
-            angle := ((((TMath.PI) * (2.0)) * (index))) / (Self.CIRCLE_SEGMENTS);
-            x := Integer(Trunc(Round((cx) + (((Cos(angle)) * (radius))))));
-            y := Integer(Trunc(Round((cy) + (((Sin(angle)) * (radius))))));
+            angle := TJava.Divide((((System.Pi) * (2.0)) * (index)), Self.CIRCLE_SEGMENTS);
+            x := Integer(TJava.ToIntegral(System.Round((cx) + (((System.Cos(angle)) * (radius))))));
+            y := Integer(TJava.ToIntegral(System.Round((cy) + (((System.Sin(angle)) * (radius))))));
             Self.addPoint(pointVector, x, y);
         end;
         Self.addSeparator(pointVector);
@@ -805,13 +245,13 @@ end;
 
 procedure TSVGAsJSONSimpleLoader.addPoint(pointVector: TBasicArrayList; x: Integer; y: Integer);
 begin
-        pointVector.add([x, y]);
+        pointVector.add(TJava.Box(TArray<Integer>.Create(x, y)));
 end;
     
 
 procedure TSVGAsJSONSimpleLoader.addSeparator(pointVector: TBasicArrayList);
 begin
-        pointVector.add([Self.SHAPE_SEPARATOR[0], Self.SHAPE_SEPARATOR[1]]);
+        pointVector.add(TJava.Box(TArray<Integer>.Create(Self.SHAPE_SEPARATOR[0], Self.SHAPE_SEPARATOR[1])));
 end;
     
 
@@ -820,7 +260,7 @@ function TSVGAsJSONSimpleLoader.readInt(anyType: TJSONObject; key: string): Inte
 var
   value: TObject;
 begin
-        value := anyType.get(key);
+        value := TJava.Box(anyType.get(key));
         if (value) = (nil) then begin
             raise SysUtils.Exception.Create(Self.ERROR_MISSING_KEY_PREFIX + key);
         end;
@@ -834,7 +274,7 @@ var
 begin
         try
             if anyType.has(key) then begin
-                value := anyType.get(key);
+                value := TJava.Box(anyType.get(key));
                 Exit(Self.toInt(value, key));
             end;
         except
@@ -848,11 +288,11 @@ end;
 
 function TSVGAsJSONSimpleLoader.toInt(value: TObject; key: string): Integer;
 begin
-        if (value is TNumber) then begin
-            Exit(Integer(Trunc(Round((TNumber(value)).doubleValue()))));
+        if ((TJava.ToObject(value) is TNumber) or (TJava.ToObject(value) is TJavaDouble)) then begin
+            Exit(Integer(TJava.ToIntegral(System.Round((TNumber(TJava.ToObject(value))).doubleValue()))));
         end;
-        if (value is string) then begin
-            Exit(Integer(Trunc(Round(StrToFloat(string(value))))));
+        if (TJava.ToObject(value) is TStringStream) then begin
+            Exit(Integer(TJava.ToIntegral(System.Round(StrToFloat(TJava.UnboxString(TJava.ToObject(value)))))));
         end;
         raise SysUtils.Exception.Create(Self.ERROR_INVALID_NUMBER_PREFIX + key);
 end;
@@ -860,8 +300,8 @@ end;
 
 function TSVGAsJSONSimpleLoader.asObject(value: TObject; name: string): TJSONObject;
 begin
-        if (value is TJSONObject) then begin
-            Exit(TJSONObject(value));
+        if (TJava.ToObject(value) is TJSONObject) then begin
+            Exit(TJSONObject(TJava.ToObject(value)));
         end;
         raise SysUtils.Exception.Create(Self.ERROR_EXPECTED_OBJECT_PREFIX + name);
 end;
@@ -878,7 +318,7 @@ begin
         end;
         points := TJava.NewArray2<Integer>(pointVector.size(), 2);
         for index := 0 to pointVector.size() - 1 do begin
-            point := TArray<Integer>(pointVector.get(index));
+            point := TJava.UnboxArray<Integer>(TJava.ToObject(pointVector.get(index)));
             points[index] := point;
         end;
         Exit(points);
@@ -903,7 +343,7 @@ begin
         for index := 0 to size - 1 do begin
             size2 := System.Length(points[index]);
             for index2 := 0 to size2 - 1 do begin
-                stringBuilder.appendint(Integer(Trunc(points[index][index2])));
+                stringBuilder.appendint(Integer(TJava.ToIntegral(points[index][index2])));
                 stringBuilder.append(TCommonSeps.getInstance().COMMA);
             end;
         end;
@@ -911,7 +351,9 @@ begin
 end;
 
 initialization
+  {AB:INITIALIZATION}
   TSVGAsJSONSimpleLoader.instance := TSVGAsJSONSimpleLoader.Create();
+  {AB:END}
 
 end.
 

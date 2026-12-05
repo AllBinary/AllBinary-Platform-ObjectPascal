@@ -34,8 +34,8 @@ type
     procedure InitFields;
         class function getInstance: TStreamUtil; static;
         constructor Create;
-        function get(inputStream_: TInputStream; outputStream_: TOutputStream; buffer: TArray<ShortInt>): TOutputStream; virtual;
-        function getByteArray(inputStream_: TInputStream; outputStream2: TByteArrayOutputStream; byteArray: TArray<ShortInt>): TArray<ShortInt>; virtual;
+        function get(inputStream: TInputStream; outputStream: TOutputStream; buffer: TArray<ShortInt>): TOutputStream; virtual;
+        function getByteArray(inputStream: TInputStream; outputStream2: TByteArrayOutputStream; byteArray: TArray<ShortInt>): TArray<ShortInt>; virtual;
         function close(closeable_: ICloseable): Boolean; virtual;
   end;
 
@@ -66,40 +66,40 @@ end;
     
 
 // throws Exception
-function TStreamUtil.get(inputStream_: TInputStream; outputStream_: TOutputStream; buffer: TArray<ShortInt>): TOutputStream;
+function TStreamUtil.get(inputStream: TInputStream; outputStream: TOutputStream; buffer: TArray<ShortInt>): TOutputStream;
 var
   len: Integer;
 begin
         len := 0;
         while True do begin
-            len := inputStream_.read(buffer, 0, System.Length(buffer));
+            len := inputStream.read(buffer, 0, System.Length(buffer));
             if (len) <> (-1) then begin
             end else begin
                 Break;
             end;
-            outputStream_.write(buffer, 0, len);
+            outputStream.write(buffer, 0, len);
         end;
-        Exit(outputStream_);
+        Exit(outputStream);
 end;
     
 
 // throws Exception
-function TStreamUtil.getByteArray(inputStream_: TInputStream; outputStream2: TByteArrayOutputStream; byteArray: TArray<ShortInt>): TArray<ShortInt>;
+function TStreamUtil.getByteArray(inputStream: TInputStream; outputStream2: TByteArrayOutputStream; byteArray: TArray<ShortInt>): TArray<ShortInt>;
 var
-  outputStream_: TByteArrayOutputStream;
+  outputStream: TByteArrayOutputStream;
 begin
-        outputStream_ := outputStream2;
+        outputStream := outputStream2;
         try
         try
-            Self.get(inputStream_, outputStream_, byteArray);
-            Exit(outputStream_.toByteArray());
+            Self.get(inputStream, outputStream, byteArray);
+            Exit(outputStream.toByteArray());
         except
             on e: SysUtils.Exception do begin
             raise e;
             end;
         end;
         finally
-            Self.close(outputStream_);
+            Self.close(outputStream);
         end;
 end;
     

@@ -68,7 +68,7 @@ constructor TBasePatrolAI.Create(hashtable: TABHashtable<TObject, TObject>; owne
 begin
         inherited Create(ownerLayerInterface, gameInput_);
         InitFields;
-        Self.maxDistance := Integer(hashtable.get(TJava.Box(TBasePatrolAI.MAX_DISTANCE)));
+        Self.maxDistance := TJava.UnboxInt(hashtable.get(TJava.Box(TBasePatrolAI.MAX_DISTANCE)));
         Self.currentDistance := (Self.maxDistance);
 end;
     

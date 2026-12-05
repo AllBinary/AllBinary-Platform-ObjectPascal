@@ -42,8 +42,8 @@ type
         class function nullOutputStream: TOutputStream; static;
         class function nullWriter: TWriter; static;
         class function nullReader: TReader; static;
-        function loadFileAsList(inputStream_: TInputStream; max: Integer; byteArray1: TArray<ShortInt>): TBasicArrayList; virtual;
-        function loadFileAsListReturnLine(inputStream_: TInputStream; max: Integer; byteArray1: TArray<ShortInt>; includeReturnLine: Integer): TBasicArrayList; virtual;
+        function loadFileAsList(inputStream: TInputStream; max: Integer; byteArray1: TArray<ShortInt>): TBasicArrayList; virtual;
+        function loadFileAsListReturnLine(inputStream: TInputStream; max: Integer; byteArray1: TArray<ShortInt>; includeReturnLine: Integer): TBasicArrayList; virtual;
         function createStringFromArrayOfStrings(stringArray: TArray<string>): string; virtual;
   end;
 
@@ -95,13 +95,13 @@ begin
 end;
     
 
-function TSimpleFileUtil.loadFileAsList(inputStream_: TInputStream; max: Integer; byteArray1: TArray<ShortInt>): TBasicArrayList;
+function TSimpleFileUtil.loadFileAsList(inputStream: TInputStream; max: Integer; byteArray1: TArray<ShortInt>): TBasicArrayList;
 begin
-        Exit(Self.loadFileAsListReturnLine(inputStream_, max, byteArray1, 0));
+        Exit(Self.loadFileAsListReturnLine(inputStream, max, byteArray1, 0));
 end;
     
 
-function TSimpleFileUtil.loadFileAsListReturnLine(inputStream_: TInputStream; max: Integer; byteArray1: TArray<ShortInt>; includeReturnLine: Integer): TBasicArrayList;
+function TSimpleFileUtil.loadFileAsListReturnLine(inputStream: TInputStream; max: Integer; byteArray1: TArray<ShortInt>; includeReturnLine: Integer): TBasicArrayList;
 var
   stringList: TBasicArrayList;
   byteArray: TArray<ShortInt>;
@@ -113,17 +113,17 @@ var
   s: string;
 begin
         stringList := TBasicArrayListD.Create();
-        if (inputStream_) = (nil) then begin
+        if (inputStream) = (nil) then begin
             Exit(stringList);
         end;
         byteArray := Self.nullUtil.NULL_BYTE_ARRAY;
         try
             outputStream2 := TByteArrayOutputStream.Create;
-            byteArray := Self.streamUtil.getByteArray(inputStream_, outputStream2, byteArray1);
-            Self.streamUtil.close(inputStream_);
+            byteArray := Self.streamUtil.getByteArray(inputStream, outputStream2, byteArray1);
+            Self.streamUtil.close(inputStream);
         except
             on e: SysUtils.Exception do begin
-            Self.streamUtil.close(inputStream_);
+            Self.streamUtil.close(inputStream);
             Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.ADD, TJava.Box(e));
             end;
         end;

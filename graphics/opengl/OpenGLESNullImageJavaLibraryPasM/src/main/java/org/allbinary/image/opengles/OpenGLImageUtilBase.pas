@@ -33,7 +33,7 @@ type
         function paint(alphaBitmap: TOpenGLBitmap; originalBitmap: TOpenGLBitmap; index: Integer): TOpenGLBitmap; overload; virtual;
         function paint(colorBitmap: TOpenGLBitmap; originalBitmap: TOpenGLBitmap; alpha: Integer; basicColor_: TBasicColor): TOpenGLBitmap; overload; virtual;
         function createImage(name: string): TOpenGLBitmap; virtual;
-        function createImageFromInputStream(inputStream_: TInputStream): TOpenGLBitmap; virtual;
+        function createImageFromInputStream(inputStream: TInputStream): TOpenGLBitmap; virtual;
   end;
 
 implementation
@@ -66,7 +66,7 @@ end;
     
 
 // throws IOException
-function TOpenGLImageUtilBase.createImageFromInputStream(inputStream_: TInputStream): TOpenGLBitmap;
+function TOpenGLImageUtilBase.createImageFromInputStream(inputStream: TInputStream): TOpenGLBitmap;
 begin
         raise SysUtils.Exception.Create('');
 end;

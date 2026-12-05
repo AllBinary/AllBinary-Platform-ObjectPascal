@@ -95,7 +95,7 @@ var
 begin
         size := Self.nameBasicArrayList.size();
         for index := 0 to size - 1 do begin
-            integer_ := Integer(Self.nameBasicArrayList.objectArray[index]);
+            integer_ := TJava.UnboxInt(Self.nameBasicArrayList.objectArray[index]);
             Self.delete_(abeClientInformation, gameInfo_, (integer_));
         end;
         Self.clear();
@@ -153,7 +153,7 @@ begin
         recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
         try
         try
-            if TJava.Equals(Self.name, TStringUtil.getInstance().EMPTY_STRING) then begin
+            if (Self.name) = (TStringUtil.getInstance().EMPTY_STRING) then begin
                 LOADING_ID := 'Loading id: ';
                 recordStore_ := TRecordStore.openRecordStore(Self.getRecordId(abeClientInformation), True);
                 recordEnum := recordStore_.enumerateRecords(TNullRecordFilter.NULL_RECORD_FILTER, TNullRecordComparator.NULL_RECORD_COMPARATOR, True);

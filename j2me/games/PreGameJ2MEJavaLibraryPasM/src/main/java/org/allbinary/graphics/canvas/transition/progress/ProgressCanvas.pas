@@ -23,10 +23,19 @@ unit ProgressCanvas;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CommandListener, Graphics, Processor, RunnableCanvas, BasicColor, MyFontProcessor, UpdateMyFontInterface, ABCustomGaugeItem, Paintable, PaintableInterface, AllBinaryMidlet, ProgressEndListener;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CommandListener, Graphics, Processor, RunnableCanvas, BasicColor, MyFontProcessor, UpdateMyFontInterface, ABCustomGaugeItem, Paintable, PaintableInterface, AllBinaryMidlet, ThreadPool, ProgressEndListener;
 
 type
   {AB:TYPES}
+  TProgressCanvas = class; {AB:FORWARD}
+  TProgressCanvas_Anon_IN_GAME_PROCESSOR_1 = class; {AB:FORWARD}
+  TProgressCanvas_Anon_IN_GAME_PROCESSOR_1 = class(TProcessor)
+  public
+    pathFindingThreadPool: TThreadPool;
+    procedure InitFields;
+        constructor Create;
+        procedure process; virtual;
+  end;
   TProgressCanvas = class(TRunnableCanvas, IPaintableInterface, IUpdateMyFontInterface)
   public
     hasPainted: Boolean;
@@ -82,10 +91,30 @@ type
 
 implementation
 uses
-  ProgressPaintable, Font, NullCanvas, NullCommandListener, GameCommandsFactory, CanvasStrings, UpdateMyFontProcessor, NullPaintable, PreLogUtil, SmallIntegerSingletonFactory, StringMaker, StringUtil, PathFindingThreadPool, ThreadPool;
+  ProgressPaintable, Font, NullCanvas, NullCommandListener, GameCommandsFactory, CanvasStrings, UpdateMyFontProcessor, NullPaintable, PreLogUtil, SmallIntegerSingletonFactory, StringMaker, StringUtil, PathFindingThreadPool;
 
 
 {AB:CODE}
+
+procedure TProgressCanvas_Anon_IN_GAME_PROCESSOR_1.InitFields;
+begin
+  
+end;
+    
+
+    constructor TProgressCanvas_Anon_IN_GAME_PROCESSOR_1.Create;
+begin
+            inherited Create();
+            InitFields;
+            Self.pathFindingThreadPool := TPathFindingThreadPool.getInstance();
+end;
+    
+
+    // throws Exception
+    procedure TProgressCanvas_Anon_IN_GAME_PROCESSOR_1.process;
+begin
+            Self.pathFindingThreadPool.runAPriorityTask();
+end;
 
 procedure TProgressCanvas.InitFields;
 begin
@@ -103,16 +132,7 @@ begin
   Self.background := True;
   Self.paintable := Self.GAUGE_PAINTABLE;
   Self.inProgress := False;
-  Self.IN_GAME_PROCESSOR := TProcessor.Create() (* Java anonymous class body: implement it as a named class
-        Self.pathFindingThreadPool := TPathFindingThreadPool.getInstance();
-        
-
-    // throws Exception
-    procedure T.process;
-begin
-            Self.pathFindingThreadPool.runAPriorityTask();
-end;
-*);
+  Self.IN_GAME_PROCESSOR := TProgressCanvas_Anon_IN_GAME_PROCESSOR_1.Create();
   Self.inGameProcessor := TProcessor.getInstance();
   Self.progressEndListener := TProgressEndListener.instance;
   Self.backgroundLabel := 'Background AI Game Loading...';

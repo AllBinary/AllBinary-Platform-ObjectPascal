@@ -51,9 +51,9 @@ procedure TWeaponLayerArrayLayerCircularStaticPool.InitFields;
 begin
   Self.MAX := 5;
   Self.circularIndexUtil := TCircularIndexUtil.createInstance(Self.MAX);
-  
-  
-  
+  Self.WEAPONLAYER_ARRAY := TJava.NewArray2<TWeaponLayer>((Self.MAX) * (2), 0);
+  Self.TWO_WEAPONLAYER_ARRAY := TJava.NewArray2<TWeaponLayer>(Self.MAX, 0);
+  Self.THREE_WEAPONLAYER_ARRAY := TJava.NewArray2<TWeaponLayer>(Self.MAX, 0);
 end;
 
 constructor TWeaponLayerArrayLayerCircularStaticPool.Create;
@@ -71,22 +71,16 @@ end;
 
 procedure TWeaponLayerArrayLayerCircularStaticPool.init;
 var
-  WEAPONLAYER_ARRAY: TArray<TArray<TWeaponLayer>>;
-  TWO_WEAPONLAYER_ARRAY: TArray<TArray<TWeaponLayer>>;
-  THREE_WEAPONLAYER_ARRAY: TArray<TArray<TWeaponLayer>>;
   index: Integer;
 begin
-        WEAPONLAYER_ARRAY := TJava.NewArray2<TWeaponLayer>((Self.MAX) * (2), 0);
-        TWO_WEAPONLAYER_ARRAY := TJava.NewArray2<TWeaponLayer>(Self.MAX, 0);
-        THREE_WEAPONLAYER_ARRAY := TJava.NewArray2<TWeaponLayer>(Self.MAX, 0);
         for index := 0 to Self.MAX - 1 do begin
-            WEAPONLAYER_ARRAY[index] := TJava.NewArray<TWeaponLayer>(1);
-            TWO_WEAPONLAYER_ARRAY[index] := TJava.NewArray<TWeaponLayer>(2);
-            THREE_WEAPONLAYER_ARRAY[index] := TJava.NewArray<TWeaponLayer>(3);
+            Self.WEAPONLAYER_ARRAY[index] := TJava.NewArray<TWeaponLayer>(1);
+            Self.TWO_WEAPONLAYER_ARRAY[index] := TJava.NewArray<TWeaponLayer>(2);
+            Self.THREE_WEAPONLAYER_ARRAY[index] := TJava.NewArray<TWeaponLayer>(3);
         end;
-        Self.WEAPONLAYER_ARRAY := WEAPONLAYER_ARRAY;
-        Self.TWO_WEAPONLAYER_ARRAY := TWO_WEAPONLAYER_ARRAY;
-        Self.THREE_WEAPONLAYER_ARRAY := THREE_WEAPONLAYER_ARRAY;
+        Self.WEAPONLAYER_ARRAY := Self.WEAPONLAYER_ARRAY;
+        Self.TWO_WEAPONLAYER_ARRAY := Self.TWO_WEAPONLAYER_ARRAY;
+        Self.THREE_WEAPONLAYER_ARRAY := Self.THREE_WEAPONLAYER_ARRAY;
 end;
     
 

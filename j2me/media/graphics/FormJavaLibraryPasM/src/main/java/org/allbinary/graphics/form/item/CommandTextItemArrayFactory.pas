@@ -86,7 +86,7 @@ begin
         for index := 0 to size - 1 do begin
             command_ := TCommand(TJava.ToObject(vectorUtil_.elementAt(TJava.Box(vector), index)));
             if (command_.getPriority()) < (priorityLimit) then begin
-                aBoolean := Boolean(Self.visitorInterface.visit(command_));
+                aBoolean := TJava.UnboxBoolean(Self.visitorInterface.visit(command_));
                 if (aBoolean) then begin
                     textItem := TCommandTextItem.Create(command_, TImageItem.LAYOUT_DEFAULT, TStringUtil.getInstance().EMPTY_STRING, backgroundBasicColor, foregroundBasicColor);
                     Self.list.add(TJava.Box(textItem));

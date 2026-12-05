@@ -30,9 +30,8 @@ type
   TTouchScreenTypeFactory = class(TObject)
   public
     class var instance: TTouchScreenTypeFactory;
-    constructor Create;
         class function getInstance: TTouchScreenTypeFactory; static;
-        procedure TouchScreenTypeFactory; virtual;
+        constructor Create;
   end;
 
 implementation
@@ -41,11 +40,6 @@ uses
 
 
 {AB:CODE}
-
-constructor TTouchScreenTypeFactory.Create;
-begin
-  inherited Create;
-end;
     
 
 class function TTouchScreenTypeFactory.getInstance: TTouchScreenTypeFactory;
@@ -54,10 +48,11 @@ begin
 end;
     
 
-procedure TTouchScreenTypeFactory.TouchScreenTypeFactory;
+constructor TTouchScreenTypeFactory.Create;
 var
   touchScreenFactory_: TTouchScreenFactory;
 begin
+    inherited Create;
         touchScreenFactory_ := TTouchScreenFactory.getInstance();
         touchScreenFactory_.setTouch(False);
 end;

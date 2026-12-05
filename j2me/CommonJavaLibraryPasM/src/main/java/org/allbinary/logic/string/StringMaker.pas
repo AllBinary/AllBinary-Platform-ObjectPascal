@@ -159,7 +159,7 @@ begin
             end;
             copy := TJava.NewArray<WideChar>(newCapacity);
             min := Self.min(System.Length(Self.charArray), newCapacity);
-            TJava.ArrayCopy<WideChar>(Self.charArray, 0, copy, 0, min);
+            TJava.ArrayCopy<WideChar >(Self.charArray, 0, copy, 0, min);
             Self.charArray := copy;
         end;
 end;

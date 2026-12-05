@@ -90,7 +90,7 @@ end;
 // throws Exception
 procedure TAllBinaryArrayImageRotationAnimationFactory.init;
 begin
-        Self.setImageArray(TImageToRotationImageArrayUtil.getInstance().generate(Self.getImage(), Self.getAngleIncrement(), Integer(Trunc(TAngleFactory.getInstance().TOTAL_ANGLE))));
+        Self.setImageArray(TImageToRotationImageArrayUtil.getInstance().generate(Self.getImage(), Self.getAngleIncrement(), Integer(TJava.ToIntegral(TAngleFactory.getInstance().TOTAL_ANGLE))));
 end;
     
 
@@ -119,9 +119,9 @@ begin
         end;
         if ((Self.animationFactoryInitializationVisitor.dx) <> (0)) or ((Self.animationFactoryInitializationVisitor.dy) <> (0)) then begin
             Self.animationFactoryImageScaleUtil.processAdjust(Self);
-            Exit(TAdjustedImageArrayRotationAnimation.Create(scaledImageArray, TAngleInfo.getInstance(SmallInt(Self.getAngleIncrement())), Integer(Trunc(TAngleFactory.getInstance().TOTAL_ANGLE)), Self.animationFactoryInitializationVisitor.dx, Self.animationFactoryInitializationVisitor.dy, Self.animationBehaviorFactory.getOrCreateInstance()));
+            Exit(TAdjustedImageArrayRotationAnimation.Create(scaledImageArray, TAngleInfo.getInstance(SmallInt(Self.getAngleIncrement())), Integer(TJava.ToIntegral(TAngleFactory.getInstance().TOTAL_ANGLE)), Self.animationFactoryInitializationVisitor.dx, Self.animationFactoryInitializationVisitor.dy, Self.animationBehaviorFactory.getOrCreateInstance()));
         end else begin
-            Exit(TImageArrayRotationAnimation.Create(scaledImageArray, TAngleInfo.getInstance(SmallInt(Self.getAngleIncrement())), Integer(Trunc(TAngleFactory.getInstance().TOTAL_ANGLE)), Self.animationBehaviorFactory.getOrCreateInstance()));
+            Exit(TImageArrayRotationAnimation.Create(scaledImageArray, TAngleInfo.getInstance(SmallInt(Self.getAngleIncrement())), Integer(TJava.ToIntegral(TAngleFactory.getInstance().TOTAL_ANGLE)), Self.animationBehaviorFactory.getOrCreateInstance()));
         end;
 end;
     

@@ -73,7 +73,7 @@ var
   copy: TArray<TObject>;
 begin
         copy := TJava.NewArray<TObject>(newLength);
-        TJava.ArrayCopy<TObject>(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
+        TJava.ArrayCopy<TObject >(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
         Exit(copy);
 end;
     
@@ -83,7 +83,7 @@ var
   copy: TArray<ShortInt>;
 begin
         copy := TJava.NewArray<ShortInt>(newLength);
-        TJava.ArrayCopy<ShortInt>(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
+        TJava.ArrayCopy<ShortInt >(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
         Exit(copy);
 end;
     
@@ -93,7 +93,7 @@ var
   copy: TArray<SmallInt>;
 begin
         copy := TJava.NewArray<SmallInt>(newLength);
-        TJava.ArrayCopy<SmallInt>(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
+        TJava.ArrayCopy<SmallInt >(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
         Exit(copy);
 end;
     
@@ -103,7 +103,7 @@ var
   copy: TArray<Integer>;
 begin
         copy := TJava.NewArray<Integer>(newLength);
-        TJava.ArrayCopy<Integer>(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
+        TJava.ArrayCopy<Integer >(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
         Exit(copy);
 end;
     
@@ -113,7 +113,7 @@ var
   copy: TArray<Int64>;
 begin
         copy := TJava.NewArray<Int64>(newLength);
-        TJava.ArrayCopy<Int64>(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
+        TJava.ArrayCopy<Int64 >(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
         Exit(copy);
 end;
     
@@ -123,7 +123,7 @@ var
   copy: TArray<WideChar>;
 begin
         copy := TJava.NewArray<WideChar>(newLength);
-        TJava.ArrayCopy<WideChar>(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
+        TJava.ArrayCopy<WideChar >(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
         Exit(copy);
 end;
     
@@ -133,7 +133,7 @@ var
   copy: TArray<Single>;
 begin
         copy := TJava.NewArray<Single>(newLength);
-        TJava.ArrayCopy<Single>(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
+        TJava.ArrayCopy<Single >(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
         Exit(copy);
 end;
     
@@ -143,7 +143,7 @@ var
   copy: TArray<Double>;
 begin
         copy := TJava.NewArray<Double>(newLength);
-        TJava.ArrayCopy<Double>(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
+        TJava.ArrayCopy<Double >(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
         Exit(copy);
 end;
     
@@ -153,7 +153,7 @@ var
   copy: TArray<Boolean>;
 begin
         copy := TJava.NewArray<Boolean>(newLength);
-        TJava.ArrayCopy<Boolean>(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
+        TJava.ArrayCopy<Boolean >(original, 0, copy, 0, Self.mathUtil.min(System.Length(original), newLength));
         Exit(copy);
 end;
     
@@ -217,7 +217,7 @@ begin
         for index := 0 to endIndex - 1 do begin
             stringBuffer.append(commonSeps_.BRACE_OPEN);
             for index2 := 0 to endIndex2 - 1 do begin
-                stringBuffer.appendint(Integer(Trunc(twoDimensionalIntArray[index][index2])));
+                stringBuffer.appendint(Integer(TJava.ToIntegral(twoDimensionalIntArray[index][index2])));
                 stringBuffer.append(commonSeps_.COMMA_SEP);
             end;
             stringBuffer.append(commonSeps_.BRACE_CLOSE);

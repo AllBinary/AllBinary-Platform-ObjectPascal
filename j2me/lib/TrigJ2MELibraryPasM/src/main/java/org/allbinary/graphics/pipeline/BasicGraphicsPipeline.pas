@@ -103,7 +103,7 @@ end;
 // throws Exception
 procedure TBasicGraphicsPipeline.rotateToAngle(angle_: TAngle);
 begin
-        Self.rotate(Integer(Trunc(angle_.getValue())));
+        Self.rotate(Integer(TJava.ToIntegral(angle_.getValue())));
 end;
     
 

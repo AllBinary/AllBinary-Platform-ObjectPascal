@@ -33,7 +33,7 @@ type
     BLACK: TBasicColor;
     procedure InitFields;
     constructor Create;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

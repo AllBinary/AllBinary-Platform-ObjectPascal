@@ -99,7 +99,7 @@ var
 begin
     TJava.MonitorEnter(Self);
     try
-        if TJava.Equals(Self.filePath, Self.stringUtil.EMPTY_STRING) then begin
+        if (Self.filePath) = (Self.stringUtil.EMPTY_STRING) then begin
             Self.filePath := (TURLGLOBALS.getMainPath()) + (TPATH_GLOBALS.getInstance().INIT_PATH);
         end;
         try
@@ -157,7 +157,7 @@ begin
     TJava.MonitorEnter(Self);
     try
         METHOD_NAME := 'readAgain';
-        if TJava.Equals(Self.filePath, Self.stringUtil.EMPTY_STRING) then begin
+        if (Self.filePath) = (Self.stringUtil.EMPTY_STRING) then begin
             Self.filePath := (TURLGLOBALS.getMainPath()) + (TPATH_GLOBALS.getInstance().INIT_PATH);
         end;
         try

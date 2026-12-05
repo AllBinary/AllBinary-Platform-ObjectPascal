@@ -88,9 +88,9 @@ begin
         index := 0;
         size := System.Length(string_);
         while (index) < (size) do begin
-            index := string_.indexOf(Self.sep, index);
+            index := (PosEx(TJava.ToString(Self.sep), string_, (index) + 1) - 1);
             if (index) <> (-1) then begin
-                end_ := string_.indexOf(Self.endSep, (index) + (System.Length(Self.sep)));
+                end_ := (PosEx(TJava.ToString(Self.endSep), string_, ((index) + (System.Length(Self.sep))) + 1) - 1);
                 if (end_) <> (-1) then begin
                     tokenList.add(TJava.Box(Copy(string_, ((index) + (System.Length(Self.sep))) + 1, ((end_) - (((System.Length(Self.endSep)) - (1)))) - ((index) + (System.Length(Self.sep))))));
                     index := (end_) + (System.Length(Self.endSep));
@@ -112,7 +112,7 @@ begin
         index := 0;
         end_ := 0;
         while (index) < (System.Length(string_)) do begin
-            end_ := string_.indexOf(Self.sep, index);
+            end_ := (PosEx(TJava.ToString(Self.sep), string_, (index) + 1) - 1);
             if (end_) <> (-1) then begin
                 tokenVector.add(TJava.Box(Copy(string_, (index) + 1, (end_) - (index))));
                 index := (end_) + (System.Length(Self.sep));

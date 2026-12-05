@@ -102,7 +102,7 @@ begin
         gameConfigurationSingleton_ := TGameConfigurationSingleton.getInstance();
         gameConfiguration_ := gameConfigurationSingleton_.getInstanceByName(gauge.getLabel());
         smallIntegerSingletonFactory_ := TSmallIntegerSingletonFactory.getInstance();
-        value := smallIntegerSingletonFactory_.getAt(Integer(Trunc((gauge.getValue()) + ((gameConfiguration_.getMinValue())))));
+        value := smallIntegerSingletonFactory_.getAt(Integer(TJava.ToIntegral((gauge.getValue()) + ((gameConfiguration_.getMinValue())))));
         stringBuffer := TStringMaker.Create();
         stringBuffer.append(Self.GAUGE_UPDATE);
         stringBuffer.append(gameConfiguration_.getName());

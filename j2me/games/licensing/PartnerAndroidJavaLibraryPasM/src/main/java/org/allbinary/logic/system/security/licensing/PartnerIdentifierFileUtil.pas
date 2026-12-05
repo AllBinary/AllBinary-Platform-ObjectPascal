@@ -67,7 +67,7 @@ end;
 function TPartnerIdentifierFileUtil.get: string;
 var
   resourceUtil_: TResourceUtil;
-  inputStream_: TInputStream;
+  inputStream: TInputStream;
   inputStreamReader_: TInputStreamReader;
   chars: TArray<WideChar>;
   size: Integer;
@@ -76,8 +76,8 @@ var
 begin
         try
             resourceUtil_ := TResourceUtil.getInstance();
-            inputStream_ := resourceUtil_.getResourceAsStream(Self.FILE_NAME);
-            inputStreamReader_ := TInputStreamReader.Create(inputStream_);
+            inputStream := resourceUtil_.getResourceAsStream(Self.FILE_NAME);
+            inputStreamReader_ := TInputStreamReader.Create(inputStream);
             chars := TJava.NewArray<WideChar>(30);
             size := inputStreamReader_.read(chars);
             partnerString := TStringUtil.getInstance().EMPTY_STRING;

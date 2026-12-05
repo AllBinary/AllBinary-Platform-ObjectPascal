@@ -90,7 +90,7 @@ begin
         end;
         numberOnSameTeam := TJava.NewArray<Integer>(list.size());
         for index := 0 to System.Length(numberOnSameTeam) - 1 do begin
-            numberOnSameTeam[index] := Integer(list.objectArray[index]);
+            numberOnSameTeam[index] := TJava.UnboxInt(list.objectArray[index]);
         end;
         Exit(TNumberOnOwnGroupSequenceAI.Create(numberOnSameTeam, artificialIntelligenceInterface_, ownerLayerInterface, gameInput_));
 end;

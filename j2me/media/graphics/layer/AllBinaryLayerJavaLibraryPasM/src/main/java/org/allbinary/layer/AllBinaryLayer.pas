@@ -200,7 +200,7 @@ end;
 
 function TAllBinaryLayer.getZ2: Integer;
 begin
-        Exit(Integer(Trunc(((Self.getZP()) + (Self.getDepth())))));
+        Exit(Integer(TJava.ToIntegral(((Self.getZP()) + (Self.getDepth())))));
 end;
     
 
@@ -236,7 +236,7 @@ end;
 
 function TAllBinaryLayer.getHalfDepth: Integer;
 begin
-        Exit((Integer(Trunc(Self.getDepth()))) div (2));
+        Exit((Integer(TJava.ToIntegral(Self.getDepth()))) div (2));
 end;
     
 

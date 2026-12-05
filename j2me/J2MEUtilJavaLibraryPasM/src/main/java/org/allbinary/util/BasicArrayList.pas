@@ -82,7 +82,7 @@ begin
             raise SysUtils.Exception.Create(stringBuffer.toString());
         end;
         Self.ensureCapacity((Self.currentIndex) + (1));
-        TJava.ArrayCopy<TObject>(Self.objectArray, index, Self.objectArray, (index) + (1), (Self.currentIndex) - (index));
+        TJava.ArrayCopy<TObject >(Self.objectArray, index, Self.objectArray, (index) + (1), (Self.currentIndex) - (index));
         Self.objectArray[index] := element;
         Inc(Self.currentIndex);
 end;
@@ -113,7 +113,7 @@ begin
         oldValue := TJava.Box(Self.objectArray[index]);
         numMoved := ((Self.currentIndex) - (index)) - (1);
         if (numMoved) > (0) then begin
-            TJava.ArrayCopy<TObject>(Self.objectArray, (index) + (1), Self.objectArray, index, numMoved);
+            TJava.ArrayCopy<TObject >(Self.objectArray, (index) + (1), Self.objectArray, index, numMoved);
         end;
         Self.objectArray[TJava.PreDec(Self.currentIndex)] := nil;
         Exit(TJava.Box(oldValue));
@@ -130,7 +130,7 @@ begin
                 if (Self.objectArray[index]) = (nil) then begin
                     numMoved := ((Self.currentIndex) - (index)) - (1);
                     if (numMoved) > (0) then begin
-                        TJava.ArrayCopy<TObject>(Self.objectArray, (index) + (1), Self.objectArray, index, numMoved);
+                        TJava.ArrayCopy<TObject >(Self.objectArray, (index) + (1), Self.objectArray, index, numMoved);
                     end;
                     Self.objectArray[TJava.PreDec(Self.currentIndex)] := nil;
                     Exit(True);
@@ -141,7 +141,7 @@ begin
                 if ((anyType) = (Self.objectArray[index])) or (anyType.equals(Self.objectArray[index])) then begin
                     numMoved := ((Self.currentIndex) - (index)) - (1);
                     if (numMoved) > (0) then begin
-                        TJava.ArrayCopy<TObject>(Self.objectArray, (index) + (1), Self.objectArray, index, numMoved);
+                        TJava.ArrayCopy<TObject >(Self.objectArray, (index) + (1), Self.objectArray, index, numMoved);
                     end;
                     Self.objectArray[TJava.PreDec(Self.currentIndex)] := nil;
                     Exit(True);
@@ -199,7 +199,7 @@ var
 begin
         numSize := System.Length(newObjectArray);
         Self.ensureCapacity((Self.currentIndex) + (numSize));
-        TJava.ArrayCopy<TObject>(newObjectArray, 0, Self.objectArray, Self.currentIndex, numSize);
+        TJava.ArrayCopy<TObject >(newObjectArray, 0, Self.objectArray, Self.currentIndex, numSize);
         Self.currentIndex := (Self.currentIndex) + (numSize);
         Exit((numSize) <> (0));
 end;
@@ -349,7 +349,7 @@ begin
         if (System.Length(objectArray)) < (Self.currentIndex) then begin
             Exit(Self.arrayUtil.copyOfType(Self.objectArray, Self.currentIndex, TObject));
         end;
-        TJava.ArrayCopy<TObject>(Self.objectArray, 0, objectArray, 0, Self.currentIndex);
+        TJava.ArrayCopy<TObject >(Self.objectArray, 0, objectArray, 0, Self.currentIndex);
         if (System.Length(objectArray)) > (Self.currentIndex) then begin
             objectArray[Self.currentIndex] := nil;
         end;

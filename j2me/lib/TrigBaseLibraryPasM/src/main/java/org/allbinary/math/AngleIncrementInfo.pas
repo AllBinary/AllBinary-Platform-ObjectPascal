@@ -72,10 +72,10 @@ begin
         Self.angleIncrement := angleIncrement;
         angleFactory_ := TAngleFactory.getInstance();
         smallIntegerSingletonFactory_ := TSmallIntegerSingletonFactory.getInstance();
-        Self.DOWN_FRAME := smallIntegerSingletonFactory_.getAt(Integer(Trunc(TJava.Divide(angleFactory_.DOWN.getValue(), Self.angleIncrement))));
-        Self.UP_FRAME := smallIntegerSingletonFactory_.getAt(Integer(Trunc(angleFactory_.UP.getValue())));
-        Self.LEFT_FRAME := smallIntegerSingletonFactory_.getAt(Integer(Trunc(TJava.Divide(angleFactory_.LEFT.getValue(), Self.angleIncrement))));
-        Self.RIGHT_FRAME := smallIntegerSingletonFactory_.getAt(Integer(Trunc(TJava.Divide(angleFactory_.RIGHT.getValue(), Self.angleIncrement))));
+        Self.DOWN_FRAME := smallIntegerSingletonFactory_.getAt(Integer(TJava.ToIntegral(TJava.Divide(angleFactory_.DOWN.getValue(), Self.angleIncrement))));
+        Self.UP_FRAME := smallIntegerSingletonFactory_.getAt(Integer(TJava.ToIntegral(angleFactory_.UP.getValue())));
+        Self.LEFT_FRAME := smallIntegerSingletonFactory_.getAt(Integer(TJava.ToIntegral(TJava.Divide(angleFactory_.LEFT.getValue(), Self.angleIncrement))));
+        Self.RIGHT_FRAME := smallIntegerSingletonFactory_.getAt(Integer(TJava.ToIntegral(TJava.Divide(angleFactory_.RIGHT.getValue(), Self.angleIncrement))));
 end;
     
 

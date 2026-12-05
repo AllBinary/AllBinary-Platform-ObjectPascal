@@ -75,7 +75,7 @@ var
 begin
     inherited Create;
     InitFields;
-        TOTAL_ANGLE := Integer(Trunc(TAngleFactory.getInstance().TOTAL_ANGLE));
+        TOTAL_ANGLE := Integer(TJava.ToIntegral(TAngleFactory.getInstance().TOTAL_ANGLE));
         MAX_VALUE := (Int64(High(Integer)));
         Self.noDecimalSin := TJava.NewArray<Int64>(TOTAL_ANGLE);
         Self.noDecimalCos := TJava.NewArray<Int64>(TOTAL_ANGLE);
@@ -1292,7 +1292,7 @@ begin
                 angleOfTarget := Self.antiTan(dx[index], dy[index2]);
                 angle_ := angleFactory_.getAt(Integer(angleOfTarget));
                 stringMaker_.delete_(0, stringMaker_.length());
-                TPreLogUtil.put(stringMaker_.append(TCommonLabels.getInstance().INDEX_LABEL).appendint(index).append(' index2: ').appendint(index2).append(TPositionStrings.getInstance().DX_LABEL).appendint(dx[index]).append(TPositionStrings.getInstance().DY_LABEL).appendint(dy[index2]).append(TARGET_ANGLE).appendshort(angleOfTarget).append(TCommonSeps.getInstance().EQUALS).appendshort(SmallInt(Trunc(angle_.getValue()))).toString(), TJava.Box(Self), METHOD_NAME);
+                TPreLogUtil.put(stringMaker_.append(TCommonLabels.getInstance().INDEX_LABEL).appendint(index).append(' index2: ').appendint(index2).append(TPositionStrings.getInstance().DX_LABEL).appendint(dx[index]).append(TPositionStrings.getInstance().DY_LABEL).appendint(dy[index2]).append(TARGET_ANGLE).appendshort(angleOfTarget).append(TCommonSeps.getInstance().EQUALS).appendshort(SmallInt(TJava.ToIntegral(angle_.getValue()))).toString(), TJava.Box(Self), METHOD_NAME);
             end;
         end;
         angleOfTarget := Self.antiTan(dx[0], dy[0]);

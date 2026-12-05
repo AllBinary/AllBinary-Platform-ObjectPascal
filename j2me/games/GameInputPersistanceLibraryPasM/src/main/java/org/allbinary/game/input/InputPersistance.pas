@@ -198,11 +198,11 @@ begin
                 gameActionInput := TInput(TJava.ToObject(inputObjectArray[index]));
                 list := TBasicArrayList(TJava.ToObject(hashtable.get(TJava.Box(TJava.Box(inputObjectArray[index])))));
                 for index2 := 0 to list.size() - 1 do begin
-                    gameActionInputIdAsString := smallIntegerSingletonFactory_.getAt(Integer(Trunc(gameActionInput.getId()))).toString();
+                    gameActionInputIdAsString := smallIntegerSingletonFactory_.getAt(Integer(TJava.ToIntegral(gameActionInput.getId()))).toString();
                     outputStream.writeUTF(gameActionInputIdAsString);
                     outputStream.writeUTF(commonSeps_.EQUALS);
                     input_ := TInput(TJava.ToObject(list.objectArray[index2]));
-                    inputIdAsString := smallIntegerSingletonFactory_.getAt(Integer(Trunc(input_.getId()))).toString();
+                    inputIdAsString := smallIntegerSingletonFactory_.getAt(Integer(TJava.ToIntegral(input_.getId()))).toString();
                     outputStream.writeUTF(inputIdAsString);
                 end;
             end;

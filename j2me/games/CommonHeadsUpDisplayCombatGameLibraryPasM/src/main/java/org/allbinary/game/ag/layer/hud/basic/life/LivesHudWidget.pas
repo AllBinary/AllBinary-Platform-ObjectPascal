@@ -70,7 +70,7 @@ begin
         inherited Create(location, direction, 2, TBasicColorFactory.getInstance().WHITE);
         InitFields;
         Self.lifeInterface := lifeInterface;
-        size := Integer(Trunc(Self.getLifeInterface().getMaxlives()));
+        size := Integer(TJava.ToIntegral(Self.getLifeInterface().getMaxlives()));
         Self.xArray := TJava.NewArray<Integer>(size);
         Self.animationInterface := animationInterface;
         Self.updateMaxWidth := (Self.lifeInterface.getMaxlives()) * (16);
@@ -84,7 +84,7 @@ var
   index: Integer;
 begin
         inherited updateMeasurement(graphics_);
-        maxLives := Integer(Trunc(Self.getLifeInterface().getMaxlives()));
+        maxLives := Integer(TJava.ToIntegral(Self.getLifeInterface().getMaxlives()));
         for index := 0 to maxLives - 1 do begin
             Self.xArray[index] := (Self.getX()) + (((index) * (16)));
         end;
@@ -110,7 +110,7 @@ var
   index: Integer;
 begin
         Self.myFontProcessor.process(graphics_);
-        index := Integer(Trunc(Self.getLifeInterface().get()));
+        index := Integer(TJava.ToIntegral(Self.getLifeInterface().get()));
         while (TJava.PreDec(index)) >= (0) do begin
             Self.animationInterface.paintXY(graphics_, Self.xArray[index], Self.getY());
         end;

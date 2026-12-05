@@ -116,7 +116,7 @@ function TAngleFactory.getAt(index: Integer): TAngle;
 var
   adjustedIndex: Integer;
 begin
-        adjustedIndex := Integer(Trunc(Self.frameUtil.adjustAngleToFrameAngle(index)));
+        adjustedIndex := Integer(TJava.ToIntegral(Self.frameUtil.adjustAngleToFrameAngle(index)));
         Exit(Self.angleArray[adjustedIndex]);
 end;
     
@@ -151,7 +151,7 @@ begin
         stringMaker_ := TStringMaker.Create();
         angleFactory_ := TAngleFactory.getInstance();
         for index := 0 to 360 - 1 do begin
-            stringMaker_.appendint(index).append(TCommonSeps.getInstance().FORWARD_SLASH).appendshort(SmallInt(Trunc(angleFactory_.getClosestDirection(index).getValue()))).append(TCommonSeps.getInstance().NEW_LINE);
+            stringMaker_.appendint(index).append(TCommonSeps.getInstance().FORWARD_SLASH).appendshort(SmallInt(TJava.ToIntegral(angleFactory_.getClosestDirection(index).getValue()))).append(TCommonSeps.getInstance().NEW_LINE);
         end;
         TLogUtil.getInstance().putFS(stringMaker_.toString(), 'main', 'main');
 end;

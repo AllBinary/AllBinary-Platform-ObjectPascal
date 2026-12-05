@@ -136,12 +136,12 @@ end;
 
 function TAbFileSystem.close(closeable: TObject): Boolean;
 var
-  inputStream_: TInputStream;
+  inputStream: TInputStream;
 begin
         try
             if (closeable) <> (nil) then begin
-                inputStream_ := (TInputStream(TJava.ToObject(closeable)));
-                inputStream_.close();
+                inputStream := (TInputStream(TJava.ToObject(closeable)));
+                inputStream.close();
             end;
             Exit(True);
         except

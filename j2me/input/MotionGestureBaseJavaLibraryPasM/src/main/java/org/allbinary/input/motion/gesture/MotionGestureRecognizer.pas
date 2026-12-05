@@ -164,14 +164,14 @@ begin
             diagonalToleranceHigher := (1.0 * (((90) - (conf.getDiagonalTolerance()))));
             diagonalToleranceLower := (1.0 * (conf.getDiagonalTolerance()));
         end;
-        if (absGradient) > (Tan(DegToRad(diagonalToleranceHigher))) then begin
+        if (absGradient) > (Math.Tan(DegToRad(diagonalToleranceHigher))) then begin
             if (Self.line.getDeltaY()) > (0) then begin
                 newMotionGesture := touchMotionGestureFactory_.UP;
             end else begin
                 newMotionGesture := touchMotionGestureFactory_.DOWN;
             end;
         end else begin
-            if (absGradient) < (Tan(DegToRad(diagonalToleranceLower))) then begin
+            if (absGradient) < (Math.Tan(DegToRad(diagonalToleranceLower))) then begin
                 if (Self.line.getDeltaX()) > (0) then begin
                     newMotionGesture := touchMotionGestureFactory_.LEFT;
                 end else begin

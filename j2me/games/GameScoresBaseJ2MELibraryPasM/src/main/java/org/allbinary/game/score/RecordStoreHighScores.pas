@@ -120,7 +120,7 @@ begin
         recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
         try
         try
-            Self.logUtil.putF(TStringMaker.Create().append('Adding HighScore: ').appendlong(Int64(Trunc(newHighScore.getScore()))).toString(), TJava.Box(Self), Self.commonStrings.ADD);
+            Self.logUtil.putF(TStringMaker.Create().append('Adding HighScore: ').appendlong(Int64(TJava.ToIntegral(newHighScore.getScore()))).toString(), TJava.Box(Self), Self.commonStrings.ADD);
             if Self.isTooManyHighScores() then begin
                 Self.logUtil.putF('Removing Lowest Score', TJava.Box(Self), Self.commonStrings.ADD);
                 Self.removeLowestHighScore();
@@ -197,7 +197,7 @@ begin
                 end;
             end;
             if (bestHighScore.getId()) <> (-1) then begin
-                Self.logUtil.putF(TStringMaker.Create().append('Removing Lowest HighScore: ').appendlong(Int64(Trunc(bestHighScore.getScore()))).toString(), TJava.Box(Self), Self.commonStrings.LOAD);
+                Self.logUtil.putF(TStringMaker.Create().append('Removing Lowest HighScore: ').appendlong(Int64(TJava.ToIntegral(bestHighScore.getScore()))).toString(), TJava.Box(Self), Self.commonStrings.LOAD);
                 recordStore_.deleteRecord(bestHighScore.getId());
             end;
         except

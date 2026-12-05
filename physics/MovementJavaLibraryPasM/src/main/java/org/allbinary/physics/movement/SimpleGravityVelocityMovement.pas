@@ -50,7 +50,7 @@ end;
 
 constructor TSimpleGravityVelocityMovement.Create(speedBasicDecimal: TBasicDecimal);
 begin
-        inherited Create(speedBasicDecimal, TVelocityProperties.Create(Integer(Trunc(speedBasicDecimal.getUnscaled())), Integer(Trunc(speedBasicDecimal.getUnscaled()))));
+        inherited Create(speedBasicDecimal, TVelocityProperties.Create(Integer(TJava.ToIntegral(speedBasicDecimal.getUnscaled())), Integer(TJava.ToIntegral(speedBasicDecimal.getUnscaled()))));
         InitFields;
 end;
     

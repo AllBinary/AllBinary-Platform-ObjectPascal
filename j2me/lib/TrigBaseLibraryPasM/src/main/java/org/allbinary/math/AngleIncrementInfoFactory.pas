@@ -46,7 +46,7 @@ uses
 
 procedure TAngleIncrementInfoFactory.InitFields;
 begin
-  Self.angleIncrementInfo := TJava.NewArray<TAngleIncrementInfo>(Integer(Trunc(TAngleFactory.getInstance().TOTAL_ANGLE)));
+  Self.angleIncrementInfo := TJava.NewArray<TAngleIncrementInfo>(Integer(TJava.ToIntegral(TAngleFactory.getInstance().TOTAL_ANGLE)));
 end;
 
 constructor TAngleIncrementInfoFactory.Create;

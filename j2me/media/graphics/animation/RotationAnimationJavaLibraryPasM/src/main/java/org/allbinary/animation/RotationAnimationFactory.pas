@@ -64,7 +64,7 @@ var
   totalAngle: SmallInt;
 begin
         totalAngle := TAngleFactory.getInstance().TOTAL_ANGLE;
-        Exit(TRotationAnimationFactory.Create(totalAngle, SmallInt(Trunc((TJava.Divide(totalAngle, TGameConfigurationCentral.getInstance().getGameControlFidelity()))))));
+        Exit(TRotationAnimationFactory.Create(totalAngle, SmallInt(TJava.ToIntegral((TJava.Divide(totalAngle, TGameConfigurationCentral.getInstance().getGameControlFidelity()))))));
 end;
     
 

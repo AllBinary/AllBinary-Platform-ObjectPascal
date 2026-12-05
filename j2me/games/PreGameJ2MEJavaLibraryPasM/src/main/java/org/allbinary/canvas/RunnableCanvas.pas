@@ -118,7 +118,7 @@ constructor TRunnableCanvas.Create(commandListener_: ICommandListener; childName
 begin
         inherited Create(TCommonStrings.getInstance().UNKNOWN, childNameList);
         InitFields;
-        Self.logUtil.putF(TStringMaker.Create().append('RunnableCanvas delay: ').appendint(Integer(Trunc(Self.loopTimeHelper.delay))).toString(), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
+        Self.logUtil.putF(TStringMaker.Create().append('RunnableCanvas delay: ').appendint(Integer(TJava.ToIntegral(Self.loopTimeHelper.delay))).toString(), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
         Self.runnableCanvasRefreshHelper := TRunnableCanvasRefreshHelper.Create(Self);
         if (commandListener_) <> (nil) then begin
             Self.initCommands(commandListener_);
@@ -203,7 +203,7 @@ procedure TRunnableCanvas.setWait(wait: Integer);
 begin
         Self.loopTimeHelper.delay := wait;
         Self.pauseWait := (Int64(wait)) * (3);
-        Self.logUtil.putF(TStringMaker.Create().append('setWait - delay: ').appendint(Integer(Trunc(Self.loopTimeHelper.delay))).toString(), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
+        Self.logUtil.putF(TStringMaker.Create().append('setWait - delay: ').appendint(Integer(TJava.ToIntegral(Self.loopTimeHelper.delay))).toString(), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
 end;
     
 
@@ -315,7 +315,7 @@ begin
             end;
         end;
         elapsedTime := Self.loopTimeHelper.getElapsedTNT();
-        wait := Int64(Trunc(Self.loopTimeHelper.delay));
+        wait := Int64(TJava.ToIntegral(Self.loopTimeHelper.delay));
         if (elapsedTime) > (wait) then begin
             elapsedTime := wait;
         end else begin

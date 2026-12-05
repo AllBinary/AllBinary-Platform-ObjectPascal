@@ -77,7 +77,7 @@ var
   newAngle: Integer;
 begin
         newAngle := ((Self.angleIncrementInfo.getAngleIncrement()) * (frame)) - (90);
-        Self.setAngle(SmallInt(Trunc(Self.frameUtil.adjustAngleToFrameAngle(newAngle))));
+        Self.setAngle(SmallInt(TJava.ToIntegral(Self.frameUtil.adjustAngleToFrameAngle(newAngle))));
 end;
     
 

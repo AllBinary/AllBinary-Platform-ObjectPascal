@@ -76,7 +76,7 @@ end;
 // throws Exception
 function TResourceUtil.getResourceAsStream(resource: string): TInputStream;
 var
-  inputStream_: TInputStream;
+  inputStream: TInputStream;
   stringMaker_: TStringMaker;
   index: Integer;
   resourcePath: string;
@@ -84,46 +84,46 @@ var
   COLON: string;
   RESOURCE_STRING: string;
 begin
-        inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resource);
-        if (inputStream_) = (nil) then begin
-            inputStream_ := Self.getResourceAsStreamAtStart(resource, 2);
-            if (inputStream_) = (nil) then begin
-                inputStream_ := Self.getResourceAsStreamAtStart(resource, 1);
-                if (inputStream_) = (nil) then begin
+        inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resource);
+        if (inputStream) = (nil) then begin
+            inputStream := Self.getResourceAsStreamAtStart(resource, 2);
+            if (inputStream) = (nil) then begin
+                inputStream := Self.getResourceAsStreamAtStart(resource, 1);
+                if (inputStream) = (nil) then begin
                     stringMaker_ := TStringMaker.Create();
                     index := (RPos(TJava.ToString('/'), resource) - 1);
                     resourcePath := Copy(resource, ((index) + (1)) + 1, MaxInt);
-                    inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                    if (inputStream_) = (nil) then begin
+                    inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
+                    if (inputStream) = (nil) then begin
                         resourcePath := Copy(resource, (index) + 1, MaxInt);
-                        inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                        if (inputStream_) = (nil) then begin
+                        inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
+                        if (inputStream) = (nil) then begin
                             RES := 'res';
                             resourcePath := stringMaker_.append(RES).append(Copy(resource, (index) + 1, MaxInt)).toString();
-                            inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                            if (inputStream_) = (nil) then begin
+                            inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
+                            if (inputStream) = (nil) then begin
                                 stringMaker_.delete_(0, stringMaker_.length());
                                 resourcePath := stringMaker_.append('/').append(RES).append(Copy(resource, (index) + 1, MaxInt)).toString();
-                                inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
+                                inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
                                 COLON := TCommonSeps.getInstance().COLON;
-                                if (inputStream_) = (nil) then begin
+                                if (inputStream) = (nil) then begin
                                     stringMaker_.delete_(0, stringMaker_.length());
                                     resourcePath := stringMaker_.append(RES).append(COLON).append(Copy(resource, (index) + 1, MaxInt)).toString();
-                                    inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                                    if (inputStream_) = (nil) then begin
+                                    inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
+                                    if (inputStream) = (nil) then begin
                                         stringMaker_.delete_(0, stringMaker_.length());
                                         resourcePath := stringMaker_.append(RES).append(COLON).append(Copy(resource, ((index) + (1)) + 1, MaxInt)).toString();
-                                        inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                                        if (inputStream_) = (nil) then begin
+                                        inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
+                                        if (inputStream) = (nil) then begin
                                             RESOURCE_STRING := 'resource';
                                             stringMaker_.delete_(0, stringMaker_.length());
                                             resourcePath := stringMaker_.append(RESOURCE_STRING).append(COLON).append(Copy(resource, (index) + 1, MaxInt)).toString();
-                                            inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                                            if (inputStream_) = (nil) then begin
+                                            inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
+                                            if (inputStream) = (nil) then begin
                                                 stringMaker_.delete_(0, stringMaker_.length());
                                                 resourcePath := stringMaker_.append(RESOURCE_STRING).append(COLON).append(Copy(resource, ((index) + (1)) + 1, MaxInt)).toString();
-                                                inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-                                                if (inputStream_) = (nil) then begin
+                                                inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
+                                                if (inputStream) = (nil) then begin
                                                     stringMaker_.delete_(0, stringMaker_.length());
                                                     raise SysUtils.Exception.Create(stringMaker_.append('Unable to obtain: ').append(resource).toString());
                                                 end;
@@ -137,7 +137,7 @@ begin
                 end;
             end;
         end;
-        Exit(inputStream_);
+        Exit(inputStream);
 end;
     
 
@@ -147,16 +147,16 @@ var
   stringMaker_: TStringMaker;
   index: Integer;
   resourcePath: string;
-  inputStream_: TInputStream;
+  inputStream: TInputStream;
 begin
         stringMaker_ := TStringMaker.Create();
         index := (Pos(TJava.ToString(TCommonSeps.getInstance().COLON), resource) - 1);
         resourcePath := Copy(resource, ((index) + (startIndex)) + 1, MaxInt);
-        inputStream_ := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
-        if (inputStream_) <> (nil) then begin
-            Exit(inputStream_);
+        inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
+        if (inputStream) <> (nil) then begin
+            Exit(inputStream);
         end;
-        Exit(inputStream_);
+        Exit(inputStream);
 end;
     
 

@@ -98,10 +98,10 @@ begin
         increment := (reducedWidth) div (((Self.total) - (1)));
         next := -halfWidth;
         for index := 0 to Self.total - 1 do begin
-            sine := Int64(Trunc(((next) * (Self.noDecimalTrigTable.sin(Integer(angle))))));
-            beamX := Integer(Trunc((TJava.Divide(sine, Self.noDecimalTrigTable.SCALE))));
-            cosine := Int64(Trunc(((next) * (Self.noDecimalTrigTable.cos(Integer(angle))))));
-            beamY := -Integer(Trunc((TJava.Divide(cosine, Self.noDecimalTrigTable.SCALE))));
+            sine := Int64(TJava.ToIntegral(((next) * (Self.noDecimalTrigTable.sin(Integer(angle))))));
+            beamX := Integer(TJava.ToIntegral((TJava.Divide(sine, Self.noDecimalTrigTable.SCALE))));
+            cosine := Int64(TJava.ToIntegral(((next) * (Self.noDecimalTrigTable.cos(Integer(angle))))));
+            beamY := -Integer(TJava.ToIntegral((TJava.Divide(cosine, Self.noDecimalTrigTable.SCALE))));
             weaponLayer_ := Self.weaponLayerCircularStaticPool.getInstanceWeaponLayer(sourceLayerInterface, (x) + (beamX), (y) + (beamY), 0, Integer(angle), Integer(otherAngle), weaponProperties_, scoreableInterface_);
             allbinaryLayerManager_.append(weaponLayer_);
             next := (next) + (increment);

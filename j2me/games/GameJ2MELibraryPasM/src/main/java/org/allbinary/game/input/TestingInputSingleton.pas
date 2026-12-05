@@ -23,10 +23,59 @@ unit TestingInputSingleton;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, AllBinaryGameLayer, PaintableInterface, AllBinaryLayerManager, BasicArrayList, TestInputInterface, GameInputProcessor, GameInputInterface, NamedInterface;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, GameKeyEvent, AllBinaryGameLayer, PaintableInterface, AllBinaryLayerManager, BasicArrayList, TestInputInterface, GameInputProcessor, GameInputInterface, NamedInterface;
 
 type
   {AB:TYPES}
+  TTestingInputSingleton = class; {AB:FORWARD}
+  TTestingInputSingleton_Anon_initInputProcessorsForTestInput_1 = class; {AB:FORWARD}
+  TTestingInputSingleton_Anon_initInputProcessorsForTestInput_2 = class; {AB:FORWARD}
+  TTestingInputSingleton_Anon_initInputProcessorsForTestInput_3 = class; {AB:FORWARD}
+  TTestingInputSingleton_Anon_initInputProcessorsForTestInput_4 = class; {AB:FORWARD}
+  TTestingInputSingleton_Anon_initInputProcessorsForTestInput_5 = class; {AB:FORWARD}
+  TTestingInputSingleton_Anon_initInputProcessorsForTestInput_6 = class; {AB:FORWARD}
+  TTestingInputSingleton_Anon_initInputProcessorsForTestInput_1 = class(TGameInputProcessor)
+  public
+    testInputInterface: ITestInputInterface;
+    procedure InitFields;
+        constructor Create(testInputInterface_: ITestInputInterface);
+        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); virtual;
+  end;
+  TTestingInputSingleton_Anon_initInputProcessorsForTestInput_2 = class(TGameInputProcessor)
+  public
+    testInputInterface: ITestInputInterface;
+    procedure InitFields;
+        constructor Create(testInputInterface_: ITestInputInterface);
+        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); virtual;
+  end;
+  TTestingInputSingleton_Anon_initInputProcessorsForTestInput_3 = class(TGameInputProcessor)
+  public
+    testInputInterface: ITestInputInterface;
+    procedure InitFields;
+        constructor Create(testInputInterface_: ITestInputInterface);
+        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); virtual;
+  end;
+  TTestingInputSingleton_Anon_initInputProcessorsForTestInput_4 = class(TGameInputProcessor)
+  public
+    testInputInterface: ITestInputInterface;
+    procedure InitFields;
+        constructor Create(testInputInterface_: ITestInputInterface);
+        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); virtual;
+  end;
+  TTestingInputSingleton_Anon_initInputProcessorsForTestInput_5 = class(TGameInputProcessor)
+  public
+    testInputInterface: ITestInputInterface;
+    procedure InitFields;
+        constructor Create(testInputInterface_: ITestInputInterface);
+        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); virtual;
+  end;
+  TTestingInputSingleton_Anon_initInputProcessorsForTestInput_6 = class(TGameInputProcessor)
+  public
+    testInputInterface: ITestInputInterface;
+    procedure InitFields;
+        constructor Create(testInputInterface_: ITestInputInterface);
+        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); virtual;
+  end;
   TTestingInputSingleton = class(TAllBinaryGameLayer, IGameInputInterface, INamedInterface)
   public
     inputProcessorArray: TArray<TGameInputProcessor>;
@@ -46,10 +95,130 @@ type
 
 implementation
 uses
-  InputFactory, GameInputProcessorUtil, Canvas, GameKeyEvent, RectangleFactory, NullPaintable, StringUtil, ViewPosition;
+  InputFactory, GameInputProcessorUtil, Canvas, RectangleFactory, NullPaintable, StringUtil, ViewPosition;
 
 
 {AB:CODE}
+
+procedure TTestingInputSingleton_Anon_initInputProcessorsForTestInput_1.InitFields;
+begin
+  
+end;
+    
+
+    constructor TTestingInputSingleton_Anon_initInputProcessorsForTestInput_1.Create(testInputInterface_: ITestInputInterface);
+begin
+            inherited Create();
+            InitFields;
+            Self.testInputInterface := testInputInterface_;
+end;
+    
+
+    // throws Exception
+    procedure TTestingInputSingleton_Anon_initInputProcessorsForTestInput_1.processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent);
+begin
+            Self.testInputInterface.up();
+end;
+
+procedure TTestingInputSingleton_Anon_initInputProcessorsForTestInput_2.InitFields;
+begin
+  
+end;
+    
+
+    constructor TTestingInputSingleton_Anon_initInputProcessorsForTestInput_2.Create(testInputInterface_: ITestInputInterface);
+begin
+            inherited Create();
+            InitFields;
+            Self.testInputInterface := testInputInterface_;
+end;
+    
+
+    // throws Exception
+    procedure TTestingInputSingleton_Anon_initInputProcessorsForTestInput_2.processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent);
+begin
+            Self.testInputInterface.down();
+end;
+
+procedure TTestingInputSingleton_Anon_initInputProcessorsForTestInput_3.InitFields;
+begin
+  
+end;
+    
+
+    constructor TTestingInputSingleton_Anon_initInputProcessorsForTestInput_3.Create(testInputInterface_: ITestInputInterface);
+begin
+            inherited Create();
+            InitFields;
+            Self.testInputInterface := testInputInterface_;
+end;
+    
+
+    // throws Exception
+    procedure TTestingInputSingleton_Anon_initInputProcessorsForTestInput_3.processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent);
+begin
+            Self.testInputInterface.left();
+end;
+
+procedure TTestingInputSingleton_Anon_initInputProcessorsForTestInput_4.InitFields;
+begin
+  
+end;
+    
+
+    constructor TTestingInputSingleton_Anon_initInputProcessorsForTestInput_4.Create(testInputInterface_: ITestInputInterface);
+begin
+            inherited Create();
+            InitFields;
+            Self.testInputInterface := testInputInterface_;
+end;
+    
+
+    // throws Exception
+    procedure TTestingInputSingleton_Anon_initInputProcessorsForTestInput_4.processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent);
+begin
+            Self.testInputInterface.right();
+end;
+
+procedure TTestingInputSingleton_Anon_initInputProcessorsForTestInput_5.InitFields;
+begin
+  
+end;
+    
+
+    constructor TTestingInputSingleton_Anon_initInputProcessorsForTestInput_5.Create(testInputInterface_: ITestInputInterface);
+begin
+            inherited Create();
+            InitFields;
+            Self.testInputInterface := testInputInterface_;
+end;
+    
+
+    // throws Exception
+    procedure TTestingInputSingleton_Anon_initInputProcessorsForTestInput_5.processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent);
+begin
+            Self.testInputInterface.strafeLeft();
+end;
+
+procedure TTestingInputSingleton_Anon_initInputProcessorsForTestInput_6.InitFields;
+begin
+  
+end;
+    
+
+    constructor TTestingInputSingleton_Anon_initInputProcessorsForTestInput_6.Create(testInputInterface_: ITestInputInterface);
+begin
+            inherited Create();
+            InitFields;
+            Self.testInputInterface := testInputInterface_;
+end;
+    
+
+    // throws Exception
+    procedure TTestingInputSingleton_Anon_initInputProcessorsForTestInput_6.processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent);
+begin
+            Self.testInputInterface.strafeRight();
+end;
 
 procedure TTestingInputSingleton.InitFields;
 begin
@@ -88,60 +257,12 @@ var
 begin
         testInputInterface_ := aTestInputInterface;
         Self.testInputPaintable := testInputInterface_;
-        Self.inputProcessorArray[TCanvas.UP] := TGameInputProcessor.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        // throws Exception
-        procedure T.processEvent(allbinaryLayerManager: TAllBinaryLayerManager; gameKeyEvent: TGameKeyEvent);
-begin
-                testInputInterface_.up();
-end;
-*);
-        Self.inputProcessorArray[TCanvas.DOWN] := TGameInputProcessor.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        // throws Exception
-        procedure T.processEvent(allbinaryLayerManager: TAllBinaryLayerManager; gameKeyEvent: TGameKeyEvent);
-begin
-                testInputInterface_.down();
-end;
-*);
-        Self.inputProcessorArray[TCanvas.LEFT] := TGameInputProcessor.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        // throws Exception
-        procedure T.processEvent(allbinaryLayerManager: TAllBinaryLayerManager; gameKeyEvent: TGameKeyEvent);
-begin
-                testInputInterface_.left();
-end;
-*);
-        Self.inputProcessorArray[TCanvas.RIGHT] := TGameInputProcessor.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        // throws Exception
-        procedure T.processEvent(allbinaryLayerManager: TAllBinaryLayerManager; gameKeyEvent: TGameKeyEvent);
-begin
-                testInputInterface_.right();
-end;
-*);
-        Self.inputProcessorArray[TCanvas.KEY_NUM7] := TGameInputProcessor.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        // throws Exception
-        procedure T.processEvent(allbinaryLayerManager: TAllBinaryLayerManager; gameKeyEvent: TGameKeyEvent);
-begin
-                testInputInterface_.strafeLeft();
-end;
-*);
-        Self.inputProcessorArray[TCanvas.KEY_NUM9] := TGameInputProcessor.Create() (* Java anonymous class body: implement it as a named class
-            
-
-        // throws Exception
-        procedure T.processEvent(allbinaryLayerManager: TAllBinaryLayerManager; gameKeyEvent: TGameKeyEvent);
-begin
-                testInputInterface_.strafeRight();
-end;
-*);
+        Self.inputProcessorArray[TCanvas.UP] := TTestingInputSingleton_Anon_initInputProcessorsForTestInput_1.Create(testInputInterface_);
+        Self.inputProcessorArray[TCanvas.DOWN] := TTestingInputSingleton_Anon_initInputProcessorsForTestInput_2.Create(testInputInterface_);
+        Self.inputProcessorArray[TCanvas.LEFT] := TTestingInputSingleton_Anon_initInputProcessorsForTestInput_3.Create(testInputInterface_);
+        Self.inputProcessorArray[TCanvas.RIGHT] := TTestingInputSingleton_Anon_initInputProcessorsForTestInput_4.Create(testInputInterface_);
+        Self.inputProcessorArray[TCanvas.KEY_NUM7] := TTestingInputSingleton_Anon_initInputProcessorsForTestInput_5.Create(testInputInterface_);
+        Self.inputProcessorArray[TCanvas.KEY_NUM9] := TTestingInputSingleton_Anon_initInputProcessorsForTestInput_6.Create(testInputInterface_);
         TGameInputProcessorUtil.init(Self.inputProcessorArray);
 end;
     

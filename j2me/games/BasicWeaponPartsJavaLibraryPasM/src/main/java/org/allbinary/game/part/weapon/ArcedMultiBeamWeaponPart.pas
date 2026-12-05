@@ -48,7 +48,7 @@ procedure TArcedMultiBeamWeaponPart.InitFields;
 begin
   
   
-  Self.TOTAL_ANGLE := Integer(Trunc(TAngleFactory.getInstance().TOTAL_ANGLE));
+  Self.TOTAL_ANGLE := Integer(TJava.ToIntegral(TAngleFactory.getInstance().TOTAL_ANGLE));
 end;
     
 

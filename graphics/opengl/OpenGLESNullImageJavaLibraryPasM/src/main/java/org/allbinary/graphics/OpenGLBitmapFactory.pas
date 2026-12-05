@@ -9,25 +9,19 @@ unit OpenGLBitmapFactory;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Image, PlatformBitmapBase, PlatformBitmapBaseFactory, OpenGLBitmap;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Image, PlatformBitmapBase, PlatformBitmapBaseFactory, OpenGLBitmapConfig, OpenGLBitmap;
 
 type
   {AB:TYPES}
-  TConfig = class(TObject)
-  public
-    bitmapConfig: TObject;
-    procedure InitFields;
-        constructor Create(bitmapConfig: TObject);
-  end;
   TOpenGLBitmapFactory = class(TPlatformBitmapBaseFactory)
   public
-    ARGB_8888: TConfig;
+    ARGB_8888: TOpenGLBitmapConfig;
     class var instance: TOpenGLBitmapFactory;
     procedure InitFields;
     constructor Create;
         class function getInstance: TOpenGLBitmapFactory; static;
-        function createBitmap(width: Integer; height: Integer; config_: TConfig): TOpenGLBitmap; overload; virtual;
-        function decodeStream(inputStream_: TInputStream): TOpenGLBitmap; virtual;
+        function createBitmap(width: Integer; height: Integer; config: TOpenGLBitmapConfig): TOpenGLBitmap; overload; virtual;
+        function decodeStream(inputStream: TInputStream): TOpenGLBitmap; virtual;
         function createBitmap(image_: TImage): TPlatformBitmapBase; overload; override;
   end;
 
@@ -38,22 +32,9 @@ uses
 
 {AB:CODE}
 
-procedure TConfig.InitFields;
-begin
-  
-end;
-    
-
-    constructor TConfig.Create(bitmapConfig: TObject);
-begin
-        inherited Create;
-        InitFields;
-            Self.bitmapConfig := TJava.Box(bitmapConfig);
-end;
-
 procedure TOpenGLBitmapFactory.InitFields;
 begin
-  Self.ARGB_8888 := TConfig.Create(TJava.Box(TNullUtil.getInstance().NULL_OBJECT));
+  Self.ARGB_8888 := TOpenGLBitmapConfig.Create(TJava.Box(TNullUtil.getInstance().NULL_OBJECT));
 end;
 
 constructor TOpenGLBitmapFactory.Create;
@@ -69,14 +50,14 @@ begin
 end;
     
 
-function TOpenGLBitmapFactory.createBitmap(width: Integer; height: Integer; config_: TConfig): TOpenGLBitmap;
+function TOpenGLBitmapFactory.createBitmap(width: Integer; height: Integer; config: TOpenGLBitmapConfig): TOpenGLBitmap;
 begin
         Exit(TOpenGLBitmap.Create(TJava.Box(TNullUtil.getInstance().NULL_OBJECT)));
 end;
     
 
 // throws IOException
-function TOpenGLBitmapFactory.decodeStream(inputStream_: TInputStream): TOpenGLBitmap;
+function TOpenGLBitmapFactory.decodeStream(inputStream: TInputStream): TOpenGLBitmap;
 begin
         Exit(TOpenGLBitmap.Create(TJava.Box(TNullUtil.getInstance().NULL_OBJECT)));
 end;

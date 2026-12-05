@@ -52,8 +52,8 @@ type
         function setMediaTime(now: Int64): Int64; virtual;
         procedure start; virtual;
         procedure stop; virtual;
-        function getControl(controlType: string): IControl; virtual;
-        function getControls: TArray<IControl>; virtual;
+        function getControl(controlType: string): TControl; virtual;
+        function getControls: TArray<TControl>; virtual;
         procedure setVolume(leftVolume: Integer; rightVolume: Integer); virtual;
         function getPlayerP: IPlayer; virtual;
   end;
@@ -211,13 +211,13 @@ begin
 end;
     
 
-function TPlayerComposite.getControl(controlType: string): IControl;
+function TPlayerComposite.getControl(controlType: string): TControl;
 begin
         Exit(Self.player.getControl(controlType));
 end;
     
 
-function TPlayerComposite.getControls: TArray<IControl>;
+function TPlayerComposite.getControls: TArray<TControl>;
 begin
         raise SysUtils.Exception.Create('');
 end;

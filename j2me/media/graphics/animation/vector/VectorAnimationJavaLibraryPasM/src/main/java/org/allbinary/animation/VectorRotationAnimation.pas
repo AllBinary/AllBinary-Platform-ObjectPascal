@@ -47,7 +47,7 @@ uses
 
 constructor TVectorRotationAnimation.Create(currentPoints: TArray<TArray<TArray<Integer>>>; basicColor_: TBasicColor; animationBehavior_: TAnimationBehavior);
 begin
-        inherited Create(TAngleInfo.getInstance(SmallInt(Trunc((TJava.Divide(TAngleFactory.getInstance().TOTAL_ANGLE, System.Length(currentPoints)))))), currentPoints, basicColor_, animationBehavior_);
+        inherited Create(TAngleInfo.getInstance(SmallInt(TJava.ToIntegral((TJava.Divide(TAngleFactory.getInstance().TOTAL_ANGLE, System.Length(currentPoints)))))), currentPoints, basicColor_, animationBehavior_);
         Self.angleInfo.adjustAngle(Self.getFrame());
 end;
     
@@ -76,7 +76,7 @@ end;
 
 procedure TVectorRotationAnimation.adjustFrame(newAngle: SmallInt);
 begin
-        Self.setFrame(Self.frameUtil.getFrameForAngle(newAngle, Integer(Trunc(Self.angleInfo.getAngleIncrementInfo().getAngleIncrement()))));
+        Self.setFrame(Self.frameUtil.getFrameForAngle(newAngle, Integer(TJava.ToIntegral(Self.angleInfo.getAngleIncrementInfo().getAngleIncrement()))));
 end;
     
 

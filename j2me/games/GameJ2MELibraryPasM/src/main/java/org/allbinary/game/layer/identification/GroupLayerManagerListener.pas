@@ -107,7 +107,7 @@ function TGroupLayerManagerListener.getGroupSize(groupInterface: TGroup): Intege
 var
   id: Integer;
 begin
-        id := Integer(Trunc(groupInterface.getGroupId()));
+        id := Integer(TJava.ToIntegral(groupInterface.getGroupId()));
         Exit(Self.getGroupSizeById(id));
 end;
     
@@ -116,7 +116,7 @@ function TGroupLayerManagerListener.getList(groupInterface: TGroup): TBasicArray
 var
   id: Integer;
 begin
-        id := Integer(Trunc(groupInterface.getGroupId()));
+        id := Integer(TJava.ToIntegral(groupInterface.getGroupId()));
         Exit(Self.getListById(id));
 end;
     
@@ -148,7 +148,7 @@ var
   groupSize: Integer;
   index: Integer;
 begin
-        id := Integer(Trunc(groupInterface.getGroupId()));
+        id := Integer(TJava.ToIntegral(groupInterface.getGroupId()));
         size := Self.list.size();
         for index := (size) - (1) downto 0 do begin
             if (id) <> (index) then begin
@@ -182,7 +182,7 @@ begin
             size2 := System.Length(groupInterfaceArray);
             for index2 := 0 to size2 - 1 do begin
                 groupInterface := groupInterfaceArray[index2];
-                groupId := Integer(Trunc(groupInterface.getGroupId()));
+                groupId := Integer(TJava.ToIntegral(groupInterface.getGroupId()));
                 if (groupId) = (id) then begin
                     Exit(True);
                 end;
@@ -241,7 +241,7 @@ begin
         
         
         for index := 0 to size - 1 do begin
-            id := Integer(Trunc(groupInterfaceArray[index].getGroupId()));
+            id := Integer(TJava.ToIntegral(groupInterfaceArray[index].getGroupId()));
             groupList := TBasicArrayList(TJava.ToObject(Self.list.objectArray[id]));
             if (groupList) = (nil) then begin
                 Self.logUtil.putF(TStringMaker.Create().append('id: ').appendint(id).toString(), TJava.Box(Self), 'onCreateLayerManagerEvent');
@@ -270,7 +270,7 @@ begin
         
         
         for index := 0 to size - 1 do begin
-            id := Integer(Trunc(groupInterfaceArray[index].getGroupId()));
+            id := Integer(TJava.ToIntegral(groupInterfaceArray[index].getGroupId()));
             groupList := TBasicArrayList(TJava.ToObject(Self.list.objectArray[id]));
             groupList.remove(layerInterface);
         end;
