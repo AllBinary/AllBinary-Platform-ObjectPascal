@@ -247,7 +247,7 @@ begin
         InitFields;
         Self.setCollidableInferface(TCollidableUnitBehavior.Create(True));
         Self.waypointLayerInterfaceFactoryInterface := waypointLayerInterfaceFactoryInterface;
-        Self.maxResourceLoad := maxResourceLoad;
+        Self.maxResourceLoad := (maxResourceLoad);
         Self.moveSoundInterface := moveSoundInterface;
         if TFeatures.getInstance().isFeature(TGameFeatureFactory.getInstance().DAMAGE_FLOATERS) then begin
             Self.damageFloaters := TPtsDamageFloaters.Create(Self);

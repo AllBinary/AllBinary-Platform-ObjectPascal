@@ -23,7 +23,7 @@ unit PCClipWavPlayer;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, ARunnable, Control, LogUtil, BasicPlayer;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, JavaxSoundSampled, ARunnable, Control, LogUtil, BasicPlayer;
 
 type
   {AB:TYPES}
@@ -104,7 +104,7 @@ begin
                 Self.jouter.close2();
             except
                 on e: SysUtils.Exception do begin
-                TPreLogUtil.putOE(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.PROCESS, TJava.Box(e));
+                TPreLogUtil.putOE(Self.jouter.commonStrings.EXCEPTION, TJava.Box(Self), Self.jouter.commonStrings.PROCESS, TJava.Box(e));
                 end;
             end;
 end;
@@ -129,7 +129,7 @@ begin
                 Self.jouter.start2();
             except
                 on e: SysUtils.Exception do begin
-                TPreLogUtil.putOE(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.PROCESS, TJava.Box(e));
+                TPreLogUtil.putOE(Self.jouter.commonStrings.EXCEPTION, TJava.Box(Self), Self.jouter.commonStrings.PROCESS, TJava.Box(e));
                 end;
             end;
 end;
@@ -154,7 +154,7 @@ begin
                 Self.jouter.stop2();
             except
                 on e: SysUtils.Exception do begin
-                TPreLogUtil.putOE(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.PROCESS, TJava.Box(e));
+                TPreLogUtil.putOE(Self.jouter.commonStrings.EXCEPTION, TJava.Box(Self), Self.jouter.commonStrings.PROCESS, TJava.Box(e));
                 end;
             end;
 end;
@@ -308,7 +308,7 @@ begin
             raise SysUtils.Exception.Create('Volume: ' + FloatToStr(volume));
         end;
         masterGainFloatControl := TFloatControl(TJava.ToObject(Self.clip.getControl(TFloatControl.Type_.MASTER_GAIN)));
-        masterGainFloatControl.setValue((20.0) * ((1.0 * (TMath.log10(volume)))));
+        masterGainFloatControl.setValue((20.0) * ((1.0 * (Math.Log10(volume)))));
 end;
     
 

@@ -89,7 +89,7 @@ end;
 
 procedure TLazyProgressCanvas.endIfPaintedSinceStart;
 begin
-        if ((Self.paintable) = (Self.GAUGE_PAINTABLE)) and (Self.hasPainted) then begin
+        if (TJava.ToObject(Self.paintable) = TJava.ToObject(Self.GAUGE_PAINTABLE)) and (Self.hasPainted) then begin
             Self.endFromInitialLazyLoadingComplete();
         end;
 end;

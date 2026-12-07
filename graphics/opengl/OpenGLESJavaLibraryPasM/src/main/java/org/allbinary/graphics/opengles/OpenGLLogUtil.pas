@@ -60,14 +60,14 @@ var
   maxTextureSize: TArray<Integer>;
 begin
         error := gl.glGetError();
-        if (error) <> (GL10.GL_NO_ERROR) then begin
+        if (error) <> (IGL10.GL_NO_ERROR) then begin
             stringBuffer := TStringMaker.Create();
             stringBuffer.append(TOpenGLStrings.getInstance().GL_ERROR_LABEL);
             stringBuffer.appendint(error);
             if (error) = (1281) then begin
                 stringBuffer.append(Self.MAX_TEXTURE);
                 maxTextureSize := TJava.NewArray<Integer>(1);
-                gl.glGetIntegerv(GL10.GL_MAX_TEXTURE_SIZE, maxTextureSize, 0);
+                gl.glGetIntegerv(IGL10.GL_MAX_TEXTURE_SIZE, maxTextureSize, 0);
                 stringBuffer.appendint(maxTextureSize[0]);
             end;
             if (error) = (1280) then begin
@@ -86,14 +86,14 @@ var
   maxTextureSize: TArray<Integer>;
 begin
         error := gl.glGetError();
-        if (error) <> (GL10.GL_NO_ERROR) then begin
+        if (error) <> (IGL10.GL_NO_ERROR) then begin
             stringBuffer := TStringMaker.Create();
             stringBuffer.append(TOpenGLStrings.getInstance().GL_ERROR_LABEL);
             stringBuffer.appendint(error);
             if (error) = (1281) then begin
                 stringBuffer.append(Self.MAX_TEXTURE);
                 maxTextureSize := TJava.NewArray<Integer>(1);
-                gl.glGetIntegerv(GL10.GL_MAX_TEXTURE_SIZE, maxTextureSize, 0);
+                gl.glGetIntegerv(IGL10.GL_MAX_TEXTURE_SIZE, maxTextureSize, 0);
                 stringBuffer.appendint(maxTextureSize[0]);
             end;
             stringBuffer.append(Self.IMAGE);

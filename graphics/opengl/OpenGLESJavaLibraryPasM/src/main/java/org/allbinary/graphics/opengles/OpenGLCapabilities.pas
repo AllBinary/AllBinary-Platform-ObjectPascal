@@ -165,7 +165,7 @@ begin
             openGLFeatureFactory_ := TOpenGLFeatureFactory.getInstance();
             openGLImageSpecificFactory_ := TOpenGLImageSpecificFactory.getInstance();
             stringBuffer := TStringMaker.Create();
-            Self.glVersionString := gl.glGetString(GL10.GL_VERSION);
+            Self.glVersionString := gl.glGetString(IGL10.GL_VERSION);
             GL_SHADING_LANGUAGE_VERSION := $8b8c;
             Self.glShaderVersionString := gl.glGetString(GL_SHADING_LANGUAGE_VERSION);
             if (Self.glShaderVersionString) = ('') then begin
@@ -185,9 +185,9 @@ begin
                 Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), METHOD_NAME, TJava.Box(e));
                 end;
             end;
-            Self.glRenderer := gl.glGetString(GL10.GL_RENDERER);
-            Self.glVendor := gl.glGetString(GL10.GL_VENDOR);
-            Self.glExtensions := gl.glGetString(GL10.GL_EXTENSIONS);
+            Self.glRenderer := gl.glGetString(IGL10.GL_RENDERER);
+            Self.glVendor := gl.glGetString(IGL10.GL_VENDOR);
+            Self.glExtensions := gl.glGetString(IGL10.GL_EXTENSIONS);
             if ((Pos(TJava.ToString(Self.GL_EXT_GPU_SHADER_100), Self.glExtensions) - 1)) >= (0) then begin
                 Self.glExtensionGPUShader100 := True;
             end else begin
@@ -258,7 +258,7 @@ begin
                 openGLImageSpecificFactory_.setImageFactory(TOpenGLESGL10ImageFactory.Create());
             end;
             maxTextureSizeArray := TJava.NewArray<Integer>(1);
-            gl.glGetIntegerv(GL10.GL_MAX_TEXTURE_SIZE, maxTextureSizeArray, 0);
+            gl.glGetIntegerv(IGL10.GL_MAX_TEXTURE_SIZE, maxTextureSizeArray, 0);
             Self.maxTextureSize := maxTextureSizeArray[0];
             Self.initialized := True;
         except

@@ -297,7 +297,7 @@ begin
                 Self.setDemo();
             end else begin
                 Self.logUtil.putF('GameCanvasRunnableInterface is available', TJava.Box(Self), START_APP);
-                if TJava.ToObject(gameCanvasRunnableInterface_) = TJava.ToObject(Self.getCurrentDisplayable()) then begin
+                if (gameCanvasRunnableInterface_) = (Self.getCurrentDisplayable()) then begin
                     Self.unPauseAppBackground(False);
                 end else begin
                     Self.logUtil.putF('GameCanvasRunnableInterface is not current displayable', TJava.Box(Self), START_APP);
@@ -358,7 +358,7 @@ begin
             allbinaryGameCanvasRunnableInterface := Self.allbinaryGameCanvasRunnableInterface;
             gameCanvasRunnableInterface_ := TJava.Box(allbinaryGameCanvasRunnableInterface);
             if (command_) = (gameCommandsFactory_.SHOW_GAME_CANVAS) then begin
-                if (TJava.ToObject(Self.getDisplay().getCurrent()) <> TJava.ToObject(gameCanvasRunnableInterface_)) and ((allbinaryGameCanvasRunnableInterface.getType()) <> (TNullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE.getType())) then begin
+                if ((Self.getDisplay().getCurrent()) <> (gameCanvasRunnableInterface_)) and ((allbinaryGameCanvasRunnableInterface.getType()) <> (TNullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE.getType())) then begin
                     Self.setDisplay(TDisplayable(TJava.ToObject(gameCanvasRunnableInterface_)));
                 end;
                 Self.unPauseAppBackground(False);

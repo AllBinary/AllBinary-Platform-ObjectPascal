@@ -1032,7 +1032,7 @@ begin
         layerManager.setGeographicMapInterface(TArray<TBasicGeographicMap>.Create(baseRaceTrackGeographicMap_));
         hashtable.put(TJava.Box(TAllBinaryGameLayerManager.ID), TJava.Box(layerManager));
         hashtable.put(TJava.Box(TDirectionFactory.getInstance().NAME), TJava.Box(TDirectionFactory.getInstance().LEFT));
-        hashtable.put(TJava.Box(Self.groupCommonFactory.ID), TJava.Box(TBasicGroupFactory.getInstance().NONE_ARRAY));
+        hashtable.put(TJava.Box(Self.groupCommonFactory.ID), TJava.BoxArray<TGroup>(TBasicGroupFactory.getInstance().NONE_ARRAY));
         Exit(hashtable);
 end;
 

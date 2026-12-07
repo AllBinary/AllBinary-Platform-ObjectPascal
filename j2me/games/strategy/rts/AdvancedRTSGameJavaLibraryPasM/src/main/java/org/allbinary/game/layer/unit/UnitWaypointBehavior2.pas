@@ -248,7 +248,7 @@ var
   anotherTargetDistance: Integer;
 begin
         anotherTargetDistance := Self.layerDistanceUtil.getDistance(Self.associatedAdvancedRTSGameLayer, layerInterface);
-        if (layerInterface) = (Self.currentTargetLayerInterfaceP) then begin
+        if TJava.ToObject(layerInterface) = TJava.ToObject(Self.currentTargetLayerInterfaceP) then begin
             Self.setCurrentTargetDistance(anotherTargetDistance);
         end else begin
             Self.processPossibleTarget(layerInterface, anotherTargetDistance);
@@ -566,7 +566,7 @@ begin
         Self.associatedAdvancedRTSGameLayer.waypoint2LogHelperP.removeWaypoint(Self.associatedAdvancedRTSGameLayer, Self, waypointLayer, reason);
         Self.targetList.remove(waypointLayer);
         Self.associatedAdvancedRTSGameLayer.waypoint2LogHelperP.removeWaypointList(Self.associatedAdvancedRTSGameLayer, Self, Self.targetList);
-        if (Self.currentTargetLayerInterfaceP) = (waypointLayer) then begin
+        if TJava.ToObject(Self.currentTargetLayerInterfaceP) = TJava.ToObject(waypointLayer) then begin
             Self.associatedAdvancedRTSGameLayer.waypoint2LogHelperP.removeWaypointClear(Self.associatedAdvancedRTSGameLayer);
             Self.clearTarget();
         end;

@@ -23,22 +23,22 @@ unit NullShaderComposite;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GL10, OpenGLProcessor, ShaderComposite, CompositeShaderUpdater, ShaderInitializer, ModelViewProjection;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GL10, OpenGLProcessor, ShaderComposite, CompositeShaderUpdater, ShaderInitializer, ModelViewProjection, Shader;
 
 type
   {AB:TYPES}
   TNullShaderComposite = class; {AB:FORWARD}
   TNullShaderComposite_Anon_instance_1 = class; {AB:FORWARD}
-  TNullShaderComposite_Anon_instance_1 = class(TNullShaderComposite)
-  public
-        constructor Create(jarg0: string; jarg1: TArray<TShader>; jarg2: TCompositeShaderUpdater; jarg3: TShaderInitializer; jarg4: TModelViewProjection; jarg5: TOpenGLProcessor; jarg6: TOpenGLProcessor; jarg7: TOpenGLProcessor);
-        procedure init(gl: IGL10); override;
-  end;
   TNullShaderComposite = class(TShaderComposite)
   public
     class var instance: TNullShaderComposite;
         class function getInstance: TShaderComposite; static;
         constructor Create(requiresOpenGLVersion: string; shaderArray: TArray<TShader>; compositeShaderUpdater_: TCompositeShaderUpdater; shaderInitializer_: TShaderInitializer; modelViewProjection_: TModelViewProjection; colorOpenGLProcessor: TOpenGLProcessor; vertexOpenGLProcessor: TOpenGLProcessor; disableProgramShaderOpenGLProcessor: TOpenGLProcessor);
+  end;
+  TNullShaderComposite_Anon_instance_1 = class(TNullShaderComposite)
+  public
+        constructor Create(jarg0: string; jarg1: TArray<TShader>; jarg2: TCompositeShaderUpdater; jarg3: TShaderInitializer; jarg4: TModelViewProjection; jarg5: TOpenGLProcessor; jarg6: TOpenGLProcessor; jarg7: TOpenGLProcessor);
+        procedure init(gl: IGL10); override;
   end;
 
 implementation

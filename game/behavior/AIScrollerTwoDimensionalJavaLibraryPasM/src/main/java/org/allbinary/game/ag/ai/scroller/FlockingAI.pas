@@ -56,7 +56,7 @@ begin
         inherited Create(ownerLayerInterface, gameInput_);
         InitFields;
         allowedDistance := TJava.UnboxInt(hashtable.get(TJava.Box(TBasePatrolAI.MAX_DISTANCE)));
-        Self.allowedDistance := allowedDistance;
+        Self.allowedDistance := (allowedDistance);
 end;
     
 

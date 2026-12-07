@@ -46,7 +46,7 @@ end;
 
 function TSourceCollisionHelper.isCollidable(layerInterface: TCollidableCompositeLayer): Boolean;
 begin
-        if (Self.sourceLayerInterface) <> (layerInterface) then begin
+        if TJava.ToObject(Self.sourceLayerInterface) <> TJava.ToObject(layerInterface) then begin
             Exit(True);
         end;
         Exit(False);

@@ -520,7 +520,7 @@ begin
         resourceStringArray := gdResources_.resourceStringArray;
         size := System.Length(resourceStringArray);
         for index := 0 to size - 1 do begin
-            if (resourceStringArray[index]) = (key) then begin
+            if TJava.Equals(resourceStringArray[index], key) then begin
                 Exit(index);
             end;
         end;
@@ -544,7 +544,7 @@ begin
         resourceStringArray := gdLazyResources_.requiredResourcesBeforeLoadingArray;
         size := System.Length(resourceStringArray);
         for index := 0 to size - 1 do begin
-            if (key) = (resourceStringArray[index]) then begin
+            if TJava.Equals(key, resourceStringArray[index]) then begin
                 Exit(Self.creatImage(TJava.UnboxString(TJava.ToObject(key))));
             end;
         end;

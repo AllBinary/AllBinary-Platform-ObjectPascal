@@ -144,7 +144,7 @@ begin
             objectCanBeNull := TJava.Box(Self.hashtable.get(TJava.Box(Self.groupCommonFactory.ID)));
             if (objectCanBeNull) <> (nil) then begin
             end else begin
-                Self.hashtable.put(TJava.Box(Self.groupCommonFactory.ID), TJava.Box(TBasicGroupFactory.getInstance().NONE_ARRAY));
+                Self.hashtable.put(TJava.Box(Self.groupCommonFactory.ID), TJava.BoxArray<TGroup>(TBasicGroupFactory.getInstance().NONE_ARRAY));
             end;
             Self.hashtable.put(TJava.Box(TDirectionFactory.getInstance().NAME), TJava.Box(direction_));
             point := randomGeographicMapCellPosition.getPoint();

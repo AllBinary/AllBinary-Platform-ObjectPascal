@@ -97,7 +97,7 @@ var
   size: Integer;
   index: Integer;
 begin
-        size := Self.types.length;
+        size := System.Length(Self.types);
         for index := 0 to size - 1 do begin
             if (Self.types[index]) = (type_) then begin
                 Exit(True);

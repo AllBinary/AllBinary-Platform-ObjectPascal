@@ -130,18 +130,18 @@ begin
             Self.jouter.openGLESImageTranslate.translate2(gl_, Self.jouter);
             Self.regionRectangleVertexFloatBuffer.put(Self.regionRectangleFloatArray);
             Self.glUtil.position(Self.regionRectangleVertexFloatBuffer, 0);
-            gl_.glVertexPointer(3, GL10.GL_FLOAT, 0, Self.regionRectangleVertexFloatBuffer);
-            gl_.glEnableClientState(GL10.GL_VERTEX_ARRAY);
-            gl_.glEnable(GL10.GL_TEXTURE_2D);
-            gl_.glBindTexture(GL10.GL_TEXTURE_2D, Self.openGLESImageProperties.textureID);
-            gl_.glEnableClientState(GL10.GL_TEXTURE_COORD_ARRAY);
+            gl_.glVertexPointer(3, IGL10.GL_FLOAT, 0, Self.regionRectangleVertexFloatBuffer);
+            gl_.glEnableClientState(IGL10.GL_VERTEX_ARRAY);
+            gl_.glEnable(IGL10.GL_TEXTURE_2D);
+            gl_.glBindTexture(IGL10.GL_TEXTURE_2D, Self.openGLESImageProperties.textureID);
+            gl_.glEnableClientState(IGL10.GL_TEXTURE_COORD_ARRAY);
             Self.regionTextureVertexFloatBuffer.put(Self.regionTextureRectangleFloatArray);
             Self.glUtil.position(Self.regionTextureVertexFloatBuffer, 0);
-            gl_.glTexCoordPointer(2, GL10.GL_FLOAT, 0, Self.regionTextureVertexFloatBuffer);
-            gl_.glDrawArrays(GL10.GL_TRIANGLE_STRIP, 0, 4);
-            gl_.glDisableClientState(GL10.GL_VERTEX_ARRAY);
-            gl_.glDisableClientState(GL10.GL_TEXTURE_COORD_ARRAY);
-            gl_.glDisable(GL10.GL_TEXTURE_2D);
+            gl_.glTexCoordPointer(2, IGL10.GL_FLOAT, 0, Self.regionTextureVertexFloatBuffer);
+            gl_.glDrawArrays(IGL10.GL_TRIANGLE_STRIP, 0, 4);
+            gl_.glDisableClientState(IGL10.GL_VERTEX_ARRAY);
+            gl_.glDisableClientState(IGL10.GL_TEXTURE_COORD_ARRAY);
+            gl_.glDisable(IGL10.GL_TEXTURE_2D);
             gl_.glPopMatrix();
 end;
     
@@ -176,20 +176,20 @@ begin
             Self.jouter.openGLESImageTranslate.translate2(gl_, Self.jouter);
             Self.regionRectangleVertexFloatBuffer.put(Self.regionRectangleFloatArray);
             Self.glUtil.position(Self.regionRectangleVertexFloatBuffer, 0);
-            gl_.glVertexPointer(3, GL10.GL_FLOAT, 0, Self.regionRectangleVertexFloatBuffer);
-            gl_.glEnableClientState(GL10.GL_VERTEX_ARRAY);
-            gl_.glEnable(GL10.GL_TEXTURE_2D);
-            gl_.glBindTexture(GL10.GL_TEXTURE_2D, Self.openGLESImageProperties.textureID);
-            gl_.glEnableClientState(GL10.GL_TEXTURE_COORD_ARRAY);
+            gl_.glVertexPointer(3, IGL10.GL_FLOAT, 0, Self.regionRectangleVertexFloatBuffer);
+            gl_.glEnableClientState(IGL10.GL_VERTEX_ARRAY);
+            gl_.glEnable(IGL10.GL_TEXTURE_2D);
+            gl_.glBindTexture(IGL10.GL_TEXTURE_2D, Self.openGLESImageProperties.textureID);
+            gl_.glEnableClientState(IGL10.GL_TEXTURE_COORD_ARRAY);
             Self.glUtil.rotateUVs(Self.regionTextureRectangleFloatArray, (1.0 * (-Self.openGLESImageProperties.angle)), 0.5, 0.5);
             Self.glUtil.position(Self.textureVertexFloatBuffer, 0);
             Self.textureVertexFloatBuffer.put(Self.regionTextureRectangleFloatArray);
             Self.glUtil.position(Self.textureVertexFloatBuffer, 0);
-            gl_.glTexCoordPointer(2, GL10.GL_FLOAT, 0, Self.textureVertexFloatBuffer);
-            gl_.glDrawArrays(GL10.GL_TRIANGLE_STRIP, 0, 4);
-            gl_.glDisableClientState(GL10.GL_VERTEX_ARRAY);
-            gl_.glDisableClientState(GL10.GL_TEXTURE_COORD_ARRAY);
-            gl_.glDisable(GL10.GL_TEXTURE_2D);
+            gl_.glTexCoordPointer(2, IGL10.GL_FLOAT, 0, Self.textureVertexFloatBuffer);
+            gl_.glDrawArrays(IGL10.GL_TRIANGLE_STRIP, 0, 4);
+            gl_.glDisableClientState(IGL10.GL_VERTEX_ARRAY);
+            gl_.glDisableClientState(IGL10.GL_TEXTURE_COORD_ARRAY);
+            gl_.glDisable(IGL10.GL_TEXTURE_2D);
             gl_.glPopMatrix();
 end;
 
@@ -229,8 +229,8 @@ var
 begin
         gl10_ := (TJava.ToObject(gl_) as IGL10);
         if inherited initTexture(gl10_) then begin
-            Self.textureFactory.load(gl10_, GL10.GL_TEXTURE_2D, 0, Self, 0, True);
-            gl10_.glDisable(GL10.GL_TEXTURE_2D);
+            Self.textureFactory.load(gl10_, IGL10.GL_TEXTURE_2D, 0, Self, 0, True);
+            gl10_.glDisable(IGL10.GL_TEXTURE_2D);
             Self.openGLESImageDraw := Self.realOpenGLESImageDraw;
             TOpenGLLogUtil.getInstance().logError(gl10_, Self);
         end;

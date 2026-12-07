@@ -156,7 +156,7 @@ begin
         end else if (Self.tsUtil.compareTo(imageColor, openGLFeatureFactory_.IMAGE_COLOR_DEPTH_4444.getName())) = (0) then begin
             Self.setImageColor(openGLFeatureFactory_.IMAGE_COLOR_DEPTH_4444);
         end else begin
-            raise SysUtils.Exception.Create('OpenGLConfiguration: Error reading image color: ' + TJava.ToString(imageColor));
+            raise SysUtils.Exception.Create('OpenGLConfiguration: Error reading image color: ' + imageColor);
         end;
         color := dataInputStream_.readUTF();
         if (Self.tsUtil.compareTo(color, openGLFeatureFactory_.OPENGL_COLOR_DEPTH_4444.getName())) = (0) then begin
@@ -166,7 +166,7 @@ begin
         end else if (Self.tsUtil.compareTo(color, openGLFeatureFactory_.OPENGL_COLOR_DEPTH_8888.getName())) = (0) then begin
             Self.setColor(openGLFeatureFactory_.OPENGL_COLOR_DEPTH_8888);
         end else begin
-            raise SysUtils.Exception.Create('OpenGLConfiguration: Error reading color: ' + TJava.ToString(color));
+            raise SysUtils.Exception.Create('OpenGLConfiguration: Error reading color: ' + color);
         end;
         TPreLogUtil.put('Read Configuration: ' + Self.toString(), TJava.Box(Self), 'read');
 end;

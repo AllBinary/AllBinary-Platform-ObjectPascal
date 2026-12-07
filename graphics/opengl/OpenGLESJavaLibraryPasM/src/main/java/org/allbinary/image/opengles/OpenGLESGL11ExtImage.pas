@@ -84,9 +84,9 @@ begin
         Self.onDisplayChangeEvent(TDisplayInfoSingleton.getInstance().displayChangeEvent);
         gl11_ := (TJava.ToObject(gl_) as IGL11);
         if inherited initTexture((TJava.ToObject(gl11_) as IGL10)) then begin
-            Self.textureFactory.load((TJava.ToObject(gl11_) as IGL10), GL10.GL_TEXTURE_2D, 0, Self, 0, True);
-            gl11_.glTexParameteriv(GL10.GL_TEXTURE_2D, IGL11Ext.GL_TEXTURE_CROP_RECT_OES, Self.rectangle, 0);
-            gl11_.glDisable(GL10.GL_TEXTURE_2D);
+            Self.textureFactory.load((TJava.ToObject(gl11_) as IGL10), IGL10.GL_TEXTURE_2D, 0, Self, 0, True);
+            gl11_.glTexParameteriv(IGL10.GL_TEXTURE_2D, IGL11Ext.GL_TEXTURE_CROP_RECT_OES, Self.rectangle, 0);
+            gl11_.glDisable(IGL10.GL_TEXTURE_2D);
             TOpenGLLogUtil.getInstance().logError(gl11_, Self);
         end;
 end;
@@ -96,11 +96,11 @@ procedure TOpenGLESGL11ExtImage.draw(gl_: IGL10; x: Integer; y: Integer; z: Inte
 var
   gl11Ext_: IGL11Ext;
 begin
-        gl_.glEnable(GL10.GL_TEXTURE_2D);
-        gl_.glBindTexture(GL10.GL_TEXTURE_2D, Self.openGLESImageProperties.textureID);
+        gl_.glEnable(IGL10.GL_TEXTURE_2D);
+        gl_.glBindTexture(IGL10.GL_TEXTURE_2D, Self.openGLESImageProperties.textureID);
         gl11Ext_ := (TJava.ToObject(gl_) as IGL11Ext);
         gl11Ext_.glDrawTexfOES(x, ((Self.a) - (y)), z, (1.0 * (Self.getWidth())), (1.0 * (Self.getHeight())));
-        gl_.glDisable(GL10.GL_TEXTURE_2D);
+        gl_.glDisable(IGL10.GL_TEXTURE_2D);
 end;
 
 initialization
