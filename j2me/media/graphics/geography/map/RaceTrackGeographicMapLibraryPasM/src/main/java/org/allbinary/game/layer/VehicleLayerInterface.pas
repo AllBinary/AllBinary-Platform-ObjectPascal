@@ -23,7 +23,7 @@ unit VehicleLayerInterface;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, RotationAnimation, LayerInterface, BasicDecimal, GeographicMapCellHistory, GeographicMapCellPositionTracking, VehiclePropertiesCompositeInterface;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, BasicArrayList, RotationAnimation, LayerInterface, BasicDecimal, GeographicMapCellHistory, GeographicMapCellPositionTracking, VehicleProperties, VehiclePropertiesCompositeInterface;
 
 type
   {AB:TYPES}
@@ -40,6 +40,7 @@ type
         function getGeographicMapCellPositionTracking: TGeographicMapCellPositionTracking;
         function getGeographicMapCellHistoryArray: TArray<TGeographicMapCellHistory>;
         procedure setGeographicMapCellHistoryArray(geographicMapCellHistory: TArray<TGeographicMapCellHistory>);
+        function getVehicleProperties: TVehicleProperties; overload;
   end;
   TVehicleLayerInterface = IVehicleLayerInterface;
 

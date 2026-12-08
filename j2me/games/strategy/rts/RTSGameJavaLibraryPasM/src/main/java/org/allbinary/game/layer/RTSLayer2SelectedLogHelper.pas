@@ -44,8 +44,8 @@ type
         procedure buildingDown(pathFindingLayerInterface_: IPathFindingLayerInterface); override;
         procedure buildingChaseDown(pathFindingLayerInterface_: IPathFindingLayerInterface; angle: Integer); override;
         procedure buildingChaseUp(pathFindingLayerInterface_: IPathFindingLayerInterface; angle: Integer); override;
-        procedure buildingLeft(pathFindingLayerInterface_: IPathFindingLayerInterface); virtual;
-        procedure buildingRight(pathFindingLayerInterface_: IPathFindingLayerInterface); virtual;
+        procedure buildingLeft(pathFindingLayerInterface_: IPathFindingLayerInterface); overload; virtual;
+        procedure buildingRight(pathFindingLayerInterface_: IPathFindingLayerInterface); overload; virtual;
   end;
 
 implementation

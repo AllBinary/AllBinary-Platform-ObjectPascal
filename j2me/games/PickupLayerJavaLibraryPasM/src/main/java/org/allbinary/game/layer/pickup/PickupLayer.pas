@@ -37,20 +37,20 @@ type
         constructor Create(name: string; remoteInfo_: TRemoteInfo; total: Integer; pickedUpLayerInterfaceFactoryInterface_: IPickedUpLayerInterfaceFactoryInterface; animationInterface: TAnimation; rectangle_: TRectangle; viewPosition: TViewPositionBase);
         procedure init(pickedUpLayerInterfaceFactoryInterface_: IPickedUpLayerInterfaceFactoryInterface; animationInterface: TAnimation); virtual;
         procedure initXYZ(x: Integer; y: Integer; z: Integer); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure paintThreed(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
+        procedure paintThreed(graphics_: TGraphics); override;
         function getPickedUpLayerInterfaceFactoryInterface: IPickedUpLayerInterfaceFactoryInterface; virtual;
         procedure setPickedUp; virtual;
-        function isDestroyed: Boolean; virtual;
+        function isDestroyed: Boolean; override;
         procedure setDestroyed(destroyed: Boolean); virtual;
-        procedure damage(damage: Integer; damageType: Integer); virtual;
-        function getDamage(damageType: Integer): Integer; virtual;
-        procedure set_(gl_: IGL); virtual;
+        procedure damage(damage: Integer; damageType: Integer); override;
+        function getDamage(damageType: Integer): Integer; override;
+        procedure set_(gl_: IGL); override;
   end;
 
 implementation
 uses
-  CountedPickedUpLayerInterfaceFactory, NullAnimationFactory, CollidableAlwaysPickupNeverCollideBehaviorFactory, DestroyedLayerProcessor, BasicGroupFactory, OpenGLSurfaceChangedInterface;
+  CountedPickedUpLayerInterfaceFactory, NullAnimationFactory, CollidableAlwaysPickupNeverCollideBehaviorFactory, DestroyedLayerProcessor, BasicGroupFactory, OpenGLSurfaceChangedInterface, Group;
 
 
 {AB:CODE}

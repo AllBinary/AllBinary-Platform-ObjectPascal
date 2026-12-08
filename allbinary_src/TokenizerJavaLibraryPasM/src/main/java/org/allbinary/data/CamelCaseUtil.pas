@@ -71,6 +71,13 @@ var
   size: Integer;
   word: string;
   i: Integer;
+function JIf_N66372: Variant;
+begin
+  if (word = '') then
+    Result := word
+  else
+    Result := TStringMaker.Create().appendchar(UpCase(word[(0) + 1])).append(LowerCase(Copy(word, (1) + 1, MaxInt))).toString();
+end;
 begin
         stringValidationUtil_ := nil;
         stringBuilder.delete_(0, stringBuilder.length());
@@ -81,7 +88,7 @@ begin
         
         for i := 0 to size - 1 do begin
             word := TJava.UnboxString(TJava.ToObject(list.get(i)));
-            word := TJava.IfThen<Variant>((word = ''), word, TStringMaker.Create().appendchar(UpCase(word[(0) + 1])).append(LowerCase(Copy(word, (1) + 1, MaxInt))).toString());
+            word := JIf_N66372();
             stringBuilder.append(word);
         end;
         Exit(stringBuilder.toString());

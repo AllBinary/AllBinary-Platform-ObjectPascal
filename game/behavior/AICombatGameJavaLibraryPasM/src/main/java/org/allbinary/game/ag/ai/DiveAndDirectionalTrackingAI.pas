@@ -48,7 +48,7 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(ownerLayerInterface: TAllBinaryLayer; artificialIntelligenceInterface_: IArtificialIntelligenceInterface; gameInput_: TGameInput; visitor_: TVisitor);
-        procedure processAI(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
+        procedure processAI(allBinaryLayerManager_: TAllBinaryLayerManager); override;
         procedure init;
         procedure target(allBinaryLayerManager_: TAllBinaryLayerManager);
         procedure verticalTargeting(x: Integer);
@@ -66,7 +66,7 @@ type
         procedure onMovement(trackingEvent_: TTrackingEvent); virtual;
         procedure onDestroyed(destroyedEvent_: TDestroyedEvent); virtual;
         procedure setLastDirection(lastDirection: TDirection); virtual;
-        procedure setLastKey(lastKey: Integer); virtual;
+        procedure setLastKey(lastKey: Integer); override;
         function getLastDirection: TDirection; virtual;
         function toString: string; override;
   end;

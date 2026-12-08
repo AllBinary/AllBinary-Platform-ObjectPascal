@@ -51,10 +51,10 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(commandListener_: ICommandListener; allBinaryGameLayerManager_: TAllBinaryGameLayerManager; gameInfo_: TGameInfo; paintable_: THighScoresPaintable; highScoresFactoryInterface_: IHighScoresFactoryInterface; highScoresCanvasInputProcessorFactoryInterface_: IHighScoresCanvasInputProcessorFactoryInterface);
-        procedure initCommands(cmdListener: ICommandListener); virtual;
-        procedure open; virtual;
-        procedure close; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure initCommands(cmdListener: ICommandListener); override;
+        procedure open; override;
+        procedure close; override;
+        procedure paint(graphics_: TGraphics); override;
         procedure executeUpdate; virtual;
         function getHighScoresPaintable: THighScoresPaintable;
         procedure setHighScoresArray(highScoresArray: TArray<THighScores>); virtual;

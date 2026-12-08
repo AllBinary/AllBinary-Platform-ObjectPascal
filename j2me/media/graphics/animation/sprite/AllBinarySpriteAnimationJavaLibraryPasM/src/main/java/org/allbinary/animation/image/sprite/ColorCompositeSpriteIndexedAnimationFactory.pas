@@ -34,7 +34,7 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(image_: TImage; basicColorArray: TArray<TBasicColor>; width: Integer; height: Integer; animationBehaviorFactory_: TAnimationBehaviorFactory);
-        function getInstance(instanceId: Integer): TAnimation; virtual;
+        function getInstance(instanceId: Integer): TAnimation; override;
         function getInstanceAnimation(animationInterface: TAnimation): TAnimation; virtual;
   end;
 

@@ -40,8 +40,8 @@ type
         constructor Create;
         procedure updateMeasurement(graphics_: TGraphics); virtual;
         procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure setBasicColorP(basicColor_: TBasicColor); virtual;
+        procedure paint(graphics_: TGraphics); override;
+        procedure setBasicColorP(basicColor_: TBasicColor); override;
         function getBasicColorP: TBasicColor; virtual;
         procedure setHighScores(highScores_: THighScores); virtual;
   end;

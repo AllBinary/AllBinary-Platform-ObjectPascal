@@ -32,7 +32,7 @@ type
     function JavaObject: TObject;
     constructor Create;
         function getOrientation: TOrientation; virtual;
-        procedure onSensorChange; virtual;
+        procedure onSensorChange; override;
   end;
 
 implementation

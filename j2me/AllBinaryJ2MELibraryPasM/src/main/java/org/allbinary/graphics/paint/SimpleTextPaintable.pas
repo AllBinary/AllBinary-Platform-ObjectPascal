@@ -41,8 +41,8 @@ type
     function JavaObject: TObject;
         constructor Create(text: string; basicColor_: TBasicColor);
         procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure setBasicColorP(basicColor_: TBasicColor); virtual;
+        procedure paint(graphics_: TGraphics); override;
+        procedure setBasicColorP(basicColor_: TBasicColor); override;
         function getBasicColorP: TBasicColor;
         procedure setText(text: string); virtual;
         function getText: string; virtual;

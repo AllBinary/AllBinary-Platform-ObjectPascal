@@ -18,12 +18,12 @@ type
     function JavaObject: TObject;
         constructor Create(label_: string; layout: Integer; altText: string; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
         procedure keyPressed(keyCode: Integer); virtual;
-        procedure paintUnselected(graphics_: TGraphics; x: Integer; y: Integer); virtual;
+        procedure paintUnselected(graphics_: TGraphics; x: Integer; y: Integer); override;
         function getLabelStringComponent: TABStringComponent; virtual;
-        function getMinimumWidth: Integer; virtual;
-        function getMinimumHeight: Integer; virtual;
-        function getLabel: string; virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
+        function getMinimumWidth: Integer; override;
+        function getMinimumHeight: Integer; override;
+        function getLabel: string; override;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
   end;
 
 implementation

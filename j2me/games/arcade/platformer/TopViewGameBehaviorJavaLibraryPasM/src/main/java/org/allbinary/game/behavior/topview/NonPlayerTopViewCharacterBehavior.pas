@@ -33,7 +33,7 @@ type
     CLIFF: TBasicTerrainInfo;
     procedure InitFields;
     constructor Create;
-        procedure terrainEvent_(layer: TAllBinaryLayer; direction_: TDirection; x: Integer; y: Integer; geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; geographicMapCellPosition_: TGeographicMapCellPosition); virtual;
+        procedure terrainEvent_(layer: TAllBinaryLayer; direction_: TDirection; x: Integer; y: Integer; geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; geographicMapCellPosition_: TGeographicMapCellPosition); overload; virtual;
         procedure terrainMove(layer: TAllBinaryLayer; geographicMapInterfaceArray: TArray<TBasicGeographicMap>; x: Integer; y: Integer); override;
   end;
 

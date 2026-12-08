@@ -40,7 +40,7 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(title: string; items: TArray<TABCustomItem>; formPaintableFactory: TItemPaintableFactory; border: Integer; adjustedExtraBorder: Integer; moveForSmallScreen: Boolean; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-        procedure init(rectangle_: TRectangle; formType_: TFormType); virtual;
+        procedure init(rectangle_: TRectangle; formType_: TFormType); override;
         procedure updateMeasurement(graphics_: TGraphics); virtual;
         procedure processTempHorizontalForm; virtual;
         procedure processHorizontalForm; virtual;
@@ -48,10 +48,10 @@ type
         function getXTempHorizontalForm(index: Integer; item: TABCustomItem; dx: Integer; dy: Integer): Integer; virtual;
         function getXHorizontalForm(index: Integer; item: TABCustomItem; dx: Integer; dy: Integer): Integer; virtual;
         function getXVerticalForm(index: Integer; item: TABCustomItem; dx: Integer; dy: Integer): Integer; virtual;
-        function getDiffX(item: TABCustomItem): Integer; virtual;
-        function getDx: Integer; virtual;
-        function getDy: Integer; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        function getDiffX(item: TABCustomItem): Integer; override;
+        function getDx: Integer; override;
+        function getDy: Integer; override;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

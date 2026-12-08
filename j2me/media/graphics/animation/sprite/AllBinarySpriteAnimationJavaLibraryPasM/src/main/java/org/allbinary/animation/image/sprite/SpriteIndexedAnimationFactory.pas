@@ -38,7 +38,7 @@ type
         class function createWH(image_: TImage; width: Integer; height: Integer; animationBehaviorFactory_: TAnimationBehaviorFactory): TSpriteIndexedAnimationFactory; static;
         constructor Create(image_: TImage; basicColorArray: TArray<TBasicColor>; sequenceArray: TArray<Integer>; width: Integer; height: Integer; dx: Integer; dy: Integer; animationBehaviorFactory_: TAnimationBehaviorFactory);
         procedure initHWH;
-        function getInstance(instanceId: Integer): TAnimation; virtual;
+        function getInstance(instanceId: Integer): TAnimation; override;
         function getInstanceAnimation(animationInterface: TAnimation): TAnimation; virtual;
   end;
 

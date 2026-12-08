@@ -33,8 +33,8 @@ type
     gyroSensorUpdateProcessor: TProcessor;
     procedure InitFields;
     constructor Create;
-        procedure process(anyType: TObject); virtual;
-        procedure sendNotifications(anyType: TObject); virtual;
+        procedure process(anyType: TObject); override;
+        procedure sendNotifications(anyType: TObject); override;
   end;
 
 implementation

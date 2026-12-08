@@ -77,7 +77,7 @@ type
     function JavaObject: TObject;
         class function createSimulatedInstance(remoteInfo_: TRemoteInfo): TRTSLayer; static;
         constructor Create(remoteInfo_: TRemoteInfo; groupInterface: TArray<TGroup>; rootName: string; name: string; healthInterface: THealth; rtsFormInput_: TRTSFormInput; animationInterfaceFactoryInterface_: IAnimationInterfaceFactoryInterface; emptyAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; baseAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; buildAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; verticleBuildAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; proceduralAnimationInterfaceFactoryInterface_: IProceduralAnimationInterfaceFactoryInterface; rectangle_: TRectangle; x: Integer; y: Integer; viewPosition: TViewPositionBase);
-        procedure setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager); virtual;
+        procedure setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager); override;
         procedure updateWaypointBehavior(geographicMapInterface: TBasicGeographicMap); virtual;
         procedure construct(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface); virtual;
         procedure select; virtual;
@@ -88,13 +88,13 @@ type
         function getScrollSelectionForm: TScrollSelectionForm; virtual;
         procedure initInputProcessors; virtual;
         procedure processBuiltTick(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
-        procedure processTick(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
-        procedure processInput(layerManager: TAllBinaryLayerManager); virtual;
+        procedure processTick(allBinaryLayerManager_: TAllBinaryLayerManager); override;
+        procedure processInput(layerManager: TAllBinaryLayerManager); override;
         procedure reload; virtual;
         procedure onMovement(trackingEvent_: TTrackingEvent); virtual;
         procedure onMovementFound(trackingEvent_: TTrackingEvent); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure damage(damage: Integer; damageType: Integer); virtual;
+        procedure paint(graphics_: TGraphics); override;
+        procedure damage(damage: Integer; damageType: Integer); override;
         function getSourceId: Integer; virtual;
         procedure downgrade; virtual;
         procedure upgrade; virtual;
@@ -119,7 +119,7 @@ type
         function getHealthInterface: THealth; virtual;
         procedure setHealthInterface(healthInterface: THealth); virtual;
         function getRTSFormInput: TRTSFormInput; virtual;
-        function isDestroyed: Boolean; virtual;
+        function isDestroyed: Boolean; override;
         procedure setDestroyed(destroyed: Boolean); virtual;
         function getEndGeographicMapCellPositionList: TBasicArrayList; virtual;
         function getGeographicMapCellPositionArea: TGeographicMapCellPositionAreaBase; virtual;
@@ -151,8 +151,8 @@ type
         class function getMinStaticType: Integer; static;
         class function getMaxStaticType: Integer; static;
         class function isRTSLayer(layerInterface: TAllBinaryLayer): Boolean; static;
-        function implmentsTickableInterface: Boolean; virtual;
-        function implmentsGameInputInterface: Boolean; virtual;
+        function implmentsTickableInterface: Boolean; override;
+        function implmentsGameInputInterface: Boolean; override;
         function getRootName: string; virtual;
         function getRotationAnimationInterface: TRotationAnimation; virtual;
         procedure setFrame(index: Integer); virtual;

@@ -39,9 +39,9 @@ type
     function JavaObject: TObject;
         class function getInstance: TRTSLayerHudPaintable; static;
         constructor Create;
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure updateSelectionInfo; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure updateMeasurement(graphics_: TGraphics); override;
+        procedure updateSelectionInfo; override;
+        procedure paint(graphics_: TGraphics); override;
         procedure setRtsLayer(rtsLayer_: TRTSLayer); virtual;
         function getRtsLayer: TCollidableDestroyableDamageableLayer;
   end;

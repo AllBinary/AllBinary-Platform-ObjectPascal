@@ -34,22 +34,22 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(animationInterfaceArray: TArray<TAnimation>; animationBehavior_: TAnimationBehavior);
-        procedure setFrame(index: Integer); virtual;
-        function getFrame: Integer; virtual;
-        function getSize: Integer; virtual;
-        procedure previousFrame; virtual;
-        procedure setSequence(sequence: TArray<Integer>); virtual;
-        function getSequence: TArray<Integer>; virtual;
-        procedure nextFrame; virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
-        procedure paintThreedXYZ(graphics_: TGraphics; x: Integer; y: Integer; z: Integer); virtual;
+        procedure setFrame(index: Integer); override;
+        function getFrame: Integer; override;
+        function getSize: Integer; override;
+        procedure previousFrame; override;
+        procedure setSequence(sequence: TArray<Integer>); override;
+        function getSequence: TArray<Integer>; override;
+        procedure nextFrame; override;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
+        procedure paintThreedXYZ(graphics_: TGraphics; x: Integer; y: Integer; z: Integer); override;
         function getCurrentAnimation: TIndexedAnimation; virtual;
         procedure nextAnimation; virtual;
         procedure previousAnimation; virtual;
         procedure setAnimation(index: Integer); virtual;
         function getAnimationInterfaceArray: TArray<TAnimation>; virtual;
         procedure setAnimationInterfaceArray(animationInterfaceArray: TArray<TAnimation>); virtual;
-        procedure set_(gl_: IGL); virtual;
+        procedure set_(gl_: IGL); override;
   end;
 
 implementation

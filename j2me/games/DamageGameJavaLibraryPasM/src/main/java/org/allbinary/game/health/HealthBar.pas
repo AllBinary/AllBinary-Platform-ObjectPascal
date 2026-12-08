@@ -36,8 +36,8 @@ type
     function JavaObject: TObject;
         constructor Create(layerInterface: TAllBinaryLayer; healthInterface_: THealth; animationInterface: THealthBarAnimation; direction: Integer);
         procedure onHealthChange; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure paintThreed(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
+        procedure paintThreed(graphics_: TGraphics); override;
   end;
 
 implementation

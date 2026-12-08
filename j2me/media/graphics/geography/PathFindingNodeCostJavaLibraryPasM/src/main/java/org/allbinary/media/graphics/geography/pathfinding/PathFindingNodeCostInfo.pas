@@ -27,6 +27,7 @@ uses
 
 type
   {AB:TYPES}
+  TPathFindingNodeCostInfo = class; {AB:FORWARD}
   TPathFindingNodeCostInfo = class(TInterfacedObject, IComparable<TPathFindingNodeCostInfo>)
   public
     pathFindingNodeCostInfoData: TPathFindingNodeCostInfoData;

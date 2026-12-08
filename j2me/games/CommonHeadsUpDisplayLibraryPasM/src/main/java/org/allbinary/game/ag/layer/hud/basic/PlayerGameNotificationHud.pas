@@ -47,16 +47,16 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(location: Integer; direction: Integer; bufferZone: Integer; basicColor_: TBasicColor);
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
-        function getPoint(x: Integer; y: Integer): TGPoint; virtual;
-        procedure add(string_: string; seconds: Integer; basicColor_: TBasicColor; permanent: Boolean); virtual;
-        procedure processTick; virtual;
+        procedure updateMeasurement(graphics_: TGraphics); override;
+        function getPoint(x: Integer; y: Integer): TGPoint; override;
+        procedure add(string_: string; seconds: Integer; basicColor_: TBasicColor; permanent: Boolean); override;
+        procedure processTick; override;
         procedure setAndRemove;
         procedure setAndRemoveProcess; virtual;
         procedure setNextUnremoveable;
         procedure setNextUnremoveableProcess; virtual;
-        procedure clear; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure clear; override;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

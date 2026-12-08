@@ -37,7 +37,7 @@ type
         procedure addListener(gameLayer: TAllBinaryGameLayer); virtual;
         procedure removeAllListeners; override;
         procedure removeListener(eventListenerInterface_: IEventListenerInterface); override;
-        procedure fireEvent; virtual;
+        procedure fireEvent; overload; virtual;
   end;
 
 implementation

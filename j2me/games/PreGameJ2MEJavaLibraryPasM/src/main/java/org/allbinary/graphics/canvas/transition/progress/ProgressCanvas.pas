@@ -34,7 +34,7 @@ type
     pathFindingThreadPool: TThreadPool;
     procedure InitFields;
         constructor Create;
-        procedure process; virtual;
+        procedure process; override;
   end;
   TProgressCanvas = class(TRunnableCanvas, IPaintableInterface, IUpdateMyFontInterface)
   public
@@ -64,8 +64,8 @@ type
         constructor Create(title: string; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
         procedure updateMeasurement(graphics_: TGraphics); virtual;
         procedure init(gameMidlet: TAllBinaryMidlet); virtual;
-        procedure update(graphics_: TGraphics); virtual;
-        procedure initCommands(cmdListener: ICommandListener); virtual;
+        procedure update(graphics_: TGraphics); overload; virtual;
+        procedure initCommands(cmdListener: ICommandListener); override;
         function getMaxValue: Single;
         procedure start; virtual;
         procedure startBackground(background: Boolean); virtual;
@@ -79,13 +79,13 @@ type
         procedure addPortion(value: Integer; text: string; index: Integer); virtual;
         procedure addNormalPortion(value: Integer; text: string); virtual;
         procedure setValue(value: Integer); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
         procedure paint2(graphics_: TGraphics); virtual;
         procedure paintThreed(graphics_: TGraphics); virtual;
         function getValue: Single; virtual;
         procedure setText(text: string); virtual;
         function getText: string; virtual;
-        procedure setBackground(background: Boolean); virtual;
+        procedure setBackground(background: Boolean); overload; virtual;
         function isBackground: Boolean; virtual;
   end;
 

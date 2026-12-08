@@ -65,14 +65,14 @@ type
         procedure createGame; virtual;
         procedure mediaShutdown; virtual;
         procedure stopAll; virtual;
-        procedure pauseApp; virtual;
+        procedure pauseApp; override;
         procedure pauseAppBackground(background: Boolean); virtual;
         procedure unPauseApp; virtual;
         procedure unPauseAppBackground(background: Boolean); virtual;
-        procedure destroyAppInRunnable(unconditional: Boolean; isProgress: Boolean); virtual;
-        procedure destroyApp(unconditional: Boolean); virtual;
-        procedure startApp; virtual;
-        procedure commandAction(command_: TCommand; displayable_: TDisplayable); virtual;
+        procedure destroyAppInRunnable(unconditional: Boolean; isProgress: Boolean); override;
+        procedure destroyApp(unconditional: Boolean); override;
+        procedure startApp; override;
+        procedure commandAction(command_: TCommand; displayable_: TDisplayable); override;
         procedure updateFullScreen;
         procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
         function getInputMappingInstructionsCanvas: TMyCanvas; virtual;
@@ -87,7 +87,7 @@ type
         function createGameLayerManager: TAllBinaryGameLayerManager; virtual;
         function getGameOptionsForm: TCommandForm; virtual;
         procedure save; virtual;
-        function getCurrentStateHashtable: TABHashtable<TObject, TObject>; virtual;
+        function getCurrentStateHashtable: TABHashtable<TObject, TObject>; override;
         procedure setLoadGameForm(loadGameForm_: TLoadGameForm); virtual;
         function getLoadGameForm: TCommandForm; virtual;
         procedure setResized(resized: Boolean); virtual;
@@ -97,7 +97,7 @@ type
 
 implementation
 uses
-  GameMidletEventHandler, DemoGameMidletEvent, DemoGameMidletStateFactory, Canvas, NullCanvas, MIDletStateChangeException, J2MEUtil, GameStatisticsFactory, DebugFactory, GameAdState, GameInfo, GameMode, GameTypeFactory, PlayerTypesFactory, GameCommandsFactory, GameOptionsForm, GameOptionsFormFactory, InGameFeatures, InGameOptionsForm, InGameOptionsFormFactory, ChangedGameFeatureListener, GameFeatureEventHandler, GameFeatureFormUtil, MainFeatureFactory, GamePersistanceSingleton, KeyValuePersistance, AllBinaryGameCanvas, BasicPaintablesCanvas, DemoCanvas, GameEventHandlerUtil, GameInputMappingCanvas, GameInputMappingInstructionsCanvas, MenuListener, NullGameCanvasRunnable, TextNotificationUtil, GameNotificationEventHandler, HighScoreCommands, HighScoreCommandsFactory, HighScoreTextBox, HighScoreUtil, ResizableListenerHandler, ProgressCanvas, ProgressCanvasFactory, ColorChangeEventHandler, CanvasStrings, AboutPaintableFactory, AllBinarySensorManager, VirtualKeyboardEventHandler, BasicMotionGesturesHandler, ForcedLogUtil, PreLogUtil, SmallIntegerSingletonFactory, StringMaker, InApplicationPurchaseFactory, LockableFeature, LockableFeatureFactory, EventStrings, AllBinaryMediaManager, NullThread, ThreadFactoryUtil, ThreadUtil, BasicArrayList, StdUtil, ItemStateListener;
+  GameMidletEventHandler, DemoGameMidletEvent, DemoGameMidletStateFactory, Canvas, NullCanvas, MIDletStateChangeException, J2MEUtil, GameStatisticsFactory, DebugFactory, GameAdState, GameInfo, GameMode, GameTypeFactory, PlayerTypesFactory, GameCommandsFactory, GameOptionsForm, GameOptionsFormFactory, InGameFeatures, InGameOptionsForm, InGameOptionsFormFactory, ChangedGameFeatureListener, GameFeatureEventHandler, GameFeatureFormUtil, MainFeatureFactory, GamePersistanceSingleton, KeyValuePersistance, AllBinaryGameCanvas, BasicPaintablesCanvas, DemoCanvas, GameEventHandlerUtil, GameInputMappingCanvas, GameInputMappingInstructionsCanvas, MenuListener, NullGameCanvasRunnable, TextNotificationUtil, GameNotificationEventHandler, HighScoreCommands, HighScoreCommandsFactory, HighScoreTextBox, HighScoreUtil, ResizableListenerHandler, ProgressCanvas, ProgressCanvasFactory, ColorChangeEventHandler, CanvasStrings, AboutPaintableFactory, AllBinarySensorManager, VirtualKeyboardEventHandler, BasicMotionGesturesHandler, ForcedLogUtil, PreLogUtil, SmallIntegerSingletonFactory, StringMaker, InApplicationPurchaseFactory, LockableFeature, LockableFeatureFactory, EventStrings, AllBinaryMediaManager, NullThread, ThreadFactoryUtil, ThreadUtil, BasicArrayList, StdUtil, Paintable, ItemStateListener;
 
 
 {AB:CODE}

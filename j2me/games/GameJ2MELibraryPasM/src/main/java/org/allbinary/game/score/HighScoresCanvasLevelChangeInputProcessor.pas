@@ -38,10 +38,10 @@ type
     function JavaObject: TObject;
         constructor Create(highScoresCanvas_: THighScoresCanvas);
         procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure open; virtual;
-        procedure close; virtual;
-        procedure update; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure open; override;
+        procedure close; override;
+        procedure update; override;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

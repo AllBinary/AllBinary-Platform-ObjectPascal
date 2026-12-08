@@ -41,7 +41,7 @@ type
         constructor Create(image_: TImage; sequenceArray: TArray<Integer>; width: Integer; height: Integer; dx: Integer; dy: Integer; animationBehaviorFactory_: TAnimationBehaviorFactory);
         procedure init(dx: Integer; dy: Integer); virtual;
         procedure initWH(dx: Integer; dy: Integer);
-        function getInstance(instanceId: Integer): TAnimation; virtual;
+        function getInstance(instanceId: Integer): TAnimation; override;
         function getInstanceAnimation(animationInterface: TAnimation): TAnimation; virtual;
   end;
 

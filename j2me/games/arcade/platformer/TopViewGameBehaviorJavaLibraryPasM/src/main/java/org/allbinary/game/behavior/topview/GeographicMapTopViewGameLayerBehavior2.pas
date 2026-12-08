@@ -36,7 +36,7 @@ type
     previousGeographicMapCellPosition: TGeographicMapCellPosition;
     procedure InitFields;
         constructor Create(maxGravityActionIndex: Integer; autoStepBlocks: Boolean; offsetY: Integer);
-        procedure gravity(velocityProperties_: TVelocityProperties; geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; geographicMapCellPosition_: TGeographicMapCellPosition); override;
+        procedure gravity(velocityProperties_: TVelocityProperties; geographicMapInterfaceArray: TArray<TBasicGeographicMap>; geographicMapCellTypeArray: TArray<TGeographicMapCellType>; geographicMapCellPosition_: TGeographicMapCellPosition); overload; override;
         function getPositionTopLeft(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer; x: Integer; y: Integer): TGeographicMapCellPosition;
         function getPositionTopRight(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer; x: Integer; y: Integer): TGeographicMapCellPosition;
         function getPositionBottomLeft(geographicMapInterfaceArray: TArray<TBasicGeographicMap>; layer: TAllBinaryLayer; x: Integer; y: Integer): TGeographicMapCellPosition;

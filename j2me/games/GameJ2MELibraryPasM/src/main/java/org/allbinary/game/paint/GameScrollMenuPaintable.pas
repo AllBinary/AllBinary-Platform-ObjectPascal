@@ -31,7 +31,7 @@ type
   public
     function JavaObject: TObject;
         constructor Create(mainDemoStatePaintable: TPaintable; ownershipPaintable: TPaintable; helpPaintableInterface: TPaintable; basicColor_: TBasicColor);
-        procedure setState(state: Integer); virtual;
+        procedure setState(state: Integer); override;
         procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
         procedure setColor(basicColor_: TBasicColor); virtual;
   end;

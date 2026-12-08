@@ -44,7 +44,7 @@ type
         constructor Create(title: string; backgroundBasicColor: TBasicColor; basicColor_: TBasicColor);
         procedure updateMeasurement(graphics_: TGraphics); virtual;
         procedure setInputInfoP(inputInfo: TArray<string>); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

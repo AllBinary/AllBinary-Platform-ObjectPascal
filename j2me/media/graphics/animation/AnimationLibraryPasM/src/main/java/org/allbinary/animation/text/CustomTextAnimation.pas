@@ -38,13 +38,13 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(text: string; fontSize: Integer; animationBehavior_: TAnimationBehavior);
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
-        procedure setScale(scaleX: Single; scaleY: Single); virtual;
-        procedure setTextWithOnMeasure(text: string; textChangeListener_: TTextChangeListener); virtual;
-        procedure setText(text: string); virtual;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
+        procedure setScale(scaleX: Single; scaleY: Single); override;
+        procedure setTextWithOnMeasure(text: string; textChangeListener_: TTextChangeListener); override;
+        procedure setText(text: string); override;
         function getText: string; virtual;
-        function getWidth: Integer; virtual;
-        function getFontHeight: Integer; virtual;
+        function getWidth: Integer; override;
+        function getFontHeight: Integer; override;
   end;
 
 implementation

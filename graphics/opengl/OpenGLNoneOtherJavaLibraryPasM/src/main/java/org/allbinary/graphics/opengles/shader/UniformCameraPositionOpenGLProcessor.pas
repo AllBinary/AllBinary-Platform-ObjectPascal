@@ -30,7 +30,7 @@ type
   TUniformCameraPositionOpenGLProcessor = class(TOpenGLObject3dProcessor)
   public
         constructor Create(shaderComposite_: TShaderComposite; handleIndex: Integer);
-        procedure process(gl: IGL10; anyType: TObject); override;
+        procedure process(gl: IGL10; anyType: TObject); overload; override;
   end;
 
 implementation

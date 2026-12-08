@@ -41,7 +41,7 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(inputProcessorArray: TArray<TGameInputProcessor>);
-        procedure process(allbinaryLayerManager_: TAllBinaryLayerManager; analogLocationInput_: TAnalogLocationInput); virtual;
+        procedure process(allbinaryLayerManager_: TAllBinaryLayerManager; analogLocationInput_: TAnalogLocationInput); override;
         function getSourceId: Integer; virtual;
   end;
 

@@ -35,7 +35,7 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(location: Integer; direction: Integer; bufferZone: Integer; basicColor_: TBasicColor);
-        procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
+        procedure onEvent(eventObject: TAllBinaryEventObject); override;
         procedure onGameNotificationEvent(gameNotificationEvent_: TGameNotificationEvent); virtual;
         procedure add(string_: string; seconds: Integer; basicColor_: TBasicColor; permanent: Boolean); virtual;
         procedure processTick; virtual;

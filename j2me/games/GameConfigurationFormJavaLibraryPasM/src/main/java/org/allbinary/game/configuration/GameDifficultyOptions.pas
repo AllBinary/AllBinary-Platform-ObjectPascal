@@ -47,7 +47,7 @@ type
 
 implementation
 uses
-  Choice, NullImage, GameCommandsFactory, GameDifficultyFactory, StringMaker, StringUtil;
+  Choice, NullImage, GameCommandsFactory, GameDifficultyFactory, StringMaker, StringUtil, Image;
 
 
 {AB:CODE}

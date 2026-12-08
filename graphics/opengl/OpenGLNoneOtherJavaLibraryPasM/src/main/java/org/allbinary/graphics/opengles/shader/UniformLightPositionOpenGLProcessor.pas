@@ -30,7 +30,7 @@ type
   TUniformLightPositionOpenGLProcessor = class(TOpenGLObject3dProcessor)
   public
         constructor Create(shaderComposite_: TShaderComposite; handleIndex: Integer);
-        procedure process(gl: IGL10; unused: TObject); override;
+        procedure process(gl: IGL10; unused: TObject); overload; override;
   end;
 
 implementation

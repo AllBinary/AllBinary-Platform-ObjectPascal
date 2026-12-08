@@ -27,6 +27,7 @@ uses
 
 type
   {AB:TYPES}
+  TPathFindingNodeCost = class; {AB:FORWARD}
   TPathFindingNodeCost = class(TPathFindingNode, IComparable<TPathFindingNodeCost>)
   public
     commonSeps: TCommonSeps;

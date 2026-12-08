@@ -31,7 +31,7 @@ type
   public
     class var SINGLETON: TGenericTrackingLayerCircularStaticPool;
         constructor Create;
-        class function getInstance: TGenericTrackingLayerCircularStaticPool; static;
+        class function getInstance: TGenericTrackingLayerCircularStaticPool; overload; static;
   end;
 
 implementation

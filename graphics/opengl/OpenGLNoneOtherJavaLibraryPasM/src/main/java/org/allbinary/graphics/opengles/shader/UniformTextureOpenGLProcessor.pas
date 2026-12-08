@@ -30,7 +30,7 @@ type
   TUniformTextureOpenGLProcessor = class(TOpenGLObject3dProcessor)
   public
         constructor Create(shaderComposite_: TShaderComposite; handleIndex: Integer);
-        procedure process(gl: IGL10; unused: TObject; index: Integer); override;
+        procedure process(gl: IGL10; unused: TObject; index: Integer); overload; override;
   end;
 
 implementation

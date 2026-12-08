@@ -43,7 +43,7 @@ type
         function createImage(caller: string; width: Integer; height: Integer): TImage; override;
         function createImageFromInputStream(key: TObject; inputStream: TInputStream): TImage; override;
         function getGlP: IGL10; virtual;
-        procedure init(image_: TImage); override;
+        procedure init(image_: TImage); overload; override;
   end;
 
 implementation

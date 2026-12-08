@@ -47,10 +47,10 @@ type
         function getCurrentDisplayable: TDisplayable; virtual;
         procedure setDestroyed(destroyed: Boolean); virtual;
         function isDestroyed: Boolean; virtual;
-        procedure startApp; virtual;
-        procedure pauseApp; virtual;
+        procedure startApp; override;
+        procedure pauseApp; override;
         procedure destroyAppInRunnable(unconditional: Boolean; isProgress: Boolean); virtual;
-        procedure destroyApp(unconditional: Boolean); virtual;
+        procedure destroyApp(unconditional: Boolean); override;
         procedure setStartStateHashtable(hashtable: TABHashtable<TObject, TObject>); virtual;
         function getStartStateHashtable: TABHashtable<TObject, TObject>; virtual;
         function getCurrentStateHashtable: TABHashtable<TObject, TObject>; virtual;

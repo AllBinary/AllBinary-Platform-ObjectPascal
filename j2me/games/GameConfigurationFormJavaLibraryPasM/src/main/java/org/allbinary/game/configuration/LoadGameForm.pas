@@ -43,7 +43,7 @@ type
 
 implementation
 uses
-  Choice, Item, NullImage, StringItem, GameCommandsFactory, GamePersistanceSingleton, StringMaker, StringUtil;
+  Choice, Item, NullImage, StringItem, GameCommandsFactory, GamePersistanceSingleton, StringMaker, StringUtil, Image;
 
 
 {AB:CODE}

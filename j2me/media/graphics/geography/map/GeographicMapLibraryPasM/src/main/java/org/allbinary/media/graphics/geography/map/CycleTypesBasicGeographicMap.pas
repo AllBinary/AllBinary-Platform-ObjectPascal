@@ -77,14 +77,14 @@ type
         function getGeographicMapCellPositionFactory: TBasicGeographicMapCellPositionFactory; virtual;
         function getGeographicMapCellPositionFactoryInterface: IGeographicMapCellPositionFactoryInterface; virtual;
         function getGeographicMapCellTypeFactory: TGeographicMapCellTypeFactory; virtual;
-        function getId: Integer; virtual;
-        function getName: string; virtual;
-        procedure reset; virtual;
-        function getAllBinaryTiledLayer: TAllBinaryTiledLayer; virtual;
-        function getCellTypeFromMapCellTypeInt(cellTypeId: Integer): Integer; virtual;
-        function getCellTypeAt(cellPosition: TGeographicMapCellPosition): TGeographicMapCellType; virtual;
-        function getForegroundBasicColor: TBasicColor; virtual;
-        function getBackgroundBasicColor: TBasicColor; virtual;
+        function getId: Integer; override;
+        function getName: string; override;
+        procedure reset; override;
+        function getAllBinaryTiledLayer: TAllBinaryTiledLayer; override;
+        function getCellTypeFromMapCellTypeInt(cellTypeId: Integer): Integer; override;
+        function getCellTypeAt(cellPosition: TGeographicMapCellPosition): TGeographicMapCellType; override;
+        function getForegroundBasicColor: TBasicColor; override;
+        function getBackgroundBasicColor: TBasicColor; override;
   end;
 
   { BasicGeographicMapCellPositionFactory }

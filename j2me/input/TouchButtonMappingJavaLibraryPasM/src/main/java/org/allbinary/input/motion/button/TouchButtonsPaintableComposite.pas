@@ -44,7 +44,7 @@ type
         constructor Create(inputMappingInterface_: IInputMappingInterface; basicColor_: TBasicColor);
         procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
         procedure onCompleteMotionGestureInputEvent(completeMotionGestureInputEvent_: TCompleteMotionGestureInputEvent); virtual;
-        procedure process; virtual;
+        procedure process; override;
   end;
 
 implementation

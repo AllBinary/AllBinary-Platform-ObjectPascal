@@ -44,12 +44,12 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(abeClientInformation: IAbeClientInformationInterface; commandListener_: ICommandListener; allBinaryGameLayerManager_: TAllBinaryGameLayerManager; helpPaintable_: THelpPaintable);
-        procedure close; virtual;
-        procedure initCommands(cmdListener: ICommandListener); virtual;
-        procedure keyPressed(keyCode: Integer); virtual;
-        procedure keyReleased(keyCode: Integer); virtual;
-        procedure keyRepeated(keyCode: Integer); virtual;
-        procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); virtual;
+        procedure close; override;
+        procedure initCommands(cmdListener: ICommandListener); override;
+        procedure keyPressed(keyCode: Integer); override;
+        procedure keyReleased(keyCode: Integer); override;
+        procedure keyRepeated(keyCode: Integer); override;
+        procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure addGameKey(keyCode: Integer; repeated: Boolean);
         procedure processInputMapping(gameKey_: TGameKey; input_: TInput); virtual;
         procedure setSelectedAction(gameKey_: TGameKey);
@@ -57,8 +57,8 @@ type
         procedure addNewMapping(gameKey_: TGameKey; input_: TInput);
         procedure deleteCurrentMapping;
         procedure setDefault; virtual;
-        procedure update; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure update; overload; override;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

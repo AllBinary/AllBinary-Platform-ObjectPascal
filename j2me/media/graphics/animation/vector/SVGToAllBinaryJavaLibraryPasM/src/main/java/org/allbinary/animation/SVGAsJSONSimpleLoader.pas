@@ -123,6 +123,13 @@ var
   key: string;
   value: TObject;
   index: Integer;
+function JIf_N66963: TJSONObject;
+begin
+  if (svgValue) = (nil) then
+    Result := root
+  else
+    Result := Self.asObject(svgValue, Self.KEY_SVG);
+end;
 begin
         if (svgAsJson) = ('') then begin
             Exit(Self.EMPTY_POINTS);
@@ -130,7 +137,7 @@ begin
         try
             root := TJSONObject.Create(svgAsJson);
             svgValue := TJava.Box(root.opt(Self.KEY_SVG));
-            svg := TJava.IfThen<TJSONObject>((svgValue) = (nil), root, Self.asObject(svgValue, Self.KEY_SVG));
+            svg := JIf_N66963();
             pointVector := TBasicArrayListD.Create();
             objectArray := svg.keysAsArray();
             size := System.Length(objectArray);
@@ -139,7 +146,7 @@ begin
                 value := TJava.Box(svg.opt(key));
                 if TJava.Equals(Self.shapeTypeFactory.KEY_LINE, key) then begin
                     Self.addShapes(pointVector, value, Self.shapeTypeFactory.LINE);
-                end else if Self.shapeTypeFactory.equals(key) then begin
+                end else if TJava.Equals(TObject(Self.shapeTypeFactory), key) then begin
                     Self.addShapes(pointVector, value, Self.shapeTypeFactory.CIRCLE);
                 end else if (TJava.Equals(Self.shapeTypeFactory.KEY_RECT, key)) or (TJava.Equals(Self.shapeTypeFactory.KEY_RECTANGLE, key)) then begin
                     Self.addShapes(pointVector, value, Self.shapeTypeFactory.RECTANGLE);
@@ -148,7 +155,7 @@ begin
             Exit(Self.toPoints(pointVector));
         except
             on e: TJSONException do begin
-            raise SysUtils.Exception.Create(Self.ERROR_PARSE_SVG_JSON, e);
+            raise SysUtils.Exception.Create(Self.ERROR_PARSE_SVG_JSON);
             end;
         end;
 end;

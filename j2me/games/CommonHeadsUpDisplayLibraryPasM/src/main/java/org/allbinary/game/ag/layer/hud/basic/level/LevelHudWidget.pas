@@ -40,7 +40,7 @@ type
     function JavaObject: TObject;
         class function createHud(maxlevel: Integer; location: Integer; direction: Integer): TLevelHudWidget; static;
         constructor Create(maxlevel: Integer; location: Integer; direction: Integer);
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
+        procedure updateMeasurement(graphics_: TGraphics); override;
         procedure update;
         procedure setLevel(level_: Integer); virtual;
         procedure nextLevel; virtual;

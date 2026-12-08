@@ -90,7 +90,7 @@ type
         function loadImageForLazyAnimation(lazyImageRotationAnimation_: TLazyImageRotationAnimation): Boolean;
         procedure loadNextImage;
         function loadImage(image_: TImage): Boolean;
-        procedure init(image_: TImage; image2: TImage); virtual;
+        procedure init(image_: TImage; image2: TImage); overload; virtual;
         function creatImage(key: string): TImage; virtual;
         function get(caller: string; width: Integer; height: Integer): TImage; override;
         function getWithKey(key: TObject): TImage; override;

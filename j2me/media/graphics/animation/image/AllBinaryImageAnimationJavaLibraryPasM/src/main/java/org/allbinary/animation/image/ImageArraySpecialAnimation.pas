@@ -37,10 +37,10 @@ type
         constructor Create(imageArray: TArray<TImage>; animationBehavior_: TAnimationBehavior);
         function getLoopCount: Integer; virtual;
         procedure setLastFrame; virtual;
-        procedure reset; virtual;
-        procedure nextFrame; virtual;
+        procedure reset; override;
+        procedure nextFrame; override;
         function isComplete: Boolean; virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
   end;
 
 implementation

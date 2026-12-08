@@ -98,8 +98,8 @@ type
         function getArtificialIntelligenceInterface: IArtificialIntelligenceInterface; virtual;
         function getCollidableInferface: TCollidableBaseBehavior; virtual;
         procedure setCollidableInferface(collidableInferface: TCollidableBaseBehavior); virtual;
-        function implmentsCollidableInterface: Boolean; virtual;
-        procedure toStringAppend(stringBuffer: TStringMaker); virtual;
+        function implmentsCollidableInterface: Boolean; override;
+        procedure toStringAppend(stringBuffer: TStringMaker); override;
         function toString: string; override;
   end;
 

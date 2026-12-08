@@ -32,7 +32,7 @@ type
     class var NULL_RTS_LAYER: TNullRTSLayer;
     function JavaObject: TObject;
     constructor Create;
-        function getName: string; virtual;
+        function getName: string; override;
         procedure processInput(layerManager: TAllBinaryLayerManager); virtual;
         procedure initInputProcessors; virtual;
         function getGameNotificationHud: TGameNotificationHud; virtual;

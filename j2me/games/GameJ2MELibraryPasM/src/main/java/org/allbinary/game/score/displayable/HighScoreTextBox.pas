@@ -39,7 +39,7 @@ type
         procedure initCommands(cmdListener: ICommandListener); override;
         procedure open; override;
         procedure close; override;
-        procedure update; override;
+        procedure update; overload; override;
         procedure paint(graphics_: TGraphics); override;
         procedure saveHighScore; virtual;
         procedure submit; override;

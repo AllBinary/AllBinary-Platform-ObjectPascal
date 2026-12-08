@@ -34,7 +34,7 @@ type
     procedure InitFields;
         class function getInstance: TCompositeShaderUpdater; static;
         constructor Create(uniformBlockArray: TArray<string>; uniformArray: TArray<string>; attributeArray: TArray<string>; attributeHandleArray: TArray<Integer>);
-        procedure onSurfaceCreated(gl: IGL10; eglConfig_: TEGLConfig; programHandle: Integer); virtual;
+        procedure onSurfaceCreated(gl: IGL10; eglConfig_: TEGLConfig; programHandle: Integer); overload; virtual;
         procedure onSurfaceDestroyed(gl: IGL10); virtual;
   end;
 

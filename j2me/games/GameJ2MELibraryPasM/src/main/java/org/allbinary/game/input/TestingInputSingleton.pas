@@ -39,42 +39,42 @@ type
     testInputInterface: ITestInputInterface;
     procedure InitFields;
         constructor Create(testInputInterface_: ITestInputInterface);
-        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); virtual;
+        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); override;
   end;
   TTestingInputSingleton_Anon_initInputProcessorsForTestInput_2 = class(TGameInputProcessor)
   public
     testInputInterface: ITestInputInterface;
     procedure InitFields;
         constructor Create(testInputInterface_: ITestInputInterface);
-        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); virtual;
+        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); override;
   end;
   TTestingInputSingleton_Anon_initInputProcessorsForTestInput_3 = class(TGameInputProcessor)
   public
     testInputInterface: ITestInputInterface;
     procedure InitFields;
         constructor Create(testInputInterface_: ITestInputInterface);
-        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); virtual;
+        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); override;
   end;
   TTestingInputSingleton_Anon_initInputProcessorsForTestInput_4 = class(TGameInputProcessor)
   public
     testInputInterface: ITestInputInterface;
     procedure InitFields;
         constructor Create(testInputInterface_: ITestInputInterface);
-        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); virtual;
+        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); override;
   end;
   TTestingInputSingleton_Anon_initInputProcessorsForTestInput_5 = class(TGameInputProcessor)
   public
     testInputInterface: ITestInputInterface;
     procedure InitFields;
         constructor Create(testInputInterface_: ITestInputInterface);
-        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); virtual;
+        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); override;
   end;
   TTestingInputSingleton_Anon_initInputProcessorsForTestInput_6 = class(TGameInputProcessor)
   public
     testInputInterface: ITestInputInterface;
     procedure InitFields;
         constructor Create(testInputInterface_: ITestInputInterface);
-        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); virtual;
+        procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); override;
   end;
   TTestingInputSingleton = class(TAllBinaryGameLayer, IGameInputInterface, INamedInterface)
   public
@@ -88,9 +88,9 @@ type
         procedure initInputProcessors; virtual;
         procedure initInputProcessorsForTestInput(aTestInputInterface: ITestInputInterface); virtual;
         procedure processInputList(allbinaryLayerManager_: TAllBinaryLayerManager; list: TBasicArrayList); virtual;
-        procedure processInput(allbinaryLayerManager_: TAllBinaryLayerManager); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        function implmentsGameInputInterface: Boolean; virtual;
+        procedure processInput(allbinaryLayerManager_: TAllBinaryLayerManager); override;
+        procedure paint(graphics_: TGraphics); override;
+        function implmentsGameInputInterface: Boolean; override;
   end;
 
 implementation

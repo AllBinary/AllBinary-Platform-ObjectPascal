@@ -38,11 +38,11 @@ type
     function JavaObject: TObject;
         constructor Create(ownerLayerInterface: TAllBinaryLayer; gameInput_: TGameInput);
         procedure transition; virtual;
-        procedure processAI(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
+        procedure processAI(allBinaryLayerManager_: TAllBinaryLayerManager); override;
         procedure reverse; virtual;
         procedure accelerate;
         procedure drop;
-        function getId: Integer; virtual;
+        function getId: Integer; override;
   end;
 
 implementation

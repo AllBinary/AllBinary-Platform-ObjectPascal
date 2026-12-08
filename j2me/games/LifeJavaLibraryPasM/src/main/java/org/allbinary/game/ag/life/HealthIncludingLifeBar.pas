@@ -38,8 +38,8 @@ type
         class function createHealthIncludingLifeBar(layerInterface: TAllBinaryLayer; life_: TLife; healthInterface_: THealth; location: Integer; direction: Integer): THealthIncludingLifeBar; static;
         constructor Create(layerInterface: TAllBinaryLayer; life_: TLife; healthInterface_: THealth; animationInterface: THealthBarAnimation; direction: Integer);
         procedure onHealthChange; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure paintThreed(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
+        procedure paintThreed(graphics_: TGraphics); override;
   end;
 
 implementation

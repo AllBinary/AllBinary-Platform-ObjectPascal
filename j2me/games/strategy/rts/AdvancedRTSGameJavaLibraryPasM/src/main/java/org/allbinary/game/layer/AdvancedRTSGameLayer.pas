@@ -38,23 +38,23 @@ type
     function JavaObject: TObject;
         class function createSimulated: TAdvancedRTSGameLayer; static;
         constructor Create(remoteInfo_: TRemoteInfo; parentLayer: IPathFindingLayerInterface; advancedRTSProperties_: TAdvancedRTSProperties; groupInterface: TArray<TGroup>; rootName: string; name: string; healthInterface: THealth; rtsFormInput_: TRTSFormInput; animationInterfaceFactoryInterface_: IAnimationInterfaceFactoryInterface; emptyAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; baseAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; buildAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; verticleBuildAnimationInterfaceFactoryInterface: IAnimationInterfaceFactoryInterface; proceduralAnimationInterfaceFactoryInterface_: IProceduralAnimationInterfaceFactoryInterface; rectangle_: TRectangle; x: Integer; y: Integer; viewPosition: TViewPositionBase);
-        procedure updateWaypointBehavior(geographicMapInterface: TBasicGeographicMap); virtual;
+        procedure updateWaypointBehavior(geographicMapInterface: TBasicGeographicMap); override;
         procedure initVisibility(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface); virtual;
-        procedure construct(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface); virtual;
-        procedure setDestroyed(destroyed: Boolean); virtual;
-        function getParentLayer: IPathFindingLayerInterface; virtual;
+        procedure construct(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface); override;
+        procedure setDestroyed(destroyed: Boolean); override;
+        function getParentLayer: IPathFindingLayerInterface; override;
         procedure setParentLayer(parentLayer: IPathFindingLayerInterface); virtual;
-        function getWaypointBehavior: TWaypointBehaviorBase; virtual;
+        function getWaypointBehavior: TWaypointBehaviorBase; override;
         procedure setWaypointBehavior(unitWaypointHelper: TWaypointBehaviorBase); virtual;
-        function getWaypointLogHelper: TWaypointLogHelper; virtual;
-        function getWaypoint2LogHelper: TWaypoint2LogHelper; virtual;
-        function getWaypointRunnableLogHelper: TWaypointRunnableLogHelper; virtual;
-        function shouldAddWaypointFromBuilding: Boolean; virtual;
-        function isWaypointListEmptyOrOnlyTargets: Boolean; virtual;
-        function buildingChase(allbinaryLayer_: TAllBinaryLayer; cellPosition: TGeographicMapCellPosition): Boolean; virtual;
-        function getSurroundingGeographicMapCellPositionList: TBasicArrayList; virtual;
-        procedure setSelected(selected: Boolean); virtual;
-        procedure onDestroyed(destroyedEvent_: TDestroyedEvent); virtual;
+        function getWaypointLogHelper: TWaypointLogHelper; override;
+        function getWaypoint2LogHelper: TWaypoint2LogHelper; override;
+        function getWaypointRunnableLogHelper: TWaypointRunnableLogHelper; override;
+        function shouldAddWaypointFromBuilding: Boolean; override;
+        function isWaypointListEmptyOrOnlyTargets: Boolean; override;
+        function buildingChase(allbinaryLayer_: TAllBinaryLayer; cellPosition: TGeographicMapCellPosition): Boolean; override;
+        function getSurroundingGeographicMapCellPositionList: TBasicArrayList; override;
+        procedure setSelected(selected: Boolean); override;
+        procedure onDestroyed(destroyedEvent_: TDestroyedEvent); override;
   end;
 
 implementation

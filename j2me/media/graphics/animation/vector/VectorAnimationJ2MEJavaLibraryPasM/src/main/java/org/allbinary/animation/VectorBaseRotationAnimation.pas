@@ -33,19 +33,19 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(angleInfo_: TAngleInfo; currentPoints: TArray<TArray<TArray<Integer>>>; basicColor_: TBasicColor; animationBehavior_: TAnimationBehavior);
-        function getAnimationSize: Integer; virtual;
-        function getFrame: Integer; virtual;
-        procedure setFrame(index: Integer); virtual;
-        procedure nextFrame; virtual;
-        procedure previousFrame; virtual;
-        function getSize: Integer; virtual;
-        procedure setSequence(sequence: TArray<Integer>); virtual;
-        function getSequence: TArray<Integer>; virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
+        function getAnimationSize: Integer; override;
+        function getFrame: Integer; override;
+        procedure setFrame(index: Integer); override;
+        procedure nextFrame; override;
+        procedure previousFrame; override;
+        function getSize: Integer; override;
+        procedure setSequence(sequence: TArray<Integer>); override;
+        function getSequence: TArray<Integer>; override;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
         function getPoints(frame: Integer): TArray<TArray<Integer>>; virtual;
         procedure setPoints(currentPoints: TArray<TArray<TArray<Integer>>>); virtual;
-        function getBasicColorP: TBasicColor; virtual;
-        procedure setBasicColorP(basicColor_: TBasicColor); virtual;
+        function getBasicColorP: TBasicColor; override;
+        procedure setBasicColorP(basicColor_: TBasicColor); override;
   end;
 
 implementation

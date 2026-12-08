@@ -65,7 +65,7 @@ begin
             tokens.add(TJava.Box(sb));
         end;
         res := TJava.NewArray<string>(tokens.size());
-        tokens.toArrayType(res);
+        res := TJava.ToStringArray(tokens.toArray());
         Exit(res);
 end;
     

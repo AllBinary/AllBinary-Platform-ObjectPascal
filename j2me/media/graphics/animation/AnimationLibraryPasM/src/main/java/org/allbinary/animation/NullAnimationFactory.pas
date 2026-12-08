@@ -32,7 +32,7 @@ type
   TNullAnimationFactory_Anon_NULL_ANIMATION_1 = class(TAnimation)
   public
         constructor Create;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
   end;
   TNullAnimationFactory = class(TInterfacedObject, IAnimationInterfaceFactoryInterface, IProceduralAnimationInterfaceFactoryInterface, IBasicAnimationInterfaceFactoryInterface)
   public

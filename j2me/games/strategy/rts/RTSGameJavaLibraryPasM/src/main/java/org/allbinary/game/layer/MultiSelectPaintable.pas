@@ -39,7 +39,7 @@ type
     procedure InitFields;
         constructor Create;
         procedure updateMeasurement(graphics_: TGraphics); override;
-        procedure update(list: TBasicArrayList); virtual;
+        procedure update(list: TBasicArrayList); overload; virtual;
         procedure clear;
         procedure paint(graphics_: TGraphics); override;
   end;

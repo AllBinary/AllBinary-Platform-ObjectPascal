@@ -34,11 +34,11 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(basicColor_: TBasicColor);
-        procedure setBasicColorP(basicColor_: TBasicColor); virtual;
+        procedure setBasicColorP(basicColor_: TBasicColor); override;
         function getBasicColorP: TBasicColor; virtual;
         function getColor: Integer; virtual;
         procedure setColor(color: Integer); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

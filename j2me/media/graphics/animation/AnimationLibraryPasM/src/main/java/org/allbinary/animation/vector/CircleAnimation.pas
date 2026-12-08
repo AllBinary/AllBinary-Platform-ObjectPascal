@@ -35,10 +35,10 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(width: Integer; height: Integer; basicColor_: TBasicColor);
-        procedure nextFrame; virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
-        function getBasicColorP: TBasicColor; virtual;
-        procedure setBasicColorP(basicColor_: TBasicColor); virtual;
+        procedure nextFrame; override;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
+        function getBasicColorP: TBasicColor; override;
+        procedure setBasicColorP(basicColor_: TBasicColor); override;
   end;
 
 implementation

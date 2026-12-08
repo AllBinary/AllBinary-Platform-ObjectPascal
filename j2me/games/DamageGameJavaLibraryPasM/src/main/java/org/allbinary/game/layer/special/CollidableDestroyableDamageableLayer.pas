@@ -50,11 +50,11 @@ type
         constructor Create(groupInterface: TArray<TGroup>; name: string; layerInfo: TRectangle; viewPosition: TViewPositionBase);
         procedure initPosition; virtual;
         procedure initPositionXYZ(x: Integer; y: Integer; z: Integer); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
         procedure damage(damage: Integer; damageType: Integer); virtual;
         function getDamage(damageType: Integer): Integer; virtual;
         function isDestroyed: Boolean; virtual;
-        function getGroupInterface: TArray<TGroup>; virtual;
+        function getGroupInterface: TArray<TGroup>; override;
         procedure setGroupInterface(teamInterface: TArray<TGroup>); virtual;
         procedure setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager); virtual;
         function isReadyForExplosion: Boolean;
@@ -87,7 +87,7 @@ type
         procedure addPart(pickedUpLayerInterfaceFactoryInterface_: IPickedUpLayerInterfaceFactoryInterface); virtual;
         procedure setPartInterfaceArray(partInterfaceArray: TArray<IPartInterface>); virtual;
         function getPartInterfaceArray: TArray<IPartInterface>; virtual;
-        procedure toStringAppend(stringBuffer: TStringMaker); virtual;
+        procedure toStringAppend(stringBuffer: TStringMaker); override;
         function toString: string; override;
   end;
 

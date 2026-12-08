@@ -52,7 +52,7 @@ type
 
 implementation
 uses
-  SpriteIndexedAnimation, Sprite, Player, IndexedAnimation, CaptionIndexedAnimation, ImageAnimation, BasicColorUtil, ForcedLogUtil;
+  SpriteIndexedAnimation, Sprite, Player, IndexedAnimation, CaptionIndexedAnimation, ImageAnimation, BasicColorUtil, ForcedLogUtil, BasicColor;
 
 
 {AB:CODE}

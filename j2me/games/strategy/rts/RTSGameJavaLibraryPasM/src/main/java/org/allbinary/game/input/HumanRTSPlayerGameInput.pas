@@ -49,21 +49,21 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(gameCanvas: TAllBinaryGameCanvas; inputList: TBasicArrayList; playerInputId: Integer; towerInfoPaintable: TRTSLayerInfoPaintable; rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; layerPositionFinderInterface_: ILayerPositionFinderInterface; selectRTSLayerVisitorFactoryInterface_: ISelectRTSLayerVisitorFactoryInterface; touchButtonsBuilderFactory_: TTouchButtonsBuilderFactory);
-        procedure setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager); virtual;
+        procedure setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager); override;
         function processDraggingMotionInput(layerManager: TAllBinaryLayerManager): Boolean;
         procedure makeSelection;
         procedure processSelectionBoxMotionInput(layerManager: TAllBinaryLayerManager);
-        procedure processMotionInput(layerManager: TAllBinaryLayerManager); virtual;
-        procedure setSelectedRtsFormInput(selectedRtsFormInput: TRTSFormInput); virtual;
+        procedure processMotionInput(layerManager: TAllBinaryLayerManager); override;
+        procedure setSelectedRtsFormInput(selectedRtsFormInput: TRTSFormInput); override;
         procedure updateFormForLayer(rtsLayer_: TRTSLayer);
         procedure updateForm(scrollSelectionForm_: TScrollSelectionForm; rtfFormInput: TRTSFormInput);
-        procedure setSelectedRTSLayer(rtSLayer_: TCollidableDestroyableDamageableLayer; geographicMapCellPosition_: TGeographicMapCellPosition); virtual;
-        procedure updatePaintable; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure setSelectedRTSLayer(rtSLayer_: TCollidableDestroyableDamageableLayer; geographicMapCellPosition_: TGeographicMapCellPosition); overload; override;
+        procedure updatePaintable; override;
+        procedure paint(graphics_: TGraphics); override;
         procedure onMotionGestureEvent(motionGestureEvent_: TMotionGestureEvent); virtual;
         procedure onScrolledMotionGestureEvent(motionGestureEvent_: TMotionGestureEvent); virtual;
         function getSelectedRtsLayer: TCollidableDestroyableDamageableLayer;
-        procedure setSelectedRtsLayer(selectedRtsLayer: TCollidableDestroyableDamageableLayer);
+        procedure setSelectedRtsLayer(selectedRtsLayer: TCollidableDestroyableDamageableLayer); overload;
   end;
 
 implementation
@@ -317,7 +317,7 @@ procedure THumanRTSPlayerGameInput.setSelectedRTSLayer(rtSLayer_: TCollidableDes
 var
   gameCanvas: TAllBinaryGameCanvas;
   endLevelNoBuildingSelectedTouchButtonsBuilder_: TEndLevelNoBuildingSelectedTouchButtonsBuilder;
-  rtsLayer_: TRTSLayer;
+  rtsLayer_L: TRTSLayer;
   endLevelTouchButtonsBuilder_: TEndLevelTouchButtonsBuilder;
 begin
         if ((rtSLayer_) <> (TCollidableDestroyableDamageableLayer.getNullInstance())) and ((Self.getRtsPlayerLayerInterface().getGroupInterface()[0]) <> (rtSLayer_.getGroupInterface()[0])) then begin
@@ -328,11 +328,11 @@ begin
         gameCanvas := Self.getGameCanvas();
         if (rtSLayer_) <> (TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
             Self.getRtsPlayerLayerInterface().add(TSelectBuildingSound.getInstance());
-            rtsLayer_ := TRTSLayer(TJava.ToObject(rtSLayer_));
-            rtsLayer_.select();
-            Self.updateFormForLayer(rtsLayer_);
+            rtsLayer_L := TRTSLayer(TJava.ToObject(rtSLayer_));
+            rtsLayer_L.select();
+            Self.updateFormForLayer(rtsLayer_L);
             if (gameCanvas.getGameState()) = (Self.gameStateFactory.PLAYING_GAME_STATE) then begin
-                if rtsLayer_.isSelfUpgradeable() then begin
+                if rtsLayer_L.isSelfUpgradeable() then begin
                     gameCanvas.updateCurrentTouchInputFactory(TRTSTouchButtonsBuilder.Create());
                 end else begin
                     gameCanvas.updateCurrentTouchInputFactory(TNoBuildingSelectedTouchButtonsBuilder.Create());

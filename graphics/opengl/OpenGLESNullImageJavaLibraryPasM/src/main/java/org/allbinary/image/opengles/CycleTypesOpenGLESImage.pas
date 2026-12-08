@@ -51,7 +51,7 @@ type
         function initTexture(gl_: IGL10): Boolean; virtual;
         procedure drawRegion(gl_: IGL10; viewHeight: Integer; x_src: Single; y_src: Single; width: Single; height: Single; x: Integer; y: Integer; z: Integer); virtual;
         procedure draw(gl_: IGL10; x: Integer; y: Integer; z: Integer); virtual;
-        function getType: Integer; virtual;
+        function getType: Integer; override;
   end;
 
   { OpenGLESImageTranslate }

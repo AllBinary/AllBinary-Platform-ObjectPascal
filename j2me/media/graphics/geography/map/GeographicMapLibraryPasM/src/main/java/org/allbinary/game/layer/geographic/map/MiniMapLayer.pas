@@ -43,7 +43,7 @@ type
         procedure onRemoveGeographicMapCellPositionEvent(geographicMapCellPositionEvent_: TGeographicMapCellPositionEvent); virtual;
         procedure onGeographicMapCellPositionEvent(geographicMapCellPositionEvent_: TGeographicMapCellPositionEvent); virtual;
         procedure paintDots(graphics_: TGraphics); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

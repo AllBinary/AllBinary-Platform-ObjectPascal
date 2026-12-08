@@ -101,6 +101,13 @@ function TTsUtil.getRecord(anyType: TObject; recordId: Integer): TArray<ShortInt
 var
   recordStore_: TRecordStore;
   data: TArray<ShortInt>;
+function JIf_N66470: Variant;
+begin
+  if (System.Length(data)) < (1) then
+    Result := TNullUtil.getInstance().NULL_BYTE_ARRAY
+  else
+    Result := data;
+end;
 begin
         recordStore_ := TRecordStore(TJava.ToObject(anyType));
         
@@ -111,7 +118,7 @@ begin
         finally
             TJava.MonitorExit(Self);
         end;
-        Exit(TJava.IfThen<Variant>((System.Length(data)) < (1), TNullUtil.getInstance().NULL_BYTE_ARRAY, data));
+        Exit(JIf_N66470());
 end;
     
 

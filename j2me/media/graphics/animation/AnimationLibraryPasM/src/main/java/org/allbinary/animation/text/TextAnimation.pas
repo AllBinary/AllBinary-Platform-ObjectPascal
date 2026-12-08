@@ -40,8 +40,8 @@ type
     function JavaObject: TObject;
         constructor Create(text: string; animationBehavior_: TAnimationBehavior);
         procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure nextFrame; virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
+        procedure nextFrame; override;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
         procedure paintXYNoUpdate(graphics_: TGraphics; x: Integer; y: Integer); virtual;
         procedure setTextWithOnMeasure(text: string; textChangeListener_: TTextChangeListener); virtual;
         procedure setText(text: string); virtual;

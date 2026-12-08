@@ -33,16 +33,16 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(label_: string; tiledLayer: TAllBinaryTiledLayer; layout: Integer; altText: string; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-        procedure setOwner(owner: TScreen); virtual;
-        function getMinimumWidth: Integer; virtual;
-        function getMinimumHeight: Integer; virtual;
-        function getMinContentHeight: Integer; virtual;
-        function getMinContentWidth: Integer; virtual;
-        function getPrefContentHeight(width: Integer): Integer; virtual;
-        function getPrefContentWidth(height: Integer): Integer; virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
-        procedure paintUnselected(graphics_: TGraphics; x: Integer; y: Integer); virtual;
-        function getLabel: string; virtual;
+        procedure setOwner(owner: TScreen); override;
+        function getMinimumWidth: Integer; override;
+        function getMinimumHeight: Integer; override;
+        function getMinContentHeight: Integer; override;
+        function getMinContentWidth: Integer; override;
+        function getPrefContentHeight(width: Integer): Integer; override;
+        function getPrefContentWidth(height: Integer): Integer; override;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
+        procedure paintUnselected(graphics_: TGraphics; x: Integer; y: Integer); override;
+        function getLabel: string; override;
   end;
 
 implementation

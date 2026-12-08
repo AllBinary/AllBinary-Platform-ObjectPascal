@@ -36,12 +36,12 @@ type
         constructor Create(cmdListener: ICommandListener; label_: string; text: string; maxSize: Integer; constraints: Integer; font_: TFont; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
         procedure submit; virtual;
         procedure onEventRaw(keyCode: Integer; deviceId: Integer; repeated: Boolean); virtual;
-        procedure keyPressed(keyCode: Integer); virtual;
-        procedure keyReleased(keyCode: Integer); virtual;
-        procedure keyRepeated(keyCode: Integer); virtual;
-        procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); virtual;
-        procedure keyReleasedByDevice(keyCode: Integer; deviceId: Integer); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure keyPressed(keyCode: Integer); override;
+        procedure keyReleased(keyCode: Integer); override;
+        procedure keyRepeated(keyCode: Integer); override;
+        procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); override;
+        procedure keyReleasedByDevice(keyCode: Integer; deviceId: Integer); override;
+        procedure paint(graphics_: TGraphics); override;
         procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
         function getTextFieldItem: TABTextFieldItem; virtual;
   end;

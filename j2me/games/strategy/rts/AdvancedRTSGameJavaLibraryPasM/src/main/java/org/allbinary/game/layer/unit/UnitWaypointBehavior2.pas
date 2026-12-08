@@ -68,7 +68,7 @@ type
         procedure onEnemyMovement(layerInterface: TAdvancedRTSGameLayer);
         procedure processPossibleTarget(layerInterface: TAdvancedRTSGameLayer; anotherTargetDistance: Integer);
         procedure teleportIfNoProgress;
-        procedure setTarget(layerInterface: TAdvancedRTSGameLayer; anotherTargetDistance: Integer);
+        procedure setTarget(layerInterface: TAdvancedRTSGameLayer; anotherTargetDistance: Integer); overload;
         procedure setTargetPath;
         procedure setGeographicMapCellHistoryPath(geographicMapCellPositionBasicArrayList: TBasicArrayList); override;
         procedure processWaypoint;
@@ -171,13 +171,20 @@ end;
 constructor TUnitWaypointBehavior2.Create(ownerAdvancedRTSGameLayer: TUnitLayer; fakeWaypoint: TAdvancedRTSGameLayer);
 var
   features_: TFeatures;
+function JIf_N67244: TWaypointPathRunnableBase;
+begin
+  if TJ2MEUtil.isHTML() then
+    Result := TMultipassWaypointPathRunnable.Create()
+  else
+    Result := TWaypointPathRunnable.Create();
+end;
 begin
         inherited Create(ownerAdvancedRTSGameLayer, fakeWaypoint);
         InitFields;
         Self.progressTimeDelayHelper := TTimeDelayHelper.Create(5000);
         Self.wanderPathsList := TBasicArrayListD.Create();
         features_ := TFeatures.getInstance();
-        Self.waypointPathRunnable := TJava.IfThen<TWaypointPathRunnableBase>(TJ2MEUtil.isHTML(), TMultipassWaypointPathRunnable.Create(), TWaypointPathRunnable.Create());
+        Self.waypointPathRunnable := JIf_N67244();
 end;
     
 

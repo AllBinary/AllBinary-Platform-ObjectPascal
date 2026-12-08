@@ -35,9 +35,9 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(animationInterface: TAnimation; lifeInterface: TLife; location: Integer; direction: Integer);
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure onDisplayChangeEvent(displayChangeEvent_: TDisplayChangeEvent); virtual;
-        procedure setX(x: Integer); virtual;
+        procedure updateMeasurement(graphics_: TGraphics); override;
+        procedure onDisplayChangeEvent(displayChangeEvent_: TDisplayChangeEvent); override;
+        procedure setX(x: Integer); override;
         procedure paint(graphics_: TGraphics); virtual;
         procedure paintThreed(graphics_: TGraphics); virtual;
         function getLifeInterface: TLife; virtual;

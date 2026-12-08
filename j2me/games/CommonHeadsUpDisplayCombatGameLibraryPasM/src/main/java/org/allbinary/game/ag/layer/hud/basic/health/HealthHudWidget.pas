@@ -43,7 +43,7 @@ type
     function JavaObject: TObject;
         constructor Create(animationInterface: TAnimation; healthInterface: THealth; location: Integer; direction: Integer);
         procedure update;
-        procedure setX(x: Integer); virtual;
+        procedure setX(x: Integer); override;
         procedure onHealthChange; virtual;
         procedure paint(graphics_: TGraphics); virtual;
         procedure paintThreed(graphics_: TGraphics); virtual;

@@ -133,7 +133,7 @@ var
   index: Integer;
   row: Integer;
 begin
-        image_ := Self.getFontBitmap(nil, Self.cellSize, TBasicColorFactory.getInstance().WHITE);
+        image_ := Self.getFontBitmap('', Self.cellSize, TBasicColorFactory.getInstance().WHITE);
         imageLoader_ := TImageLoader.Create();
         width := image_.getWidth();
         height := image_.getHeight();

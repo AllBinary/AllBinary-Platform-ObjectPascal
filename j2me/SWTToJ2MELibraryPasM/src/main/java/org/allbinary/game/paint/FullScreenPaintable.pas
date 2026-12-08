@@ -41,7 +41,7 @@ type
         class function getInstance: TFullScreenPaintable; static;
         constructor Create;
         procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

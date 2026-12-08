@@ -39,9 +39,9 @@ type
     function JavaObject: TObject;
     constructor Create;
         procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure init; virtual;
-        procedure update; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure init; override;
+        procedure update; override;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

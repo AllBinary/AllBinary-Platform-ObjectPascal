@@ -32,8 +32,8 @@ type
     class var NAME: string;
     function JavaObject: TObject;
         constructor Create(remoteInfo_: TRemoteInfo);
-        procedure processTick(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
-        function implmentsTickableInterface: Boolean; virtual;
+        procedure processTick(allBinaryLayerManager_: TAllBinaryLayerManager); override;
+        function implmentsTickableInterface: Boolean; override;
   end;
 
 implementation

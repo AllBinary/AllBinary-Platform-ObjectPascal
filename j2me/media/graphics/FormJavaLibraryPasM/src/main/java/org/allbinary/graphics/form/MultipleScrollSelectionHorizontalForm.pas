@@ -26,12 +26,12 @@ type
         class function createForm(title: string; items: TArray<TABCustomItem>; rectangle_: TRectangle; formType_: TFormType; border: Integer; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor): TScrollSelectionForm; static;
         constructor Create(title: string; items: TArray<TABCustomItem>; formPaintableFactory: TItemPaintableFactory; border: Integer; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
         procedure fillRect(graphics_: TGraphics); virtual;
-        procedure init(rectangle_: TRectangle; formType_: TFormType); virtual;
+        procedure init(rectangle_: TRectangle; formType_: TFormType); override;
         procedure updateMeasurement(graphics_: TGraphics); virtual;
         function paintHorizontal(graphics_: TGraphics; index: Integer; item: TABCustomItem; dx: Integer; dy: Integer): Integer; virtual;
         function paintVertical(graphics_: TGraphics; index: Integer; item: TABCustomItem; dx: Integer; dy: Integer): Integer; virtual;
-        function getStartIndex: Integer; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        function getStartIndex: Integer; override;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

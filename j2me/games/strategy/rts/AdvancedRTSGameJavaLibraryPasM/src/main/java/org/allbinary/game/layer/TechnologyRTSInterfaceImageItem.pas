@@ -47,10 +47,10 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(label_: string; img: TImage; layout: Integer; altText: string; basicColor_: TBasicColor; rtsInterface_: IRTSInterface);
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
+        procedure updateMeasurement(graphics_: TGraphics); override;
         function getRtsInterface: IRTSInterface; virtual;
         procedure update; virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
   end;
 
 implementation

@@ -30,7 +30,7 @@ type
   TGyroSensorUpdateProcessor = class(TProcessor)
   public
     constructor Create;
-        procedure process; virtual;
+        procedure process; override;
   end;
 
 implementation

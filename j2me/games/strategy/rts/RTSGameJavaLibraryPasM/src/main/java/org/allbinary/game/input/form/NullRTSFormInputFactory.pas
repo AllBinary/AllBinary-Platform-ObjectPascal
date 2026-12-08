@@ -36,7 +36,7 @@ type
 
 implementation
 uses
-  BasicGroupFactory;
+  BasicGroupFactory, Group;
 
 
 {AB:CODE}

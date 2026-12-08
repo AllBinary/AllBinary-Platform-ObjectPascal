@@ -39,13 +39,13 @@ type
         class function createPaintable: TPaintable; static;
         constructor Create(name: string; layerInfo: TRectangle; viewPosition: TViewPositionBase);
         procedure set_(gl_: IGL); virtual;
-        procedure move; virtual;
+        procedure move; overload; virtual;
         function getGameKeyEventList: TBasicArrayList; virtual;
         procedure processInput(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
         procedure processTick(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
         procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
         procedure onViewPositionChangeEvent; virtual;
-        procedure onChangeEvent(layerManagerEvent: TViewPositionEvent); virtual;
+        procedure onChangeEvent(layerManagerEvent: TViewPositionEvent); override;
         procedure paintFirst(graphics_: TGraphics); virtual;
         procedure paintDebug(graphics_: TGraphics); virtual;
         procedure setWidth(width: Integer); virtual;

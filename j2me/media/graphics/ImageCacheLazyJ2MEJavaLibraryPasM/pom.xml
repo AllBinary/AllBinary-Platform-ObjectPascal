@@ -245,7 +245,9 @@
         <dependency>
             <groupId>org.microemu</groupId>
             <artifactId>microemu-midp-for-polyglotPas</artifactId>
-            <version>2.0.4</version>
+            <!-- Object Pascal integration s13 2026-12-08: the custom 3.0.0 midp (Image.isReady) like C#
+                 (microemu-midp-for-polyglotCSharp 3.0.0-SNAPSHOT) and the Java pom (custom microemu-midp 3.0.0-SNAPSHOT) -->
+            <version>3.0.0-SNAPSHOT</version>
             <optional>true</optional>
         </dependency>
         <!--
@@ -319,7 +321,9 @@
                                     <argument>G:/mnt/bc/mydev/workingopascal/j2me/media/graphics/animation/sprite/AllBinarySpriteAnimationJavaLibraryPasM/src/main/java</argument>
                                     <argument>G:/mnt/bc/mydev/workingopascal/j2me/AllBinaryJ2MELibraryPasM/src/main/java</argument>
                                     <argument>G:/mnt/bc/mydev/workingopascal/j2me/media/graphics/layer/AllBinaryLayerJavaLibraryPasM/src/main/java</argument>
-                                    <argument>G:/mnt/bc/mydev/working_thirdpartyopascal/embedded/j2me/microemulator/2_0_4/microemu-midpPas/src/main/java</argument>
+                                    <argument>G:/mnt/bc/mydev/AllBinary-Platform-Integrationopascal/embedded/j2me/microemulator/3.0.0/microemulator/microemu-midpPas/src/main/java</argument>
+                                    <argument>G:/mnt/bc/mydev/AllBinary-Platform-Integrationopascal/embedded/j2me/microemulator/3.0.0/microemulator/microemu-javase/microemu-javase-nullPas/src/main/java</argument>
+                                    <argument>G:/mnt/bc/mydev/AllBinary-Platform-Integrationopascal/embedded/j2me/microemulator/3.0.0/TempMIDPJavaLibraryPasM/src/main/java</argument>
                                     <argument>G:/mnt/bc/mydev/workingopascal/replace_these_stub_projects/allbinary_src/NoneOnlyJavaLibraryPasM/src/main/java</argument>
                                     <argument>G:/mnt/bc/mydev/AllBinary-Platform-Integrationopascal/j2me/PolyglotOnlyJavaLibraryPasM/src/main/java</argument>
                                     <argument>G:/mnt/bc/mydev/workingopascal/j2me/TempBaseJavaLibraryPasM/src/main/java</argument>
@@ -346,7 +350,7 @@
                                     <argument>G:/mnt/bc/mydev/workingopascal/j2me/games/GameJ2MELibraryPasM/src/main/java</argument>
                                     <argument>G:/mnt/bc/mydev/workingopascal/j2me/media/sound/SoundJ2MELibraryPasM/src/main/java</argument>
                                     <argument>G:/mnt/bc/mydev/workingopascal/j2me/media/graphics/animation/image/AllBinaryImageAnimationJavaLibraryPasM/src/main/java</argument>
-                                    <argument>G:/mnt/bc/mydev/working_thirdpartyopascal/embedded/j2me/microemulator/2_0_4/microemu-cldcPas/src/main/java</argument>
+                                    <argument>G:/mnt/bc/mydev/AllBinary-Platform-Integrationopascal/embedded/j2me/microemulator/3.0.0/microemulator/microemu-cldcPas/src/main/java</argument>
                                     <argument>G:/mnt/bc/mydev/workingopascal/allbinary_src/J2SEExceptionLibraryPasM/src/main/java</argument>
                                     <argument>G:/mnt/bc/mydev/workingopascal/allbinary_src/licensing/ClientInfoBaseJavaLibraryPasM/src/main/java</argument>
                                     <argument>G:/mnt/bc/mydev/workingopascal/j2me/J2MEForJ2MEJavaLibraryPasM/src/main/java</argument>
@@ -423,6 +427,7 @@
                                     <argument>G:/mnt/bc/mydev/workingopascal/allbinary_src/TokenizerJavaLibraryPasM/src/main/java</argument>
                                     <argument>G:/mnt/bc/mydev/workingopascal/allbinary_src/security/SimpleCryptLibraryPasM/src/main/java</argument>
                                     <argument>G:/mnt/bc/mydev/workingopascal/replace_these_stub_projects/communication/YourXmlRpcJavaLibraryPasM/src/main/java</argument>
+                                    <argument>G:/mnt/bc/mydev/working_thirdpartyopascal/embedded/j2me/microemulator/2_0_4/microemu-midpPas/src/main/java</argument>
                                 <!-- Object Pascal dependency source paths end -->
                             </arguments>
                         </configuration>

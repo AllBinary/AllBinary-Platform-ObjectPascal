@@ -37,10 +37,10 @@ type
         constructor Create(basicColor_: TBasicColor);
         procedure init(x: Integer; y: Integer); virtual;
         procedure setPosition(x: Integer; y: Integer; z: Integer); virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
-        procedure nextFrame; virtual;
-        function getBasicColorP: TBasicColor; virtual;
-        procedure setBasicColorP(basicColor_: TBasicColor); virtual;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
+        procedure nextFrame; override;
+        function getBasicColorP: TBasicColor; override;
+        procedure setBasicColorP(basicColor_: TBasicColor); override;
   end;
 
 implementation

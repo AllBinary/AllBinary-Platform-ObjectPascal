@@ -35,11 +35,11 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(basicDecimal_: TBasicDecimal; velocityProperties: TBasicVelocityProperties);
-        procedure init(speedBasicDecimal: TBasicDecimal; angle: Integer; otherAngle: Integer); virtual;
+        procedure init(speedBasicDecimal: TBasicDecimal; angle: Integer; otherAngle: Integer); override;
         procedure moveOutsideRadius(layer: TAllBinaryLayer; radius: Int64; angle: Integer; otherAngle: Integer); virtual;
-        procedure process(layer: TAllBinaryGameLayer); virtual;
+        procedure process(layer: TAllBinaryGameLayer); override;
         function toString: string; override;
-        procedure stop; virtual;
+        procedure stop; override;
         function getVelocityProperties: TBasicVelocityProperties; virtual;
         procedure setVelocityProperties(velocityProperties: TBasicVelocityProperties); virtual;
         procedure setSpeedBasicDecimal(speedBasicDecimal: TBasicDecimal); virtual;

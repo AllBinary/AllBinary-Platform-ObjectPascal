@@ -54,8 +54,8 @@ type
         procedure limitMaxYVelocity(maxVelocity: Integer); virtual;
         procedure limitMaxXVelocity(maxVelocity: Integer); virtual;
         function isOverXYMaxVelocity(maxVelocity: Integer): Boolean; virtual;
-        procedure setVelocityi(magnitude: Int64; angle: Integer; otherAngle: Integer); virtual;
-        procedure addVelocityi(magnitude: Int64; angle: Integer; otherAngle: Integer); virtual;
+        procedure setVelocityi(magnitude: Int64; angle: Integer; otherAngle: Integer); override;
+        procedure addVelocityi(magnitude: Int64; angle: Integer; otherAngle: Integer); override;
   end;
 
 implementation

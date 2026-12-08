@@ -24,7 +24,7 @@ unit CycleTypesRTSFormInput;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GroupCommonFactory, ABCustomItem, LogUtil, Group, AllBinaryGameLayerManager, CollidableDestroyableDamageableLayer, GPoint, AllBinaryLayerManager, GeographicMapCellPosition, ABHashtable, GameNotificationHudCompositeInterface, BuildMenuCompositeInterface, Capital, DestroyedEventListenerInterface, PlayerGameInputCompositeInterface, TickableInterface, Sound, PlayerOwnedRTSLayers, PathFindingLayerInterface;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GroupCommonFactory, ABCustomItem, LogUtil, Group, AllBinaryGameLayerManager, CollidableDestroyableDamageableLayer, GPoint, AllBinaryLayerManager, GeographicMapCellPosition, ABHashtable, GameNotificationHudCompositeInterface, BuildMenuCompositeInterface, Capital, DestroyedEventListenerInterface, PlayerGameInputCompositeInterface, TickableInterface, Sound, ScrollSelectionForm, PlayerGameInput, DestroyedEvent, AllBinaryEventObject, BasicArrayList, GeographicMapCellPositionAreaBase, SelectionHudPaintable, PathFindingLayerInterface, RTSLayer2LogHelper, AllBinaryLayer, CaptionAnimationHelperBase, TrackingEvent, Waypoint2LogHelper, WaypointBehaviorBase, WaypointLogHelper, WaypointRunnableLogHelper, GeographicMapCellHistory, PlayerOwnedRTSLayers;
 
 type
   { Forward declarations like C++ so the cycle members can refer to each other }
@@ -73,12 +73,55 @@ type
         procedure add(sound_: TSound);
         function getPlayerOwnedRTSLayers: TPlayerOwnedRTSLayers;
         function implmentsArtificialIntelligenceCompositeInterface: Boolean;
+        function getBuildingScrollSelectionForm: TScrollSelectionForm; overload;
+        function getCurrentScrollSelectionForm: TScrollSelectionForm; overload;
+        procedure setCurrentScrollSelectionForm(currentScrollSelectionForm: TScrollSelectionForm); overload;
+        function getPlayerGameInput: TPlayerGameInput; overload;
+        procedure initInputProcessors; overload;
+        procedure processInput(layerManager: TAllBinaryLayerManager); overload;
+        function getName: string; overload;
+        procedure onDestroyed(destroyedEvent_: TDestroyedEvent); overload;
+        procedure onEvent(eventObject: TAllBinaryEventObject); overload;
+        procedure processTick(allBinaryLayerManager_: TAllBinaryLayerManager); overload;
+        function getEndGeographicMapCellPositionList: TBasicArrayList; overload;
+        function getGeographicMapCellPositionArea: TGeographicMapCellPositionAreaBase; overload;
+        function getHudPaintable: TSelectionHudPaintable; overload;
+        function getParentLayer: IPathFindingLayerInterface; overload;
+        function getRTSLayer2LogHelper: TRTSLayer2LogHelper; overload;
+        procedure handleCost(ownerLayer: IPathFindingLayerInterface); overload;
+        procedure setTarget(targetGameLayer: IPathFindingLayerInterface); overload;
+        function shouldHandleStartSameAsEnd: Boolean; overload;
+        procedure allStop; overload;
+        function buildingChase(allbinaryLayer_: TAllBinaryLayer; cellPosition: TGeographicMapCellPosition): Boolean; overload;
+        function getCaptionAnimationHelper: TCaptionAnimationHelperBase; overload;
+        function getCurrentGeographicMapCellPosition: TGeographicMapCellPosition; overload;
+        function getMoveOutOfBuildAreaPath(geographicMapCellPosition_: TGeographicMapCellPosition): TBasicArrayList; overload;
+        function getSurroundingGeographicMapCellPositionList: TBasicArrayList; overload;
+        function getTopLeftGeographicMapCellPosition: TGeographicMapCellPosition; overload;
+        function getTrackingEvent: TTrackingEvent; overload;
+        function getWaypoint2LogHelper: TWaypoint2LogHelper; overload;
+        function getWaypointBehavior: TWaypointBehaviorBase; overload;
+        function getWaypointLogHelper: TWaypointLogHelper; overload;
+        function getWaypointRunnableLogHelper: TWaypointRunnableLogHelper; overload;
+        procedure init(geographicMapCellHistory_: TGeographicMapCellHistory; geographicMapCellPositionBasicArrayList: TBasicArrayList); overload;
+        function isSelected: Boolean; overload;
+        function isShowMoreCaptionStates: Boolean; overload;
+        function isWaypointListEmptyOrOnlyTargets: Boolean; overload;
+        procedure setClosestGeographicMapCellHistory(pathsList: TBasicArrayList); overload;
+        procedure setLoad(resource: Integer); overload;
+        function shouldAddWaypointFromBuilding: Boolean; overload;
+        procedure teleportTo(geographicMapCellPosition_: TGeographicMapCellPosition); overload;
+        procedure trackTo(reason: string); overload;
+        procedure trackToDXY(dx: Integer; dy: Integer); overload;
+        function getSourceId: Integer; overload;
+        function getGroupInterface: TArray<TGroup>; overload;
+        function isDestroyed: Boolean; overload;
   end;
 
 
 implementation
 uses
-  RTSLayer, LayerInterfaceFactoryImageItem, DirectionFactory, ScrollSelectionForm, LayerInterfaceFactoryInterface, StdUtil, StringMaker, StringUtil, SimpleGeographicMapCellPositionFactory;
+  RTSLayer, LayerInterfaceFactoryImageItem, DirectionFactory, LayerInterfaceFactoryInterface, StdUtil, StringMaker, StringUtil, SimpleGeographicMapCellPositionFactory;
 
 
 {AB:CODE}
@@ -111,7 +154,7 @@ begin
         Self.groupInterfaceArray := groupInterfaceArray;
         Self.hashtable.put(TJava.Box(TDirectionFactory.getInstance().NAME), TJava.Box(TDirectionFactory.getInstance().DOWN));
         if (groupInterfaceArray) <> (nil) then begin
-            Self.hashtable.put(TJava.Box(Self.groupCommonFactory.ID), TJava.Box(groupInterfaceArray));
+            Self.hashtable.put(TJava.Box(Self.groupCommonFactory.ID), TJava.BoxArray<TGroup>(groupInterfaceArray));
         end;
 end;
     

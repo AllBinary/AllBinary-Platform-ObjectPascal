@@ -30,7 +30,7 @@ type
   TPreGameScrollSelectionForm = class(TScrollCurrentSelectionForm)
   public
         constructor Create(title: string; items: TArray<TABCustomItem>; formPaintableFactory: TItemPaintableFactory; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-        procedure init(rectangle_: TRectangle); virtual;
+        procedure init(rectangle_: TRectangle); overload; virtual;
   end;
 
 implementation

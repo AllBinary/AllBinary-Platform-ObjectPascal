@@ -50,7 +50,7 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(gameCanvas: TAllBinaryGameCanvas; preGameSelectorPaintable_: TPreGameSelectorPaintable; nextGameState: TGameState; lockedIndex: Integer);
-        procedure process; virtual;
+        procedure process; override;
         procedure onInput(list: TBasicArrayList); virtual;
         function getPreGameSelectorPaintable: TPreGameSelectorPaintable; virtual;
         procedure processInput(layerManager: TAllBinaryLayerManager); virtual;

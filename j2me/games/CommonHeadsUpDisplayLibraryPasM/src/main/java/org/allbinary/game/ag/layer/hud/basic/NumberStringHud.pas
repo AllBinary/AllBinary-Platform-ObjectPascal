@@ -40,7 +40,7 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(prependString: string; max: Integer; location: Integer; direction: Integer; bufferZone: Integer; basicColor_: TBasicColor);
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
+        procedure updateMeasurement(graphics_: TGraphics); override;
         function get: Integer; virtual;
         procedure add(value: Integer); virtual;
         procedure set_(value: Integer); virtual;

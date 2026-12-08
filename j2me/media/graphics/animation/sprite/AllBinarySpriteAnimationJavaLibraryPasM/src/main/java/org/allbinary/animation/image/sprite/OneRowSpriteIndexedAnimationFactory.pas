@@ -43,7 +43,7 @@ type
 
 implementation
 uses
-  SpriteIndexedAnimation, AdjustedSpriteIndexedAnimation, Sprite, BasicColorUtil, PrimitiveIntUtil;
+  SpriteIndexedAnimation, AdjustedSpriteIndexedAnimation, Sprite, BasicColorUtil, PrimitiveIntUtil, BasicColor;
 
 
 {AB:CODE}

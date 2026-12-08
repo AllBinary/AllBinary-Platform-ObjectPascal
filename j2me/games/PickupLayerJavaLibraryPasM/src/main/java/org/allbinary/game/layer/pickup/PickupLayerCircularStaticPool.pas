@@ -31,7 +31,7 @@ type
   public
     class var SINGLETON: TPickupLayerCircularStaticPool;
         constructor Create;
-        class function getInstance: TPickupLayerCircularStaticPool; static;
+        class function getInstance: TPickupLayerCircularStaticPool; overload; static;
         function getInstanceXYZ(pickedUpLayerInterfaceFactoryInterface_: IPickedUpLayerInterfaceFactoryInterface; x: Integer; y: Integer; z: Integer): IPickedUpLayerInterface; virtual;
   end;
 

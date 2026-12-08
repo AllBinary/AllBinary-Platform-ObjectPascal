@@ -44,16 +44,16 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(name: string; remoteInfo_: TRemoteInfo; multiPlayerType: Integer; movement_: TMovement; animationInterface: TAnimation; destroyedAnimationInterface: TAnimation; rectangle_: TRectangle; viewPosition: TViewPositionBase);
-        procedure setCollidableInferface(collidableInferface: TCollidableBaseBehavior); virtual;
+        procedure setCollidableInferface(collidableInferface: TCollidableBaseBehavior); override;
         procedure initXYZ(x: Integer; y: Integer; z: Integer); virtual;
         procedure init(sourceLayerInterface: TAllBinaryLayer; angle: Integer; otherAngle: Integer; weaponProperties_: TWeaponProperties; scoreable: IScoreableInterface); virtual;
         procedure setGroupInterfaces; virtual;
-        procedure processTick(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
-        function isDestroyed: Boolean; virtual;
-        procedure damage(damage: Integer; damageType: Integer); virtual;
+        procedure processTick(allBinaryLayerManager_: TAllBinaryLayerManager); override;
+        function isDestroyed: Boolean; override;
+        procedure damage(damage: Integer; damageType: Integer); override;
         procedure givePoints(total: Integer); virtual;
         function isExhausted: Boolean; virtual;
-        function getDamage(damageType: Integer): Integer; virtual;
+        function getDamage(damageType: Integer): Integer; override;
         procedure setDestroyed(destroyed: Boolean); virtual;
         function getInitDamage: Integer; virtual;
         procedure setAnimationInterface(animationInterface: TAnimation); virtual;
@@ -63,22 +63,22 @@ type
         function getDestroyedAnimationInterface: TAnimation; virtual;
         function getOwnerLayerInterface: TAllBinaryLayer; virtual;
         procedure setOwnerLayerInterface(sourceLayerInterface: TAllBinaryLayer); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure paintThreed(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
+        procedure paintThreed(graphics_: TGraphics); override;
         function getMovement: TMovement; virtual;
         procedure setMovement(movement_: TMovement); virtual;
-        function getType: Integer; virtual;
+        function getType: Integer; override;
         class function getStaticType: Integer; static;
-        function getMultiPlayerType: Integer; virtual;
+        function getMultiPlayerType: Integer; override;
         procedure setWeaponPropertiesP(weaponProperties_: TWeaponProperties); virtual;
         function getWeaponPropertiesP: TWeaponProperties; virtual;
-        function implmentsTickableInterface: Boolean; virtual;
-        procedure set_(gl_: IGL); virtual;
+        function implmentsTickableInterface: Boolean; override;
+        procedure set_(gl_: IGL); override;
   end;
 
 implementation
 uses
-  IndexedAnimation, NullAnimationFactory, DestroyedLayerProcessor, GameConfigurationUtil, BasicGroupFactory, NoScoreable, ViewPosition;
+  IndexedAnimation, NullAnimationFactory, DestroyedLayerProcessor, GameConfigurationUtil, BasicGroupFactory, NoScoreable, ViewPosition, Group;
 
 
 {AB:CODE}

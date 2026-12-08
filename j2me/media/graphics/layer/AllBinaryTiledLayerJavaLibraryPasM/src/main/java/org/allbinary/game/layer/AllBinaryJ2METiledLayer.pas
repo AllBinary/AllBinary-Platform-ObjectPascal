@@ -37,7 +37,7 @@ type
         procedure paint(graphics_: TGraphics); override;
         procedure paintDebug(graphics_: TGraphics); virtual;
         procedure moveDXY(dx: Integer; dy: Integer); override;
-        procedure setPosition(x: Integer; y: Integer; z: Integer); override;
+        procedure setPosition(x: Integer; y: Integer; z: Integer); overload; override;
         function getTiledLayer: TTiledLayer; virtual;
         function getCellWidth: Integer; override;
         function getCellHeight: Integer; override;
@@ -114,17 +114,15 @@ begin
         stringMaker_ := TStringMaker.Create();
         rowIndex := firstRow;
         while (rowIndex) < (totalRows) do begin
-            { Continue skips the update below }
             x := x0;
             columnIndex := firstColumn;
             while (columnIndex) < (totalColumns) do begin
-                { Continue skips the update below }
                 tile := Self.tiledLayerP.getCell(columnIndex, rowIndex);
                 if (tile) < (0) then begin
                     tile := Self.tiledLayerP.getAnimatedTile(tile);
                 end;
                 if (tile) = (0) then begin
-                    Continue;
+                    begin Inc(columnIndex); x := (x) + (tileWidth); Continue; end;
                 end;
                 Dec(tile);
                 stringMaker_.delete_(0, stringMaker_.length());

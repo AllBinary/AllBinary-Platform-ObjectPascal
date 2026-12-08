@@ -45,7 +45,7 @@ type
         constructor Create(rectangle_: TRectangle; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
         procedure updateMeasurement(graphics_: TGraphics); virtual;
         procedure init(rectangle_: TRectangle); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

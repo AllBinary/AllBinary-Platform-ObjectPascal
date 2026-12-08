@@ -31,7 +31,7 @@ type
   public
     function JavaObject: TObject;
         constructor Create;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
         procedure visit(lifeInterface: TLife); virtual;
   end;
 

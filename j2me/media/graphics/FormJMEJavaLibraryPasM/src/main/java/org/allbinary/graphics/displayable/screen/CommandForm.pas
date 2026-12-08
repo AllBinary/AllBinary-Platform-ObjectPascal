@@ -43,7 +43,7 @@ type
         procedure close; virtual;
         procedure update; virtual;
         function getSourceId: Integer; virtual;
-        procedure addCommand(command_: TCommand); virtual;
+        procedure addCommand(command_: TCommand); override;
         procedure removeAllCommands; virtual;
   end;
 

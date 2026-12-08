@@ -35,8 +35,8 @@ type
         constructor Create(playerInputId: Integer);
         function getPlayerGameInput: TPlayerGameInput; virtual;
         procedure initInputProcessors; virtual;
-        procedure processInput(myManager: TAllBinaryLayerManager); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure processInput(myManager: TAllBinaryLayerManager); override;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

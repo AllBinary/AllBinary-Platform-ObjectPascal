@@ -34,21 +34,21 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(title: string; items: TArray<TABCustomItem>; border: Integer; moveForSmallScreen: Boolean; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
-        procedure updateMeasurement(graphics_: TGraphics); virtual;
+        procedure updateMeasurement(graphics_: TGraphics); override;
         procedure initAnimations;
         procedure addAll(items: TArray<TABCustomItem>);
         procedure addAt(index: Integer; item: TABCustomItem);
         procedure updateAll(graphics_: TGraphics; items: TArray<TABCustomItem>);
         procedure updateAt(index: Integer; item: TABCustomItem);
         function getSelectedCommand: TCommand; virtual;
-        function append(item: TABCustomItem): Integer; virtual;
-        procedure delete_(itemNum: Integer); virtual;
-        procedure deleteAll; virtual;
-        procedure insert(itemNum: Integer; item: TABCustomItem); virtual;
-        procedure set_(itemNum: Integer; item: TABCustomItem); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        function paintItem(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer; virtual;
-        function paintUnselectedItem(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer; virtual;
+        function append(item: TABCustomItem): Integer; override;
+        procedure delete_(itemNum: Integer); override;
+        procedure deleteAll; override;
+        procedure insert(itemNum: Integer; item: TABCustomItem); override;
+        procedure set_(itemNum: Integer; item: TABCustomItem); override;
+        procedure paint(graphics_: TGraphics); override;
+        function paintItem(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer; override;
+        function paintUnselectedItem(graphics_: TGraphics; index: Integer; item: TABCustomItem; x: Integer; y: Integer): Integer; override;
   end;
 
 implementation

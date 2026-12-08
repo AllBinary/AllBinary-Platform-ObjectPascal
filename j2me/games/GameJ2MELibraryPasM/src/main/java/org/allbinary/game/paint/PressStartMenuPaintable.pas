@@ -44,7 +44,7 @@ type
     function JavaObject: TObject;
         constructor Create;
         procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
         procedure setFlash(flash: Boolean);
         function isFlash: Boolean;
   end;

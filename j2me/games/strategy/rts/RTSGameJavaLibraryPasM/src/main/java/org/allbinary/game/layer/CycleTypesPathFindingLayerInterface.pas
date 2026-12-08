@@ -24,7 +24,7 @@ unit CycleTypesPathFindingLayerInterface;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CaptionAnimationHelperBase, TrackingEvent, AllBinaryLayer, GeographicMapCellHistory, GeographicMapCellPosition, BasicArrayList, DestroyableInterface, GroupInterfaceCompositeInterface, GameKeyEventSourceInterface, GeographicMapCellPositionAreaBase, SelectionHudPaintable, AllBinaryGameLayerManager, AllBinaryEventObject, EventListenerInterface, Sound, MultipassState, PathFindingInfo, CollidableDestroyableDamageableLayer, TickableInterface, AllBinaryLayerManager, NamedInterface;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CaptionAnimationHelperBase, TrackingEvent, AllBinaryLayer, GeographicMapCellHistory, GeographicMapCellPosition, BasicArrayList, DestroyableInterface, GroupInterfaceCompositeInterface, GameKeyEventSourceInterface, GeographicMapCellPositionAreaBase, SelectionHudPaintable, Group, AllBinaryGameLayerManager, AllBinaryEventObject, EventListenerInterface, Sound, MultipassState, PathFindingInfo, CollidableDestroyableDamageableLayer, TickableInterface, AllBinaryLayerManager, NamedInterface;
 
 type
   { Forward declarations like C++ so the cycle members can refer to each other }
@@ -75,6 +75,10 @@ type
         function getParentLayer: IPathFindingLayerInterface;
         function getRTSLayer2LogHelper: TRTSLayer2LogHelper;
         procedure setTarget(targetGameLayer: IPathFindingLayerInterface);
+        function getSourceId: Integer; overload;
+        function getGroupInterface: TArray<TGroup>; overload;
+        function isDestroyed: Boolean; overload;
+        function getName: string; overload;
   end;
 
   { RTSLayer2LogHelper }

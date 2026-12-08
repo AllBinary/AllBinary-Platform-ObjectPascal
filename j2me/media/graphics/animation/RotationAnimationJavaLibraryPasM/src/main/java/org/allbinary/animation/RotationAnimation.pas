@@ -42,13 +42,13 @@ type
         procedure previousRotation; virtual;
         procedure nextRotationZ; virtual;
         procedure previousRotationZ; virtual;
-        procedure setFrame(index: Integer); virtual;
+        procedure setFrame(index: Integer); override;
         procedure setFrameByDirection(direction_: TDirection); virtual;
         procedure setFrameToAngle(angle_: TAngle); virtual;
         procedure adjustFrameToAngle(angle_: TAngle); virtual;
         procedure adjustFrame(angle_: SmallInt); virtual;
-        function getFrame: Integer; virtual;
-        function getSize: Integer; virtual;
+        function getFrame: Integer; override;
+        function getSize: Integer; override;
         function getAngleInfoP: TAngleInfo; virtual;
         function toString: string; override;
   end;

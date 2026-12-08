@@ -36,17 +36,17 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(customTextBox_: TCustomTextBox);
-        procedure setBasicColorP(basicColor_: TBasicColor); virtual;
-        procedure setBackgroundBasicColorP(basicColor_: TBasicColor); virtual;
+        procedure setBasicColorP(basicColor_: TBasicColor); override;
+        procedure setBackgroundBasicColorP(basicColor_: TBasicColor); override;
         procedure setTextWithOnMeasure(text: string; textChangeListener_: TTextChangeListener); virtual;
         procedure updateMeasurement(graphics_: TGraphics); virtual;
         procedure setText(text: string); virtual;
         function getText: string; virtual;
         procedure onEventRaw(keyCode: Integer; deviceId: Integer; repeated: Boolean); virtual;
         function getFontHeight: Integer; virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
-        procedure paintThreedXYZ(graphics_: TGraphics; x: Integer; y: Integer; z: Integer); virtual;
-        function getWidth: Integer; virtual;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
+        procedure paintThreedXYZ(graphics_: TGraphics; x: Integer; y: Integer; z: Integer); override;
+        function getWidth: Integer; override;
   end;
 
 implementation

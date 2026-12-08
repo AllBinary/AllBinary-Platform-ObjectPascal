@@ -42,7 +42,7 @@ type
 
 implementation
 uses
-  Features, Feature, GameFeatureUtil, Item, NullImage, GameConfigurationGauge, GameConfigurationUtil, StringMaker, StringUtil, BasicArrayList, HashtableUtil;
+  Features, Feature, GameFeatureUtil, Item, NullImage, GameConfigurationGauge, GameConfigurationUtil, StringMaker, StringUtil, BasicArrayList, HashtableUtil, Image;
 
 
 {AB:CODE}

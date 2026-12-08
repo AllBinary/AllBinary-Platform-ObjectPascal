@@ -50,9 +50,9 @@ type
     function JavaObject: TObject;
         constructor Create(gameCanvas: TAllBinaryGameCanvas; stringArray: TArray<string>; basicColor_: TBasicColor; font_: TFont);
         procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure paint(graphics_: TGraphics); virtual;
-        procedure update; virtual;
-        procedure setBasicColorP(basicColor_: TBasicColor); virtual;
+        procedure paint(graphics_: TGraphics); override;
+        procedure update; override;
+        procedure setBasicColorP(basicColor_: TBasicColor); override;
         function getBasicColorP: TBasicColor; virtual;
   end;
 

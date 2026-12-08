@@ -32,7 +32,7 @@ type
     function JavaObject: TObject;
         constructor Create(adConfiguration_: TAdConfiguration);
         procedure onVirtualKeyboardEvent(virtualKeyboardEvent_: TVirtualKeyboardEvent); virtual;
-        procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
+        procedure onEvent(eventObject: TAllBinaryEventObject); override;
   end;
 
 implementation

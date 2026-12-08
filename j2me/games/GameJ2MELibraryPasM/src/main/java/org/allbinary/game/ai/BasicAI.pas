@@ -40,7 +40,7 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(ownerLayerInterface: TAllBinaryLayer; gameInput_: TGameInput);
-        procedure processAI(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
+        procedure processAI(allBinaryLayerManager_: TAllBinaryLayerManager); override;
         procedure processKeyAI(key: Integer); virtual;
         procedure setLastKey(lastKey: Integer); virtual;
         function getLastKey: Integer; virtual;

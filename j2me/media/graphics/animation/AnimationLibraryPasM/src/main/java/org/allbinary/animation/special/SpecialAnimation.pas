@@ -33,7 +33,7 @@ type
     function JavaObject: TObject;
         class function getInstance: TSpecialAnimation; static;
         constructor Create(animationBehavior_: TAnimationBehavior);
-        procedure nextFrame; virtual;
+        procedure nextFrame; override;
         procedure setLastFrame; virtual;
         function isComplete: Boolean; virtual;
         procedure open; virtual;

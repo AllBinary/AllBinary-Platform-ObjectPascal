@@ -47,7 +47,7 @@ type
     function JavaObject: TObject;
         constructor Create;
         procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure update; virtual;
+        procedure update; override;
         procedure updateSelectionInfo; virtual;
         procedure updateInfo; virtual;
         function getPrimitiveLongUtil: TPrimitiveLongUtil; virtual;
@@ -55,7 +55,7 @@ type
         function getAnimationInterface: TAnimation; virtual;
         procedure setName(name: string); virtual;
         function getName: string; virtual;
-        procedure setBasicColorP(basicColor_: TBasicColor); virtual;
+        procedure setBasicColorP(basicColor_: TBasicColor); override;
         function getBasicColorP: TBasicColor; virtual;
         procedure setColor(color: Integer); virtual;
         function getColor: Integer; virtual;
@@ -63,7 +63,7 @@ type
         procedure setHeight(height: Integer); virtual;
         function getHeight: Integer; virtual;
         function getX: Integer; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

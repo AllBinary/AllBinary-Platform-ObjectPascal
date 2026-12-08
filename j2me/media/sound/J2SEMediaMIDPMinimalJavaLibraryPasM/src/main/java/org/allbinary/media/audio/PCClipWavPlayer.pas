@@ -60,20 +60,20 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(inputStream: TInputStream);
-        procedure close; virtual;
+        procedure close; override;
         procedure close2;
-        function getContentType: string; virtual;
-        procedure start; virtual;
+        function getContentType: string; override;
+        procedure start; override;
         procedure start2;
         function create_(audioInputStream_: TAudioInputStream): TClip;
-        procedure stop; virtual;
+        procedure stop; override;
         procedure stop2;
-        function getControl(controlType: string): TControl; virtual;
-        function getControls: TArray<TControl>; virtual;
-        procedure setVolume(leftVolume: Integer; rightVolume: Integer); virtual;
+        function getControl(controlType: string): TControl; override;
+        function getControls: TArray<TControl>; override;
+        procedure setVolume(leftVolume: Integer; rightVolume: Integer); override;
         function getVolume: Single;
         procedure setVolumeF(volume: Single);
-        function getDuration: Int64; virtual;
+        function getDuration: Int64; override;
         procedure update(event: TLineEvent); virtual;
   end;
 

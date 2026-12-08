@@ -34,15 +34,15 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(ownerLayer: IPathFindingLayerInterface; sound_: TSound);
-        procedure setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager); virtual;
+        procedure setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager); override;
         procedure releaseCachedPaths; virtual;
-        function getPathFindingInfo(geographicMapCellPosition_: TGeographicMapCellPosition): TPathFindingInfo; virtual;
-        function getPathsList(geographicMapCellPosition_: TGeographicMapCellPosition; pathFindingInfo_: TPathFindingInfo; multipassState_: TMultipassState): TBasicArrayList; virtual;
+        function getPathFindingInfo(geographicMapCellPosition_: TGeographicMapCellPosition): TPathFindingInfo; override;
+        function getPathsList(geographicMapCellPosition_: TGeographicMapCellPosition; pathFindingInfo_: TPathFindingInfo; multipassState_: TMultipassState): TBasicArrayList; override;
         function getEndGeographicMapCellPosition(startGeographicMapCellPosition: TGeographicMapCellPosition): TGeographicMapCellPosition; virtual;
-        procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
+        procedure onEvent(eventObject: TAllBinaryEventObject); override;
         procedure onBuildingEvent(event: TRTSLayerEvent); virtual;
-        procedure reset; virtual;
-        procedure visit(unitLayer: IPathFindingLayerInterface); virtual;
+        procedure reset; override;
+        procedure visit(unitLayer: IPathFindingLayerInterface); override;
   end;
 
 implementation

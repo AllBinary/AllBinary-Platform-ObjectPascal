@@ -47,7 +47,7 @@ type
         constructor Create(info: TArray<string>; developers: TArray<string>);
         procedure updateMeasurement(graphics_: TGraphics); virtual;
         function getPaintableArrayInstance: TArray<TPaintable>; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
   end;
 
 implementation

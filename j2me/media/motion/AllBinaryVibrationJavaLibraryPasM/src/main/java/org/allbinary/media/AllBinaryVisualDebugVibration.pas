@@ -39,7 +39,7 @@ type
     function JavaObject: TObject;
     constructor Create;
         procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure vibrate(duration: Integer; type_: Integer; volume: Integer); virtual;
+        procedure vibrate(duration: Integer; type_: Integer; volume: Integer); override;
         procedure paint(graphics_: TGraphics); virtual;
   end;
 

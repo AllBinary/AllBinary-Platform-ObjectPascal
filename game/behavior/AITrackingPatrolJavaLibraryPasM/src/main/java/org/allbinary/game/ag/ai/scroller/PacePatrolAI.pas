@@ -35,9 +35,9 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(hashtable: TABHashtable<TObject, TObject>; ownerLayerInterface: TAllBinaryLayer; gameInput_: TGameInput);
-        procedure processAI(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
+        procedure processAI(allBinaryLayerManager_: TAllBinaryLayerManager); override;
         function setFiringDirectionForTargetIfInRange: TDirection;
-        procedure disable; virtual;
+        procedure disable; override;
         procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
         procedure onMovement(trackingEvent_: TTrackingEvent); virtual;
         function getFiringDistance: Integer; virtual;
