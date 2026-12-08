@@ -83,7 +83,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoMenuInputProcessor.SINGLETON := TNoMenuInputProcessor.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.NoMenuInputProcessor', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -190,7 +190,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TABLayer.ID := TSmallIntegerSingletonFactory.getInstance().getAt(0);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.layer.ABLayer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -63,7 +63,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TThirdPartyMessageFactory.instance := TThirdPartyMessageFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thirdparty.store.ThirdPartyMessageFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

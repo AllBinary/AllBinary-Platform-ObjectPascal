@@ -97,7 +97,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPartnerIdentifierFileUtil.instance := TPartnerIdentifierFileUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.PartnerIdentifierFileUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

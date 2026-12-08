@@ -96,7 +96,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAssignWaypointsUtil.instance := TAssignWaypointsUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.form.AssignWaypointsUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

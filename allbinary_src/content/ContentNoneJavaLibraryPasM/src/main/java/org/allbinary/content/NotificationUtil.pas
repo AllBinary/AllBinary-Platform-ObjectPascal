@@ -57,7 +57,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNotificationUtil.SINGLETON := TNotificationUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.content.NotificationUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

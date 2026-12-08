@@ -81,7 +81,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCommonStateStrings.instance := TCommonStateStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.string.CommonStateStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

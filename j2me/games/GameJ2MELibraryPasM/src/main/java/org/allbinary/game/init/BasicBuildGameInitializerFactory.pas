@@ -60,7 +60,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicBuildGameInitializerFactory.NULL_BASE_BUILD_GMAE_INITIALIZER_FACTORY := TBasicBuildGameInitializerFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.init.BasicBuildGameInitializerFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

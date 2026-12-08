@@ -45,7 +45,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoOperatingSystem.NO_OPERATING_SYSTEM := TGenericOperatingSystem.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.os.NoOperatingSystem', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -61,7 +61,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLImageCacheFactory.IMAGE_CACHE := TOpenGLImageCache.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.opengles.OpenGLImageCacheFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

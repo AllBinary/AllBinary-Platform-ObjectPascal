@@ -85,7 +85,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAnalogControllerConfigurationFactory.instance := TAnalogControllerConfigurationFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.android.input.motion.AnalogControllerConfigurationFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

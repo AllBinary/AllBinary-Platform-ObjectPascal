@@ -91,7 +91,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TScoreable.ID := TSmallIntegerSingletonFactory.getInstance().getAt(3);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.Scoreable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

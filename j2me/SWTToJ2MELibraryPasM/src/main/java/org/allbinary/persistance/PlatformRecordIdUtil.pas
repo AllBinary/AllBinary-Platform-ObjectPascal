@@ -69,7 +69,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPlatformRecordIdUtil.instance := TPlatformRecordIdUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.persistance.PlatformRecordIdUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

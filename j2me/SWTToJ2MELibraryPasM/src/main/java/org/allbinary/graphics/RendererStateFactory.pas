@@ -89,7 +89,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRendererStateFactory.instance := TRendererStateFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.RendererStateFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

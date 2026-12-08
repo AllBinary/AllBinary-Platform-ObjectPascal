@@ -91,7 +91,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSaveGameForm.FORM := TCommandForm.getNullCommandForm();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.SaveGameForm', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

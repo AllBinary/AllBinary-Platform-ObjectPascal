@@ -118,7 +118,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameCommandsFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.commands.GameCommandsFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

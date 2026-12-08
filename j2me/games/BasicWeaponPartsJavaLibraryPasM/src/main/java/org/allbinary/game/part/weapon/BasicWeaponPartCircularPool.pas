@@ -74,7 +74,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicWeaponPartCircularPool.NULL_BASIC_WEAPON_PART_CIRCULAR_POOL := TBasicWeaponPartCircularPool.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.part.weapon.BasicWeaponPartCircularPool', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

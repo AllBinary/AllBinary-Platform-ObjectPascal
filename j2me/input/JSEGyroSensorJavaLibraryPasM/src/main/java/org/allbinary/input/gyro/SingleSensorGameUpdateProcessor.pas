@@ -33,8 +33,8 @@ type
     gyroSensorUpdateProcessor: TProcessor;
     procedure InitFields;
     constructor Create;
-        procedure process(anyType: TObject); override;
-        procedure sendNotifications(anyType: TObject); override;
+        procedure process(anyType: TObject); virtual;
+        procedure sendNotifications(anyType: TObject); virtual;
   end;
 
 implementation
@@ -71,6 +71,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.ClinitRan;
   {AB:END}
 
 end.

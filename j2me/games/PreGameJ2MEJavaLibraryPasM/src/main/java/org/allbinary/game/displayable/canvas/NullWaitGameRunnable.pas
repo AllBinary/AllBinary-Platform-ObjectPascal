@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullWaitGameRunnable.instance := TNullWaitGameRunnable.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.NullWaitGameRunnable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

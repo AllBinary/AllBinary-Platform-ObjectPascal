@@ -96,7 +96,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLayerInterfaceFactory.SINGLETON := TLayerInterfaceFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.layer.LayerInterfaceFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

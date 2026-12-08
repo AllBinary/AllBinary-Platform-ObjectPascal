@@ -120,7 +120,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGroupFactory.instance := TGroupFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.identification.GroupFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

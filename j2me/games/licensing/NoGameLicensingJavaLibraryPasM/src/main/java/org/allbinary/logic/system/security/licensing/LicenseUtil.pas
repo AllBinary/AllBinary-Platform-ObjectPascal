@@ -87,7 +87,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLicenseUtil.instance := TLicenseUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.LicenseUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

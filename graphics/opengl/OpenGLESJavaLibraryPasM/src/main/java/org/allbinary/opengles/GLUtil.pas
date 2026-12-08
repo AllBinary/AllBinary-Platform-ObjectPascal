@@ -158,7 +158,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGLUtil.instance := TGLUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.opengles.GLUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

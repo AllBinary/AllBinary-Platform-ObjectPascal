@@ -63,7 +63,7 @@ type
         function getWait: Integer; virtual;
         procedure setCurrentThread; virtual;
         procedure setCurrentThreadFake; virtual;
-        procedure showNotify; override;
+        procedure showNotify; virtual;
         procedure stopWaiting;
         procedure waitOnNotify(wait: Int64); virtual;
         procedure processSleep; virtual;
@@ -349,6 +349,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -61,7 +61,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullXmlRpcHandler.NULL_XML_RPC_HANDLER := TNullXmlRpcHandler.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.apache.xmlrpc.NullXmlRpcHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

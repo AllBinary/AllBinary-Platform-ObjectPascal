@@ -170,7 +170,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSimpleFileUtil.instance := TSimpleFileUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.file.SimpleFileUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

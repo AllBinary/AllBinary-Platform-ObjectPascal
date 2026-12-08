@@ -196,7 +196,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicEventHandler.PERFORMANCE_MESSAGE := 'Use Custom onEvent Methods for needed optimization';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.util.event.handler.BasicEventHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

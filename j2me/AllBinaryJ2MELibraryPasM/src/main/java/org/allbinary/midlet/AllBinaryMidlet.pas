@@ -203,7 +203,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllBinaryMidlet.NULL_ALLBINARY_MIDLET := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.midlet.AllBinaryMidlet', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

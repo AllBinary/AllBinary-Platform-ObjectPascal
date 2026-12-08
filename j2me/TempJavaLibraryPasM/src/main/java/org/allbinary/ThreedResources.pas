@@ -57,7 +57,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TThreedResources.threedResources := TThreedResources.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.ThreedResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

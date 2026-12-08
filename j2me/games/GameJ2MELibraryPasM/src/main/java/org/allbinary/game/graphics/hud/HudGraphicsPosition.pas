@@ -88,7 +88,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   THudGraphicsPosition.NULL_HUD_GRAPHICS_POSITION := THudGraphicsPosition.Create(TPointFactory.getInstance().ZERO_ZERO, 9);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.graphics.hud.HudGraphicsPosition', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -75,7 +75,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAccelerometerSensorFactory.allBinaryAccelerometerSensor := TAllBinaryOrientationSensor.NULL_ALLBINARY_ORIENTATION_SENSOR;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.accelerometer.AccelerometerSensorFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

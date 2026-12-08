@@ -61,7 +61,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TScaleFactorFactory.instance := TScaleFactorFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.ScaleFactorFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -77,7 +77,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TImageCreationUtil.instance := TImageCreationUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.image.ImageCreationUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

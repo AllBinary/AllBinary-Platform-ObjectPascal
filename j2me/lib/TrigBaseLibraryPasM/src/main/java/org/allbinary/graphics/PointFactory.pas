@@ -83,7 +83,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPointFactory.instance := TPointFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.PointFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

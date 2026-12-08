@@ -72,7 +72,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TVisitor.instance := TVisitor.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.util.visitor.Visitor', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

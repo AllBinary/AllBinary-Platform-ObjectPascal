@@ -66,7 +66,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPathFindingNodeCostInfoFactoryBase.NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE := TPathFindingNodeCostInfoFactoryBase.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfoFactoryBase', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

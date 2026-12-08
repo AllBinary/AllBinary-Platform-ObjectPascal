@@ -63,7 +63,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLocationPaintable.instance := TLocationPaintable.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.paint.LocationPaintable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

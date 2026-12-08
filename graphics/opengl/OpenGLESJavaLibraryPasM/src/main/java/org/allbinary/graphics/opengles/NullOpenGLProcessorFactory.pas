@@ -37,7 +37,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullOpenGLProcessorFactory.instance := TOpenGLProcessor.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.NullOpenGLProcessorFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -62,7 +62,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.gyro.GyroSensorFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

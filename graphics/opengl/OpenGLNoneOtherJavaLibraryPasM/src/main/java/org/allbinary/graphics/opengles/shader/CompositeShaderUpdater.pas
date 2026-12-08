@@ -75,7 +75,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCompositeShaderUpdater.instanceC := TCompositeShaderUpdater.Create(TStringUtil.getInstance().getArrayInstance(), TStringUtil.getInstance().getArrayInstance(), TStringUtil.getInstance().getArrayInstance(), TNullUtil.getInstance().NULL_INT_ARRAY);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.shader.CompositeShaderUpdater', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

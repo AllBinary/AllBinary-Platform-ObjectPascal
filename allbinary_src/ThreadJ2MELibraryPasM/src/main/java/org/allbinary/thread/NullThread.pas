@@ -44,7 +44,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullThread.NULL_THREAD := TThread.Create(True);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.NullThread', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

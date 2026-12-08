@@ -74,7 +74,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameSpeed.instance := TGameSpeed.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.GameSpeed', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

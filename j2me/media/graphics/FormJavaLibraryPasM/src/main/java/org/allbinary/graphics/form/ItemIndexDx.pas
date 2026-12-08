@@ -59,7 +59,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TItemIndexDx.instance := TItemIndexDx.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.form.ItemIndexDx', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

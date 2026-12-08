@@ -379,7 +379,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRecordStoreHighScores.hashTable := TStdUtil.getInstance().createHashtable();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.RecordStoreHighScores', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

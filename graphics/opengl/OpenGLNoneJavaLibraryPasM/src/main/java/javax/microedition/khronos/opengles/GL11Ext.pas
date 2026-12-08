@@ -64,6 +64,7 @@ implementation
 
 initialization
   {AB:INITIALIZATION}
+  try
   IGL11Ext.GL_MATRIX_INDEX_ARRAY_BUFFER_BINDING_OES := 35742;
   IGL11Ext.GL_MATRIX_INDEX_ARRAY_OES := 34884;
   IGL11Ext.GL_MATRIX_INDEX_ARRAY_POINTER_OES := 34889;
@@ -80,6 +81,10 @@ initialization
   IGL11Ext.GL_WEIGHT_ARRAY_SIZE_OES := 34475;
   IGL11Ext.GL_WEIGHT_ARRAY_STRIDE_OES := 34474;
   IGL11Ext.GL_WEIGHT_ARRAY_TYPE_OES := 34473;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('javax.microedition.khronos.opengles.GL11Ext', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

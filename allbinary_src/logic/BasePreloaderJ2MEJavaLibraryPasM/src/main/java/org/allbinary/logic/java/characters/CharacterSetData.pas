@@ -70,7 +70,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCharacterSetData.instance := TCharacterSetData.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.java.characters.CharacterSetData', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

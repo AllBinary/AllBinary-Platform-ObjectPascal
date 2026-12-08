@@ -149,7 +149,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TUnitTechnologySingletonFactory.instance := TUnitTechnologySingletonFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.rts.technology.UnitTechnologySingletonFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

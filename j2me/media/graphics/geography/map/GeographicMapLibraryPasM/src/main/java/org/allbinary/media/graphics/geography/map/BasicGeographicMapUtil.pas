@@ -198,7 +198,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicGeographicMapUtil.instance := TBasicGeographicMapUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.BasicGeographicMapUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

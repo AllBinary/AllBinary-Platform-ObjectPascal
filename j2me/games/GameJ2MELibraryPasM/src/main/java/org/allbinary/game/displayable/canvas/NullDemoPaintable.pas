@@ -56,7 +56,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullDemoPaintable.NULL_DEMO_PAINTABLE := TNullDemoPaintable.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.NullDemoPaintable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

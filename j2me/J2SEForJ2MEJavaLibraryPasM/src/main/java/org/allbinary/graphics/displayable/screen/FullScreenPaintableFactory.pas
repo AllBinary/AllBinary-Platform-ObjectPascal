@@ -62,7 +62,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFullScreenPaintableFactory.instance := TFullScreenPaintableFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.screen.FullScreenPaintableFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

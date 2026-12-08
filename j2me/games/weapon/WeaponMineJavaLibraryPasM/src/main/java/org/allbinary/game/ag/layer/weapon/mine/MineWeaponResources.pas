@@ -86,7 +86,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMineWeaponResources.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.weapon.mine.MineWeaponResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

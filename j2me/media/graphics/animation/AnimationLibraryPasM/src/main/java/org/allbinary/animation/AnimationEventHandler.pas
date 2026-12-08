@@ -57,7 +57,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAnimationEventHandler.eventHandler := TAnimationEventHandler.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.AnimationEventHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

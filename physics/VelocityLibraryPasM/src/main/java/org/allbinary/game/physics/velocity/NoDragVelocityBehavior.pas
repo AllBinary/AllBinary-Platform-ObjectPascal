@@ -44,7 +44,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoDragVelocityBehavior.instance := TNoDragVelocityBehavior.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.physics.velocity.NoDragVelocityBehavior', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

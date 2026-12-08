@@ -72,7 +72,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TKeyValueFactory.instance := TKeyValueFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.resources.KeyValueFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

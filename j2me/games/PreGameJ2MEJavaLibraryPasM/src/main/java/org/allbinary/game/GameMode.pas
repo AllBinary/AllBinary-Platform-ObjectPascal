@@ -80,9 +80,14 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameMode.NONE := TGameMode.Create(TStringUtil.getInstance().NULL_STRING);
   TGameMode.SERVER := TGameMode.Create('Server');
   TGameMode.CLIENT := TGameMode.Create('Client');
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.GameMode', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

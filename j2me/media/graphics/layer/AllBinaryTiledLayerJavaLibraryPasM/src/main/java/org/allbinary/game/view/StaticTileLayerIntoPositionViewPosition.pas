@@ -77,8 +77,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TStaticTileLayerIntoPositionViewPosition.tiledLayer := TNullLayer.getInstance();
   TStaticTileLayerIntoPositionViewPosition.layer := TAllBinaryLayer.NULL_ALLBINARY_LAYER;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.view.StaticTileLayerIntoPositionViewPosition', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

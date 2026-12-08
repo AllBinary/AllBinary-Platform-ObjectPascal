@@ -67,7 +67,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TShaderUpdater.instance := TShaderUpdater.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.shader.ShaderUpdater', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

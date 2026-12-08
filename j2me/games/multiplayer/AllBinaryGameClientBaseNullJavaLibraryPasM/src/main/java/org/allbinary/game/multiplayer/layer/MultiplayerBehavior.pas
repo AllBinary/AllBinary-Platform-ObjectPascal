@@ -67,7 +67,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMultiplayerBehavior.NULL_MULTIPLAYER_BEHAVIOR := TMultiplayerBehavior.Create(TStringUtil.getInstance().EMPTY_STRING);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.multiplayer.layer.MultiplayerBehavior', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

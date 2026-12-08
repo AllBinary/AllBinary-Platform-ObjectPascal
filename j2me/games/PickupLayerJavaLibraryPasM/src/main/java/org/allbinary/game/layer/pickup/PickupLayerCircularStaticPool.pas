@@ -68,7 +68,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPickupLayerCircularStaticPool.SINGLETON := TPickupLayerCircularStaticPool.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.pickup.PickupLayerCircularStaticPool', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

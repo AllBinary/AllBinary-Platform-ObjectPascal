@@ -80,7 +80,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoHighScoresFactory.instance := TNoHighScoresFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.NoHighScoresFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

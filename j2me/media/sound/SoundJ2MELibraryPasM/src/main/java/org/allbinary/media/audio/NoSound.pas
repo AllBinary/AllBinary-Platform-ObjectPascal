@@ -56,7 +56,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoSound.instance := TNoSound.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.NoSound', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

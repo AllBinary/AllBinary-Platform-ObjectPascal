@@ -57,7 +57,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPostGameCommandFactory.instance := TPostGameCommandFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.PostGameCommandFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

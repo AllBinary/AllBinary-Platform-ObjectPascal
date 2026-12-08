@@ -37,7 +37,7 @@ type
     function JavaObject: TObject;
         constructor Create(text: string; image_: TImage);
         procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
   end;
 
 implementation
@@ -92,6 +92,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.ClinitRan;
   {AB:END}
 
 end.

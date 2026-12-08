@@ -119,7 +119,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBooleanUtil.instance := TBooleanUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.java.bool.BooleanUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

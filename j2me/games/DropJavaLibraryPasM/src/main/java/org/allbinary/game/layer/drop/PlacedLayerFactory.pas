@@ -79,7 +79,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPlacedLayerFactory.instance := TPlacedLayerFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.drop.PlacedLayerFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

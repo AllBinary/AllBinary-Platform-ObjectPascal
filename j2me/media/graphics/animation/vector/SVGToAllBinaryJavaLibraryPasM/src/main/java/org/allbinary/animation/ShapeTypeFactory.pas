@@ -75,7 +75,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TShapeTypeFactory.instance := TShapeTypeFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.ShapeTypeFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

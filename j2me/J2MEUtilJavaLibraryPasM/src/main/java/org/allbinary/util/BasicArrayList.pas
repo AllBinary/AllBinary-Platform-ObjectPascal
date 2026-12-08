@@ -392,7 +392,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicArrayList.SIZE_ := ', Size: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.util.BasicArrayList', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

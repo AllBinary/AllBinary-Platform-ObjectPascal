@@ -85,7 +85,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TResourceLoadingLevelFactory.instance := TResourceLoadingLevelFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.resource.ResourceLoadingLevelFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -58,7 +58,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TModelViewProjection.instance := TModelViewProjection.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.shader.ModelViewProjection', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

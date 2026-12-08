@@ -82,7 +82,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPaintableForm.NULL_PAINTABLE_FORM := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.form.PaintableForm', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

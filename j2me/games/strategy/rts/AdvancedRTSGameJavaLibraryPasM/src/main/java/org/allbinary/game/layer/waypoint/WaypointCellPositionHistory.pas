@@ -155,7 +155,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TWaypointCellPositionHistory.SINGLETON := TWaypointCellPositionHistory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.WaypointCellPositionHistory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

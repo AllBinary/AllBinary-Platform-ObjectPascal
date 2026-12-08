@@ -171,7 +171,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TByteUtil.instance := TByteUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.java.byteutil.ByteUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -105,7 +105,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCurrentlyPressedTouchButtonSingleton.instance := TCurrentlyPressedTouchButtonSingleton.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.CurrentlyPressedTouchButtonSingleton', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

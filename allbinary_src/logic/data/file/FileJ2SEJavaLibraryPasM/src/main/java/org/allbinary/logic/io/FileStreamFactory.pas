@@ -101,7 +101,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFileStreamFactory.SINGLETON := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.FileStreamFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

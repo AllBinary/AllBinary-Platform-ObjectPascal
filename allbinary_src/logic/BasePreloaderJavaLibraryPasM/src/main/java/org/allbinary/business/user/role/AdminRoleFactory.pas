@@ -198,7 +198,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAdminRoleFactory.instance := TAdminRoleFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.user.role.AdminRoleFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

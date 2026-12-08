@@ -49,11 +49,16 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDomData.ID := 'id';
   TDomData.CHILD := 'child';
   TDomData.NAME := 'name';
   TDomData.VALUE := 'value';
   TDomData.INDEX := 'index';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.data.tree.dom.DomData', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

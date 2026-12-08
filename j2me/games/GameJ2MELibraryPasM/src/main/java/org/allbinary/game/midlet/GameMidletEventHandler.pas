@@ -66,7 +66,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameMidletEventHandler.gameKeyEventHandler := TGameMidletEventHandler.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.midlet.GameMidletEventHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

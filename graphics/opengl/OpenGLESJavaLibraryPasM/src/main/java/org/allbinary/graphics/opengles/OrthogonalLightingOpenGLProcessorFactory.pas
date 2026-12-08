@@ -64,7 +64,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOrthogonalLightingOpenGLProcessorFactory.instance := TOrthogonalLightingOpenGLProcessorFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.OrthogonalLightingOpenGLProcessorFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -89,7 +89,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllBinaryCollisionManager.allBinaryCollisionManager := TAllBinaryCollisionManager.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.collision.layer.AllBinaryCollisionManager', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

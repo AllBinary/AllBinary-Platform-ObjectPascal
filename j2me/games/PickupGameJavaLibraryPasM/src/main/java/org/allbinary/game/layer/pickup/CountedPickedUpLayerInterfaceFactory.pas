@@ -89,7 +89,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY := TCountedPickedUpLayerInterfaceFactory.Create(TPickedUpLayerTypeFactory.getInstance().NONE, TIconLayer.NULL_ICON_LAYER, TNullAnimationFactory.getFactoryInstance().getInstance(0));
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.pickup.CountedPickedUpLayerInterfaceFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

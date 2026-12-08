@@ -54,7 +54,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TABStringComponent.NULL_STRING_COMPONENT := TABStringComponent.Create(TBasicColorFactory.getInstance().BLACK, TBasicColorFactory.getInstance().WHITE);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.form.item.ABStringComponent', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

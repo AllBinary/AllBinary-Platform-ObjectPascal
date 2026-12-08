@@ -199,7 +199,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TVectorExplosionGenerator.instance := TVectorExplosionGenerator.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.VectorExplosionGenerator', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

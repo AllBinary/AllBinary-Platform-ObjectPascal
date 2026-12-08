@@ -115,7 +115,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPathFindingNodeCost.NULL_PATH_FINDING_NODE_COST_ARRAY_ARRAY := TJava.NewArray2<TPathFindingNodeCost>(0, 0);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCost', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

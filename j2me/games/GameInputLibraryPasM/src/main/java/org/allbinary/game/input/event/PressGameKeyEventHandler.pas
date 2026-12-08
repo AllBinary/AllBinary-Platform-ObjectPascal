@@ -121,7 +121,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPressGameKeyEventHandler.instance := TPressGameKeyEventHandler.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.event.PressGameKeyEventHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

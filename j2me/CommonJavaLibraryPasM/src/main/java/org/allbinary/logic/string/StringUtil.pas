@@ -116,7 +116,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TStringUtil.instance := TStringUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.string.StringUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

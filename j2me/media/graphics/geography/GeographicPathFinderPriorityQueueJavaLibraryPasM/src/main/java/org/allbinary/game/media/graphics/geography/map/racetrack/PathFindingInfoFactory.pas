@@ -130,8 +130,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPathFindingInfoFactory.instance := TPathFindingInfoFactory.Create();
   TPathFindingInfoFactory.MAX := 32768;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.media.graphics.geography.map.racetrack.PathFindingInfoFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -81,7 +81,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TThreadObjectUtil.instance := TThreadObjectUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.ThreadObjectUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -228,7 +228,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameConfigurationCentral.SINGLETON := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.GameConfigurationCentral', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

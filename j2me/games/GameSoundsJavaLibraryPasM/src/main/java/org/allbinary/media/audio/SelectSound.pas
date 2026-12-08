@@ -53,7 +53,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSelectSound.soundInterface := TSelectSound.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.SelectSound', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

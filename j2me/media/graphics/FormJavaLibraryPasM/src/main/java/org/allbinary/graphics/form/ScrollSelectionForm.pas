@@ -429,11 +429,16 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TScrollSelectionForm.NULL_SCROLL_SELECTION_FORM := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   TScrollSelectionForm.NULL_SCROLL_SELECTION_HORIZONTAL_FORM := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   TScrollSelectionForm.INSIDE_FORM := ' inside form';
   TScrollSelectionForm.IS_IN_FORM := 'isInForm';
   TScrollSelectionForm.GET_SELECTED_INDEX := 'getSelectedIndexForPoint';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.form.ScrollSelectionForm', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -79,7 +79,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullTickable.SINGLETON := TNullTickable.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.tick.NullTickable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

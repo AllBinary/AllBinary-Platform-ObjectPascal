@@ -78,7 +78,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TIconLayer.NULL_ICON_LAYER := TIconLayer.Create(TNullAnimationFactory.getFactoryInstance().getInstance(0), 0, 0);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.pickup.IconLayer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

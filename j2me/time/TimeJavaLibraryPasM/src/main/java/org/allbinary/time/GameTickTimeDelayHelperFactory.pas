@@ -52,7 +52,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameTickTimeDelayHelperFactory.instance := TGameTickTimeDelayHelper.Create(-1);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.time.GameTickTimeDelayHelperFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -105,7 +105,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TInputProbability.INPUT_PROBABILITY := TSmallIntegerSingletonFactory.getInstance().getAt(0);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.ai.InputProbability', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

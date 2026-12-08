@@ -61,7 +61,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGDResources.instance := TGDResources.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.gd.resource.GDResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -127,7 +127,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TUnitItemArrayFactory.ITEMS := TCustomItemUtil.getInstance().CUSTOM_ITEM_ARRAY;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.unit.UnitItemArrayFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

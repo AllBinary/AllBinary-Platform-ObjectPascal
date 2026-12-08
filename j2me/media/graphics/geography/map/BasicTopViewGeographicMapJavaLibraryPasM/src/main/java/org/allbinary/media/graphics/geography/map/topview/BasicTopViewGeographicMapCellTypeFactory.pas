@@ -192,6 +192,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.ClinitRan;
   {AB:END}
 
 end.

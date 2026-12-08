@@ -104,7 +104,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMakeCountedPartsSingletonArrayFactory.instance := TMakeCountedPartsSingletonArrayFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.part.MakeCountedPartsSingletonArrayFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -143,7 +143,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameFeatureFormUtil.instance := TGameFeatureFormUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.GameFeatureFormUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

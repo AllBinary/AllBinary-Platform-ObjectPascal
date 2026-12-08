@@ -50,7 +50,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TProgressEndListener.instance := TProgressEndListener.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.canvas.transition.progress.ProgressEndListener', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

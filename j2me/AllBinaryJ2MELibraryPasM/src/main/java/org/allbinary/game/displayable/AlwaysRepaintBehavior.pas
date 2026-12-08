@@ -86,7 +86,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAlwaysRepaintBehavior.instanceC := TAlwaysRepaintBehavior.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.AlwaysRepaintBehavior', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

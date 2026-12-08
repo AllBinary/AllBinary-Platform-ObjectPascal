@@ -87,7 +87,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFeature.hashtable := TStdUtil.getInstance().createHashtable();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.Feature', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

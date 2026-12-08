@@ -404,7 +404,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGeographicMapCellHistory.NULL_GEOGRPAHIC_MAP_HISTORY_ARRAY := nil;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.GeographicMapCellHistory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

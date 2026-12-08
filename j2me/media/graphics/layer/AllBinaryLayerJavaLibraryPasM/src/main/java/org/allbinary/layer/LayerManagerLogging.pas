@@ -160,8 +160,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLayerManagerLogging.instance := TLayerManagerLogging.Create();
   TLayerManagerLogging.removeFailed := False;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.layer.LayerManagerLogging', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

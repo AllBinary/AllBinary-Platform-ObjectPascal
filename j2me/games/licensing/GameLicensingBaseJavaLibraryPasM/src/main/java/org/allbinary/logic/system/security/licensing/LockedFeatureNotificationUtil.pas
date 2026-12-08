@@ -81,7 +81,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLockedFeatureNotificationUtil.instance := TLockedFeatureNotificationUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.LockedFeatureNotificationUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

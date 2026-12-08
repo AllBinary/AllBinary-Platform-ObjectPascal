@@ -37,7 +37,7 @@ type
         procedure paint(graphics_: TGraphics); override;
         procedure paintDebug(graphics_: TGraphics); virtual;
         procedure moveDXY(dx: Integer; dy: Integer); override;
-        procedure setPosition(x: Integer; y: Integer; z: Integer); overload; override;
+        procedure setPosition(x: Integer; y: Integer; z: Integer); override;
         function getTiledLayer: TTiledLayer; virtual;
         function getCellWidth: Integer; override;
         function getCellHeight: Integer; override;
@@ -200,6 +200,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.ClinitRan;
   {AB:END}
 
 end.

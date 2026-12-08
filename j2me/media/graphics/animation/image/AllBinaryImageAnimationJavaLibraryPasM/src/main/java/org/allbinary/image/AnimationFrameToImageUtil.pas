@@ -88,7 +88,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAnimationFrameToImageUtil.instance := TAnimationFrameToImageUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.AnimationFrameToImageUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

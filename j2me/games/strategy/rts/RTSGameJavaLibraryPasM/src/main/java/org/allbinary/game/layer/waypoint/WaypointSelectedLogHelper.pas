@@ -203,7 +203,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TWaypointSelectedLogHelper.instanceC := TWaypointSelectedLogHelper.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.WaypointSelectedLogHelper', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -48,8 +48,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRectangleFactory.SINGLETON := TRectangle.Create(TPointFactory.getInstance().ZERO_ZERO, 0, 0);
   TRectangleFactory.ARRAY_OF_ARRAYS := TJava.NewArray2<TRectangle>(0, 0);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.RectangleFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

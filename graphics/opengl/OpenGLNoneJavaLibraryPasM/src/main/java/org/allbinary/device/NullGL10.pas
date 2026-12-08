@@ -711,7 +711,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullGL10.NULL_GL10 := TNullGL10.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.device.NullGL10', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

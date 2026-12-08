@@ -100,7 +100,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameNotificationEventHandler.instance := TGameNotificationEventHandler.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.hud.event.GameNotificationEventHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

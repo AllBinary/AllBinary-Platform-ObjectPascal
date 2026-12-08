@@ -77,7 +77,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMusicThreadPool.THREAD_POOL := TThreadPool.Create('Music', 2, TThreadPool.NORMAL_PRIORITY);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.MusicThreadPool', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

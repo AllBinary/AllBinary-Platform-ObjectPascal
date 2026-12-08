@@ -82,7 +82,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullReader.NULL_READER := TNullReader.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.NullReader', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

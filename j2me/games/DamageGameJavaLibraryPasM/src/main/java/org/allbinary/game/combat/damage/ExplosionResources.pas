@@ -66,7 +66,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TExplosionResources.instance := TExplosionResources.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.combat.damage.ExplosionResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -60,7 +60,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAppletUtil.applet := False;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.AppletUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

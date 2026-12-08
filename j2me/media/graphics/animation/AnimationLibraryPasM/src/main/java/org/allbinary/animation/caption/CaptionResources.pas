@@ -44,7 +44,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCaptionResources.RESOURCE := '/character_message_bubbled_box.png';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.caption.CaptionResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

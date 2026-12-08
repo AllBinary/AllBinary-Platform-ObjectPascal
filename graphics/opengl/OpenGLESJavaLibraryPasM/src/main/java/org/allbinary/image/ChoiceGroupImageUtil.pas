@@ -126,7 +126,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TChoiceGroupImageUtil.instance := TChoiceGroupImageUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.ChoiceGroupImageUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

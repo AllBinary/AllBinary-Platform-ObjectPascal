@@ -66,7 +66,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGeographicMapCellHistoryProgressBase.instance := TGeographicMapCellHistoryProgressBase.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.GeographicMapCellHistoryProgressBase', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -115,7 +115,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   THashtableUtil.instance := THashtableUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.util.HashtableUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

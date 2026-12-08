@@ -57,7 +57,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSWTRunnableProcessor.instanceR := TSWTRunnableProcessor.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.emulator.swt.SWTRunnableProcessor', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

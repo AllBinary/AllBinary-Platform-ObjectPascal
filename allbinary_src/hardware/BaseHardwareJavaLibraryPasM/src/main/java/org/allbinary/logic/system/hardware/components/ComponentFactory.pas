@@ -86,7 +86,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TComponentFactory.instance := TComponentFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.hardware.components.ComponentFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

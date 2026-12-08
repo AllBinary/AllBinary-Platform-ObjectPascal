@@ -79,7 +79,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDropLayerProcessor.LAYER_PROCESSOR := TDropLayerProcessor.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.drop.DropLayerProcessor', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

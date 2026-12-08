@@ -99,7 +99,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPATH_GLOBALS.instance := TPATH_GLOBALS.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.globals.PATH_GLOBALS', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

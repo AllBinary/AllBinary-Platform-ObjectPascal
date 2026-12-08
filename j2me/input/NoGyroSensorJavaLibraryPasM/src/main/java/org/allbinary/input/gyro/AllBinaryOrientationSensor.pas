@@ -71,7 +71,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllBinaryOrientationSensor.NULL_ALLBINARY_ORIENTATION_SENSOR := TAllBinaryOrientationSensor.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.gyro.AllBinaryOrientationSensor', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

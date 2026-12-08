@@ -113,7 +113,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCustomGPoint.NULL_CUSTOM_POINT := TCustomGPoint.Create(0, 0, 0);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.CustomGPoint', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

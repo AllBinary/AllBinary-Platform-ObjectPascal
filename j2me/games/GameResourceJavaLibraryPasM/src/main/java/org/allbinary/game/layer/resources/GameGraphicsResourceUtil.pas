@@ -145,7 +145,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameGraphicsResourceUtil.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.resources.GameGraphicsResourceUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

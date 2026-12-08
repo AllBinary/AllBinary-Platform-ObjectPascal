@@ -44,7 +44,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullAudioFormat.NULL_AUDIO_FORMAT := TAudioFormat.Create(TAudioFormat.Encoding.PCM_UNSIGNED, 0.0, 0, 0, 0, 0.0, False);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.NullAudioFormat', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

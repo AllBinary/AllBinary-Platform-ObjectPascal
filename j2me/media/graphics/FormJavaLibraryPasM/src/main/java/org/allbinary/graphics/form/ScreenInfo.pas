@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TScreenInfo.instance := TScreenInfo.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.form.ScreenInfo', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

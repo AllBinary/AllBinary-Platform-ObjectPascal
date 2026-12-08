@@ -58,7 +58,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRightOrientationInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.gyro.action.RightOrientationInputToGameKeyEventAction', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

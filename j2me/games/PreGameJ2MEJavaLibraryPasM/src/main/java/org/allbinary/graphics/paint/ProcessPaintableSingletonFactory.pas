@@ -52,7 +52,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TProcessPaintableSingletonFactory.SINGLETON := TProcessPaintable.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.paint.ProcessPaintableSingletonFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

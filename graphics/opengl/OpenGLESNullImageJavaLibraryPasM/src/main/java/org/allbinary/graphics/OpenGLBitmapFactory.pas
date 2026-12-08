@@ -70,7 +70,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLBitmapFactory.instance := TOpenGLBitmapFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.OpenGLBitmapFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

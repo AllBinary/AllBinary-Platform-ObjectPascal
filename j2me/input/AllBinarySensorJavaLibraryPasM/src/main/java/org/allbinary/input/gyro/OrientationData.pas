@@ -62,7 +62,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOrientationData.SINGLETON := TOrientationData.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.gyro.OrientationData', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -63,7 +63,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGDLazyResources.instance := TGDLazyResources.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.gd.resource.GDLazyResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

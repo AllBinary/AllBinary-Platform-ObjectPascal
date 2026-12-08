@@ -54,7 +54,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TImageSwtUtil.instance := TImageSwtUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.image.ImageSwtUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

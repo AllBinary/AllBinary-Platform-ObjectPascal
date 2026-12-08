@@ -69,7 +69,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLogConfigTypeFactory.instance := TLogConfigTypeFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -145,7 +145,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCellPositionsUtil.instance := TCellPositionsUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.CellPositionsUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

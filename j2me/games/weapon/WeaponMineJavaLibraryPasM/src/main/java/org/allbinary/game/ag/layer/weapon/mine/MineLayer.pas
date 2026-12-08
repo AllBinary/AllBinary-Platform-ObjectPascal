@@ -90,7 +90,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMineLayer.NAME := 'MineLayer';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.weapon.mine.MineLayer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

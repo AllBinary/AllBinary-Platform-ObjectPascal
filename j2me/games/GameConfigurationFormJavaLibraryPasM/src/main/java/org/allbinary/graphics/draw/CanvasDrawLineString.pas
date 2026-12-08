@@ -91,7 +91,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCanvasDrawLineString.NULL_CANVAS_DRAW_LINE_STRING := TCanvasDrawLineString.Create(0, 0);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.draw.CanvasDrawLineString', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -45,8 +45,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSWTUtil.isSWT := False;
   TSWTUtil.SWT := 'SWT';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.SWTUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

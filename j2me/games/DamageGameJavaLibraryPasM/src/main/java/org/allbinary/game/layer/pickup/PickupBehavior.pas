@@ -223,7 +223,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPickupBehavior.NULL_PICKUP_BEHAVIOR := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.pickup.PickupBehavior', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

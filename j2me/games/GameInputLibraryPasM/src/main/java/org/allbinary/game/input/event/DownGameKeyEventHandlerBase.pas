@@ -159,8 +159,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDownGameKeyEventHandlerBase.TOTAL_LISTENERS := ' Total PlayerGameInput Listeners: ';
   TDownGameKeyEventHandlerBase.LISTENER_LABEL := ' PlayerGameInput Listener: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.event.DownGameKeyEventHandlerBase', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

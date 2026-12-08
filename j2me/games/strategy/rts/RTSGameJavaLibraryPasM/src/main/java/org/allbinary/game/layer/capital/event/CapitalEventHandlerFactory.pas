@@ -76,8 +76,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCapitalEventHandlerFactory.capitalEventHandlerArray := TJava.NewArray<TCapitalEventHandler>(10);
   TCapitalEventHandlerFactory.StaticInitializer;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.capital.event.CapitalEventHandlerFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

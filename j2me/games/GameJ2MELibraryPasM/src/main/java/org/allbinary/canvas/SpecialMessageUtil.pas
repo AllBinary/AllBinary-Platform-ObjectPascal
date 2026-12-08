@@ -74,7 +74,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSpecialMessageUtil.SINGLETON := TSpecialMessageUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.canvas.SpecialMessageUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

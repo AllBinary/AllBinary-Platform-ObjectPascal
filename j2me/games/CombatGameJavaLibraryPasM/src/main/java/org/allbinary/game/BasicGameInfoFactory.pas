@@ -77,7 +77,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicGameInfoFactory.SINGLETON := TBasicGameInfoFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.BasicGameInfoFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

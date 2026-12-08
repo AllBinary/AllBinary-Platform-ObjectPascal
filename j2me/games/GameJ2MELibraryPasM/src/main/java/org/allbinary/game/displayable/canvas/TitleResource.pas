@@ -44,7 +44,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTitleResource.RESOURCE_TITLE := '/title_sprite_100_by_100.png';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.TitleResource', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

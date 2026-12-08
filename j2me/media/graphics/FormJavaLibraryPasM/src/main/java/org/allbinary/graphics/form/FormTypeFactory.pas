@@ -87,7 +87,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFormTypeFactory.instance := TFormTypeFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.form.FormTypeFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

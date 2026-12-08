@@ -54,7 +54,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullHighScoresSingletonFactory.SINGLETON := THighScores.Create(TCommonStrings.getInstance().LOADING, 'High Scores Not Loaded', TCommonStrings.getInstance().PERIODS);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.NullHighScoresSingletonFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

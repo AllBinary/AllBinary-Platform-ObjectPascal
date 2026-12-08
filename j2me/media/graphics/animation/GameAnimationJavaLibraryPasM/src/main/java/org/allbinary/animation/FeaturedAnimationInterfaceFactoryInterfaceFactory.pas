@@ -186,7 +186,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFeaturedAnimationInterfaceFactoryInterfaceFactory.INSTANCE := TFeaturedAnimationInterfaceFactoryInterfaceFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.FeaturedAnimationInterfaceFactoryInterfaceFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

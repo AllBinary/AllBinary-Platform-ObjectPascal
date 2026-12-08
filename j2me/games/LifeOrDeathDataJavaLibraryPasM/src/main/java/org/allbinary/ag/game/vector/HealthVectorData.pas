@@ -44,7 +44,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   THealthVectorData.points := [[TArray<Integer>.Create(2, 1), TArray<Integer>.Create(3, 2), TArray<Integer>.Create(3, 2), TArray<Integer>.Create(4, 1), TArray<Integer>.Create(4, 1), TArray<Integer>.Create(5, 1), TArray<Integer>.Create(5, 1), TArray<Integer>.Create(6, 2), TArray<Integer>.Create(6, 2), TArray<Integer>.Create(6, 3), TArray<Integer>.Create(6, 3), TArray<Integer>.Create(3, 6), TArray<Integer>.Create(3, 6), TArray<Integer>.Create(0, 3), TArray<Integer>.Create(0, 3), TArray<Integer>.Create(0, 2), TArray<Integer>.Create(0, 2), TArray<Integer>.Create(1, 1), TArray<Integer>.Create(1, 1), TArray<Integer>.Create(2, 1), TArray<Integer>.Create(1000, 1000)]];
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.ag.game.vector.HealthVectorData', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

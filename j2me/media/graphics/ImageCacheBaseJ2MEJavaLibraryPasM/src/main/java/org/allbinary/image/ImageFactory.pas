@@ -90,7 +90,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TImageFactory.instance := TImageFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.ImageFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -78,7 +78,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSecondaryThreadPool.instance := TSecondaryThreadPool.Create('Secondary', 1, TThreadPool.NORMAL_PRIORITY);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.SecondaryThreadPool', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

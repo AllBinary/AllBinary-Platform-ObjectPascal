@@ -109,7 +109,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFeaturedResourceRelativeRelationshipFactory.INSTANCE := TFeaturedResourceRelativeRelationshipFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.resource.FeaturedResourceRelativeRelationshipFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

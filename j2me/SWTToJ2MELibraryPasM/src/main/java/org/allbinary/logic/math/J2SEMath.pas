@@ -72,7 +72,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TJ2SEMath.instance := TJ2SEMath.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.J2SEMath', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

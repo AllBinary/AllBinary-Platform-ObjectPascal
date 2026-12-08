@@ -71,7 +71,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicTerrainInfo.NULL_BASIC_TERRAIN_INFO := TBasicTerrainInfo.Create(TAngleFactory.getInstance().NOT_ANGLE);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.terrain.BasicTerrainInfo', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

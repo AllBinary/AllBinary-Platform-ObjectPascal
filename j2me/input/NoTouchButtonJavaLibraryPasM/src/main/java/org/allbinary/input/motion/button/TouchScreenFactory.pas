@@ -94,7 +94,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTouchScreenFactory.SINGLETON := TTouchScreenFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.TouchScreenFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

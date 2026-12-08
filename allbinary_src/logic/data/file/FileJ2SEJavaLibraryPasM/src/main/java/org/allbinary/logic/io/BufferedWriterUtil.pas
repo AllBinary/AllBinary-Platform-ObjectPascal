@@ -139,7 +139,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBufferedWriterUtil.instance := TBufferedWriterUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.BufferedWriterUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

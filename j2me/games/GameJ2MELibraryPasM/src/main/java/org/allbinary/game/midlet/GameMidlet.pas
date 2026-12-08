@@ -65,14 +65,14 @@ type
         procedure createGame; virtual;
         procedure mediaShutdown; virtual;
         procedure stopAll; virtual;
-        procedure pauseApp; override;
+        procedure pauseApp; virtual;
         procedure pauseAppBackground(background: Boolean); virtual;
         procedure unPauseApp; virtual;
         procedure unPauseAppBackground(background: Boolean); virtual;
-        procedure destroyAppInRunnable(unconditional: Boolean; isProgress: Boolean); override;
-        procedure destroyApp(unconditional: Boolean); override;
-        procedure startApp; override;
-        procedure commandAction(command_: TCommand; displayable_: TDisplayable); override;
+        procedure destroyAppInRunnable(unconditional: Boolean; isProgress: Boolean); virtual;
+        procedure destroyApp(unconditional: Boolean); virtual;
+        procedure startApp; virtual;
+        procedure commandAction(command_: TCommand; displayable_: TDisplayable); virtual;
         procedure updateFullScreen;
         procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
         function getInputMappingInstructionsCanvas: TMyCanvas; virtual;
@@ -87,7 +87,7 @@ type
         function createGameLayerManager: TAllBinaryGameLayerManager; virtual;
         function getGameOptionsForm: TCommandForm; virtual;
         procedure save; virtual;
-        function getCurrentStateHashtable: TABHashtable<TObject, TObject>; override;
+        function getCurrentStateHashtable: TABHashtable<TObject, TObject>; virtual;
         procedure setLoadGameForm(loadGameForm_: TLoadGameForm); virtual;
         function getLoadGameForm: TCommandForm; virtual;
         procedure setResized(resized: Boolean); virtual;
@@ -788,6 +788,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.ClinitRan;
   {AB:END}
 
 end.

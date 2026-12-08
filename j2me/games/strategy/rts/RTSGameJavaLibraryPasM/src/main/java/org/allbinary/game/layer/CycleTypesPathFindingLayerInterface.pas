@@ -756,11 +756,39 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.ClinitRan;
+  TJava.ClinitRan;
+  try
   TRTSLayer2LogHelper.instance := TRTSLayer2LogHelper.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.RTSLayer2LogHelper', JClinitException);
+  end;
+  TJava.ClinitRan;
+  try
   TWaypoint2LogHelper.instance := TWaypoint2LogHelper.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.Waypoint2LogHelper', JClinitException);
+  end;
+  TJava.ClinitRan;
+  try
   TWaypointBase.NULL_WAYPOINT_BASE := TWaypointBase.Create(TNoSound.getInstance());
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.WaypointBase', JClinitException);
+  end;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
+  try
   TWaypointLogHelper.instance := TWaypointLogHelper.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.WaypointLogHelper', JClinitException);
+  end;
+  TJava.ClinitRan;
+  try
   TWaypointRunnableLogHelper.instance := TWaypointRunnableLogHelper.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.WaypointRunnableLogHelper', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

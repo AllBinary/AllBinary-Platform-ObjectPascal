@@ -58,7 +58,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFontDebugFactory.instance := TFontDebugFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.font.FontDebugFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

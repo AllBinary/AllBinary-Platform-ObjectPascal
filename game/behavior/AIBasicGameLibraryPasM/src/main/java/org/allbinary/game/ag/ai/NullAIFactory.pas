@@ -64,7 +64,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullAIFactory.NULL_AI := TNullAI.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.ai.NullAIFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

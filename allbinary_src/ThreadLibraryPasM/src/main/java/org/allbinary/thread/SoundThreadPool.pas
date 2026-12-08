@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSoundThreadPool.instance := TThreadPool.Create('Sound', 1, TThreadPool.NORMAL_PRIORITY);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.SoundThreadPool', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

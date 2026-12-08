@@ -82,7 +82,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFileFactory.instance := TFileFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.file.FileFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

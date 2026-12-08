@@ -82,7 +82,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicLayerProcessor.NULL_LAYER_PROCESSOR := TBasicLayerProcessor.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.layer.BasicLayerProcessor', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

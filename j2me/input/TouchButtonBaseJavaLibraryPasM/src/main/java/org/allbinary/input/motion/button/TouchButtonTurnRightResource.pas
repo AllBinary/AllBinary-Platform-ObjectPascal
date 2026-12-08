@@ -52,7 +52,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTouchButtonTurnRightResource.instance := TTouchButtonTurnRightResource.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.TouchButtonTurnRightResource', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

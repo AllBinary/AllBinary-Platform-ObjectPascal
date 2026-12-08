@@ -91,7 +91,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TScreenRelationalUtil.instance := TScreenRelationalUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.ScreenRelationalUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

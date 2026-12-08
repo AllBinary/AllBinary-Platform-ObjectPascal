@@ -68,7 +68,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFormUtil.instance := TFormUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.FormUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

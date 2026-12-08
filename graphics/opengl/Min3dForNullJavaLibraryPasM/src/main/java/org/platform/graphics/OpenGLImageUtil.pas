@@ -37,7 +37,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLImageUtil.instance := TOpenGLImageUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.platform.graphics.OpenGLImageUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

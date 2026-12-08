@@ -111,7 +111,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TWorkWaypoint.ID := TSmallIntegerSingletonFactory.getInstance().getAt(25);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.WorkWaypoint', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

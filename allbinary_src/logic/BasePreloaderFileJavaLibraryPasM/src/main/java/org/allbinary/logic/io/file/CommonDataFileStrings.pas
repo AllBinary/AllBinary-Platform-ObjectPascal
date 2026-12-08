@@ -435,7 +435,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCommonDataFileStrings.instance := TCommonDataFileStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.file.CommonDataFileStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

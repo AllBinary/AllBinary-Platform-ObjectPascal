@@ -95,7 +95,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSystemProperties.instance := TSystemProperties.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.os.SystemProperties', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

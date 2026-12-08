@@ -163,7 +163,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOrderedObjectArrayPermutationUtil.instance := TOrderedObjectArrayPermutationUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.permutations.OrderedObjectArrayPermutationUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

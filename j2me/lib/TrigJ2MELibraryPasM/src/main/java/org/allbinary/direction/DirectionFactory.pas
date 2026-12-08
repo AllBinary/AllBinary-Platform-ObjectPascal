@@ -101,7 +101,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDirectionFactory.instance := TDirectionFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.direction.DirectionFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

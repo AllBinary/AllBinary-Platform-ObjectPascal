@@ -59,7 +59,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLFeatureUtil.instance := TOpenGLFeatureUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.OpenGLFeatureUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

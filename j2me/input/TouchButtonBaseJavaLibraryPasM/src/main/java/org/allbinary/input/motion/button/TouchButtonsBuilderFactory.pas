@@ -54,7 +54,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTouchButtonsBuilderFactory.NO_TOUCH_BUTTON_BUILDER_FACTORY := TTouchButtonsBuilderFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.TouchButtonsBuilderFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

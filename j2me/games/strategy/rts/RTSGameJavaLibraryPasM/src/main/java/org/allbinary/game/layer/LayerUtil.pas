@@ -72,7 +72,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLayerUtil.HASHTABLE := 'Hashtable: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.LayerUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

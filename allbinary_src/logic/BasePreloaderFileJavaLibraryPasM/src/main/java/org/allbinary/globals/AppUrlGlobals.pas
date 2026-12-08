@@ -100,7 +100,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAppUrlGlobals.NULL_APP_URL_GLOBALS := TAppUrlGlobals.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.globals.AppUrlGlobals', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

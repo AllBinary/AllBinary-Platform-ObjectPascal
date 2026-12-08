@@ -143,7 +143,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCommandForm.NULL_COMMAND_FORM := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.screen.CommandForm', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -121,8 +121,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTimeUtil.instance := TTimeUtil.Create();
   TTimeUtil.calendar := TCalendar.getInstance();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.time.TimeUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -94,9 +94,14 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameInputMappingInstructionsCanvas.DISPLAY := TCommand.Create('Help', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
   TGameInputMappingInstructionsCanvas.CLOSE := TCommand.Create('Close', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
   TGameInputMappingInstructionsCanvas.NAME := 'GameInputMappingInstructionsCanvas';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.GameInputMappingInstructionsCanvas', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

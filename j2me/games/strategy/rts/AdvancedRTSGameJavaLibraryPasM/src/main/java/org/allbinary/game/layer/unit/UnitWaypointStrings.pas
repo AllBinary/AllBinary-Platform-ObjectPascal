@@ -96,7 +96,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TUnitWaypointStrings.instance := TUnitWaypointStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.unit.UnitWaypointStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

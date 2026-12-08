@@ -61,11 +61,11 @@ type
         function createRectangle(size: Integer): TRectangle; virtual;
         procedure open; virtual;
         procedure close; virtual;
-        procedure update; overload; override;
+        procedure update; virtual;
         function getSourceId: Integer; virtual;
-        procedure keyPressed(keyCode: Integer); override;
-        procedure keyReleased(keyCode: Integer); override;
-        procedure keyRepeated(keyCode: Integer); override;
+        procedure keyPressed(keyCode: Integer); virtual;
+        procedure keyReleased(keyCode: Integer); virtual;
+        procedure keyRepeated(keyCode: Integer); virtual;
         procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure keyReleasedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure keyRepeatedByDevice(keyCode: Integer; deviceId: Integer); override;
@@ -355,7 +355,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameCommandCanvas.id := 0;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.GameCommandCanvas', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

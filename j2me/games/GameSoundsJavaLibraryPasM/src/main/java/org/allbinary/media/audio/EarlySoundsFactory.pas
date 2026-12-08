@@ -69,7 +69,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TEarlySoundsFactory.instance := TEarlySoundsFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.EarlySoundsFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

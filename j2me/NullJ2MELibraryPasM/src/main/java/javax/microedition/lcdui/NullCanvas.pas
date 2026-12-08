@@ -157,7 +157,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullCanvas.NULL_CANVAS := TNullCanvas.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('javax.microedition.lcdui.NullCanvas', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

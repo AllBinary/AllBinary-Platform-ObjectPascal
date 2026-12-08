@@ -85,7 +85,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameKeyCompleteMotionGestureInputEventFactory.SINGLETON := TGameKeyCompleteMotionGestureInputEventFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.motion.action.GameKeyCompleteMotionGestureInputEventFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

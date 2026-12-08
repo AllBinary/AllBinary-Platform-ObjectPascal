@@ -45,7 +45,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullDisplayable.SINGLETON := TNullDisplayable.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.NullDisplayable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

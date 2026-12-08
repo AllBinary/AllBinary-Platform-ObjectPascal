@@ -69,7 +69,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCompleteMotionGestureInputToGameMotionGestureInput.instance := TCompleteMotionGestureInputToGameMotionGestureInput.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.CompleteMotionGestureInputToGameMotionGestureInput', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -120,7 +120,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPathFindingInfo.NULL_PATH_FINDING_INFO := TPathFindingInfo.Create(TPathFindingNodeCostInfoFactoryBase.NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE, TBasicArrayListUtil.getInstance().getImmutableInstance(), TBasicArrayListUtil.getInstance().getImmutableInstance());
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.pathfinding.PathFindingInfo', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

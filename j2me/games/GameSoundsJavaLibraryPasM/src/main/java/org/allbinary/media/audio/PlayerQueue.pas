@@ -124,7 +124,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPlayerQueue.TOTAL := 'Sounds In Queue: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.PlayerQueue', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

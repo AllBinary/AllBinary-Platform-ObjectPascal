@@ -96,7 +96,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TStoreRoleFactory.instance := TStoreRoleFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.user.role.StoreRoleFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

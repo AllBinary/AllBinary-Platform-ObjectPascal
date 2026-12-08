@@ -48,7 +48,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLogConfigTypes.LOGGING := TBasicArrayListD.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.communication.log.config.type.LogConfigTypes', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

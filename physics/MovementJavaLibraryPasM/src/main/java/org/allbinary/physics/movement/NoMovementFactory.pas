@@ -66,7 +66,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoMovementFactory.instance := TNoMovementFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.physics.movement.NoMovementFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

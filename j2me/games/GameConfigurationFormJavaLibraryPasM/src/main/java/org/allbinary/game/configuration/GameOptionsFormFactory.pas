@@ -80,7 +80,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameOptionsFormFactory.instance := TGameOptionsFormFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.GameOptionsFormFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -58,7 +58,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDiagonalUpLeftTouchInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.touch.action.DiagonalUpLeftTouchInputToGameKeyEventAction', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

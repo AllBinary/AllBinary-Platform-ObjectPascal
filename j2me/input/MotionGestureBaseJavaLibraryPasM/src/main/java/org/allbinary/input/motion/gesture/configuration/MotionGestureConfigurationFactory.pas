@@ -52,7 +52,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMotionGestureConfigurationFactory.config := TMotionGestureConfiguration.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.gesture.configuration.MotionGestureConfigurationFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

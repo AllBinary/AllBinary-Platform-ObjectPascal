@@ -84,7 +84,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TColorTemperatureUtil.instance := TColorTemperatureUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.color.ColorTemperatureUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

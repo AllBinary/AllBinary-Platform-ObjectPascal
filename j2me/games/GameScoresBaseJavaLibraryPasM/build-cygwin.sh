@@ -80,5 +80,105 @@ if [ "${#failures[@]}" -gt 0 ]; then
     if [ "$fail_on_error" = "true" ]; then
         exit 1
     fi
+    exit 0
 fi
+
+# Object Pascal integration s17 2026-12-08 (check strength; Tier 0-2 run their code, Teal / Hare / Sunder run every static
+# initializer): compiling units alone never links or runs anything, so a run time crash (s16: without the Variants unit every
+# IfThen<Variant> raised an access violation) passed. The module's units are now linked into one program, ABClinitRun, that
+# uses every unit of this module (its dependencies' units come along), and the program is run: every unit initialization
+# (the Java static field initializers and static blocks, in fpc's unit order) runs. The generated static part of each unit
+# is try .. except TJava.ClinitLeft .. end; TJava.ClinitRan: an exception a static initializer leaves is reported
+# ("Object Pascal static initializer X left exception ...") and the run continues; a crash (access violation, invalid
+# pointer, variant error, abstract call, stack overflow, other hardware exception: "... crashed: ...") is counted. The
+# program ends with "Object Pascal static initializers run: N left exceptions: L crashes: C". A link error, a nonzero exit,
+# a timeout (OBJECT_PASCAL_RUN_TIMEOUT seconds, 300 by default), a missing final line or C > 0 fails the module.
+# OBJECT_PASCAL_CLINIT_RUN=false skips the run (compile only, as before s17).
+if [ "${OBJECT_PASCAL_CLINIT_RUN:-true}" != "true" ]; then
+    echo "Object Pascal static initializer run skipped (OBJECT_PASCAL_CLINIT_RUN=${OBJECT_PASCAL_CLINIT_RUN})"
+    exit 0
+fi
+if [ "$compiled" -eq 0 ]; then
+    echo "Object Pascal static initializer run: no units"
+    exit 0
+fi
+run_timeout="${OBJECT_PASCAL_RUN_TIMEOUT:-300}"
+case "$run_timeout" in ''|*[!0-9]*) run_timeout=300;; esac
+# The program and its executable stay out of the jar (target/pascal-clinit, beside target/classes)
+case "$output_dir" in
+    */classes/META-INF/pascal) run_dir="${output_dir%/classes/META-INF/pascal}/pascal-clinit" ;;
+    *) run_dir="${output_dir}-clinit" ;;
+esac
+rm -rf "$run_dir"
+mkdir -p "$run_dir"
+program="$run_dir/ABClinitRun.pas"
+declare -A used_units=()
+used_units[javalang]=1
+used_units[sysutils]=1
+program_units=0
+{
+    echo "program ABClinitRun;"
+    echo
+    echo "{\$mode delphi}{\$H+}"
+    echo
+    echo "uses"
+    printf '  SysUtils, JavaLang'
+    while IFS= read -r -d '' source; do
+        unit_line="$(grep -m1 -E '^unit [^;]+;' "$source")"
+        [ -z "$unit_line" ] && continue
+        unit_name="${unit_line#unit }"
+        unit_name="${unit_name%%;*}"
+        unit_name="${unit_name//[$'\r\t ']/}"
+        [ -z "$unit_name" ] && continue
+        unit_key="${unit_name,,}"
+        [ -n "${used_units[$unit_key]:-}" ] && continue
+        used_units[$unit_key]=1
+        printf ',\n  %s' "$unit_name"
+        program_units=$((program_units + 1))
+    done < <(find "$source_dir" -type f -name '*.pas' -print0 | sort -z)
+    echo ";"
+    echo
+    echo "begin"
+    echo "  TJava.ClinitReport;"
+    echo "end."
+} > "$program"
+echo "Object Pascal static initializer program: $program_units units"
+run_failed=""
+if "$fpc" "${compiler_flags[@]}" "-FU$(cygpath -m "$output_dir")" "-FE$(cygpath -m "$run_dir")" "@$(cygpath -m "$unit_paths_file")" "$(cygpath -m "$program")" > "$run_dir/compile.log" 2>&1; then
+    # fpc writes the program object to the unit output directory: keep it out of the jar
+    [ -f "$output_dir/ABClinitRun.o" ] && mv -f "$output_dir/ABClinitRun.o" "$run_dir/"
+    if [ -f "$run_dir/ABClinitRun.exe" ]; then
+        ( cd "$run_dir" && timeout "$run_timeout" ./ABClinitRun.exe > run.out 2>&1 )
+        run_status=$?
+        grep -E '^Object Pascal static initializer .* (left exception|crashed: )' "$run_dir/run.out" | head -60
+        final_line="$(grep -E '^Object Pascal static initializers run: ' "$run_dir/run.out" | tail -1 | tr -d '\r')"
+        if [ "$run_status" != "0" ]; then
+            tail -20 "$run_dir/run.out"
+            run_failed="exit $run_status"
+            [ "$run_status" = "124" ] && run_failed="timeout after $run_timeout s"
+        elif [ -z "$final_line" ]; then
+            tail -20 "$run_dir/run.out"
+            run_failed="no final static initializers line"
+        else
+            echo "$final_line"
+            crashes="${final_line##*crashes: }"
+            case "$crashes" in ''|*[!0-9]*) run_failed="unreadable final line";; esac
+            [ -z "$run_failed" ] && [ "$crashes" != "0" ] && run_failed="$crashes crashes"
+        fi
+    else
+        run_failed="no executable"
+    fi
+else
+    grep -E 'Error|Fatal|Undefined symbol|undefined reference' "$run_dir/compile.log" | head -40
+    [ -f "$output_dir/ABClinitRun.o" ] && mv -f "$output_dir/ABClinitRun.o" "$run_dir/"
+    run_failed="program compile or link failed"
+fi
+if [ -n "$run_failed" ]; then
+    echo "Object Pascal static initializer run failed: $run_failed" >&2
+    if [ "$fail_on_error" = "true" ]; then
+        exit 1
+    fi
+    exit 0
+fi
+echo "Object Pascal static initializer run: ok"
 exit 0

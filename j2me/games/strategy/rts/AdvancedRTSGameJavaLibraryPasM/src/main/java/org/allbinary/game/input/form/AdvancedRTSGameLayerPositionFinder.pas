@@ -74,7 +74,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAdvancedRTSGameLayerPositionFinder.instance := TAdvancedRTSGameLayerPositionFinder.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.form.AdvancedRTSGameLayerPositionFinder', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

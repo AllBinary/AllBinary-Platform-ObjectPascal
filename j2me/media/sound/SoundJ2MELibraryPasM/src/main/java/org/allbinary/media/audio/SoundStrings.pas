@@ -69,7 +69,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSoundStrings.instance := TSoundStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.SoundStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

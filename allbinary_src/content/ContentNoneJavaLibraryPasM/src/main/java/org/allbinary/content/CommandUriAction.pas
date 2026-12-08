@@ -71,7 +71,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCommandUriAction.instance := TCommandUriAction.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.content.CommandUriAction', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

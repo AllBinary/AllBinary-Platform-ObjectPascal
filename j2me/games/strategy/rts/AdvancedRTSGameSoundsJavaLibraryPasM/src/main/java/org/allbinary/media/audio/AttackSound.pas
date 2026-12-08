@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAttackSound.soundInterface := TAttackSound.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.AttackSound', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

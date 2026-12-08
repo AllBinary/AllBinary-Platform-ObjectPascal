@@ -42,7 +42,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullCommandListener.NULL_COMMAND_LISTENER := TNullCommandListener.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('javax.microedition.lcdui.NullCommandListener', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -51,7 +51,7 @@ type
         function initTexture(gl_: IGL10): Boolean; virtual;
         procedure drawRegion(gl_: IGL10; viewHeight: Integer; x_src: Single; y_src: Single; width: Single; height: Single; x: Integer; y: Integer; z: Integer); virtual;
         procedure draw(gl_: IGL10; x: Integer; y: Integer; z: Integer); virtual;
-        function getType: Integer; override;
+        function getType: Integer; virtual;
   end;
 
   { OpenGLESImageTranslate }
@@ -151,10 +151,20 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLESImage.NULL_OPENGL_IMAGE := TOpenGLESImage.Create(TNullImage.NULL_IMAGE, TPlatformBitmapBaseFactory.NULL_PLATFORM_BITMAP_BASE_FACTORY, TPlatformTextureBaseFactory.NULL_PLATFORM_TEXTURE_BASE_FACTORY);
   TOpenGLESImage.texture2dList := TBasicArrayListD.Create();
   TOpenGLESImage.TYPE_ := 4;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.opengles.OpenGLESImage', JClinitException);
+  end;
+  TJava.ClinitRan;
+  try
   TOpenGLESImageTranslate.instance := TOpenGLESImageTranslate.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.opengles.OpenGLESImageTranslate', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

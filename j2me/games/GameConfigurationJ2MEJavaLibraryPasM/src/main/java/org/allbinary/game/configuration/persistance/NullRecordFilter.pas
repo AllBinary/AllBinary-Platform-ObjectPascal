@@ -57,7 +57,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullRecordFilter.NULL_RECORD_FILTER := TNullRecordFilter.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.persistance.NullRecordFilter', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

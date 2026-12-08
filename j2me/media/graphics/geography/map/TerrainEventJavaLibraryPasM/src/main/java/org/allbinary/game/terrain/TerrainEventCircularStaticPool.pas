@@ -86,7 +86,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTerrainEventCircularStaticPool.instance := TTerrainEventCircularStaticPool.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.terrain.TerrainEventCircularStaticPool', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

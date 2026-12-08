@@ -114,7 +114,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameFeatureItemStateListener.toggleList := TBasicArrayListD.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.GameFeatureItemStateListener', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

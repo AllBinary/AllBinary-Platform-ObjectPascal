@@ -112,7 +112,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCommonSeps.instance := TCommonSeps.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.string.CommonSeps', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

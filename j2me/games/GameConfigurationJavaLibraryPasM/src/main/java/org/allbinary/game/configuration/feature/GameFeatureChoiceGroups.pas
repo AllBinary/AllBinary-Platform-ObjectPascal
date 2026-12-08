@@ -85,8 +85,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameFeatureChoiceGroups.gameFeatureChoiceGroupsExclusive := TGameFeatureChoiceGroups.Create();
   TGameFeatureChoiceGroups.gameFeatureChoiceGroupsMultiple := TGameFeatureChoiceGroups.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.GameFeatureChoiceGroups', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

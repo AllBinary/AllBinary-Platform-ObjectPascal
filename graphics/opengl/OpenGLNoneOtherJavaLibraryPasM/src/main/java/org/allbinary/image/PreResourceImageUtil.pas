@@ -70,7 +70,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPreResourceImageUtil.instance := TPreResourceImageUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.PreResourceImageUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -86,7 +86,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTrackingEventCircularStaticPool.instance := TTrackingEventCircularStaticPool.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.tracking.TrackingEventCircularStaticPool', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

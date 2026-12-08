@@ -39,7 +39,7 @@ type
         class function createPaintable: TPaintable; static;
         constructor Create(name: string; layerInfo: TRectangle; viewPosition: TViewPositionBase);
         procedure set_(gl_: IGL); virtual;
-        procedure move; overload; virtual;
+        procedure move; virtual;
         function getGameKeyEventList: TBasicArrayList; virtual;
         procedure processInput(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
         procedure processTick(allBinaryLayerManager_: TAllBinaryLayerManager); virtual;
@@ -181,6 +181,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.ClinitRan;
   {AB:END}
 
 end.

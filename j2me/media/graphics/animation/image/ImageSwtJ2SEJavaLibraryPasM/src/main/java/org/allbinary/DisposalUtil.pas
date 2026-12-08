@@ -88,7 +88,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDisposalUtil.instance := TDisposalUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.DisposalUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

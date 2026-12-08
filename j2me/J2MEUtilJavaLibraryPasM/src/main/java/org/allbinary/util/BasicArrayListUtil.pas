@@ -157,7 +157,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicArrayListUtil.instance := TBasicArrayListUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.util.BasicArrayListUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

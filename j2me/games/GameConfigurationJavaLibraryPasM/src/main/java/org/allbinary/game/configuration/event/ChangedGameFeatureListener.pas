@@ -58,7 +58,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TChangedGameFeatureListener.gameFeatureListener := TChangedGameFeatureListener.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.event.ChangedGameFeatureListener', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

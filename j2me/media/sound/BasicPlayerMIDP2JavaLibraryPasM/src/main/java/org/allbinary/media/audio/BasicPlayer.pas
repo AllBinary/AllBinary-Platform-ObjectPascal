@@ -255,7 +255,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicPlayer.CONTROL_TYPE := 'ToneControl';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.BasicPlayer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

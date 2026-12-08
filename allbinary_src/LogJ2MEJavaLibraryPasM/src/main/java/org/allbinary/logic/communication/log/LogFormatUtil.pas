@@ -155,7 +155,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLogFormatUtil.instance := TLogFormatUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.communication.log.LogFormatUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

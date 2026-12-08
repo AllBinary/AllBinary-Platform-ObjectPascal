@@ -678,9 +678,14 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TUnitWaypointBehavior2.runningWaypointPathList := TBasicArrayListD.Create();
   TUnitWaypointBehavior2.TARGET_DISTANCE := 'Target Distance';
   TUnitWaypointBehavior2.TARGET_LAYER := 'Target Layer';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.unit.UnitWaypointBehavior2', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -37,7 +37,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLESNullGraphicsFactory.instance := TOpenGLESGraphics.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.device.OpenGLESNullGraphicsFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

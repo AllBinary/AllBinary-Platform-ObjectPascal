@@ -75,7 +75,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoPlayer.NO_PLAYER := TNoPlayer.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.NoPlayer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

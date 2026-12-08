@@ -83,7 +83,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullSpecialAnimationFactory.NULL_SPECIAL_ANIMATION_FACTORY := TNullSpecialAnimationFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.NullSpecialAnimationFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

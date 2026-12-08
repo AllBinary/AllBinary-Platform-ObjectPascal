@@ -52,7 +52,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPostLoadPlatformImage.instance := TPostLoadPlatformImage.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('javax.microedition.lcdui.PostLoadPlatformImage', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

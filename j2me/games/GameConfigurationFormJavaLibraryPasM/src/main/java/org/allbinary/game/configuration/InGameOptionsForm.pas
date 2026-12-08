@@ -67,9 +67,14 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TInGameOptionsForm.DISPLAY := TCommand.Create('Options In Game', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
   TInGameOptionsForm.SAVE := TCommand.Create('Save', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
   TInGameOptionsForm.DEFAULT := TCommand.Create('Default', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.InGameOptionsForm', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

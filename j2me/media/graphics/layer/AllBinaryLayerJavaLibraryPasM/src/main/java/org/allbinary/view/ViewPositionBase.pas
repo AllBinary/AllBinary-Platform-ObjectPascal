@@ -72,7 +72,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TViewPositionBase.NULL_VIEW_POSITION := TViewPositionBase.Create(0, 0, 0);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.view.ViewPositionBase', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

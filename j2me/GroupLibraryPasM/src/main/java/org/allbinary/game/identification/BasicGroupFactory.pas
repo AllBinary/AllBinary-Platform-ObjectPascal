@@ -83,7 +83,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicGroupFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.identification.BasicGroupFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

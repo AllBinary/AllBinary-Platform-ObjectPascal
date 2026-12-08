@@ -65,7 +65,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFilePathData.instance := TFilePathData.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.file.FilePathData', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

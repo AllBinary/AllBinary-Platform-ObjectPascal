@@ -75,7 +75,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOnDemandResources.NULL_ON_DEMAND_RESOURCES := TOnDemandResources.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.resources.OnDemandResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

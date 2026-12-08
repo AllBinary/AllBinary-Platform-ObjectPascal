@@ -92,7 +92,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullAllBinaryGameCanvas.NULL_ALLBINARY_GAME_CANVAS := TNullAllBinaryGameCanvas.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.NullAllBinaryGameCanvas', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

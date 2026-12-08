@@ -113,8 +113,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllBinarySensor.NULL_ALLBINARY_SENSOR := TAllBinarySensor.Create();
   TAllBinarySensor.max := 100;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.AllBinarySensor', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

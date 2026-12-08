@@ -66,7 +66,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCollidableAlwaysPickupNeverCollideBehaviorFactory.instanceC := TCollidableAlwaysPickupNeverCollideBehaviorFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.collision.CollidableAlwaysPickupNeverCollideBehaviorFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

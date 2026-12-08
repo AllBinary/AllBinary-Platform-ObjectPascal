@@ -79,7 +79,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPersistanceStrings.instance := TPersistanceStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.persistance.PersistanceStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

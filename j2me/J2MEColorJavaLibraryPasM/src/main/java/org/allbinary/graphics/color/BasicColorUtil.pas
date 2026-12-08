@@ -104,7 +104,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicColorUtil.instance := TBasicColorUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.color.BasicColorUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

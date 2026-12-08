@@ -174,11 +174,16 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TWeaponProperties.NULL_WEAPON_PROPERTIES := TWeaponProperties.Create(0, 0, 0, 0, SmallInt(0));
   TWeaponProperties.messageSent := False;
   TWeaponProperties.DAMAGE := 'Damage: ';
   TWeaponProperties.RANGE := 'Range: ';
   TWeaponProperties.RELOAD := 'Reload: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.combat.weapon.WeaponProperties', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

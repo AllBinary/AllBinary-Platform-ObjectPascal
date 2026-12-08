@@ -56,7 +56,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullEventListener.NULL_EVENT_LISTENER := TNullEventListener.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.util.event.NullEventListener', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

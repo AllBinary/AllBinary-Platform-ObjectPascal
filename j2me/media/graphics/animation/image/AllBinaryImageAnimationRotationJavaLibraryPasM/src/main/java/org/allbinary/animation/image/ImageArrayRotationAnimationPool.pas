@@ -71,7 +71,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TImageArrayRotationAnimationPool.IMAGE_ROTATION_ANIMATION_POOL := TImageArrayRotationAnimationPool.Create(TImageArrayRotationAnimationCacheableInterfaceFactory.Create());
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.image.ImageArrayRotationAnimationPool', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

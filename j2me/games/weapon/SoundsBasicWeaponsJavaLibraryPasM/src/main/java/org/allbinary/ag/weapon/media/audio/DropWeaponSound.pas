@@ -52,7 +52,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDropWeaponSound.soundInterface := TDropWeaponSound.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.ag.weapon.media.audio.DropWeaponSound', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

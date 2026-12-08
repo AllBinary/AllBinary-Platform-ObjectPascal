@@ -71,7 +71,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPickedUpLayerInterfaceFactoryBase.NULL_PICKED_UP_LAYER_FACTORY_BASE := TPickedUpLayerInterfaceFactoryBase.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.pickup.PickedUpLayerInterfaceFactoryBase', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

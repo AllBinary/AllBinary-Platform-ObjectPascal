@@ -84,7 +84,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TWebCommandProcessor.instance := TWebCommandProcessor.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.screen.WebCommandProcessor', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -57,7 +57,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTextChangeListener.instance := TTextChangeListener.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.text.TextChangeListener', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

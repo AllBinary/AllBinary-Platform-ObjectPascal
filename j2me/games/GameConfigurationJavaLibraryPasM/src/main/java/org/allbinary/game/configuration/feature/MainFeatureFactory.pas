@@ -67,7 +67,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMainFeatureFactory.instance := TMainFeatureFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.MainFeatureFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

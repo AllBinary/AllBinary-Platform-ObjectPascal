@@ -168,7 +168,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullRTSLayer.NULL_RTS_LAYER := TNullRTSLayer.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.NullRTSLayer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

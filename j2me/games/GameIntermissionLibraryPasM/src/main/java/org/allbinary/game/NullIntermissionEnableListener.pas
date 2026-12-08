@@ -64,7 +64,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullIntermissionEnableListener.SINGLETON := TNullIntermissionEnableListener.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.NullIntermissionEnableListener', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

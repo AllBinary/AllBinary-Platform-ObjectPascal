@@ -166,7 +166,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicPopupMenuPaintable.NAME := 'MENU';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.BasicPopupMenuPaintable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

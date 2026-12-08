@@ -435,8 +435,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCollidableDestroyableDamageableLayer.NULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   TCollidableDestroyableDamageableLayer.READYFOREXPLOSION_ := 'ReadyForExplosion: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.special.CollidableDestroyableDamageableLayer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

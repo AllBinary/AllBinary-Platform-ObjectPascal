@@ -82,7 +82,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDataOutputStreamFactory.instance := TDataOutputStreamFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.DataOutputStreamFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -68,7 +68,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSelectRTSLayerVisitorFactory.instance := TSelectRTSLayerVisitorFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.SelectRTSLayerVisitorFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

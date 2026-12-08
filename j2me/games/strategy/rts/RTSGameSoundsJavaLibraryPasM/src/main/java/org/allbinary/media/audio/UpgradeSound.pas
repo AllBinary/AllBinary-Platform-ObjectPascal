@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TUpgradeSound.soundInterface := TUpgradeSound.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.UpgradeSound', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -119,7 +119,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCheatGameInputProcessor.inputProcessor := TSpecialGameInputFactory.NO_SPECIAL_GAME_INPUT;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.CheatGameInputProcessor', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -72,7 +72,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TVirtualKeyboard.NULL_VIRTUAL_KEYBOARD := TVirtualKeyboard.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.android.input.VirtualKeyboard', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

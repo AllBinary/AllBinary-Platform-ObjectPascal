@@ -307,9 +307,14 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TInputMappingHelpPaintable.AND_ := ' and ';
   TInputMappingHelpPaintable.SEP := ', ';
   TInputMappingHelpPaintable.MORE_THAN_TWO_IN_LIST_AND := ', and ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.paint.help.InputMappingHelpPaintable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

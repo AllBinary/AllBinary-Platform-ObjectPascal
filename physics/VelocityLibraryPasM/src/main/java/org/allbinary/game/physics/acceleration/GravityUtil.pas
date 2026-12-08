@@ -68,7 +68,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGravityUtil.instance := TGravityUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.physics.acceleration.GravityUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

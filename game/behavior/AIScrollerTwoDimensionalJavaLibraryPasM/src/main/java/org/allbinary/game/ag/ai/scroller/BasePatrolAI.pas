@@ -124,10 +124,15 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasePatrolAI.MAX_DISTANCE := TSmallIntegerSingletonFactory.getInstance().getAt(2);
   TBasePatrolAI.DIRECTION_ARRAY := TSmallIntegerSingletonFactory.getInstance().getAt(3);
   TBasePatrolAI.FIRING_DISTANCE := TSmallIntegerSingletonFactory.getInstance().getAt(4);
   TBasePatrolAI.SPEED := TSmallIntegerSingletonFactory.getInstance().getAt(5);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.ai.scroller.BasePatrolAI', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

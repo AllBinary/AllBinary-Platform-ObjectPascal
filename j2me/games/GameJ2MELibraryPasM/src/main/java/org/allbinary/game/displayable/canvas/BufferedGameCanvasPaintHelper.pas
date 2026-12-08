@@ -87,7 +87,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBufferedGameCanvasPaintHelper.MAX_IMAGES := 4;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.BufferedGameCanvasPaintHelper', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

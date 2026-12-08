@@ -100,7 +100,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGeologicalResourceInfoHudPaintable.RESOURCES := 'Resources: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.geological.resources.GeologicalResourceInfoHudPaintable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

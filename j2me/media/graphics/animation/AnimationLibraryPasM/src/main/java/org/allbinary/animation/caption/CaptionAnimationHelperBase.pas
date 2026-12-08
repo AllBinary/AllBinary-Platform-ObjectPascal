@@ -69,7 +69,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCaptionAnimationHelperBase.INSTANCE := TCaptionAnimationHelperBase.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.caption.CaptionAnimationHelperBase', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -65,7 +65,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLGLU.instance := TOpenGLGLU.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.platform.opengl.OpenGLGLU', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

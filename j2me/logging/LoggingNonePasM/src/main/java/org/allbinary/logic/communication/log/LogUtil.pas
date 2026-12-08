@@ -77,7 +77,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLogUtil.instance := TLogUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.communication.log.LogUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

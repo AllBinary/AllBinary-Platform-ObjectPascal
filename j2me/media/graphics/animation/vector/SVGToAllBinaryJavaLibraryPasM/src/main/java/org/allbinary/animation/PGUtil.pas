@@ -75,7 +75,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPGUtil.instance := TPGUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.PGUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

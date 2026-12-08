@@ -260,7 +260,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TArrayUtil.instance := TArrayUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.util.ArrayUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

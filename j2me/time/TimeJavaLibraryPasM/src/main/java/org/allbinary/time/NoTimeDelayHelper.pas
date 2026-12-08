@@ -73,7 +73,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoTimeDelayHelper.SINGLETON := TNoTimeDelayHelper.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.time.NoTimeDelayHelper', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

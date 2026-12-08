@@ -100,7 +100,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRegistrationConfiguration.SINGLETON := TRegistrationConfiguration.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.registration.RegistrationConfiguration', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

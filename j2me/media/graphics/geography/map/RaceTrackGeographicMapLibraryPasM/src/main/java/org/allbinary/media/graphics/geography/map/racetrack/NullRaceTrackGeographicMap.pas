@@ -181,7 +181,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullRaceTrackGeographicMap.NULL_RACE_TRACK_GEOGRAPHIC_MAP := TNullRaceTrackGeographicMap.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.racetrack.NullRaceTrackGeographicMap', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

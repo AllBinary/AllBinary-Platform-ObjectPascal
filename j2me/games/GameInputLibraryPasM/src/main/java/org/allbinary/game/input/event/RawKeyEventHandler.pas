@@ -193,9 +193,14 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRawKeyEventHandler.instance := TRawKeyEventHandler.Create();
   TRawKeyEventHandler.TOTAL_LISTENERS := 'Total Listeners: ';
   TRawKeyEventHandler.LISTENER_LABEL := ' Listener: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.event.RawKeyEventHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

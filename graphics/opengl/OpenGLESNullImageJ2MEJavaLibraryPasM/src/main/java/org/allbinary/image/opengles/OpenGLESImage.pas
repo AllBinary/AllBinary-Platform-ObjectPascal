@@ -107,9 +107,14 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLESImage.NULL_OPENGL_IMAGE := TOpenGLESImage.Create(TNullImage.NULL_IMAGE, TPlatformBitmapBaseFactory.NULL_PLATFORM_BITMAP_BASE_FACTORY, TPlatformTextureBaseFactory.NULL_PLATFORM_TEXTURE_BASE_FACTORY);
   TOpenGLESImage.texture2dList := TBasicArrayListD.Create();
   TOpenGLESImage.TYPE_ := 4;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.opengles.OpenGLESImage', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

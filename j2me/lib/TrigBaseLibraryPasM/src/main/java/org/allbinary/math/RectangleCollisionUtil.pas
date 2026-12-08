@@ -77,7 +77,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRectangleCollisionUtil.instance := TRectangleCollisionUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.RectangleCollisionUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

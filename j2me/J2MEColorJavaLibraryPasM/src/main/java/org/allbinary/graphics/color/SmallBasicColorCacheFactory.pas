@@ -98,7 +98,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSmallBasicColorCacheFactory.instance := TSmallBasicColorCacheFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.color.SmallBasicColorCacheFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

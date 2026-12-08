@@ -63,7 +63,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMineLayerCircularStaticPool.WEAPON_LAYER_CIRCULAR_STATIC_POOL := TWeaponLayerCircularPool.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.weapon.mine.MineLayerCircularStaticPool', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

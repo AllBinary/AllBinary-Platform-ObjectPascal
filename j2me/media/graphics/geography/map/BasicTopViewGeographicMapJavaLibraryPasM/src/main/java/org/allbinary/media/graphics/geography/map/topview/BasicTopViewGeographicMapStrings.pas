@@ -73,7 +73,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicTopViewGeographicMapStrings.instance := TBasicTopViewGeographicMapStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.topview.BasicTopViewGeographicMapStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

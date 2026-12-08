@@ -105,7 +105,7 @@ type
         procedure handleDeltalY(dx: Integer; dy: Integer);
         procedure trackToDXYTargetAngle(dx: Integer; dy: Integer; targetAngle: Integer);
         procedure fireOrMove; virtual;
-        procedure move; overload; override;
+        procedure move; override;
         procedure allStop; override;
         procedure paint(graphics_: TGraphics); override;
         procedure onBuildingEvent(event: TRTSLayerEvent); virtual;
@@ -1503,9 +1503,15 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TUnitLayer.partialPositionList := TBasicArrayListS.Create(4);
   TUnitLayer.SENSOR_RANGE_MULTIPLIER := 6;
   TUnitLayer.MOVE_ := 'Moving';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.unit.UnitLayer', JClinitException);
+  end;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -72,7 +72,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TWebappClassLoaderInfo.classLoader := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.loader.WebappClassLoaderInfo', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

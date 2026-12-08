@@ -100,7 +100,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDropLayerFactory.DROP_LAYER_FACTORY := TDropLayerFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.drop.DropLayerFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

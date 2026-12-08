@@ -63,7 +63,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TItemColorFactory.instance := TItemColorFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.ItemColorFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

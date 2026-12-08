@@ -54,7 +54,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCacheTypeFactory.instance := TCacheTypeFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.util.cache.CacheTypeFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

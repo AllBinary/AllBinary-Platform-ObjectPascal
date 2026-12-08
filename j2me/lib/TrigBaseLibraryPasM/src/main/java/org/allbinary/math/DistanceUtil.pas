@@ -71,7 +71,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDistanceUtil.instance := TDistanceUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.DistanceUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

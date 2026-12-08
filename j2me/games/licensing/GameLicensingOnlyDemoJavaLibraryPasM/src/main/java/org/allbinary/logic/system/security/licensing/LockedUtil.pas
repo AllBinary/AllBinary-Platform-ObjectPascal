@@ -71,7 +71,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLockedUtil.instance := TLockedUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.LockedUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

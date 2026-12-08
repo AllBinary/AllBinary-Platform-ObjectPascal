@@ -166,7 +166,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLocalPlayerInputIdFactory.instance := TLocalPlayerInputIdFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.LocalPlayerInputIdFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

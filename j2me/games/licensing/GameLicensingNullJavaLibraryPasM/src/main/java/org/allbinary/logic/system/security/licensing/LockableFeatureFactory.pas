@@ -69,7 +69,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLockableFeatureFactory.instance := TLockableFeatureFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.LockableFeatureFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

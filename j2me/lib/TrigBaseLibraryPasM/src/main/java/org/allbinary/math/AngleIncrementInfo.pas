@@ -119,7 +119,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAngleIncrementInfo.INCREMENT := 'Inc: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.AngleIncrementInfo', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

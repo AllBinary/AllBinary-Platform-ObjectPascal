@@ -62,7 +62,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSensorActionFactory.instance := TSensorActionFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.SensorActionFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

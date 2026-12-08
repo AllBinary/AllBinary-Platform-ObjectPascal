@@ -109,7 +109,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TWeaponLayerArrayLayerCircularStaticPool.instance := TWeaponLayerArrayLayerCircularStaticPool.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.weapon.WeaponLayerArrayLayerCircularStaticPool', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

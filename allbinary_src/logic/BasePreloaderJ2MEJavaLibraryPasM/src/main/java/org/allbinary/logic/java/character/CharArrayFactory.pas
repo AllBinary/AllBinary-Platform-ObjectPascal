@@ -66,7 +66,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCharArrayFactory.instance := TCharArrayFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.java.character.CharArrayFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

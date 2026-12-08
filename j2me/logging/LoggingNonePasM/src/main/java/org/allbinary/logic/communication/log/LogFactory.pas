@@ -74,7 +74,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLogFactory.LOG := TLog.Create(TStringUtil.getInstance().EMPTY_STRING, TJava.Box(TNullUtil.getInstance().NULL_OBJECT), TStringUtil.getInstance().EMPTY_STRING, TJava.Box(TNullUtil.getInstance().NULL_OBJECT));
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.communication.log.LogFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

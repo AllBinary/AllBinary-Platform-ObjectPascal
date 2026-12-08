@@ -53,7 +53,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMultiPlayerGameFeatureFactory.instance := TMultiPlayerGameFeatureFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.MultiPlayerGameFeatureFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

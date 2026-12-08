@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBuildingSound.soundInterface := TBuildingSound.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.BuildingSound', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

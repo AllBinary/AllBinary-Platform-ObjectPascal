@@ -76,7 +76,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPositionStrings.instance := TPositionStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.PositionStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

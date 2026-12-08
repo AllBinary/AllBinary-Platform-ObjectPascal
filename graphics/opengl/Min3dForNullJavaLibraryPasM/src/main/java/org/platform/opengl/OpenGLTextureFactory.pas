@@ -53,7 +53,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLTextureFactory.instance := TOpenGLTextureFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.platform.opengl.OpenGLTextureFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

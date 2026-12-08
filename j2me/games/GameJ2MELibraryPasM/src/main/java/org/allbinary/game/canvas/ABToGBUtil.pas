@@ -64,7 +64,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TABToGBUtil.instance := TABToGBUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.canvas.ABToGBUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

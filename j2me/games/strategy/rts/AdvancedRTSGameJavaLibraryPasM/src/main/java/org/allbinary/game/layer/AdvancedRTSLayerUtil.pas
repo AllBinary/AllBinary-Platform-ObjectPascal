@@ -64,7 +64,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAdvancedRTSLayerUtil.instance := TAdvancedRTSLayerUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.AdvancedRTSLayerUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

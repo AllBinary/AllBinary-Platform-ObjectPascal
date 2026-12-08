@@ -208,7 +208,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLicenseInitInfoUtil.instance := TLicenseInitInfoUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.init.LicenseInitInfoUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

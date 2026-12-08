@@ -56,7 +56,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullHealthListener.NULL_HEALTH_LISTENER := TNullHealthListener.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.health.NullHealthListener', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

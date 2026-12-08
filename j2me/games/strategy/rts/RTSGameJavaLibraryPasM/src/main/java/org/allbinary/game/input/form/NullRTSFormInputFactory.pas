@@ -54,7 +54,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullRTSFormInputFactory.SINGLETON := TRTSFormInput.Create(TBasicGroupFactory.getInstance().NONE_ARRAY);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.form.NullRTSFormInputFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

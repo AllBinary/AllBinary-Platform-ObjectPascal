@@ -94,7 +94,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCommonPhoneStrings.instance := TCommonPhoneStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.string.CommonPhoneStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

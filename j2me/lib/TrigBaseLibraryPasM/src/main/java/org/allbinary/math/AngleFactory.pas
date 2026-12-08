@@ -158,7 +158,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAngleFactory.instance := TAngleFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.AngleFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

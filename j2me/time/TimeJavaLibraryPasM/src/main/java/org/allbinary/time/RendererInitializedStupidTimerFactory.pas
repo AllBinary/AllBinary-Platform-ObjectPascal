@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRendererInitializedStupidTimerFactory.instance := TStupidTimer.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.time.RendererInitializedStupidTimerFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

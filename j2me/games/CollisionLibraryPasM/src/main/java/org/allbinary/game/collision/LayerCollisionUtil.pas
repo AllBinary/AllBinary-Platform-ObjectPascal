@@ -80,7 +80,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLayerCollisionUtil.instance := TLayerCollisionUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.collision.LayerCollisionUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

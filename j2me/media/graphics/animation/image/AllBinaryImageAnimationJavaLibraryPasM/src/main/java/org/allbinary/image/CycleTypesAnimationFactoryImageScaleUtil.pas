@@ -241,7 +241,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAnimationFactoryImageScaleUtil.instance := TAnimationFactoryImageScaleUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.AnimationFactoryImageScaleUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

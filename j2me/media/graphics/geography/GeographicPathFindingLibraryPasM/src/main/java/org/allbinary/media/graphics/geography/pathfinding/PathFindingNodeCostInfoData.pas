@@ -62,7 +62,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPathFindingNodeCostInfoData.instance := TPathFindingNodeCostInfoData.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfoData', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -102,7 +102,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSpecialAnimation.NULL_SPECIAL_ANIMATION := TSpecialAnimation.Create(TIndexedAnimationBehavior.Create(1, 250));
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.special.SpecialAnimation', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

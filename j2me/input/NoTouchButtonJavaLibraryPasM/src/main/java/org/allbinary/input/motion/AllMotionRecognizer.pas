@@ -96,7 +96,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllMotionRecognizer.index := 0;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.AllMotionRecognizer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

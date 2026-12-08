@@ -59,7 +59,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMidletStrings.instance := TMidletStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.midlet.MidletStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

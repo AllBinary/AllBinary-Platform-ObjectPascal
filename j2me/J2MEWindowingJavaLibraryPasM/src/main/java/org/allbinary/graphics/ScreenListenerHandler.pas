@@ -83,7 +83,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TScreenListenerHandler.instance := TScreenListenerHandler.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.ScreenListenerHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -68,7 +68,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullEmulatorView.NULL_EMULATOR_VIEW := TNullEmulatorView.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.view.NullEmulatorView', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

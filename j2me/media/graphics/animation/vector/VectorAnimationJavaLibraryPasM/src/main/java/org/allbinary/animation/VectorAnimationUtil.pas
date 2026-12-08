@@ -127,7 +127,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TVectorAnimationUtil.instance := TVectorAnimationUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.VectorAnimationUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -281,8 +281,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TThreadPool.ROOT_NAME := '-PooledThread-';
   TThreadPool.NORMAL_PRIORITY := 5;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.ThreadPool', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

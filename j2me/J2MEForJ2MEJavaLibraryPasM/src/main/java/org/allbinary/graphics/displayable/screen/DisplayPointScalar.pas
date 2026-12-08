@@ -72,7 +72,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDisplayPointScalar.instance := TDisplayPointScalar.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.screen.DisplayPointScalar', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

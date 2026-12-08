@@ -123,7 +123,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TVectorMirrorGenerator.instance := TVectorMirrorGenerator.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.VectorMirrorGenerator', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

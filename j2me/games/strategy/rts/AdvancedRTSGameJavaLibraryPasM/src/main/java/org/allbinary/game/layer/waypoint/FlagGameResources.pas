@@ -100,10 +100,15 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFlagGameResources.ICON := '_icon';
   TFlagGameResources.BUILD := '_build';
   TFlagGameResources.DESTROY := '_destroy';
   TFlagGameResources.ICON_BUILD := '_icon' + TJava.ToString(TFlagGameResources.BUILD);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.FlagGameResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

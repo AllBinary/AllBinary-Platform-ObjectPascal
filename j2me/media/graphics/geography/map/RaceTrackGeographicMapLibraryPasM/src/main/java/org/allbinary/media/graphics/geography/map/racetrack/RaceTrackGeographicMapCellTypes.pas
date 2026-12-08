@@ -82,7 +82,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRaceTrackGeographicMapCellTypes.instance := TRaceTrackGeographicMapCellTypes.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGeographicMapCellTypes', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

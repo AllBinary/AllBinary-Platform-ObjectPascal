@@ -88,7 +88,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TImageThreadPool.instance := TImageThreadPool.Create('ImageLoader', 1, TThreadPool.NORMAL_PRIORITY);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.ImageThreadPool', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

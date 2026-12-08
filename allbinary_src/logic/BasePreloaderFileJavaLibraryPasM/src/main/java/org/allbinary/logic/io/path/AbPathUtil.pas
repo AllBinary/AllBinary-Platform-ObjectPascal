@@ -59,7 +59,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAbPathUtil.instance := TAbPathUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.path.AbPathUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

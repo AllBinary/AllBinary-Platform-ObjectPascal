@@ -75,7 +75,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   THttpData.instance := THttpData.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.communication.http.HttpData', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

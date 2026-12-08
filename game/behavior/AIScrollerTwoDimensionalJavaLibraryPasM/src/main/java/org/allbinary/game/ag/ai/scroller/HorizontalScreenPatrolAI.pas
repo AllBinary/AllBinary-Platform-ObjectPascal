@@ -118,7 +118,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   THorizontalScreenPatrolAI.SOUND_ := TSmallIntegerSingletonFactory.getInstance().getAt(433);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.ai.scroller.HorizontalScreenPatrolAI', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

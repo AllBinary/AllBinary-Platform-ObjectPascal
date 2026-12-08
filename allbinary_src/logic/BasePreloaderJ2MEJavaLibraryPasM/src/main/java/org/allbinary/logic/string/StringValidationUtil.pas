@@ -167,7 +167,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TStringValidationUtil.instance := TStringValidationUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.string.StringValidationUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

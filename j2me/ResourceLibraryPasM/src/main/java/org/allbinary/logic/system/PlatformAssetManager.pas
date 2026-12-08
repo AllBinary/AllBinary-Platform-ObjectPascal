@@ -67,7 +67,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPlatformAssetManager.instance := TPlatformAssetManager.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.PlatformAssetManager', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

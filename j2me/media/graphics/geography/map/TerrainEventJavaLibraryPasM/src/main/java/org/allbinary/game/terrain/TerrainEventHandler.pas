@@ -135,7 +135,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTerrainEventHandler.hashtable := TStdUtil.getInstance().NULL_TABLE;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.terrain.TerrainEventHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -112,10 +112,15 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TUnitGameResources.ICON := '_icon';
   TUnitGameResources.BUILD := '_build';
   TUnitGameResources.DESTROY := '_destroy';
   TUnitGameResources.ICON_BUILD := '_icon' + TJava.ToString(TUnitGameResources.BUILD);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.unit.UnitGameResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

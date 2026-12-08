@@ -128,7 +128,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDrawStringUtil.instance := TDrawStringUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.draw.DrawStringUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

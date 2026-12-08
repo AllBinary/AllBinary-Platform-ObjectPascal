@@ -559,7 +559,16 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.ClinitRan;
+  try
   TBasicGeographicMap.NULL_BASIC_GEOGRAPHIC_MAP_ARRAY := nil;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.BasicGeographicMap', JClinitException);
+  end;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

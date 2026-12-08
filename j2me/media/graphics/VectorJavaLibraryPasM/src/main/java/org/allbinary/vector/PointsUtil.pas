@@ -106,7 +106,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPointsUtil.instance := TPointsUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.vector.PointsUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

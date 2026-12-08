@@ -54,7 +54,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRemoteErrorHighScoresSingletonFactory.SINGLETON := THighScores.Create(TCommonStrings.getInstance().LOADING, 'Remote High Scores Did Not Load', TCommonStrings.getInstance().PERIODS);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.RemoteErrorHighScoresSingletonFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -193,7 +193,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameConfiguration.MIN_VALUE := Low(Integer);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.GameConfiguration', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

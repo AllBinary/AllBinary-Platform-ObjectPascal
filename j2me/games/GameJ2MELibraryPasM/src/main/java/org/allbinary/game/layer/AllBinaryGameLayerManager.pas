@@ -168,8 +168,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllBinaryGameLayerManager.NULL_ALLBINARY_LAYER_MANAGER := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   TAllBinaryGameLayerManager.ID := TSmallIntegerSingletonFactory.getInstance().getAt(22);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.AllBinaryGameLayerManager', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

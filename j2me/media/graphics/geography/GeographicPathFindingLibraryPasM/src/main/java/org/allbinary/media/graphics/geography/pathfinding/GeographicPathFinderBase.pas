@@ -68,7 +68,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGeographicPathFinderBase.NULL_GEOGRAPHIC_PATH_FINDER_BASE := TGeographicPathFinderBase.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.pathfinding.GeographicPathFinderBase', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

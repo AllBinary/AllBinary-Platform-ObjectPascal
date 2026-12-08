@@ -47,7 +47,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAnchor.TOP_LEFT := (TGraphics.TOP) and (TGraphics.LEFT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.Anchor', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

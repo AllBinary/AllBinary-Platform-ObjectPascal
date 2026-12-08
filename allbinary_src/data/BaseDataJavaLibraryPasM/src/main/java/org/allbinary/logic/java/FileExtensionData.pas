@@ -62,7 +62,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFileExtensionData.instance := TFileExtensionData.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.java.FileExtensionData', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

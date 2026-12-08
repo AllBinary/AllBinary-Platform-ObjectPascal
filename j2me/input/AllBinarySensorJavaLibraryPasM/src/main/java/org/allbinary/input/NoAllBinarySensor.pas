@@ -52,7 +52,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoAllBinarySensor.instance := TNoAllBinarySensor.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.NoAllBinarySensor', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

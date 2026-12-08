@@ -85,7 +85,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TInputFeatureFactory.instance := TInputFeatureFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.InputFeatureFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

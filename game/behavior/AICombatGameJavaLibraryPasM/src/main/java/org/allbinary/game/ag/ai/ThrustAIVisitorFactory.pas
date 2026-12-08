@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TThrustAIVisitorFactory.instance := TThrustAIVisitor.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.ai.ThrustAIVisitorFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

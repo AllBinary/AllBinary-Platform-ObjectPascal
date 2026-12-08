@@ -58,7 +58,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullLayer.instance := TNullLayer.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.layer.NullLayer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

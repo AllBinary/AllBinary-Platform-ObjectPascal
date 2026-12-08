@@ -92,8 +92,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullIndexedAnimationFactory.NULL_INDEXED_ANIMATION_ARRAY := nil;
   TNullIndexedAnimationFactory.NULL_INDEXED_ANIMATION_FACTORY := TNullIndexedAnimationFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.NullIndexedAnimationFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

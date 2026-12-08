@@ -63,7 +63,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLESImageTranslate.instance := TOpenGLESImageTranslate.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.opengles.OpenGLESImageTranslate', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

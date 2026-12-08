@@ -110,9 +110,14 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameConfigurationTextInput.hashtable := TStdUtil.getInstance().createHashtable();
   TGameConfigurationTextInput.SIMULATOR_IP := TGameConfigurationTextInput.Create('IP: ', '192.168.1.3');
   TGameConfigurationTextInput.SIMULATOR_PORT := TGameConfigurationTextInput.Create('Port: ', '8010');
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.GameConfigurationTextInput', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

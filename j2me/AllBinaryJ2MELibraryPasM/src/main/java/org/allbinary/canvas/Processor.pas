@@ -65,7 +65,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TProcessor.SINGLETON := TProcessor.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.canvas.Processor', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -122,7 +122,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TResourceUtil.instance := TResourceUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.data.resource.ResourceUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

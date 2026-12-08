@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDowngradeSound.soundInterface := TDowngradeSound.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.DowngradeSound', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

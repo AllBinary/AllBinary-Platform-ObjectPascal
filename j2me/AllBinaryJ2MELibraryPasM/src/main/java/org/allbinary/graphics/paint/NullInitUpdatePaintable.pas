@@ -52,7 +52,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullInitUpdatePaintable.SINGLETON := TNullInitUpdatePaintable.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.paint.NullInitUpdatePaintable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

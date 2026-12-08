@@ -126,7 +126,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCombatGameCanvas.basicLayerProcessor := nil;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.combat.canvas.CombatGameCanvas', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

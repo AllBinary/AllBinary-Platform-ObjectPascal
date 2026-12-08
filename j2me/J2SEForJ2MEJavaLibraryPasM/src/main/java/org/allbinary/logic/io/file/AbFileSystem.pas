@@ -165,7 +165,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAbFileSystem.instance := TAbFileSystem.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.file.AbFileSystem', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -262,7 +262,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTrueTypeFontUtil.instance := TTrueTypeFontUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.emulator.device.TrueTypeFontUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

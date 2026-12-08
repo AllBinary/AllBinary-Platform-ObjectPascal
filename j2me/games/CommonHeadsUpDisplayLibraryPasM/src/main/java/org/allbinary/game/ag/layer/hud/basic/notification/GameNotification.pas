@@ -86,7 +86,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameNotification.NULL_GAME_NOTIFICATION_EVENT := TGameNotificationEvent.Create(TJava.Box(TNullUtil.getInstance().NULL_OBJECT), TStringUtil.getInstance().EMPTY_STRING, 0, TBasicColorFactory.getInstance().RED, TBooleanFactory.getInstance().FALSE_);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.hud.basic.notification.GameNotification', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

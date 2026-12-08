@@ -77,7 +77,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAbIOSystem.instance := TAbIOSystem.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.AbIOSystem', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

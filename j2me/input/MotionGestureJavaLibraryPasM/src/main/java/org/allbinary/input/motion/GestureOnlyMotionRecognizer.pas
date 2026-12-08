@@ -100,8 +100,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGestureOnlyMotionRecognizer.index := 0;
   TGestureOnlyMotionRecognizer.pointCircularPool := TGPointCircularPool.Create(40);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.GestureOnlyMotionRecognizer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

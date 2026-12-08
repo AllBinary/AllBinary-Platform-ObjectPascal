@@ -81,7 +81,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullUtil.instance := TNullUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.NullUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

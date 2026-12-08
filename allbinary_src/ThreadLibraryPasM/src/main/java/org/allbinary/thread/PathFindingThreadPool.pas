@@ -79,7 +79,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPathFindingThreadPool.instance := TPathFindingThreadPool.Create('PathFinding', 1, 1);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.PathFindingThreadPool', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

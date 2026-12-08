@@ -236,7 +236,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TVelocityProperties.NULL_VELOCITY_PROPERTIES := TVelocityProperties.Create(0, 0);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.physics.velocity.VelocityProperties', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

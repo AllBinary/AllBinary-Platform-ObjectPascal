@@ -65,7 +65,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameKeyUtil.instance := TGameKeyUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.GameKeyUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

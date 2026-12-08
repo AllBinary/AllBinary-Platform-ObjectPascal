@@ -97,7 +97,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPreLogUtil.LOG_SUCCESS := 'org.allbinary: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.communication.log.PreLogUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

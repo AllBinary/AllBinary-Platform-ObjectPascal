@@ -114,7 +114,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLayerPartialCellPositionsUtil.instance := TLayerPartialCellPositionsUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.geographic.map.LayerPartialCellPositionsUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

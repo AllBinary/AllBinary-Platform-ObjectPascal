@@ -129,7 +129,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TVectorRotationGenerator.instance := TVectorRotationGenerator.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.VectorRotationGenerator', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

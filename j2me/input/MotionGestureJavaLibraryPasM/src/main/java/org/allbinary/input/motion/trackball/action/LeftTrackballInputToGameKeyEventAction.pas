@@ -58,7 +58,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLeftTrackballInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.trackball.action.LeftTrackballInputToGameKeyEventAction', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

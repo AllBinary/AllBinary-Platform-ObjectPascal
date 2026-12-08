@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoButtonsTouchInputFactory.instance := TBaseTouchInput.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.NoButtonsTouchInputFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -252,7 +252,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullClip.NULL_CONTROL := TNullJ2SEControl.Create(TBooleanControl.Type_.MUTE);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.NullClip', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

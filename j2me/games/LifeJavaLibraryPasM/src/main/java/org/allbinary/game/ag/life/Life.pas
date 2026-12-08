@@ -172,7 +172,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLife.NO_LIFE := TLife.createLife();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.life.Life', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

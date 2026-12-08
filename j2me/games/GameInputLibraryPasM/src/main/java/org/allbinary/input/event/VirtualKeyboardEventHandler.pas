@@ -105,7 +105,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TVirtualKeyboardEventHandler.gameKeyEventHandler := TVirtualKeyboardEventHandler.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.event.VirtualKeyboardEventHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

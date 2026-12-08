@@ -52,7 +52,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TExplosionBasicSound.soundInterface := TExplosionBasicSound.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.ag.weapon.media.audio.ExplosionBasicSound', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

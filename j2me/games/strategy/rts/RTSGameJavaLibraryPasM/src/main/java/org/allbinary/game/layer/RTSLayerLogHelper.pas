@@ -147,7 +147,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRTSLayerLogHelper.instance := TRTSLayerLogHelper.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.RTSLayerLogHelper', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

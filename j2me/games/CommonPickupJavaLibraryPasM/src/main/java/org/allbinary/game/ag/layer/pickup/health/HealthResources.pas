@@ -60,7 +60,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   THealthResources.SINGLETON := THealthResources.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.pickup.health.HealthResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -79,7 +79,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGeographicMapCellPositionAreaBase.NULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE := TGeographicMapCellPositionAreaBase.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.GeographicMapCellPositionAreaBase', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

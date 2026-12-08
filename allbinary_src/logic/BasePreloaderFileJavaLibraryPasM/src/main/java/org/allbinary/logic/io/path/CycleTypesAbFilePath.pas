@@ -433,8 +433,19 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAbPath.NETWORK_SEP := ':/';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.path.AbPath', JClinitException);
+  end;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
+  try
   TPathUtil.instance := TPathUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.path.PathUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

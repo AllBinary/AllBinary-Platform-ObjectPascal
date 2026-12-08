@@ -1301,7 +1301,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoDecimalTrigTable.instance := TNoDecimalTrigTable.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.NoDecimalTrigTable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

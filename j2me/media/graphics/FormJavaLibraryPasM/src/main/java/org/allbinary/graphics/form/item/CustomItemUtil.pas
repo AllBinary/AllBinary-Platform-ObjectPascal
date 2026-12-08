@@ -59,7 +59,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCustomItemUtil.instance := TCustomItemUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.form.item.CustomItemUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

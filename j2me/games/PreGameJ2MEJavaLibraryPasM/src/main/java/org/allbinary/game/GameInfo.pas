@@ -206,8 +206,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameInfo.NONE := TGameInfo.Create(TGameTypeFactory.getInstance().NONE, TGameMode.NONE, TPlayerTypesFactory.getInstance().PLAYER_TYPE_ONE, -1, -1);
   TGameInfo.LEVEL_NAME := 'LEVEL';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.GameInfo', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

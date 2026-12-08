@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPartInterfaceUtil.SINGLETON := nil;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.part.PartInterfaceUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

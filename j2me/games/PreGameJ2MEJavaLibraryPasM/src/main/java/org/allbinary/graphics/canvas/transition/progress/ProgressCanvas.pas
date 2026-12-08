@@ -64,7 +64,7 @@ type
         constructor Create(title: string; backgroundBasicColor: TBasicColor; foregroundBasicColor: TBasicColor);
         procedure updateMeasurement(graphics_: TGraphics); virtual;
         procedure init(gameMidlet: TAllBinaryMidlet); virtual;
-        procedure update(graphics_: TGraphics); overload; virtual;
+        procedure update(graphics_: TGraphics); virtual;
         procedure initCommands(cmdListener: ICommandListener); override;
         function getMaxValue: Single;
         procedure start; virtual;
@@ -85,7 +85,7 @@ type
         function getValue: Single; virtual;
         procedure setText(text: string); virtual;
         function getText: string; virtual;
-        procedure setBackground(background: Boolean); overload; virtual;
+        procedure setBackground(background: Boolean); virtual;
         function isBackground: Boolean; virtual;
   end;
 
@@ -346,6 +346,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.ClinitRan;
   {AB:END}
 
 end.

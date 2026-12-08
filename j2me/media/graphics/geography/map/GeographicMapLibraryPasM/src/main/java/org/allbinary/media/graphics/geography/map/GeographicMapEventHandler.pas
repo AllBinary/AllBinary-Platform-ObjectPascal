@@ -37,7 +37,7 @@ type
         procedure addListener(gameLayer: TAllBinaryGameLayer); virtual;
         procedure removeAllListeners; override;
         procedure removeListener(eventListenerInterface_: IEventListenerInterface); override;
-        procedure fireEvent; overload; virtual;
+        procedure fireEvent; virtual;
   end;
 
 implementation
@@ -108,7 +108,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGeographicMapEventHandler.instance := TGeographicMapEventHandler.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.GeographicMapEventHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

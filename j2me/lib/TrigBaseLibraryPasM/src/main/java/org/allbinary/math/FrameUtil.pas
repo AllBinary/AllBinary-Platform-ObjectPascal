@@ -94,7 +94,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFrameUtil.instance := TFrameUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.FrameUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

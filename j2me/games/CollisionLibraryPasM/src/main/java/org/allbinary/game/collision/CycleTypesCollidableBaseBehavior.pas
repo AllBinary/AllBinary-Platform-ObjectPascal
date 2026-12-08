@@ -291,7 +291,17 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.ClinitRan;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
+  try
   TCollidableCompositeLayer.NULL_COLLIDABLE_COMPOSITE_LAYER := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.CollidableCompositeLayer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

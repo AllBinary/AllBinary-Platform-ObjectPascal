@@ -92,7 +92,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   THealPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface := TCountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.pickup.health.HealPickedUpLayerInterfaceFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

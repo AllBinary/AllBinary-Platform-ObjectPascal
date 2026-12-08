@@ -181,7 +181,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TImageCache.NULL_IMAGE_CACHE := TImageCache.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.ImageCache', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

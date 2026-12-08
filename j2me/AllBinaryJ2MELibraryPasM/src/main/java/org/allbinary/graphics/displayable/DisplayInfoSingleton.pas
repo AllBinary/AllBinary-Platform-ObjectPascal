@@ -575,7 +575,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDisplayInfoSingleton.SINGLETON := TDisplayInfoSingleton.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.DisplayInfoSingleton', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -90,7 +90,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLevelLayersFinder.instance := TLevelLayersFinder.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.LevelLayersFinder', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

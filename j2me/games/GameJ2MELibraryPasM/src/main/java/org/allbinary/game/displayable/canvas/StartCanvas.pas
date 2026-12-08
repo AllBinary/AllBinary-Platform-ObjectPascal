@@ -79,9 +79,9 @@ type
         procedure open; virtual;
         procedure close; virtual;
         function getSourceId: Integer; virtual;
-        procedure keyPressed(keyCode: Integer); override;
-        procedure keyReleased(keyCode: Integer); override;
-        procedure keyRepeated(keyCode: Integer); override;
+        procedure keyPressed(keyCode: Integer); virtual;
+        procedure keyReleased(keyCode: Integer); virtual;
+        procedure keyRepeated(keyCode: Integer); virtual;
         procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure keyReleasedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure keyRepeatedByDevice(keyCode: Integer; deviceId: Integer); override;
@@ -912,8 +912,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TStartCanvas.id := 0;
   TStartCanvas.BOT_GAME_STATS := 'Bot Game Statistics: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.StartCanvas', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

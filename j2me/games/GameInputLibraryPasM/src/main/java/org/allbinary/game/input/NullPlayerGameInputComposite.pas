@@ -80,7 +80,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullPlayerGameInputComposite.NULL_PLAYER_GAME_INPUT_COMPOSITE := TNullPlayerGameInputComposite.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.NullPlayerGameInputComposite', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

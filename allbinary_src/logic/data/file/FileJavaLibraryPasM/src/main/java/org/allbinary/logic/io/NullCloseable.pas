@@ -57,7 +57,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullCloseable.NULL_CLOSEABLE := TNullCloseable.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.NullCloseable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

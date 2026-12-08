@@ -59,7 +59,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPathData.instance := TPathData.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.PathData', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

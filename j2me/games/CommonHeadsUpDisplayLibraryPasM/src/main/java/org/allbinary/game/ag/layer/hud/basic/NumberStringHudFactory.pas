@@ -84,7 +84,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNumberStringHudFactory.instance := TJava.Box(TNullUtil.getInstance());
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.hud.basic.NumberStringHudFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

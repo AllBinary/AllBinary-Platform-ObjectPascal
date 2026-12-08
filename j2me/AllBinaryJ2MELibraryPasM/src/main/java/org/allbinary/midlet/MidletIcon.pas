@@ -44,7 +44,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMidletIcon.RESOURCE := 'icon';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.midlet.MidletIcon', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

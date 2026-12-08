@@ -302,7 +302,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPCKeyFactory.SINGLETON := TPCKeyFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.PCKeyFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

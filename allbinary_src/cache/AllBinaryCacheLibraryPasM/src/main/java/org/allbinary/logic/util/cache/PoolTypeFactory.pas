@@ -48,7 +48,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPoolTypeFactory.instance := TPoolTypeFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.util.cache.PoolTypeFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

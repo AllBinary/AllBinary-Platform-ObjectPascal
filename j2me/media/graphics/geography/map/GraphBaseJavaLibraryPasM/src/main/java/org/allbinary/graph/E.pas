@@ -37,7 +37,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TE.e := TE.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graph.E', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

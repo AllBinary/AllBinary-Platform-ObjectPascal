@@ -193,9 +193,14 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullGameCanvas.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   TNullGameCanvas.NO_GAME := 'No Background Game';
   TNullGameCanvas.TYPE_ := 1;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.NullGameCanvas', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -171,7 +171,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLayerManagerEventHandler.instance := TLayerManagerEventHandler.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.layer.event.LayerManagerEventHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

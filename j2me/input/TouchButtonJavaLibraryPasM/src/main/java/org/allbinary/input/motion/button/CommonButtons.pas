@@ -90,7 +90,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCommonButtons.instance := TCommonButtons.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.CommonButtons', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

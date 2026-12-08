@@ -89,7 +89,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TImageTypeUtil.SINGLETON := TImageTypeUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.ImageTypeUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

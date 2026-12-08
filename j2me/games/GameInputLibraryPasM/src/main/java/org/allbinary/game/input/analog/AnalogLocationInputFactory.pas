@@ -79,7 +79,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAnalogLocationInputFactory.instance := TAnalogLocationInputFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.analog.AnalogLocationInputFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

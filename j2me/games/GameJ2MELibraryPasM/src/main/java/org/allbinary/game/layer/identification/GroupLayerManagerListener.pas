@@ -306,7 +306,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGroupLayerManagerListener.SINGLETON := TGroupLayerManagerListener.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.identification.GroupLayerManagerListener', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

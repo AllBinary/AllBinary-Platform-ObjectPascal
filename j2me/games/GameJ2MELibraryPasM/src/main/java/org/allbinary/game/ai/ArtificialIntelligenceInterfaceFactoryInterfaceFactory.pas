@@ -90,7 +90,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TArtificialIntelligenceInterfaceFactoryInterfaceFactory.SINGLETON := TArtificialIntelligenceInterfaceFactoryInterfaceFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ai.ArtificialIntelligenceInterfaceFactoryInterfaceFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

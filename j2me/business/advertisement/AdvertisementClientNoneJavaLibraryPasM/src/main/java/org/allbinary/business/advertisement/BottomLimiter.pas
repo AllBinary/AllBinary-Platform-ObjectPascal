@@ -108,7 +108,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBottomLimiter.instance := TBottomLimiter.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.advertisement.BottomLimiter', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

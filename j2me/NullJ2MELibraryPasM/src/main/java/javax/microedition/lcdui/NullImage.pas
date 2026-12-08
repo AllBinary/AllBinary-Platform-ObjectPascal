@@ -45,8 +45,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullImage.NULL_IMAGE_ARRAY := nil;
   TNullImage.NULL_IMAGE := TImage.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('javax.microedition.lcdui.NullImage', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

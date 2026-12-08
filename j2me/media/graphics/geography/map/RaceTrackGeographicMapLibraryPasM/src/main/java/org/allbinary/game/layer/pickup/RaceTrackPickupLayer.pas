@@ -77,7 +77,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRaceTrackPickupLayer.NAME := 'RaceTrackPickupLayer';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.pickup.RaceTrackPickupLayer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

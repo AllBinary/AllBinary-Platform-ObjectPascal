@@ -301,7 +301,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullPathFindingLayer.NULL_PATH_FINDING_LAYER := TNullPathFindingLayer.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.NullPathFindingLayer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

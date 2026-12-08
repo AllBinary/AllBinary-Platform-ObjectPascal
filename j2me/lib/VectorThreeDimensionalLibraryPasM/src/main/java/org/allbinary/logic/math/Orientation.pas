@@ -90,8 +90,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOrientation.NONE := TOrientation.Create(0, 0, 0);
   TOrientation.SINGLETON := TOrientation.Create(0, 0, 0);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.Orientation', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

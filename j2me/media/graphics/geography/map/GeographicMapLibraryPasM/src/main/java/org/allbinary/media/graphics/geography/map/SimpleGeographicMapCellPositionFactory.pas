@@ -57,7 +57,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION := TGeographicMapCellPosition.Create(-1, -1, -1, -1, -1, -1);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.SimpleGeographicMapCellPositionFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

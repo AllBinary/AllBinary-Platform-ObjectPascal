@@ -172,7 +172,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRaceTrackAdjacentDropCellPositionGenerator.SINGLETON := TRaceTrackAdjacentDropCellPositionGenerator.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.racetrack.drop.RaceTrackAdjacentDropCellPositionGenerator', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -100,7 +100,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGlobals.instance := TGlobals.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.globals.Globals', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

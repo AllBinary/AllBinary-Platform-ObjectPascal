@@ -94,7 +94,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSimulatedBuildingPropertiesFactory.instanceC := TSimulatedBuildingPropertiesFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.building.SimulatedBuildingPropertiesFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

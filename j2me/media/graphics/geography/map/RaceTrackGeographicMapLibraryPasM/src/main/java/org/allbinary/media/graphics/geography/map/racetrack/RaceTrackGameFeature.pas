@@ -46,8 +46,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRaceTrackGameFeature.MINI_MAP := TRaceTrackGameFeature.Create('Mini Map');
   TRaceTrackGameFeature.AUTO_FINISH_AI := TRaceTrackGameFeature.Create('Auto Finish AI');
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGameFeature', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

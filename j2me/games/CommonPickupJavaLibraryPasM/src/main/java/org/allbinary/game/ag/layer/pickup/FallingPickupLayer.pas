@@ -68,7 +68,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFallingPickupLayer.NAME := 'FallingPickupLayer';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.pickup.FallingPickupLayer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

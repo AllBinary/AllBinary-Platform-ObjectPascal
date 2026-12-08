@@ -66,7 +66,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicMotionGesturesHandler.SINGLETON := TBasicMotionGesturesHandler.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.gesture.observer.BasicMotionGesturesHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

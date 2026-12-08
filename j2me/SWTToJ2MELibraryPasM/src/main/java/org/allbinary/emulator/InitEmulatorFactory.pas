@@ -73,7 +73,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TInitEmulatorFactory.instance := TInitEmulatorFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.emulator.InitEmulatorFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

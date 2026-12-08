@@ -55,7 +55,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   THighScoreCommandsFactory.instance := THighScoreCommandsFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.HighScoreCommandsFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -193,6 +193,7 @@ implementation
 
 initialization
   {AB:INITIALIZATION}
+  try
   IGL11.GL_ACTIVE_TEXTURE := 34016;
   IGL11.GL_ADD_SIGNED := 34164;
   IGL11.GL_ALPHA_SCALE := 3356;
@@ -315,6 +316,10 @@ initialization
   IGL11.GL_VERTEX_ARRAY_TYPE := 32891;
   IGL11.GL_VIEWPORT := 2978;
   IGL11.GL_WRITE_ONLY := 35001;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('javax.microedition.khronos.opengles.GL11', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

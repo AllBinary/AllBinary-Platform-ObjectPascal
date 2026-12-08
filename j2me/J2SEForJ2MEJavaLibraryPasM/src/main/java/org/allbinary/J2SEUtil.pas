@@ -82,7 +82,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TJ2SEUtil.instance := TJ2SEUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.J2SEUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

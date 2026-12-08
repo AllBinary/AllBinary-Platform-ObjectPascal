@@ -60,7 +60,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLayerCaptionResources.instance := TLayerCaptionResources.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.LayerCaptionResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

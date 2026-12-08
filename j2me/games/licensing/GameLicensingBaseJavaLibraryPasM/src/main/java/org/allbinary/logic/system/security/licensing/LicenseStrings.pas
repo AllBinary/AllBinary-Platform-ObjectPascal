@@ -59,7 +59,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLicenseStrings.instance := TLicenseStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.LicenseStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

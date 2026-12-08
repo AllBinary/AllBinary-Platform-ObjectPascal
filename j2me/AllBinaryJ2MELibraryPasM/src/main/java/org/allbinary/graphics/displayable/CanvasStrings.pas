@@ -96,7 +96,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCanvasStrings.instance := TCanvasStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.CanvasStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

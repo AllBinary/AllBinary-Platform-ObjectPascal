@@ -63,7 +63,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBaseSecretComposite.NULL_SECRET_COMPOSITE := TBaseSecretComposite.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.crypt.jcehelper.BaseSecretComposite', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

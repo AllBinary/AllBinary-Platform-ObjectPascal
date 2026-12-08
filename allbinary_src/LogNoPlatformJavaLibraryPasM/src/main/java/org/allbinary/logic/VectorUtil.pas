@@ -71,7 +71,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TVectorUtil.instance := TVectorUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.VectorUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

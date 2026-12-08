@@ -177,7 +177,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TImageSwtRotationUtil.instance := TImageSwtRotationUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.image.ImageSwtRotationUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

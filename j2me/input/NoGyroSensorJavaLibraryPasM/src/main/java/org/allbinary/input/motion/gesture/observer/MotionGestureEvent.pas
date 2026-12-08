@@ -135,8 +135,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMotionGestureEvent.PREVIOUS := ' Previous: ';
   TMotionGestureEvent.HASHCODE := ' hashcode: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.gesture.observer.MotionGestureEvent', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

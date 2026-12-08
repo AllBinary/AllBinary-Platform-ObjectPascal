@@ -75,7 +75,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TThreedObjResources.instance := TThreedObjResources.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.platform.ThreedObjResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

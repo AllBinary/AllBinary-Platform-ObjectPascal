@@ -64,7 +64,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TProgressCanvasFactory.PROGRESS_FORM_SCREEN := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.canvas.transition.progress.ProgressCanvasFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

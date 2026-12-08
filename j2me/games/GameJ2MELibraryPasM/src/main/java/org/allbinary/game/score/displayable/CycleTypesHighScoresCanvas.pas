@@ -330,7 +330,14 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   THighScoresCanvas.NAME := 'HighScoresCanvas';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.displayable.HighScoresCanvas', JClinitException);
+  end;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

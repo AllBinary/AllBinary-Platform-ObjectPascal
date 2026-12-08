@@ -94,7 +94,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TUnit2DecalGameResources.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.unit.Unit2DecalGameResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

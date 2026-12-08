@@ -138,7 +138,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   THighScoreUtil.SUBMIT_TEXTBOX_COMMAND := TCommand.Create('Submit', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.displayable.HighScoreUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

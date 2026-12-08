@@ -136,7 +136,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCustomMapGeneratorBaseFactory.instance := TCustomMapGeneratorBaseFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.racetrack.CustomMapGeneratorBaseFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -83,7 +83,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPlatformInputMappingFactory.instance := TPlatformInputMappingFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.PlatformInputMappingFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

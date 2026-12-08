@@ -71,7 +71,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllBinaryEventObject.NULL_EVENT := TAllBinaryEventObject.Create(TJava.Box(TNullUtil.getInstance().NULL_OBJECT));
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.util.event.AllBinaryEventObject', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -68,7 +68,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TABSystemWrapper.instance := TABSystemWrapper.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.ABSystemWrapper', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -111,7 +111,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPathCacheFactory.pathFactory := TPathCacheFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.pathfinding.PathCacheFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

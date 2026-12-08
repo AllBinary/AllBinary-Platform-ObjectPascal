@@ -41,7 +41,7 @@ type
     procedure InitFields;
         class function getInstance: TCompositeShaderUpdater; static;
         constructor Create(uniformBlockArray: TArray<string>; uniformArray: TArray<string>; attributeArray: TArray<string>; attributeHandleArray: TArray<Integer>);
-        procedure onSurfaceCreated(gl: IGL10; eglConfig_: TEGLConfig; programHandle: Integer); overload; virtual;
+        procedure onSurfaceCreated(gl: IGL10; eglConfig_: TEGLConfig; programHandle: Integer); virtual;
         procedure onSurfaceDestroyed(gl: IGL10); virtual;
   end;
 
@@ -95,7 +95,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCompositeShaderUpdater.instanceC := TCompositeShaderUpdater.Create(TStringUtil.getInstance().getArrayInstance(), TStringUtil.getInstance().getArrayInstance(), TStringUtil.getInstance().getArrayInstance(), TNullUtil.getInstance().NULL_INT_ARRAY);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.shader.CompositeShaderUpdater', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -44,7 +44,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoShakeAnimationListener.NO_SHAKE_ANIMATION_LISTENER := TNoShakeAnimationListener.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.transition.shake.NoShakeAnimationListener', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

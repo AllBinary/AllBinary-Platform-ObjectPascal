@@ -201,7 +201,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSmallIntegerSingletonFactory.instance := TSmallIntegerSingletonFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.SmallIntegerSingletonFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

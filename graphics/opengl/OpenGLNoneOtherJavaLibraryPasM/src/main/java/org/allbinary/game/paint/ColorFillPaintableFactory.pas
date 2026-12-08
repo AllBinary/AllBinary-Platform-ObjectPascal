@@ -68,7 +68,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TColorFillPaintableFactory.instance := TColorFillPaintableFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.paint.ColorFillPaintableFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

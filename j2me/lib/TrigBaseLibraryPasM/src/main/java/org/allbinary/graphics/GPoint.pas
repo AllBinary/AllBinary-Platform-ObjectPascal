@@ -140,7 +140,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGPoint.POINT_LABEL := 'Point: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.GPoint', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

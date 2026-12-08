@@ -187,7 +187,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFeatures.SINGLETON := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.Features', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -119,8 +119,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDownKeyEventHandler.instance := TDownKeyEventHandler.Create();
   TDownKeyEventHandler.instanceArray := TArray<TDownKeyEventHandlerBase>.Create(TDownKeyEventHandlerBase.Create(), TDownKeyEventHandlerBase.Create(), TDownKeyEventHandlerBase.Create(), TDownKeyEventHandlerBase.Create(), TDownKeyEventHandlerBase.Create(), TDownKeyEventHandlerBase.Create());
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.event.DownKeyEventHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -47,7 +47,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLStrings.instance := TOpenGLStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.opengles.OpenGLStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

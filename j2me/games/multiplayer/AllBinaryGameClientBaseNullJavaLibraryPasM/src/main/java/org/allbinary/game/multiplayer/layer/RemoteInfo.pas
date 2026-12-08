@@ -41,8 +41,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRemoteInfo.NEW_PLAYER_ID := 0;
   TRemoteInfo.REMOTE_INFO := TRemoteInfo.Create(TStringUtil.getInstance().EMPTY_STRING, -1, -1, TRemoteInfo.NEW_PLAYER_ID);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.multiplayer.layer.RemoteInfo', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

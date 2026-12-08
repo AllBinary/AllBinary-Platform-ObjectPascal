@@ -136,7 +136,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDestroyedEventHandler.instance := TDestroyedEventHandler.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.combat.destroy.event.DestroyedEventHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

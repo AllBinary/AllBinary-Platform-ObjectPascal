@@ -76,7 +76,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TExceptionUtil.instance := TExceptionUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.java.exception.ExceptionUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

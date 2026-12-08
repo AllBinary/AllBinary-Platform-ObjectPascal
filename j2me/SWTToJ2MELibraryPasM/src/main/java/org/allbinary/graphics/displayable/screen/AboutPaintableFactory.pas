@@ -69,7 +69,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAboutPaintableFactory.instance := TAboutPaintableFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.screen.AboutPaintableFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -164,7 +164,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCommonStrings.instance := TCommonStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.string.CommonStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

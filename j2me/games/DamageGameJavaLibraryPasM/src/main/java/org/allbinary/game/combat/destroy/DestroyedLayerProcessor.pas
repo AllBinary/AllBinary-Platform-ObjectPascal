@@ -97,7 +97,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDestroyedLayerProcessor.DESTROYED_LAYER_PROCESSOR := TBasicLayerProcessor.NULL_LAYER_PROCESSOR;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.combat.destroy.DestroyedLayerProcessor', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

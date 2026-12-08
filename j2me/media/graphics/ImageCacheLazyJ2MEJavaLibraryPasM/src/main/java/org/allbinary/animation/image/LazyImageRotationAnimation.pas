@@ -455,7 +455,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLazyImageRotationAnimation.SET_REAL_ANIMATION := 'setRealAnimation';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.image.LazyImageRotationAnimation', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

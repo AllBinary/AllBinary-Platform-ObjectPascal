@@ -284,6 +284,10 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.ClinitRan;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

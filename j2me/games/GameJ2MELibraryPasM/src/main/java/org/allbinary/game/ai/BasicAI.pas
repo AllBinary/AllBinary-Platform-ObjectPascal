@@ -149,8 +149,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicAI.AI_VISITOR := TSmallIntegerSingletonFactory.getInstance().getAt(2);
   TBasicAI.ID := TSmallIntegerSingletonFactory.getInstance().getAt(1);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ai.BasicAI', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

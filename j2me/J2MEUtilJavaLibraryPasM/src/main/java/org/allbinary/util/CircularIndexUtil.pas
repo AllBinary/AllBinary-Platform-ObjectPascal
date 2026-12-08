@@ -140,7 +140,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCircularIndexUtil.NULL_CIRCULAR_INDEX_UTIL := TCircularIndexUtil.Create(0, 0);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.util.CircularIndexUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

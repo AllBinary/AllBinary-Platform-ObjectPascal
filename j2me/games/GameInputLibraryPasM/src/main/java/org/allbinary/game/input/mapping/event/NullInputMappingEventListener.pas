@@ -63,7 +63,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullInputMappingEventListener.NULL_INPUT_MAPPING_EVENT_LISTENER := TNullInputMappingEventListener.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.mapping.event.NullInputMappingEventListener', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -90,7 +90,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLayerCoveringCellPositionsUtil.instance := TLayerCoveringCellPositionsUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.geographic.map.LayerCoveringCellPositionsUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

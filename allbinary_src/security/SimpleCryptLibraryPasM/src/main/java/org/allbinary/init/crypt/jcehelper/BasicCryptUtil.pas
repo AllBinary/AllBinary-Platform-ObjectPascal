@@ -92,7 +92,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicCryptUtil.instance := TBasicCryptUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.init.crypt.jcehelper.BasicCryptUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

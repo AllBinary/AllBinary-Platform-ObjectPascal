@@ -66,7 +66,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAndroidInfoFactory.instance := TAndroidInfoFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.android.AndroidInfoFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

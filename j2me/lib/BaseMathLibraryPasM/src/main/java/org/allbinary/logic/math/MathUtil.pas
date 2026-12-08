@@ -129,7 +129,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMathUtil.instance := TMathUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.MathUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

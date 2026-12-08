@@ -92,7 +92,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFullScreenUtil.instance := TFullScreenUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.canvas.FullScreenUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

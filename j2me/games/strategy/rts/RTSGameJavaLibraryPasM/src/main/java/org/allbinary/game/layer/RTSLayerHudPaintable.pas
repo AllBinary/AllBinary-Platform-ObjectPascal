@@ -134,7 +134,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRTSLayerHudPaintable.instance := TRTSLayerHudPaintable.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.RTSLayerHudPaintable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

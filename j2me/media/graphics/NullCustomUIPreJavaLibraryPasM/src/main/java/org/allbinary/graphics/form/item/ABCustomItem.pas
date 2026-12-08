@@ -128,7 +128,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TABCustomItem.NULL_CUSTOM_ITEM := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.form.item.ABCustomItem', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

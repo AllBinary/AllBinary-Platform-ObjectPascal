@@ -90,7 +90,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAbeClientInformationData.instance := TAbeClientInformationData.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.AbeClientInformationData', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

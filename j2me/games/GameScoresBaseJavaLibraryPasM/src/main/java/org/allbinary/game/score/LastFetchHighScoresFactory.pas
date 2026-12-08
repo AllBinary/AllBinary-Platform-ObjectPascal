@@ -65,7 +65,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLastFetchHighScoresFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.LastFetchHighScoresFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

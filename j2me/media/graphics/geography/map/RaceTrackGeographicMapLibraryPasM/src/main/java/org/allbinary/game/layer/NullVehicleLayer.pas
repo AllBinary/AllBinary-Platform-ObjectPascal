@@ -301,7 +301,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullVehicleLayer.NULL_VEHICLE_LAYER := TNullVehicleLayer.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.NullVehicleLayer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

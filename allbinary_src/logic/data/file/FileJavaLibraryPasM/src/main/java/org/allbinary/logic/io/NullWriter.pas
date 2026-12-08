@@ -86,7 +86,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullWriter.NULL_WRITER := TNullWriter.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.NullWriter', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

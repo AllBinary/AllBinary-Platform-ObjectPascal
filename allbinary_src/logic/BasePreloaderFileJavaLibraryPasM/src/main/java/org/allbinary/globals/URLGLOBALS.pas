@@ -83,7 +83,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TURLGLOBALS.urlGlobalsInterface := TAppUrlGlobals.NULL_APP_URL_GLOBALS;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.globals.URLGLOBALS', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

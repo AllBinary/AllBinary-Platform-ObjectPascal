@@ -77,7 +77,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameStrings.instance := TGameStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.GameStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

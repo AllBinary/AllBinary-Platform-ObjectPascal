@@ -57,7 +57,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDamageFloaters.SINGLETON := TDamageFloaters.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.combat.damage.DamageFloaters', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

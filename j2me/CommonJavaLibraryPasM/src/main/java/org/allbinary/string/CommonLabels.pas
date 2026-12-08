@@ -90,7 +90,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCommonLabels.instance := TCommonLabels.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.string.CommonLabels', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

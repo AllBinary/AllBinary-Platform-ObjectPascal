@@ -80,7 +80,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFixedPoint.instance := TFixedPoint.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.FixedPoint', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TWaypointInfoHudPaintableSingleton.instance := TWaypointInfoHudPaintable.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.WaypointInfoHudPaintableSingleton', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

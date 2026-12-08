@@ -114,8 +114,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TUpKeyEventHandler.instance := TUpKeyEventHandler.Create();
   TUpKeyEventHandler.instanceArray := TArray<TUpKeyEventHandlerBase>.Create(TUpKeyEventHandlerBase.Create(), TUpKeyEventHandlerBase.Create(), TUpKeyEventHandlerBase.Create(), TUpKeyEventHandlerBase.Create(), TUpKeyEventHandlerBase.Create(), TUpKeyEventHandlerBase.Create());
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.event.UpKeyEventHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

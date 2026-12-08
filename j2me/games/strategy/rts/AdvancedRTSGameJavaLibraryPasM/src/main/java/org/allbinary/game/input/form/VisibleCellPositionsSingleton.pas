@@ -236,7 +236,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TVisibleCellPositionsSingleton.instance := TVisibleCellPositionsSingleton.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.form.VisibleCellPositionsSingleton', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

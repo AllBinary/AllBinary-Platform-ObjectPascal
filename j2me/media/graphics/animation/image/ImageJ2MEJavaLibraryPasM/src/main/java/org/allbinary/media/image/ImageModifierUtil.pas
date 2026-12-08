@@ -88,7 +88,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TImageModifierUtil.instance := TImageModifierUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.image.ImageModifierUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

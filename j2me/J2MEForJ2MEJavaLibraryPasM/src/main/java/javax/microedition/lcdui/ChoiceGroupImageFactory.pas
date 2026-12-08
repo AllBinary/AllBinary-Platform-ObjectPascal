@@ -106,7 +106,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TChoiceGroupImageFactory.instance := TChoiceGroupImageFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('javax.microedition.lcdui.ChoiceGroupImageFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

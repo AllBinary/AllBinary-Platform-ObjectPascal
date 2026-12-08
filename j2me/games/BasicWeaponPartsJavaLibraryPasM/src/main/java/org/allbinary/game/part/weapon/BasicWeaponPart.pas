@@ -167,7 +167,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicWeaponPart.NULL_BASIC_WEAPON_PART := TBasicWeaponPart.createBasicWeaponPart(TNullAnimationFactory.getFactoryInstance().getInstance(0));
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.part.weapon.BasicWeaponPart', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

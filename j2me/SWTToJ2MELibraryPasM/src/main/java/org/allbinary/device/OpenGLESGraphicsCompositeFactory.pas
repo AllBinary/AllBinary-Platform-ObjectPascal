@@ -73,7 +73,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLESGraphicsCompositeFactory.instance := TOpenGLESGraphicsCompositeFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.device.OpenGLESGraphicsCompositeFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

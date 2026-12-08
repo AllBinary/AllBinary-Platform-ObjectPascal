@@ -55,7 +55,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTouchButtonDowngradeResource.instance := TTouchButtonDowngradeResource.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.resource.TouchButtonDowngradeResource', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

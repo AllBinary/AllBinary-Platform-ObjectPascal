@@ -77,7 +77,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPrimaryWaypointHelper.instance := TPrimaryWaypointHelper.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.form.PrimaryWaypointHelper', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

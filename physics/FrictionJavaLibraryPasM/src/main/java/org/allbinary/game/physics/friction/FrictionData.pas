@@ -52,7 +52,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFrictionData.FRICTION_DENOMINATOR := 100;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.physics.friction.FrictionData', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

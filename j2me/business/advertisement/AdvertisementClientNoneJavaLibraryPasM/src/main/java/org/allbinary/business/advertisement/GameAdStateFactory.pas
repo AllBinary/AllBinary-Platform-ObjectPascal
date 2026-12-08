@@ -79,7 +79,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameAdStateFactory.instance := TGameAdStateFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.advertisement.GameAdStateFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -234,7 +234,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   THighScoreNamePersistanceSingleton.SINGLETON := THighScoreNamePersistanceSingleton.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.HighScoreNamePersistanceSingleton', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -70,7 +70,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDecalAnimationInterfaceFactory.instance := TDecalAnimationInterfaceFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.unit.DecalAnimationInterfaceFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

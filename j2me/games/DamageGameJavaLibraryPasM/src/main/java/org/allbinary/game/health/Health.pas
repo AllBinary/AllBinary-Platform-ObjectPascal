@@ -192,10 +192,15 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   THealth.NULL_HEALTH := THealth.Create(0);
   THealth.NAME := 'Health Resource';
   THealth.HEALTH_LABEL := 'Health: ';
   THealth.MAX_HEALTH_LABEL := ' Max: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.health.Health', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

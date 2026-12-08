@@ -69,7 +69,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDemoLimitedCommandTextItemArrayFactory.instance := TDemoLimitedCommandTextItemArrayFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.DemoLimitedCommandTextItemArrayFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

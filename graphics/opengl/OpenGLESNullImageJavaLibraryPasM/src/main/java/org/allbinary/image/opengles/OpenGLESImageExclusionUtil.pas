@@ -69,7 +69,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLESImageExclusionUtil.instance := TOpenGLESImageExclusionUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.opengles.OpenGLESImageExclusionUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

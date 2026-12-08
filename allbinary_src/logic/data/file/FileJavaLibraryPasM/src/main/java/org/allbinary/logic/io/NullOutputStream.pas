@@ -64,7 +64,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullOutputStream.NULL_OUTPUT_STREAM := TNullOutputStream.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.NullOutputStream', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

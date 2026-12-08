@@ -152,7 +152,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCountedLayersHudPaintable.XXStringWidth := 0;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.part.CountedLayersHudPaintable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

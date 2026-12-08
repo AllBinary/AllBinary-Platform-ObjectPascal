@@ -104,7 +104,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTextNotificationUtil.instance := TTextNotificationUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.TextNotificationUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

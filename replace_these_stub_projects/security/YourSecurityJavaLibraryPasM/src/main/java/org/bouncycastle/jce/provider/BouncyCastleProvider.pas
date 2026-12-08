@@ -38,8 +38,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBouncyCastleProvider.info := 'BouncyCastle Security Provider v1.41';
   TBouncyCastleProvider.PROVIDER_NAME := 'BC';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.bouncycastle.jce.provider.BouncyCastleProvider', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

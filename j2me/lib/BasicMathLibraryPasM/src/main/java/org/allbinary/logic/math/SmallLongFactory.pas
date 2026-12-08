@@ -136,7 +136,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSmallLongFactory.instance := TSmallLongFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.SmallLongFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

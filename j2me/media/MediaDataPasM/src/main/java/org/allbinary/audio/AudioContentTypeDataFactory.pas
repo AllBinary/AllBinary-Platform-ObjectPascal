@@ -70,7 +70,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAudioContentTypeDataFactory.instance := TAudioContentTypeDataFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.audio.AudioContentTypeDataFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

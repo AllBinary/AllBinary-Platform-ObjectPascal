@@ -71,7 +71,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TShakeEventFactory.instance := TShakeEventFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.transition.shake.ShakeEventFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

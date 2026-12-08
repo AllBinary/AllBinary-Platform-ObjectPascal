@@ -55,7 +55,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLThreadUtil.instance := TOpenGLThreadUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.OpenGLThreadUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

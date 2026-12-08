@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPlatformBitmapBaseFactory.NULL_PLATFORM_BITMAP_BASE_FACTORY := TPlatformBitmapBaseFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.platform.graphics.PlatformBitmapBaseFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

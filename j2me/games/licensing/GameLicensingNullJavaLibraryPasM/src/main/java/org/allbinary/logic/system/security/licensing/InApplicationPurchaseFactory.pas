@@ -130,7 +130,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TInApplicationPurchaseFactory.instance := TInApplicationPurchaseFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.InApplicationPurchaseFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

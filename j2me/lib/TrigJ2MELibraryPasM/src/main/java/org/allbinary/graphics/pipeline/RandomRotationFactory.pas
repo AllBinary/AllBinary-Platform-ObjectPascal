@@ -84,7 +84,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRandomRotationFactory.instance := TRandomRotationFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.pipeline.RandomRotationFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

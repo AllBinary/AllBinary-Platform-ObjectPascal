@@ -93,7 +93,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TInGameOptionsFormFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.InGameOptionsFormFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

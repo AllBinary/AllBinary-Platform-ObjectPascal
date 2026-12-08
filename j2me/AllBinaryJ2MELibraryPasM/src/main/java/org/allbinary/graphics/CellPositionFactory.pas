@@ -142,7 +142,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCellPositionFactory.SINGLETON := TCellPositionFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.CellPositionFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

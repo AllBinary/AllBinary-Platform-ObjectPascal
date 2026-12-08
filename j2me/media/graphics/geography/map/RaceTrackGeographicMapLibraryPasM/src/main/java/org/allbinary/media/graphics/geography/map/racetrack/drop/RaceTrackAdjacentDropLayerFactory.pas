@@ -93,7 +93,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRaceTrackAdjacentDropLayerFactory.DROP_LAYER_FACTORY := TRaceTrackAdjacentDropLayerFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.racetrack.drop.RaceTrackAdjacentDropLayerFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

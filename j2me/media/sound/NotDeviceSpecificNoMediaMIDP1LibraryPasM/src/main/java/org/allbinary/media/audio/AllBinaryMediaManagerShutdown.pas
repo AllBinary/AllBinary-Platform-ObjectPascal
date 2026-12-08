@@ -61,7 +61,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllBinaryMediaManagerShutdown.instance := TAllBinaryMediaManagerShutdown.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.AllBinaryMediaManagerShutdown', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

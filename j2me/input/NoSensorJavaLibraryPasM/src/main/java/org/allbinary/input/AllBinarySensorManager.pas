@@ -101,7 +101,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllBinarySensorManager.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.AllBinarySensorManager', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

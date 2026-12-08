@@ -66,7 +66,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPointsResources.SINGLETON := TPointsResources.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.pickup.points.PointsResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

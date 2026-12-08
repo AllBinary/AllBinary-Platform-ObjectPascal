@@ -57,7 +57,7 @@ type
         procedure addNewMapping(gameKey_: TGameKey; input_: TInput);
         procedure deleteCurrentMapping;
         procedure setDefault; virtual;
-        procedure update; overload; override;
+        procedure update; override;
         procedure paint(graphics_: TGraphics); override;
   end;
 
@@ -309,9 +309,14 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameInputMappingCanvas.NAME := 'GameInputMappingCanvas';
   TGameInputMappingCanvas.DISPLAY := TCommand.Create('Controls', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 2);
   TGameInputMappingCanvas.DEFAULT := TCommand.Create('Default', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 2);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.GameInputMappingCanvas', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

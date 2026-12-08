@@ -204,7 +204,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSWTJOGLProcessor.instance := TSWTJOGLProcessor.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.threed.SWTJOGLProcessor', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -359,7 +359,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSVGAsJSONSimpleLoader.instance := TSVGAsJSONSimpleLoader.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.SVGAsJSONSimpleLoader', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

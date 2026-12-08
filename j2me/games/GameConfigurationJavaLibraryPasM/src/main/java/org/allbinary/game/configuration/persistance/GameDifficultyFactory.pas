@@ -73,7 +73,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameDifficultyFactory.instance := TGameDifficultyFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.persistance.GameDifficultyFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

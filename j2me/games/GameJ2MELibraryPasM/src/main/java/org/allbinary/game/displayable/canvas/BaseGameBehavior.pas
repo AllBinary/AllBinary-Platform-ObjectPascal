@@ -155,7 +155,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBaseGameBehavior.instanceC := TBaseGameBehavior.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.BaseGameBehavior', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

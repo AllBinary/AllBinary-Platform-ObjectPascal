@@ -88,7 +88,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameLevelDisplayChangeEventListenersFactory.instance := TGameLevelDisplayChangeEventListenersFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.GameLevelDisplayChangeEventListenersFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

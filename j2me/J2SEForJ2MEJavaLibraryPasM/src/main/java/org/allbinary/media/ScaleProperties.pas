@@ -70,7 +70,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TScaleProperties.instance := TScaleProperties.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.ScaleProperties', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -65,7 +65,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TEventStrings.instance := TEventStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.util.event.EventStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

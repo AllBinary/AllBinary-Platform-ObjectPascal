@@ -107,7 +107,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLapInfo.NULL_LAP_INFO := TLapInfo.Create(-1);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.hud.LapInfo', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

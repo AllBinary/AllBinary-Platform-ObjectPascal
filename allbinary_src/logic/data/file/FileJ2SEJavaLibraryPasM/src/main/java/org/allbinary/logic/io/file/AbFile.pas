@@ -427,7 +427,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAbFile.NULL_FILE := TAbFile.createAbFileFromRawPath(TStringUtil.getInstance().EMPTY_STRING);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.file.AbFile', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -70,8 +70,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TFinalPositionRaceTrackFactory.FIRST_POSITION := 1;
   TFinalPositionRaceTrackFactory.index := TFinalPositionRaceTrackFactory.FIRST_POSITION;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.racetrack.FinalPositionRaceTrackFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

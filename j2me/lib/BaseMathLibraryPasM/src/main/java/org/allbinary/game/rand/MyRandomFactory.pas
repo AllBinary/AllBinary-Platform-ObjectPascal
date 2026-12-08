@@ -222,7 +222,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMyRandomFactory.instance := TMyRandomFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.rand.MyRandomFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

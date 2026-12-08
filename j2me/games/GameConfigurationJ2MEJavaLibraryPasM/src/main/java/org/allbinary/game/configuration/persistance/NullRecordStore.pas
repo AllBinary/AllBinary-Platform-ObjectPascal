@@ -44,7 +44,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullRecordStore.NULL_RECORD_STORE := TNullRecordStore.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.persistance.NullRecordStore', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

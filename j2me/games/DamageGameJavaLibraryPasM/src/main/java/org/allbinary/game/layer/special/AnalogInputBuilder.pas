@@ -78,7 +78,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAnalogInputBuilder.instance := TAnalogInputBuilder.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.special.AnalogInputBuilder', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -153,8 +153,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllBinaryMediaManager.THIS := 'AllBinaryMediaManagerPC';
   TAllBinaryMediaManager.CREATE_PLAYER := 'createPlayer';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.AllBinaryMediaManager', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

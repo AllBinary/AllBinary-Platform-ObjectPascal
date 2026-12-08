@@ -107,7 +107,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TWindowsOperatingSystemFactory.instance := TWindowsOperatingSystemFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.os.windows.WindowsOperatingSystemFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

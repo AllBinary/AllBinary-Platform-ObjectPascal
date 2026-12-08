@@ -83,7 +83,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TMotionEventFactory.index := 0;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.gesture.observer.MotionEventFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

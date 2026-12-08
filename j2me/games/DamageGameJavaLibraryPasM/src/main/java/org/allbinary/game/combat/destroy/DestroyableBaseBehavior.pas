@@ -81,7 +81,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDestroyableBaseBehavior.instance := TDestroyableBaseBehavior.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.combat.destroy.DestroyableBaseBehavior', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

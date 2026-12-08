@@ -80,7 +80,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBooleanFactory.instance := TBooleanFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.java.bool.BooleanFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

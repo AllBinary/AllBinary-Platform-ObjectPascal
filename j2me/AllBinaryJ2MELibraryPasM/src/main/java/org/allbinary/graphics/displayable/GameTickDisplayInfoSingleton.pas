@@ -105,7 +105,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameTickDisplayInfoSingleton.instance := TGameTickDisplayInfoSingleton.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.GameTickDisplayInfoSingleton', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

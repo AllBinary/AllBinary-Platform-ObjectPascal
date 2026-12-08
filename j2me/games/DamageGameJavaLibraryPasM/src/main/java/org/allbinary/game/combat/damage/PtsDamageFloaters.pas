@@ -116,7 +116,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPtsDamageFloaters.basicColorArrayIndexer := TBasicColorArrayIndexer.Create(TArray<TBasicColor>.Create(TBasicColorFactory.getInstance().WHITE, TBasicColorFactory.getInstance().RED, TBasicColorFactory.getInstance().YELLOW, TBasicColorFactory.getInstance().BLUE));
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.combat.damage.PtsDamageFloaters', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

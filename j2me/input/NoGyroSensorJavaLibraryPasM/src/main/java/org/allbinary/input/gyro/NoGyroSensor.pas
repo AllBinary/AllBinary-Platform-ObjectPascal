@@ -31,8 +31,8 @@ type
   public
     function JavaObject: TObject;
         constructor Create;
-        function getOrientation: TOrientation; override;
-        procedure onSensorChange; override;
+        function getOrientation: TOrientation; virtual;
+        procedure onSensorChange; virtual;
   end;
 
 implementation
@@ -68,6 +68,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.ClinitRan;
   {AB:END}
 
 end.

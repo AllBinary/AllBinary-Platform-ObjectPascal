@@ -124,7 +124,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TStreamUtil.instance := TStreamUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.StreamUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

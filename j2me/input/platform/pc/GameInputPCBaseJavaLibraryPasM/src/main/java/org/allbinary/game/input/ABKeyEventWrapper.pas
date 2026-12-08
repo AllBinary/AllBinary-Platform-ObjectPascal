@@ -438,7 +438,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TABKeyEventWrapper.instance := TABKeyEventWrapper.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.ABKeyEventWrapper', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

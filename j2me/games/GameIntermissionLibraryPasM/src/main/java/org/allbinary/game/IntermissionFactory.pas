@@ -68,7 +68,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TIntermissionFactory.instance := TIntermissionFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.IntermissionFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

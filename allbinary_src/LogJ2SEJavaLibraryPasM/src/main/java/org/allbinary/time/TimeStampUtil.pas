@@ -73,7 +73,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTimeStampUtil.instance := TTimeStampUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.time.TimeStampUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

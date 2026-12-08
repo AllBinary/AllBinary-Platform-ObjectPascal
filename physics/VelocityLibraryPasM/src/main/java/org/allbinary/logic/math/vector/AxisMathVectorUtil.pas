@@ -80,7 +80,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAxisMathVectorUtil.instance := TAxisMathVectorUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.vector.AxisMathVectorUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

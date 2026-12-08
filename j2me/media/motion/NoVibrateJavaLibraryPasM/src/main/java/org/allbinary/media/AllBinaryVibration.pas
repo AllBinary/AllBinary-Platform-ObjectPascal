@@ -72,7 +72,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllBinaryVibration.VIBRATION := TAllBinaryNoVibration.NO_VIBRATION;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.AllBinaryVibration', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

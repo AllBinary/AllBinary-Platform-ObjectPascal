@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullDropCellPositionGenerator.instance := TNullDropCellPositionGenerator.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.drop.NullDropCellPositionGenerator', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -57,7 +57,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullRecordComparator.NULL_RECORD_COMPARATOR := TNullRecordComparator.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.persistance.NullRecordComparator', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -97,7 +97,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLayerDistanceUtil.instance := TLayerDistanceUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.LayerDistanceUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

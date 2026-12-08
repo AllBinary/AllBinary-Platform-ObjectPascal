@@ -220,7 +220,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPersistentInputMapping.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.mapping.PersistentInputMapping', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

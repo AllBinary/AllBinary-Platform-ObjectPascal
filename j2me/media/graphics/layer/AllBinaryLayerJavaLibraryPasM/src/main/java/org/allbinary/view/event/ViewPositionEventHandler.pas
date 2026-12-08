@@ -121,7 +121,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TViewPositionEventHandler.SINGLETON := TViewPositionEventHandler.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.view.event.ViewPositionEventHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -66,7 +66,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDemoGameMidletStateFactory.STATE := TDemoGameMidletStateFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.midlet.DemoGameMidletStateFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

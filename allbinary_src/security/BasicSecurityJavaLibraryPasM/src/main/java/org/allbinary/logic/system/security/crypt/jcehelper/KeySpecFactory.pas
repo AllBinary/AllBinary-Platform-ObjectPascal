@@ -92,7 +92,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TKeySpecFactory.instance := TKeySpecFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.crypt.jcehelper.KeySpecFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

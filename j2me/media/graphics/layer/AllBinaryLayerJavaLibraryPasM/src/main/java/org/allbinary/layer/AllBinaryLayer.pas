@@ -342,8 +342,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllBinaryLayer.NULL_ALLBINARY_LAYER := TAllBinaryLayer.Create(TStringUtil.getInstance().EMPTY_STRING, TRectangleFactory.SINGLETON, TViewPositionBase.NULL_VIEW_POSITION);
   TAllBinaryLayer.TYPE_ := 'Type: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.layer.AllBinaryLayer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

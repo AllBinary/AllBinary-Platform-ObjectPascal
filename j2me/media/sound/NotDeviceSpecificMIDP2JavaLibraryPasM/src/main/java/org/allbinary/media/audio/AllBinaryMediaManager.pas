@@ -128,7 +128,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllBinaryMediaManager.THIS := 'AllBinaryMediaManagerNoMIPD2';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.AllBinaryMediaManager', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

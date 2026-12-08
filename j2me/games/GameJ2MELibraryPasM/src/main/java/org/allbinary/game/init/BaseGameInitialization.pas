@@ -221,7 +221,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBaseGameInitialization.NULL_BASE_GAME_INITIALIZATION := TBaseGameInitialization.Create(nil, 0);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.init.BaseGameInitialization', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

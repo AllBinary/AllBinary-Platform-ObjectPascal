@@ -65,7 +65,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TWaypointEventHandlerFactory.eventHandlerArray := TArray<TWaypointEventHandler>.Create(TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create());
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.event.WaypointEventHandlerFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

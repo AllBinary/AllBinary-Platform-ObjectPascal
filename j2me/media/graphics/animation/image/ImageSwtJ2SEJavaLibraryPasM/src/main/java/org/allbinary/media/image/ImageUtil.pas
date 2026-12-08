@@ -315,7 +315,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TImageUtil.instance := TImageUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.image.ImageUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

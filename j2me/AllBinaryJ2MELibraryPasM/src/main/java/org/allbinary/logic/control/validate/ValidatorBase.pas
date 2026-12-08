@@ -89,7 +89,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TValidatorBase.instance := TValidatorBase.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.control.validate.ValidatorBase', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

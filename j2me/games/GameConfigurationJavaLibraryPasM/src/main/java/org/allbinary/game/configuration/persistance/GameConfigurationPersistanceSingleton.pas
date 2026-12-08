@@ -55,7 +55,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameConfigurationPersistanceSingleton.GAME_PERSISTANCE := TGameConfigurationPersistanceSingleton.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.persistance.GameConfigurationPersistanceSingleton', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

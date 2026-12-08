@@ -58,7 +58,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPlatformTextureBaseFactory.NULL_PLATFORM_TEXTURE_BASE_FACTORY := TPlatformTextureBaseFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.platform.opengles.PlatformTextureBaseFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

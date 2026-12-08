@@ -78,7 +78,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicHudFactory.instance := TBasicHudFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.graphics.hud.BasicHudFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

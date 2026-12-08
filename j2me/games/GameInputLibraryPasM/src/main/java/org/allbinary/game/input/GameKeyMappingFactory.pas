@@ -107,7 +107,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameKeyMappingFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.GameKeyMappingFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

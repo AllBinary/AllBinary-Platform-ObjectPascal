@@ -73,7 +73,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGraphicsStrings.instance := TGraphicsStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.GraphicsStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

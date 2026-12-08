@@ -397,7 +397,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLConfiguration.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.OpenGLConfiguration', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -58,7 +58,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLGLUUtils.instance := TOpenGLGLUUtils.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.platform.opengl.OpenGLGLUUtils', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -113,7 +113,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAngleInfo.ANGLE_ := 'Angle: ';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.AngleInfo', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

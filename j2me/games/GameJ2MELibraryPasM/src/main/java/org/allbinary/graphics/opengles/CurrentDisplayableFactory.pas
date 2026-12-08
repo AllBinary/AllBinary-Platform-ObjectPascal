@@ -205,7 +205,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCurrentDisplayableFactory.instance := TCurrentDisplayableFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.CurrentDisplayableFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

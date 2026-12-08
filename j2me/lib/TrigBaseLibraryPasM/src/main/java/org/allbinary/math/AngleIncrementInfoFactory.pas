@@ -83,7 +83,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAngleIncrementInfoFactory.instance := TAngleIncrementInfoFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.AngleIncrementInfoFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

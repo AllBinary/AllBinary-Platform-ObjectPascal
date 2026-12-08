@@ -44,7 +44,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSpecialGameInputFactory.NO_SPECIAL_GAME_INPUT := TSpecialGameInput.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.special.SpecialGameInputFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

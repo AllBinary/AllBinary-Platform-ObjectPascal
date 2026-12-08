@@ -64,7 +64,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoScoreable.SINGLETON := TNoScoreable.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.NoScoreable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSimpleShaderInitializer.instanceC := TSimpleShaderInitializer.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.shader.SimpleShaderInitializer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

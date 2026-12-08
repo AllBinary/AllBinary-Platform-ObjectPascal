@@ -58,7 +58,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TLinePathRelativeAnimation.instanceC := TLinePathRelativeAnimation.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.LinePathRelativeAnimation', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

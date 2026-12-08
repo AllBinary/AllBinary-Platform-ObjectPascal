@@ -90,7 +90,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoDebug.SINGLETON := TNoDebug.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.debug.NoDebug', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

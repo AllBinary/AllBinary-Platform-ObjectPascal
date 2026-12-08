@@ -188,7 +188,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCountedLayerInterfaceFactoryPart.NULL_COUNTED_LAYER_INTERFACE_FACTORY := TCountedLayerInterfaceFactoryPart.Create(0, TCountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.part.CountedLayerInterfaceFactoryPart', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

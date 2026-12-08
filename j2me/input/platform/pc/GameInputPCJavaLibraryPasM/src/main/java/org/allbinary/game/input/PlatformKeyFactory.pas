@@ -120,7 +120,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPlatformKeyFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.PlatformKeyFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

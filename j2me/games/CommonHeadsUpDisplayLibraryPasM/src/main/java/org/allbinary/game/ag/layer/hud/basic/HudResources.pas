@@ -62,7 +62,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   THudResources.instance := THudResources.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.hud.basic.HudResources', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

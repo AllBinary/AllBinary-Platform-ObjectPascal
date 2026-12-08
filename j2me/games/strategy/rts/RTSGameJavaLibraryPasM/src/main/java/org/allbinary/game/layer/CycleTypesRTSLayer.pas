@@ -1039,10 +1039,20 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRTSLayer.id := 0;
   TRTSLayer.MAIN_INDEX := 0;
   TRTSLayer.SECONDARY_INDEX := 1;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.RTSLayer', JClinitException);
+  end;
+  TJava.ClinitRan;
+  try
   TRTSLayerUtil.instance := TRTSLayerUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.RTSLayerUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -74,7 +74,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullShaderComposite.instance := TNullShaderComposite_Anon_instance_1.Create(TOpenGLCapabilities.getInstance().VERSION_2_0, TArray<TShader>.Create(TShader.Create(), TShader.Create()), TCompositeShaderUpdater.getInstance(), TShaderInitializer.getInstance(), TModelViewProjection.getInstance(), TNullOpenGLProcessorFactory.getInstance(), TNullOpenGLProcessorFactory.getInstance(), TNullOpenGLProcessorFactory.getInstance());
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.shader.NullShaderComposite', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

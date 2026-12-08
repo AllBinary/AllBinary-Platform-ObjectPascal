@@ -83,7 +83,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TColorFromEventUtil.instance := TColorFromEventUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.ColorFromEventUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

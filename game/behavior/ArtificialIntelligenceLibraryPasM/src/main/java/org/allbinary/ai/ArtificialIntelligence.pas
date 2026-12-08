@@ -73,8 +73,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TArtificialIntelligence.AI_ID := 2;
   TArtificialIntelligence.instance := TArtificialIntelligence.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.ai.ArtificialIntelligence', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

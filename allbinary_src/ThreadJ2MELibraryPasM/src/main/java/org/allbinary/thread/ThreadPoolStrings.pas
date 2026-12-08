@@ -63,7 +63,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TThreadPoolStrings.instance := TThreadPoolStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.ThreadPoolStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLImageFactory.NULL_OPENGL_IMAGE_FACTORY := TOpenGLImageFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.opengles.OpenGLImageFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

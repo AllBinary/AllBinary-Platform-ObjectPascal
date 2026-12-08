@@ -105,7 +105,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDriver.NULL_DRIVER := TDriver.Create(TSmallIntegerSingletonFactory.getInstance().getAt(0), TSmallIntegerSingletonFactory.getInstance().getAt(0), TAggression.Create(TSmallIntegerSingletonFactory.getInstance().getAt(0), TSmallIntegerSingletonFactory.getInstance().getAt(0), TSmallIntegerSingletonFactory.getInstance().getAt(0)));
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.Driver', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

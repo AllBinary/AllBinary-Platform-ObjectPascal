@@ -54,7 +54,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TScreenCaptureFactory.instance := TScreenCaptureNoneFactory.getInstance();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.ScreenCaptureFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

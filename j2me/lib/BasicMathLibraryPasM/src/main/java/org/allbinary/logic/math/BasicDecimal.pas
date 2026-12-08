@@ -233,7 +233,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicDecimal.ZERO_BIGDECIMAL := TBasicDecimal.Create(0);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.BasicDecimal', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

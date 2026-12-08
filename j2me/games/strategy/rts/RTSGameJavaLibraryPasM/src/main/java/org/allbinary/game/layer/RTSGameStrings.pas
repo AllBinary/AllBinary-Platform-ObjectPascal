@@ -89,7 +89,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRTSGameStrings.instance := TRTSGameStrings.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.RTSGameStrings', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

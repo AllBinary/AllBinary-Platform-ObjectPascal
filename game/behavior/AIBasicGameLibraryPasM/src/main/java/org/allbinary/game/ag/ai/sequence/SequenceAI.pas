@@ -120,7 +120,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSequenceAI.SEQUENCE_AI := 'Sequence AI';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.ai.sequence.SequenceAI', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -358,6 +358,7 @@ implementation
 
 initialization
   {AB:INITIALIZATION}
+  try
   IGL10.GL_ADD := 260;
   IGL10.GL_ALIASED_LINE_WIDTH_RANGE := 33902;
   IGL10.GL_ALIASED_POINT_SIZE_RANGE := 33901;
@@ -595,6 +596,10 @@ initialization
   IGL10.GL_VERTEX_ARRAY := 32884;
   IGL10.GL_XOR := 5382;
   IGL10.GL_ZERO := 0;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('javax.microedition.khronos.opengles.GL10', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

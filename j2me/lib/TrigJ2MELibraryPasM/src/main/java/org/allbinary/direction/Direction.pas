@@ -118,7 +118,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDirection.directionArray := TJava.NewArray<TDirection>(13);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.direction.Direction', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

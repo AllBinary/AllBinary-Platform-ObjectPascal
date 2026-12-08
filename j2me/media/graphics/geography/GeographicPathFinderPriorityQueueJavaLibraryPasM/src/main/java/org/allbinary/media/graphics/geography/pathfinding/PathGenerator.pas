@@ -129,7 +129,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPathGenerator.SINGLETON := TPathGenerator.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.pathfinding.PathGenerator', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

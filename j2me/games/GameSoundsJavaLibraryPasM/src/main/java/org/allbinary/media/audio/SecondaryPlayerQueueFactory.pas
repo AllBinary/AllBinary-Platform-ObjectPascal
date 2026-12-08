@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TSecondaryPlayerQueueFactory.SINGLETON := TPlayerQueue.Create(4);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.SecondaryPlayerQueueFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

@@ -75,7 +75,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TResizableListenerHandler.instance := TResizableListenerHandler.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.ResizableListenerHandler', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

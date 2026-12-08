@@ -317,7 +317,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTestingInputSingleton.instance := TTestingInputSingleton.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.TestingInputSingleton', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

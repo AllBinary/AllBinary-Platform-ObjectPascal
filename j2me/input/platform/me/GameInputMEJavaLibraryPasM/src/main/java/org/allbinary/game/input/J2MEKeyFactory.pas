@@ -156,7 +156,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TJ2MEKeyFactory.instance := TJ2MEKeyFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.J2MEKeyFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

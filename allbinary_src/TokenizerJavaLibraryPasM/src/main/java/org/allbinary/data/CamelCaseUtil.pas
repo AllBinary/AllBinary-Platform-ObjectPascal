@@ -96,7 +96,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TCamelCaseUtil.instance := TCamelCaseUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.data.CamelCaseUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

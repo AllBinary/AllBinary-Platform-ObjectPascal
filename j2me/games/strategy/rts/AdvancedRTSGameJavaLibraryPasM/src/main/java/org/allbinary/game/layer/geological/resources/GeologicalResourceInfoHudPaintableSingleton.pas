@@ -51,7 +51,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGeologicalResourceInfoHudPaintableSingleton.instance := TGeologicalResourceInfoHudPaintable.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.geological.resources.GeologicalResourceInfoHudPaintableSingleton', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

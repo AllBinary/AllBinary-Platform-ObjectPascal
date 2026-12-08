@@ -172,7 +172,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPolygonRasterizer.instance := TPolygonRasterizer.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.PolygonRasterizer', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

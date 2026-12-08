@@ -159,7 +159,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TUnitRTSFormInput.DECAL_ID := TSmallIntegerSingletonFactory.getInstance().getAt(23);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.form.UnitRTSFormInput', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

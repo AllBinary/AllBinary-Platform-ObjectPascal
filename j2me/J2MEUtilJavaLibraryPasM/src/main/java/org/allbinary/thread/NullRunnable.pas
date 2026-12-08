@@ -55,7 +55,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNullRunnable.instance := TNullRunnable.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.NullRunnable', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

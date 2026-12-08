@@ -199,9 +199,9 @@ type
         procedure processEndLevelIntermissionGameState; virtual;
         procedure nonBotPaint(graphics_: TGraphics); virtual;
         procedure paintIntermission(graphics_: TGraphics); virtual;
-        procedure keyPressed(keyCode: Integer); override;
-        procedure keyReleased(keyCode: Integer); override;
-        procedure keyRepeated(keyCode: Integer); override;
+        procedure keyPressed(keyCode: Integer); virtual;
+        procedure keyReleased(keyCode: Integer); virtual;
+        procedure keyRepeated(keyCode: Integer); virtual;
         procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure keyRepeatedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure keyReleasedByDevice(keyCode: Integer; deviceId: Integer); override;
@@ -2300,10 +2300,27 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllBinaryGameCanvas.id := 0;
   TAllBinaryGameCanvas.TYPE_ := 2;
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.AllBinaryGameCanvas', JClinitException);
+  end;
+  TJava.ClinitRan;
+  try
   TBaseMenuBehavior.instance := TBaseMenuBehavior.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.BaseMenuBehavior', JClinitException);
+  end;
+  TJava.ClinitRan;
+  try
   TDemoGameBehavior.instance := TDemoGameBehavior.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.DemoGameBehavior', JClinitException);
+  end;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

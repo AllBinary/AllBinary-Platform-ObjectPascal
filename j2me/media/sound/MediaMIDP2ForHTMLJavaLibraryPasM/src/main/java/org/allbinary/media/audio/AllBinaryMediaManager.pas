@@ -125,7 +125,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TAllBinaryMediaManager.THIS := 'AllBinaryMediaManagerHTML5';
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.AllBinaryMediaManager', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

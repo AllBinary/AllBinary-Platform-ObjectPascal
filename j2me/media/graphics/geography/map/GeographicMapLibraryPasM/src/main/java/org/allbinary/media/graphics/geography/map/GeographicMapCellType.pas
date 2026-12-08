@@ -88,8 +88,13 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGeographicMapCellType.NULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY := nil;
   TGeographicMapCellType.NULL_GEOGRAPHIC_MAP_CELL_TYPE := TGeographicMapCellType.Create(Low(Integer), 0);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.GeographicMapCellType', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

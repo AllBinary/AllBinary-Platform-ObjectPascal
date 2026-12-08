@@ -90,7 +90,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TBasicUserRoles.instance := TBasicUserRoles.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.user.role.BasicUserRoles', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

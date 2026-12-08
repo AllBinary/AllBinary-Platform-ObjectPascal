@@ -405,7 +405,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOpenGLCapabilities.instance := TOpenGLCapabilities.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.OpenGLCapabilities', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

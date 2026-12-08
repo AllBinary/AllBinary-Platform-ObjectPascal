@@ -53,7 +53,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameYouWinSound.soundInterface := TGameYouWinSound.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.GameYouWinSound', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

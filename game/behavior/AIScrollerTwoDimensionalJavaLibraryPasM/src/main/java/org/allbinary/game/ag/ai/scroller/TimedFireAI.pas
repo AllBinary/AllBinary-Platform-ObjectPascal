@@ -73,7 +73,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TTimedFireAI.TIME := TSmallIntegerSingletonFactory.getInstance().getAt(1);
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.ai.scroller.TimedFireAI', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

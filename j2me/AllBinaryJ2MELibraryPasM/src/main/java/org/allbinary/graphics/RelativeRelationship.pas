@@ -101,7 +101,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TRelativeRelationship.NULL_RELATIVE_RELATIONSHIP := TRelativeRelationship.Create(TPointFactory.getInstance().ZERO_ZERO, TBasicArrayListUtil.getInstance().getImmutableInstance());
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.RelativeRelationship', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

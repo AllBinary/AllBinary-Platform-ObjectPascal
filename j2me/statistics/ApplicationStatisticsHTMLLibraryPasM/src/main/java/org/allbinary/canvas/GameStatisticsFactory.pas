@@ -78,7 +78,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TGameStatisticsFactory.instance := TGameStatisticsFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.canvas.GameStatisticsFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

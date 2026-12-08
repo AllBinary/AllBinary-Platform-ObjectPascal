@@ -84,7 +84,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TNoGameNotificationHudSingleton.instance := TNoGameNotificationHudSingleton.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.hud.basic.notification.NoGameNotificationHudSingleton', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

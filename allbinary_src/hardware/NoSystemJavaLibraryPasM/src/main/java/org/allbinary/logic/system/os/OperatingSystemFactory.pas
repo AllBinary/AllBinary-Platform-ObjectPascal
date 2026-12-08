@@ -90,7 +90,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TOperatingSystemFactory.instance := TOperatingSystemFactory.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.os.OperatingSystemFactory', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

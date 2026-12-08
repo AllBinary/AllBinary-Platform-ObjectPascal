@@ -186,7 +186,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TDrawVerticalStringUtil.instance := TDrawVerticalStringUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.draw.DrawVerticalStringUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.

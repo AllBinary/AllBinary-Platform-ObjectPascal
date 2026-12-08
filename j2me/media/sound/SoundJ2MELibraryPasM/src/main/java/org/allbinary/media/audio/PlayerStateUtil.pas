@@ -90,7 +90,12 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  try
   TPlayerStateUtil.instance := TPlayerStateUtil.Create();
+  except
+    on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.PlayerStateUtil', JClinitException);
+  end;
+  TJava.ClinitRan;
   {AB:END}
 
 end.
