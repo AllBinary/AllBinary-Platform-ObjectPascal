@@ -36,7 +36,7 @@ type
     INTERRUPT_EXCEPTION: string;
     procedure InitFields;
         constructor Create(threadPool_: TThreadPool);
-        procedure Execute; override;
+        procedure run; override;
   end;
 
 implementation
@@ -58,14 +58,14 @@ end;
 
 constructor TPooledThread.Create(threadPool_: TThreadPool);
 begin
-        inherited Create(True);
+        inherited CreateNamed(threadPool_.createName());
         InitFields;
         Self.logUtil.putF(Self.commonStrings.CONSTRUCTOR_, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
         Self.threadPool := threadPool_;
 end;
     
 
-procedure TPooledThread.Execute;
+procedure TPooledThread.run;
 var
   task2: IRunnable;
   logUtil_: TLogUtil;

@@ -291,7 +291,7 @@ begin
             gameAdState_.getAdvertisements().startAll();
             START_APP := 'startApp';
             Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), START_APP);
-            gameCanvasRunnableInterface_ := TJava.Box(Self.allbinaryGameCanvasRunnableInterface);
+            gameCanvasRunnableInterface_ := TJava.ToObject(Self.allbinaryGameCanvasRunnableInterface);
             if TJava.ToObject(gameCanvasRunnableInterface_) = TJava.ToObject(TNullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE) then begin
                 Self.gameMidletStateFactory.setCurrentGameState(Self.gameStateFactory.NO_GAME_STATE);
                 Self.setDemo();
@@ -356,7 +356,7 @@ begin
             TPreLogUtil.put(TStringMaker.Create().append(Self.COMMAND_NAME).append(label_).append(Self.DISPLAYABLE).append(displayableAsString).toString(), TJava.Box(Self), Self.COMMAND_ACTION);
             gameCommandsFactory_ := TGameCommandsFactory.getInstance();
             allbinaryGameCanvasRunnableInterface := Self.allbinaryGameCanvasRunnableInterface;
-            gameCanvasRunnableInterface_ := TJava.Box(allbinaryGameCanvasRunnableInterface);
+            gameCanvasRunnableInterface_ := TJava.ToObject(allbinaryGameCanvasRunnableInterface);
             if (command_) = (gameCommandsFactory_.SHOW_GAME_CANVAS) then begin
                 if ((Self.getDisplay().getCurrent()) <> (gameCanvasRunnableInterface_)) and ((allbinaryGameCanvasRunnableInterface.getType()) <> (TNullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE.getType())) then begin
                     Self.setDisplay(TDisplayable(TJava.ToObject(gameCanvasRunnableInterface_)));

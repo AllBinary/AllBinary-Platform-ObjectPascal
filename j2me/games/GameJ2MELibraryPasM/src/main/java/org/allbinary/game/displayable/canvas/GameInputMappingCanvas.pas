@@ -155,7 +155,7 @@ var
   input_: TInput;
 begin
         try
-            Self.logUtil.putF(TStringMaker.Create().append('Raw Device Key Code: ').append(IntToHex(keyCode)).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
+            Self.logUtil.putF(TStringMaker.Create().append('Raw Device Key Code: ').append(TJava.IntToHexString(keyCode)).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
             gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(Self, keyCode);
             input_ := Self.inputFactory.getInstanceById(keyCode);
             Self.processInputMapping(gameKey_, input_);

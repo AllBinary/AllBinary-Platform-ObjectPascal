@@ -91,7 +91,7 @@ var
 begin
         className := TCommonStrings.getInstance().EMPTY;
         if (TJava.ToObject(anyType).ClassType.ClassName) <> ('') then begin
-            className := TJava.NewString(TStringMaker.Create().append(TJava.ToObject(anyType).ClassType.ClassName).append(TCommonSeps.getInstance().COLON).append(IntToHex(TTsUtil.getInstance().hashCode(TJava.Box(anyType)))).toString());
+            className := TJava.NewString(TStringMaker.Create().append(TJava.ToObject(anyType).ClassType.ClassName).append(TCommonSeps.getInstance().COLON).append(TJava.IntToHexString(TTsUtil.getInstance().hashCode(TJava.Box(anyType)))).toString());
         end;
         message := Self.logFormatUtil.getS(className, functionName, specialMessage);
         Write(Self.LOG_SUCCESS);
@@ -119,7 +119,7 @@ begin
         className := TCommonStrings.getInstance().EMPTY;
         if (TJava.ToObject(anyType).ClassType.ClassName) <> ('') then begin
             hashCodeValue := TTsUtil.getInstance().hashCode(TJava.Box(anyType));
-            hexString := IntToHex(hashCodeValue);
+            hexString := TJava.IntToHexString(hashCodeValue);
             className := TJava.NewString(TStringMaker.Create().append(TJava.ToObject(anyType).ClassType.ClassName).append(TCommonSeps.getInstance().COLON).append(hexString).toString());
         end;
         message := Self.logFormatUtil.get(className, functionName, specialMessage, TJava.Box(exception));

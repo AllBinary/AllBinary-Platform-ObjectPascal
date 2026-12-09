@@ -81,7 +81,7 @@ begin
         displayInfo := TDisplayInfoSingleton.getInstance();
         features_ := TFeatures.getInstance();
         isOpenGL := features_.isDefault(TOpenGLFeatureFactory.getInstance().OPENGL);
-        TOTAL_CHAR_WIDTH := TJava.IfThen<Variant>((TSWTJOGLProcessor.getInstance().isJOGL()) and (isOpenGL), 2, 3);
+        TOTAL_CHAR_WIDTH := TJava.IfThen<System.Variant>((TSWTJOGLProcessor.getInstance().isJOGL()) and (isOpenGL), 2, 3);
         width := TMyFontProcessor.defaultStringWidth(font_, TOTAL_CHAR_WIDTH);
         pointFactory_ := TPointFactory.getInstance();
         if (displayInfo.getLastHeight()) < (320) then begin

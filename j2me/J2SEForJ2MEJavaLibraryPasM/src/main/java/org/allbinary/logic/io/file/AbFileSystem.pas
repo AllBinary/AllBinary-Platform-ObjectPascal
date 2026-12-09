@@ -160,7 +160,7 @@ var
   isDirectory: Boolean;
 begin
         isDirectory := TAbFileSystem.getInstance().isDirectory('c:');
-        WriteLn('isDirectory: ' + BoolToStr(isDirectory, True));
+        WriteLn('isDirectory: ' + TJava.ToString(isDirectory));
 end;
 
 initialization

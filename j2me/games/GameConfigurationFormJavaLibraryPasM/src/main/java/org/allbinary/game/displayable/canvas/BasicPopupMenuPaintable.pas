@@ -120,7 +120,7 @@ begin
                 Self.heightOffset := (Self.heightOffset) - ((font_.getHeight()) + (2));
             end;
         end;
-        Self.offset := ((TJava.SignedRightShift(Self.heightOffset, 1))) + ((TJava.IfThen<Variant>(TSWTJOGLProcessor.getInstance().isJOGL(), 4, 0)));
+        Self.offset := ((TJava.SignedRightShift(Self.heightOffset, 1))) + ((TJava.IfThen<System.Variant>(TSWTJOGLProcessor.getInstance().isJOGL(), 4, 0)));
         Self.myFontProcessor := TMyFontProcessor.getInstance();
 end;
     

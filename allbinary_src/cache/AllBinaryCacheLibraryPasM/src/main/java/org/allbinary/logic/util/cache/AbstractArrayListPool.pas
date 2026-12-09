@@ -86,7 +86,7 @@ end;
 // throws Exception
 procedure TAbstractArrayListPool.add(cacheableInterface_: ICacheableInterface);
 begin
-        Self.buffers.add(TJava.Box(cacheableInterface_));
+        Self.buffers.add(TJava.ToObject(cacheableInterface_));
 end;
     
 

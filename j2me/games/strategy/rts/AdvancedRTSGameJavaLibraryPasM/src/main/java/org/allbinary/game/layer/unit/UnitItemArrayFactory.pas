@@ -78,9 +78,9 @@ var
   index: Integer;
 begin
         name := flagResources.NAME;
-        index := (Pos(TJava.ToString(Self.commonSeps.SPACE), name) - 1);
+        index := (System.Pos(TJava.ToString(Self.commonSeps.SPACE), name) - 1);
         if (index) >= (0) then begin
-            name := Copy(name, (index) + 1, MaxInt);
+            name := System.Copy(name, (index) + 1, MaxInt);
         end;
         Exit(Self.createNamedFlagItem(flagResources, name, layerInterfaceFactoryInterface_));
 end;

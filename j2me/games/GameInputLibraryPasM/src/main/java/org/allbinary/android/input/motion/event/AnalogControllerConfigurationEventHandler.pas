@@ -69,8 +69,8 @@ end;
 
 procedure TAnalogControllerConfigurationEventHandler.addListener(analogControllerConfigurationEventListenerInterface_: IAnalogControllerConfigurationEventListenerInterface);
 begin
-        if not (Self.list.contains(TJava.Box(analogControllerConfigurationEventListenerInterface_))) then begin
-            Self.list.add(TJava.Box(analogControllerConfigurationEventListenerInterface_));
+        if not (Self.list.contains(TJava.ToObject(analogControllerConfigurationEventListenerInterface_))) then begin
+            Self.list.add(TJava.ToObject(analogControllerConfigurationEventListenerInterface_));
         end;
 end;
     

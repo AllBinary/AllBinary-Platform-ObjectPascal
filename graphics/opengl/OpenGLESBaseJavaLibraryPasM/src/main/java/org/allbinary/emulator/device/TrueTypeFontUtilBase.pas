@@ -68,7 +68,7 @@ begin
   Self._characterWidth := TJava.NewArray<Integer>(System.Length(Self.pattern));
   Self.characterArray := TJava.NewArray<WideChar>(1);
   Self.size := System.Length(Self.pattern);
-  Self.lastCapIndex := (Pos(TJava.ToString('Z'), Self.pattern) - 1);
+  Self.lastCapIndex := (System.Pos(TJava.ToString('Z'), Self.pattern) - 1);
   Self.currentFont := TFont.getDefaultFont();
   
   

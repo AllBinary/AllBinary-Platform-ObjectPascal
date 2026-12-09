@@ -116,8 +116,8 @@ procedure TBasicPlayer.addPlayerListener(playerListener_: IPlayerListener);
 begin
     TJava.MonitorEnter(Self);
     try
-        if not (Self.listenersList.contains(TJava.Box(playerListener_))) then begin
-            Self.listenersList.add(TJava.Box(playerListener_));
+        if not (Self.listenersList.contains(TJava.ToObject(playerListener_))) then begin
+            Self.listenersList.add(TJava.ToObject(playerListener_));
         end;
     finally
     TJava.MonitorExit(Self);

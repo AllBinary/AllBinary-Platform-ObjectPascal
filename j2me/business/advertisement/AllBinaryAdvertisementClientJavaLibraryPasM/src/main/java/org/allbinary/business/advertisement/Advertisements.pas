@@ -68,8 +68,8 @@ end;
 
 procedure TAdvertisements.addPage(advertisementProcessorInterface_: IAdvertisementProcessorInterface);
 begin
-        if not (Self.pageList.contains(TJava.Box(advertisementProcessorInterface_))) then begin
-            Self.pageList.add(TJava.Box(advertisementProcessorInterface_));
+        if not (Self.pageList.contains(TJava.ToObject(advertisementProcessorInterface_))) then begin
+            Self.pageList.add(TJava.ToObject(advertisementProcessorInterface_));
         end;
 end;
     
@@ -121,8 +121,8 @@ end;
 
 procedure TAdvertisements.addBanner(advertisementProcessorInterface_: IAdvertisementProcessorInterface);
 begin
-        if not (Self.bannerList.contains(TJava.Box(advertisementProcessorInterface_))) then begin
-            Self.bannerList.add(TJava.Box(advertisementProcessorInterface_));
+        if not (Self.bannerList.contains(TJava.ToObject(advertisementProcessorInterface_))) then begin
+            Self.bannerList.add(TJava.ToObject(advertisementProcessorInterface_));
         end;
 end;
     

@@ -156,8 +156,8 @@ procedure TOpenGLUtil.addRunnable(runnable: IRunnable);
 begin
         TJava.MonitorEnter(Self.lockObject);
         try
-            if not (Self.runnableList.contains(TJava.Box(runnable))) then begin
-                Self.runnableList.add(TJava.Box(runnable));
+            if not (Self.runnableList.contains(TJava.ToObject(runnable))) then begin
+                Self.runnableList.add(TJava.ToObject(runnable));
                 Self.displayInfoSingleton.add(Self.canvasStrings.SCALED_IMAGES);
             end;
         finally

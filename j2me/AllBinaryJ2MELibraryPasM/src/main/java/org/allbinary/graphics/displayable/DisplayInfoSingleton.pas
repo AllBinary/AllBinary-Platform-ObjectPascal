@@ -458,7 +458,7 @@ begin
         stringBuffer.append(Self.commonLabels.HEIGHT_LABEL);
         stringBuffer.appendint(Self.lastHalf[Self.HEIGHT]);
         stringBuffer.append(Self.commonSeps.SPACE);
-        stringBuffer.append(TJava.IfThen<Variant>(Self.isPortrait(), Self.PORTRAIT, Self.LANDSCAPE));
+        stringBuffer.append(TJava.IfThen<System.Variant>(Self.isPortrait(), Self.PORTRAIT, Self.LANDSCAPE));
         Exit(stringBuffer.toString());
 end;
     

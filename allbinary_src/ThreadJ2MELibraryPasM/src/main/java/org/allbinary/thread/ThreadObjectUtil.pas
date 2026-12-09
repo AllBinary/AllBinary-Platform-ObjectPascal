@@ -75,7 +75,7 @@ procedure TThreadObjectUtil.processThread(runnable: IRunnable);
 var
   thread: TThread;
 begin
-        thread := TThread.Create(True);
+        thread := TThread.CreateTarget(runnable);
         thread.start();
 end;
 

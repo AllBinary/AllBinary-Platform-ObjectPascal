@@ -159,10 +159,10 @@ function TAbPath.getSchema(aPath: string): string;
 var
   beginIndex: Integer;
 begin
-        beginIndex := (Pos(TJava.ToString(Self.commonSeps.COLON), aPath) - 1);
+        beginIndex := (System.Pos(TJava.ToString(Self.commonSeps.COLON), aPath) - 1);
         if (beginIndex) >= (0) then begin
             Self.hasSchemaP := True;
-            Exit(Copy(aPath, (0) + 1, (beginIndex) - (0)));
+            Exit(System.Copy(aPath, (0) + 1, (beginIndex) - (0)));
         end;
         Self.hasSchemaP := False;
         Exit(Self.EMPTY_STRING);
@@ -187,7 +187,7 @@ begin
         if not (Self.hasSchema()) then begin
             tempPath := Self.abPathUtil.adjustStart(tempPath);
         end else begin
-            beginIndex := (Pos(TJava.ToString(Self.commonSeps.COLON), tempPath) - 1);
+            beginIndex := (System.Pos(TJava.ToString(Self.commonSeps.COLON), tempPath) - 1);
             if (beginIndex) >= (0) then begin
                 Inc(beginIndex);
                 while ((tempPath[(beginIndex) + 1]) = (Self.abPathData.SEPARATORCHAR)) or ((tempPath[(beginIndex) + 1]) = (filePathData_.SEPARATORCHAR)) do begin
@@ -197,7 +197,7 @@ begin
                         raise SysUtils.Exception.Create('Should Not Have More Than Two Seps');
                     end;
                 end;
-                tempPath := Copy(tempPath, (beginIndex) + 1, (System.Length(tempPath)) - (beginIndex));
+                tempPath := System.Copy(tempPath, (beginIndex) + 1, (System.Length(tempPath)) - (beginIndex));
             end;
         end;
         Exit(tempPath);
@@ -333,7 +333,7 @@ begin
         indexOfFileExtensionDelmiter := Self.abPathData.getExtensionIndex(filePath);
         pathWithoutExtension := filePath;
         if (indexOfFileExtensionDelmiter) >= (0) then begin
-            pathWithoutExtension := Copy(filePath, (0) + 1, (indexOfFileExtensionDelmiter) - (0));
+            pathWithoutExtension := System.Copy(filePath, (0) + 1, (indexOfFileExtensionDelmiter) - (0));
         end;
         Exit(pathWithoutExtension);
 end;
@@ -402,7 +402,7 @@ begin
         if (path = '') then begin
             Exit(Self.abPathData.SEPARATOR);
         end;
-        if ((Pos(TJava.ToString('\'), path) - 1)) >= (0) then begin
+        if ((System.Pos(TJava.ToString('\'), path) - 1)) >= (0) then begin
             path := StringReplace(path, '\', Self.abPathData.SEPARATORCHAR, [rfReplaceAll]);
         end;
         Exit(path);
@@ -423,9 +423,9 @@ begin
             Exit(TAbPath.createAbPath());
         end;
         if (System.Length(path)) = ((endIndex) + (1)) then begin
-            Exit(Self.removeNameFromPath(Copy(path, (0) + 1, ((endIndex) - (1)) - (0))));
+            Exit(Self.removeNameFromPath(System.Copy(path, (0) + 1, ((endIndex) - (1)) - (0))));
         end else begin
-            pathWithoutName := Copy(path, (0) + 1, (endIndex) - (0));
+            pathWithoutName := System.Copy(path, (0) + 1, (endIndex) - (0));
             Exit(TAbPath.Create(pathWithoutName, TStringUtil.getInstance().EMPTY_STRING));
         end;
 end;

@@ -134,7 +134,7 @@ begin
         for index := 0 to size - 1 do begin
             featureInterface := (TJava.ToObject(list.objectArray[index]) as IFeatureResourceAnimationInterfaceFactoryInterface);
             if featureInterface.isFeature() then begin
-                resourceTypeAvailableList.add(TJava.Box(featureInterface));
+                resourceTypeAvailableList.add(TJava.ToObject(featureInterface));
                 animationInterfaceFactoryInterface_ := featureInterface.getBasicAnimationInterfaceFactoryInstance(resource);
                 if TJava.ToObject(animationInterfaceFactoryInterface_) <> TJava.ToObject(TNullAnimationFactory.NULL_NOT_FOR_USE_ANIMATION_FACTORY) then begin
                     Exit(animationInterfaceFactoryInterface_);

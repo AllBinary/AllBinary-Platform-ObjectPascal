@@ -186,6 +186,22 @@ begin
                 end else begin
                     Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
                 end;
+                if ((oldGeographicMapCellPosition.getColumn()) + (1)) < (Self.getAllBinaryTiledLayer().getColumns()) then begin
+                    Exit(Self.geographicMapCellPositionFactory.getAt((oldGeographicMapCellPosition.getColumn()) + (1), oldGeographicMapCellPosition.getRow()));
+                end else begin
+                    Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
+                end;
+                if ((oldGeographicMapCellPosition.getRow()) - (1)) >= (0) then begin
+                    Exit(Self.geographicMapCellPositionFactory.getAt(oldGeographicMapCellPosition.getColumn(), (oldGeographicMapCellPosition.getRow()) - (1)));
+                end else begin
+                    Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
+                end;
+                if ((oldGeographicMapCellPosition.getRow()) + (1)) < (Self.getAllBinaryTiledLayer().getRows()) then begin
+                    Exit(Self.geographicMapCellPositionFactory.getAt(oldGeographicMapCellPosition.getColumn(), (oldGeographicMapCellPosition.getRow()) + (1)));
+                end else begin
+                    Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
+                end;
+                Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
             end;
             1: begin
                 if ((oldGeographicMapCellPosition.getColumn()) + (1)) < (Self.getAllBinaryTiledLayer().getColumns()) then begin
@@ -193,6 +209,17 @@ begin
                 end else begin
                     Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
                 end;
+                if ((oldGeographicMapCellPosition.getRow()) - (1)) >= (0) then begin
+                    Exit(Self.geographicMapCellPositionFactory.getAt(oldGeographicMapCellPosition.getColumn(), (oldGeographicMapCellPosition.getRow()) - (1)));
+                end else begin
+                    Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
+                end;
+                if ((oldGeographicMapCellPosition.getRow()) + (1)) < (Self.getAllBinaryTiledLayer().getRows()) then begin
+                    Exit(Self.geographicMapCellPositionFactory.getAt(oldGeographicMapCellPosition.getColumn(), (oldGeographicMapCellPosition.getRow()) + (1)));
+                end else begin
+                    Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
+                end;
+                Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
             end;
             2: begin
                 if ((oldGeographicMapCellPosition.getRow()) - (1)) >= (0) then begin
@@ -200,6 +227,12 @@ begin
                 end else begin
                     Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
                 end;
+                if ((oldGeographicMapCellPosition.getRow()) + (1)) < (Self.getAllBinaryTiledLayer().getRows()) then begin
+                    Exit(Self.geographicMapCellPositionFactory.getAt(oldGeographicMapCellPosition.getColumn(), (oldGeographicMapCellPosition.getRow()) + (1)));
+                end else begin
+                    Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
+                end;
+                Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
             end;
             3: begin
                 if ((oldGeographicMapCellPosition.getRow()) + (1)) < (Self.getAllBinaryTiledLayer().getRows()) then begin
@@ -207,6 +240,7 @@ begin
                 end else begin
                     Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
                 end;
+                Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);
             end;
             else begin
                 Exit(TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION);

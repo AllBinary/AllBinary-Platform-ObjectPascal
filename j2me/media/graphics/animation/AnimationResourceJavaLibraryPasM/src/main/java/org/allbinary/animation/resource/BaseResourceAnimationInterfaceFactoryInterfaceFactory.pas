@@ -122,7 +122,7 @@ begin
         if Self.hashtable.containsKey(TJava.Box(TJava.Box(resource))) then begin
             raise SysUtils.Exception.Create(TStringMaker.Create().append('Resource Already Created: ').append(resource).toString());
         end;
-        Self.hashtable.put(TJava.Box(resource), TJava.Box(animationInterfaceFactoryInterface));
+        Self.hashtable.put(TJava.Box(resource), TJava.ToObject(animationInterfaceFactoryInterface));
 end;
     
 

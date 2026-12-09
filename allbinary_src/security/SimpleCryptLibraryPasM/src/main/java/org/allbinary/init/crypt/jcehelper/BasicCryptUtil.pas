@@ -83,9 +83,9 @@ begin
         end;
         decrypted := cryptInterface_.decrypt(buffer.toByteArray());
         decryptedString := TJava.NewString(decrypted);
-        index := (Pos(TJava.ToString(Self.XML_START), decryptedString) - 1);
+        index := (System.Pos(TJava.ToString(Self.XML_START), decryptedString) - 1);
         if (index) > (0) then begin
-            decryptedString := Copy(decryptedString, (index) + 1, MaxInt);
+            decryptedString := System.Copy(decryptedString, (index) + 1, MaxInt);
         end;
         Exit(TByteArrayInputStream.Create(Self.tsUtil.getByteArray(decryptedString)));
 end;

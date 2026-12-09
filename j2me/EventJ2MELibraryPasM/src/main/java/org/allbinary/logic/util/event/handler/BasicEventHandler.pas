@@ -116,16 +116,16 @@ end;
 
 procedure TBasicEventHandler.addListenerSingleThreaded(eventListenerInterface_: IEventListenerInterface);
 begin
-        if not (Self.eventListenerInterfaceList.contains(TJava.Box(eventListenerInterface_))) then begin
-            Self.eventListenerInterfaceList.add(TJava.Box(eventListenerInterface_));
+        if not (Self.eventListenerInterfaceList.contains(TJava.ToObject(eventListenerInterface_))) then begin
+            Self.eventListenerInterfaceList.add(TJava.ToObject(eventListenerInterface_));
         end;
 end;
     
 
 procedure TBasicEventHandler.addListenerInterface(eventListenerInterface_: IEventListenerInterface);
 begin
-        if not (Self.eventListenerInterfaceList.contains(TJava.Box(eventListenerInterface_))) then begin
-            Self.eventListenerInterfaceList.add(TJava.Box(eventListenerInterface_));
+        if not (Self.eventListenerInterfaceList.contains(TJava.ToObject(eventListenerInterface_))) then begin
+            Self.eventListenerInterfaceList.add(TJava.ToObject(eventListenerInterface_));
         end;
 end;
     

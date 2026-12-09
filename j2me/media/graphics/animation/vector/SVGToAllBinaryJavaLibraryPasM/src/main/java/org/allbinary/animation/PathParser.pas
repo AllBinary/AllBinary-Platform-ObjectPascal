@@ -196,7 +196,7 @@ var
   c: WideChar;
 begin
         c := tok[(0) + 1];
-        Exit(((Pos(TJava.ToString(c), 'MmLlVvCcZz') - 1)) >= (0));
+        Exit(((System.Pos(TJava.ToString(c), 'MmLlVvCcZz') - 1)) >= (0));
 end;
 
 initialization

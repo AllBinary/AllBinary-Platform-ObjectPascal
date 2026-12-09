@@ -97,7 +97,7 @@ begin
                 primaryThreadPool_.runTask(runnable);
             end;
         end;
-        thread := TThread.Create(True);
+        thread := TThread.CreateTargetName(runnable, TJava.ToString(TJava.ToObject(runnable)));
         Self.logUtil.putF(thread.toString(), TJava.Box(Self), commonStrings_.CONSTRUCTOR_);
         Exit(thread);
 end;

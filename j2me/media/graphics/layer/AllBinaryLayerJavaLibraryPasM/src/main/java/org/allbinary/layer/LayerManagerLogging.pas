@@ -141,7 +141,7 @@ begin
         Self.stringBuilder.delete_(0, Self.stringBuilder.length());
         size := layerManager.getSize();
         commonSeps_ := TCommonSeps.getInstance();
-        Self.stringBuilder.append(IntToHex(TTsUtil.getInstance().hashCode(TJava.Box(layerManager)))).append(commonSeps_.COLON_SEP);
+        Self.stringBuilder.append(TJava.IntToHexString(TTsUtil.getInstance().hashCode(TJava.Box(layerManager)))).append(commonSeps_.COLON_SEP);
         Self.stringBuilder.appendint(size).append(commonSeps_.COLON_SEP);
         
         for index := 0 to size - 1 do begin

@@ -134,7 +134,7 @@ end;
 procedure TFeaturedResourceFactory.add(featureInterface: IGameFeatureControlledInterface);
 begin
         Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().START_LABEL).append(TStringUtil.getInstance().toString(TJava.ToObject(featureInterface))).toString(), TJava.Box(Self), Self.commonStrings.ADD);
-        Self.list.add(TJava.Box(featureInterface));
+        Self.list.add(TJava.ToObject(featureInterface));
 end;
     
 

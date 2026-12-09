@@ -123,7 +123,7 @@ begin
         string_ := Self.textFieldItem.getString();
         textLength := System.Length(string_);
         label_ := Self.textFieldItem.getLabel();
-        name := Copy(label_, (0) + 1, ((System.Length(label_)) - (2)) - (0));
+        name := System.Copy(label_, (0) + 1, ((System.Length(label_)) - (2)) - (0));
         smallIntegerSingletonFactory_ := TSmallIntegerSingletonFactory.getInstance();
         stringMaker_ := TStringMaker.Create();
         if ((textLength) > (0)) and ((textLength) < (Self.maxChars)) then begin

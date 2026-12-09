@@ -106,7 +106,7 @@ begin
     TJava.MonitorEnter(Self);
     try
         colorCompositeInterface_ := (TJava.ToObject(geographicMapCellPositionEvent_.getSource()) as IColorCompositeInterface);
-        index := Self.list.indexOf(TJava.Box(colorCompositeInterface_));
+        index := Self.list.indexOf(TJava.ToObject(colorCompositeInterface_));
         if (index) >= (0) then begin
             Self.list.removeAt(index);
             Self.basicColorList.removeAt(index);
@@ -146,7 +146,7 @@ begin
         geographicMapCellPosition_ := Self.geographicMapCellPositionFactory.getInstance(geographicMapCellPositionEvent_.getGeographicMapCellPosition());
         point := geographicMapCellPosition_.getPoint();
         if (layerIndex) = (-1) then begin
-            Self.list.add(TJava.Box(colorCompositeInterface_));
+            Self.list.add(TJava.ToObject(colorCompositeInterface_));
             basicColor_ := colorCompositeInterface_.getBasicColorP();
             Self.basicColorList.add(TJava.Box(basicColor_));
             Self.positionList.add(TJava.Box(point));

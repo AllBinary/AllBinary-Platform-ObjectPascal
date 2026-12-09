@@ -71,12 +71,12 @@ var
   size: Integer;
   word: string;
   i: Integer;
-function JIf_N66372: Variant;
+function JIf_N66372: System.Variant;
 begin
   if (word = '') then
     Result := word
   else
-    Result := TStringMaker.Create().appendchar(UpCase(word[(0) + 1])).append(LowerCase(Copy(word, (1) + 1, MaxInt))).toString();
+    Result := TStringMaker.Create().appendchar(UpCase(word[(0) + 1])).append(LowerCase(System.Copy(word, (1) + 1, MaxInt))).toString();
 end;
 begin
         stringValidationUtil_ := nil;

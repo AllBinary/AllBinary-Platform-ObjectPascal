@@ -101,7 +101,7 @@ function TTsUtil.getRecord(anyType: TObject; recordId: Integer): TArray<ShortInt
 var
   recordStore_: TRecordStore;
   data: TArray<ShortInt>;
-function JIf_N66470: Variant;
+function JIf_N66470: System.Variant;
 begin
   if (System.Length(data)) < (1) then
     Result := TNullUtil.getInstance().NULL_BYTE_ARRAY

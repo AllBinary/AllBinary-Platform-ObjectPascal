@@ -89,17 +89,17 @@ begin
             if not (Self.hasDetected) then begin
                 Self.logUtil.putF('osName: ' + osName, TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
                 Self.hasDetected := True;
-                if ((Pos(TJava.ToString(operatingSystems_.LINUX), osName) - 1)) >= (0) then begin
+                if ((System.Pos(TJava.ToString(operatingSystems_.LINUX), osName) - 1)) >= (0) then begin
                     if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().FACTORYERROR) then begin
                         Self.logUtil.putF('Found a Linux OS', TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
                     end;
                     Self.genericOperatingSystem := TLinuxOperatingSystemFactory.getInstance().getOperatingSystemInstance();
-                end else if ((Pos(TJava.ToString(operatingSystems_.WINDOWS), osName) - 1)) >= (0) then begin
+                end else if ((System.Pos(TJava.ToString(operatingSystems_.WINDOWS), osName) - 1)) >= (0) then begin
                     if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().FACTORYERROR) then begin
                         Self.logUtil.putF('Found a Windows OS', TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
                     end;
                     Self.genericOperatingSystem := TWindowsOperatingSystemFactory.getInstance().getOperatingSystemInstance();
-                end else if ((Pos(TJava.ToString(operatingSystems_.SOLARIS), osName) - 1)) >= (0) then begin
+                end else if ((System.Pos(TJava.ToString(operatingSystems_.SOLARIS), osName) - 1)) >= (0) then begin
                     if TLogConfigTypes.LOGGING.contains(TLogConfigTypeFactory.getInstance().FACTORYERROR) then begin
                         Self.logUtil.putF('Found a Solaris OS', TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
                     end;

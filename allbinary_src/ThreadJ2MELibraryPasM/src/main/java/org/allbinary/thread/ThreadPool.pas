@@ -144,10 +144,10 @@ begin
                     end;
                 end;
                 if TJava.ToObject(lowerPriorityRunnable) = TJava.ToObject(Self.threadObjectUtil.NULL_PRIORITY_RUNNABLE) then begin
-                    Self.taskQueue.add(TJava.Box(task));
+                    Self.taskQueue.add(TJava.ToObject(task));
                 end else begin
-                    index := Self.taskQueue.indexOf(TJava.Box(lowerPriorityRunnable));
-                    Self.taskQueue.addAt(index, TJava.Box(task));
+                    index := Self.taskQueue.indexOf(TJava.ToObject(lowerPriorityRunnable));
+                    Self.taskQueue.addAt(index, TJava.ToObject(task));
                 end;
                 TJava.Nothing;
             end;
@@ -165,7 +165,7 @@ begin
                 Self.init();
             end;
             if (task) <> (nil) then begin
-                Self.taskQueue.add(TJava.Box(task));
+                Self.taskQueue.add(TJava.ToObject(task));
                 TJava.Nothing;
             end;
         finally

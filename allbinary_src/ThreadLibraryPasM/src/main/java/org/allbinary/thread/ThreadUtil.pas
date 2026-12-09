@@ -64,7 +64,7 @@ end;
 
 function TThreadUtil.isRunning(thread: TThread): Boolean;
 begin
-        if ((thread) <> (nil)) and (not (thread.Finished)) then begin
+        if ((thread) <> (nil)) and (thread.isAlive) then begin
             Exit(True);
         end else begin
             Exit(False);
@@ -77,7 +77,7 @@ procedure TThreadUtil.join(thread: TThread);
 begin
         if TThreadUtil.getInstance().isRunning(thread) then begin
             Self.logUtil.putF('Waiting for Thread To Join/End', TJava.Box(Self), Self.JOIN_);
-            thread.WaitFor;
+            thread.join;
         end;
 end;
 

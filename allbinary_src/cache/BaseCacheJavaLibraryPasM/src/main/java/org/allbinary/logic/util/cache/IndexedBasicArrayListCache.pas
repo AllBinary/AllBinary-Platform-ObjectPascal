@@ -120,7 +120,7 @@ end;
 // throws Exception
 procedure TIndexedBasicArrayListCache.add(cacheableInterface_: ICacheableInterface);
 begin
-        Self.list.add(TJava.Box(cacheableInterface_));
+        Self.list.add(TJava.ToObject(cacheableInterface_));
 end;
     
 

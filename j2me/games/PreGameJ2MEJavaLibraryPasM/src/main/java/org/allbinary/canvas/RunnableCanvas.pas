@@ -215,7 +215,7 @@ end;
 
 procedure TRunnableCanvas.setCurrentThread;
 begin
-        Self.currentThread := TThread.CurrentThread;
+        Self.currentThread := TThread.JavaCurrentThread;
 end;
     
 

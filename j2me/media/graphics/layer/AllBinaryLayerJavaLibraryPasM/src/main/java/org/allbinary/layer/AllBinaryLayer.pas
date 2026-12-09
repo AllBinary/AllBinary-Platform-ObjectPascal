@@ -104,7 +104,7 @@ begin
         inherited Create(rectangle_.getWidth(), rectangle_.getHeight());
         InitFields;
         
-        localName := TStringMaker.Create().append(name).append(TCommonSeps.getInstance().COLON).append(IntToHex(TTsUtil.getInstance().hashCode(TJava.Box(Self)))).toString();
+        localName := TStringMaker.Create().append(name).append(TCommonSeps.getInstance().COLON).append(TJava.IntToHexString(TTsUtil.getInstance().hashCode(TJava.Box(Self)))).toString();
         Self.name := localName;
         point := rectangle_.getPoint();
         Self.setPosition(point.getX(), point.getY(), point.getZ());

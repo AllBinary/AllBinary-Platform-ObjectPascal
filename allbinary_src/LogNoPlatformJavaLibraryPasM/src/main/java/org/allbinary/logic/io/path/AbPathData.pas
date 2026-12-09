@@ -96,7 +96,7 @@ begin
         indexOfFileExtensionDelmiter := Self.getExtensionIndex(filePath);
         extension := TStringUtil.getInstance().EMPTY_STRING;
         if (indexOfFileExtensionDelmiter) >= (0) then begin
-            extension := Copy(filePath, (indexOfFileExtensionDelmiter) + 1, MaxInt);
+            extension := System.Copy(filePath, (indexOfFileExtensionDelmiter) + 1, MaxInt);
         end;
         Exit(extension);
 end;
@@ -110,7 +110,7 @@ begin
         indexOfFileExtensionDelmiter := Self.getExtensionIndex(filePath);
         extension := TStringUtil.getInstance().EMPTY_STRING;
         if (indexOfFileExtensionDelmiter) >= (0) then begin
-            extension := Copy(filePath, ((indexOfFileExtensionDelmiter) + (1)) + 1, MaxInt);
+            extension := System.Copy(filePath, ((indexOfFileExtensionDelmiter) + (1)) + 1, MaxInt);
         end;
         Exit(extension);
 end;
@@ -129,10 +129,10 @@ begin
             Exit(path);
         end;
         if (System.Length(path)) = ((endIndex) + (1)) then begin
-            categoryName := Copy(path, (0) + 1, (endIndex) - (0));
+            categoryName := System.Copy(path, (0) + 1, (endIndex) - (0));
             Exit(Self.getNameFromPath(categoryName));
         end else begin
-            categoryName := Copy(path, ((endIndex) + (1)) + 1, MaxInt);
+            categoryName := System.Copy(path, ((endIndex) + (1)) + 1, MaxInt);
             Exit(categoryName);
         end;
 end;
@@ -151,9 +151,9 @@ begin
             Exit(TStringUtil.getInstance().EMPTY_STRING);
         end;
         if (System.Length(path)) = ((endIndex) + (1)) then begin
-            Exit(Self.removeNameFromPath(Copy(path, (0) + 1, ((endIndex) - (1)) - (0))));
+            Exit(Self.removeNameFromPath(System.Copy(path, (0) + 1, ((endIndex) - (1)) - (0))));
         end else begin
-            pathWithoutName := Copy(path, (0) + 1, (endIndex) - (0));
+            pathWithoutName := System.Copy(path, (0) + 1, (endIndex) - (0));
             Exit(pathWithoutName);
         end;
 end;

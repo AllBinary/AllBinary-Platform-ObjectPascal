@@ -106,25 +106,25 @@ end;
 
 function TMathUtil.abs(value: Integer): Integer;
 begin
-        Exit(TJava.IfThen<Variant>(((value) < (0)), -value, value));
+        Exit(TJava.IfThen<System.Variant>(((value) < (0)), -value, value));
 end;
     
 
 function TMathUtil.abslong(value: Int64): Int64;
 begin
-        Exit(TJava.IfThen<Variant>(((value) < (0)), -value, value));
+        Exit(TJava.IfThen<System.Variant>(((value) < (0)), -value, value));
 end;
     
 
 function TMathUtil.min(value: Integer; value2: Integer): Integer;
 begin
-        Exit(TJava.IfThen<Variant>(((value) <= (value2)), value, value2));
+        Exit(TJava.IfThen<System.Variant>(((value) <= (value2)), value, value2));
 end;
     
 
 function TMathUtil.max(value: Integer; value2: Integer): Integer;
 begin
-        Exit(TJava.IfThen<Variant>(((value) >= (value2)), value, value2));
+        Exit(TJava.IfThen<System.Variant>(((value) >= (value2)), value, value2));
 end;
 
 initialization

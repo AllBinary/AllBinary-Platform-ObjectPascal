@@ -89,7 +89,7 @@ begin
         font_ := graphics_.getFont();
         Self.fontHeight := font_.getHeight();
         adjustedFontHeight := Integer(Trunc(-((Self.fontHeight) * (2.00))));
-        Self.offsetY := TJava.IfThen<Variant>(TSWTJOGLProcessor.getInstance().isJOGL(), adjustedFontHeight, 0);
+        Self.offsetY := TJava.IfThen<System.Variant>(TSWTJOGLProcessor.getInstance().isJOGL(), adjustedFontHeight, 0);
         Self.textChangeListener.onMeasure();
         Self.textChangeListener := TTextChangeListener.getInstance();
         Self.myFontProcessor := TMyFontProcessor.getInstance();
@@ -150,7 +150,7 @@ begin
                 if (index) < (0) then begin
                     endIndex := System.Length(text);
                 end;
-                list.add(TJava.Box(Copy(text, (startIndex) + 1, (endIndex) - (startIndex))));
+                list.add(TJava.Box(System.Copy(text, (startIndex) + 1, (endIndex) - (startIndex))));
                 if (index) < (0) then begin
                     Break;
                 end;

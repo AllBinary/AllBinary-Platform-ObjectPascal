@@ -108,8 +108,8 @@ var
   classLoader: TClassLoader;
 begin
         commonSeps_ := TCommonSeps.getInstance();
-        index := (Pos(TJava.ToString(commonSeps_.COLON), resource) - 1);
-        resourcePath := Copy(resource, ((index) + (startIndex)) + 1, MaxInt);
+        index := (System.Pos(TJava.ToString(commonSeps_.COLON), resource) - 1);
+        resourcePath := System.Copy(resource, ((index) + (startIndex)) + 1, MaxInt);
         inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
         if (inputStream) <> (nil) then begin
             Exit(inputStream);

@@ -74,7 +74,7 @@ begin
         if features_.isFeature(openGLFeatureFactory_.OPENGL) then begin
             TDisplayInfoSingleton.getInstance().process();
         end else begin
-            thread := TThread.Create(True);
+            thread := TThread.CreateTargetName(TRepaintRunnable.Create(canvas_), Self.NAME);
             thread.start();
         end;
 end;

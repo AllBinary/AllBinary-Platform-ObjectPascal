@@ -155,7 +155,7 @@ begin
             Exit(Self.toPoints(pointVector));
         except
             on e: TJSONException do begin
-            raise SysUtils.Exception.Create(Self.ERROR_PARSE_SVG_JSON);
+            raise TJava.WithCause(SysUtils.Exception.Create(Self.ERROR_PARSE_SVG_JSON), e);
             end;
         end;
 end;

@@ -69,7 +69,7 @@ end;
 
 function TScoreComparator.getBestScore: Int64;
 begin
-        Exit(TJava.IfThen<Variant>(Self.isHighestBest, High(Int64), 0));
+        Exit(TJava.IfThen<System.Variant>(Self.isHighestBest, High(Int64), 0));
 end;
     
 

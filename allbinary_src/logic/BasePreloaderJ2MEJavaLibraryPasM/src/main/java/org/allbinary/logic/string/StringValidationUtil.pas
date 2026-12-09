@@ -71,7 +71,7 @@ end;
 
 function TStringValidationUtil.containsSpaces(value: string): Boolean;
 begin
-        if ((Pos(TJava.ToString(' '), value) - 1)) >= (0) then begin
+        if ((System.Pos(TJava.ToString(' '), value) - 1)) >= (0) then begin
             Exit(True);
         end;
         Exit(False);

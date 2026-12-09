@@ -65,7 +65,7 @@ end;
 
 procedure TGameLevelDisplayChangeEventListenersFactory.add(displayChangeEventListener_: IDisplayChangeEventListener);
 begin
-        Self.list.add(TJava.Box(displayChangeEventListener_));
+        Self.list.add(TJava.ToObject(displayChangeEventListener_));
         TDisplayChangeEventHandler.getInstance().addListenerInterface((TJava.ToObject(displayChangeEventListener_) as IEventListenerInterface));
 end;
     

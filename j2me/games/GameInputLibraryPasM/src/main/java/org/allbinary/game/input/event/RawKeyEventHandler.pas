@@ -100,16 +100,16 @@ end;
 
 procedure TRawKeyEventHandler.addListenerSingleThreaded(eventListenerInterface: IRawKeyEventListener);
 begin
-        if not (Self.eventListenerInterfaceList.contains(TJava.Box(eventListenerInterface))) then begin
-            Self.eventListenerInterfaceList.add(TJava.Box(eventListenerInterface));
+        if not (Self.eventListenerInterfaceList.contains(TJava.ToObject(eventListenerInterface))) then begin
+            Self.eventListenerInterfaceList.add(TJava.ToObject(eventListenerInterface));
         end;
 end;
     
 
 procedure TRawKeyEventHandler.addListener(eventListenerInterface: IRawKeyEventListener);
 begin
-        if not (Self.eventListenerInterfaceList.contains(TJava.Box(eventListenerInterface))) then begin
-            Self.eventListenerInterfaceList.add(TJava.Box(eventListenerInterface));
+        if not (Self.eventListenerInterfaceList.contains(TJava.ToObject(eventListenerInterface))) then begin
+            Self.eventListenerInterfaceList.add(TJava.ToObject(eventListenerInterface));
         end;
 end;
     

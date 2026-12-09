@@ -88,7 +88,7 @@ end;
 
 procedure TRaceTrackAdjacentDropLayerFactory.add(layerInterfaceFactoryInterface_: ILayerInterfaceFactoryInterface);
 begin
-        Self.list.add(TJava.Box(layerInterfaceFactoryInterface_));
+        Self.list.add(TJava.ToObject(layerInterfaceFactoryInterface_));
 end;
 
 initialization

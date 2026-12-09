@@ -172,10 +172,10 @@ begin
                 Self.glShaderVersionString := Self.stringUtil.EMPTY_STRING;
             end;
             try
-                if ((Self.glShaderVersionString) <> ('')) and (((Pos(TJava.ToString('.'), Self.glShaderVersionString) - 1)) >= (0)) then begin
+                if ((Self.glShaderVersionString) <> ('')) and (((System.Pos(TJava.ToString('.'), Self.glShaderVersionString) - 1)) >= (0)) then begin
                     startIndex := (RPos(TJava.ToString(' '), Self.glShaderVersionString) - 1);
                     if (startIndex) >= (0) then begin
-                        Self.glShaderVersionString := Copy(Self.glShaderVersionString, ((startIndex) + (1)) + 1, MaxInt);
+                        Self.glShaderVersionString := System.Copy(Self.glShaderVersionString, ((startIndex) + (1)) + 1, MaxInt);
                     end;
                     Self.shaderVersion := StrToInt(StringReplace(Self.glShaderVersionString, TCommonSeps.getInstance().PERIOD, TStringUtil.getInstance().EMPTY_STRING, [rfReplaceAll]));
                 end;
@@ -188,12 +188,12 @@ begin
             Self.glRenderer := gl.glGetString(IGL10.GL_RENDERER);
             Self.glVendor := gl.glGetString(IGL10.GL_VENDOR);
             Self.glExtensions := gl.glGetString(IGL10.GL_EXTENSIONS);
-            if ((Pos(TJava.ToString(Self.GL_EXT_GPU_SHADER_100), Self.glExtensions) - 1)) >= (0) then begin
+            if ((System.Pos(TJava.ToString(Self.GL_EXT_GPU_SHADER_100), Self.glExtensions) - 1)) >= (0) then begin
                 Self.glExtensionGPUShader100 := True;
             end else begin
                 Self.glExtensionGPUShader100 := False;
             end;
-            if ((Pos(TJava.ToString(Self.GL_EXT_GPU_SHADER4), Self.glExtensions) - 1)) >= (0) then begin
+            if ((System.Pos(TJava.ToString(Self.GL_EXT_GPU_SHADER4), Self.glExtensions) - 1)) >= (0) then begin
                 Self.glExtensionGPUShader4 := True;
             end else begin
                 Self.glExtensionGPUShader4 := False;
@@ -201,7 +201,7 @@ begin
             if (Self.glRenderer) = ('') then begin
                 Self.glRenderer := Self.stringUtil.EMPTY_STRING;
             end;
-            if ((Pos(TJava.ToString('pixelflinger'), LowerCase(Self.glRenderer)) - 1)) >= (0) then begin
+            if ((System.Pos(TJava.ToString('pixelflinger'), LowerCase(Self.glRenderer)) - 1)) >= (0) then begin
                 Self.acceleratedString := 'Probably Not for ' + Self.glRenderer;
                 Self.possiblyAccelerated := False;
             end else begin
@@ -212,9 +212,9 @@ begin
             if (Self.glVersionString) = ('') then begin
                 Self.glVersionString := Self.stringUtil.EMPTY_STRING;
                 Self.glVersion := Self.VERSION_UNK;
-            end else if ((Pos(TJava.ToString(' 1.0'), Self.glVersionString) - 1)) >= (0) then begin
+            end else if ((System.Pos(TJava.ToString(' 1.0'), Self.glVersionString) - 1)) >= (0) then begin
                 Self.glVersion := Self.VERSION_1_0;
-            end else if ((Pos(TJava.ToString(' 1.1'), Self.glVersionString) - 1)) >= (0) then begin
+            end else if ((System.Pos(TJava.ToString(' 1.1'), Self.glVersionString) - 1)) >= (0) then begin
                 Self.glVersion := Self.VERSION_1_1;
             end else begin
                 Self.glVersion := Self.VERSION_UNK;
@@ -274,7 +274,7 @@ function TOpenGLCapabilities.isExtension(gameFeature: TOpenGLFeature): Boolean;
 var
   index: Integer;
 begin
-        index := (Pos(TJava.ToString(gameFeature.getName()), Self.glExtensions) - 1);
+        index := (System.Pos(TJava.ToString(gameFeature.getName()), Self.glExtensions) - 1);
         if (index) >= (0) then begin
             Exit(True);
         end else begin

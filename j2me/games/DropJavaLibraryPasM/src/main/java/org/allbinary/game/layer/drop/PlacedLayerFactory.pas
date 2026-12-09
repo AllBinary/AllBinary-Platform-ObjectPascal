@@ -74,7 +74,7 @@ end;
 
 procedure TPlacedLayerFactory.add(layerInterfaceFactoryInterface: IAllBinaryLayerFactoryInterface);
 begin
-        Self.list.add(TJava.Box(layerInterfaceFactoryInterface));
+        Self.list.add(TJava.ToObject(layerInterfaceFactoryInterface));
 end;
 
 initialization

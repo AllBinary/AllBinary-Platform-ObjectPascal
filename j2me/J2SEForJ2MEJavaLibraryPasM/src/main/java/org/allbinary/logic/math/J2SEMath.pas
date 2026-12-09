@@ -61,13 +61,13 @@ end;
 
 function TJ2SEMath.abs(value: Single): Single;
 begin
-        Exit(TJava.IfThen<Variant>(((value) < (0.0)), -value, value));
+        Exit(TJava.IfThen<System.Variant>(((value) < (0.0)), -value, value));
 end;
     
 
 function TJ2SEMath.absdouble(value: Double): Double;
 begin
-        Exit(TJava.IfThen<Variant>(((value) < (0.0)), -value, value));
+        Exit(TJava.IfThen<System.Variant>(((value) < (0.0)), -value, value));
 end;
 
 initialization

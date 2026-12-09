@@ -92,7 +92,7 @@ begin
             if (index) <> (-1) then begin
                 end_ := (PosEx(TJava.ToString(Self.endSep), string_, ((index) + (System.Length(Self.sep))) + 1) - 1);
                 if (end_) <> (-1) then begin
-                    tokenList.add(TJava.Box(Copy(string_, ((index) + (System.Length(Self.sep))) + 1, ((end_) - (((System.Length(Self.endSep)) - (1)))) - ((index) + (System.Length(Self.sep))))));
+                    tokenList.add(TJava.Box(System.Copy(string_, ((index) + (System.Length(Self.sep))) + 1, ((end_) - (((System.Length(Self.endSep)) - (1)))) - ((index) + (System.Length(Self.sep))))));
                     index := (end_) + (System.Length(Self.endSep));
                 end else begin
                 end;
@@ -114,10 +114,10 @@ begin
         while (index) < (System.Length(string_)) do begin
             end_ := (PosEx(TJava.ToString(Self.sep), string_, (index) + 1) - 1);
             if (end_) <> (-1) then begin
-                tokenVector.add(TJava.Box(Copy(string_, (index) + 1, (end_) - (index))));
+                tokenVector.add(TJava.Box(System.Copy(string_, (index) + 1, (end_) - (index))));
                 index := (end_) + (System.Length(Self.sep));
             end else begin
-                tokenVector.add(TJava.Box(Copy(string_, (index) + 1, (System.Length(string_)) - (index))));
+                tokenVector.add(TJava.Box(System.Copy(string_, (index) + 1, (System.Length(string_)) - (index))));
                 Break;
             end;
         end;
@@ -139,9 +139,9 @@ begin
         size := stringVector.size();
         for index := 0 to size - 1 do begin
             string_ := TJava.UnboxString(TJava.ToObject(stringVector.objectArray[index]));
-            end_ := (Pos(TJava.ToString(Self.sep), string_) - 1);
+            end_ := (System.Pos(TJava.ToString(Self.sep), string_) - 1);
             if (end_) >= (0) then begin
-                tokenHashtable.put(TJava.Box(Copy(string_, (0) + 1, (end_) - (0))), TJava.Box(Copy(string_, ((end_) + (1)) + 1, (System.Length(string_)) - ((end_) + (1)))));
+                tokenHashtable.put(TJava.Box(System.Copy(string_, (0) + 1, (end_) - (0))), TJava.Box(System.Copy(string_, ((end_) + (1)) + 1, (System.Length(string_)) - ((end_) + (1)))));
             end;
         end;
         Exit(tokenHashtable);

@@ -85,7 +85,7 @@ end;
 
 procedure TArtificialIntelligenceInterfaceFactoryInterfaceFactory.add(artificialIntelligenceInterfaceFactoryInterface_: IArtificialIntelligenceInterfaceFactoryInterface);
 begin
-        Self.list.add(TJava.Box(artificialIntelligenceInterfaceFactoryInterface_));
+        Self.list.add(TJava.ToObject(artificialIntelligenceInterfaceFactoryInterface_));
 end;
 
 initialization

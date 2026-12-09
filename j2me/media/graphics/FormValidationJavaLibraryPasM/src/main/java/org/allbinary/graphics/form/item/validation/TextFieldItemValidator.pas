@@ -103,7 +103,7 @@ begin
         if ((textLength) > (Self.min)) and ((textLength) < (Self.max)) then begin
         end else begin
             label_ := Self.textFieldItem.getLabel();
-            name := Copy(label_, (0) + 1, ((System.Length(label_)) - (2)) - (0));
+            name := System.Copy(label_, (0) + 1, ((System.Length(label_)) - (2)) - (0));
             if (textLength) < (Self.min) then begin
                 list.add(TJava.Box(TStringMaker.Create().append(name).append(' is to short').toString()));
             end else if (textLength) > (Self.max) then begin

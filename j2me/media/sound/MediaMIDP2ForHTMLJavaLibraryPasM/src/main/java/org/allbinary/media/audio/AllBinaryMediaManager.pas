@@ -102,7 +102,7 @@ begin
             if (TTsUtil.getInstance().compareTo(resource, TManager.TONE_DEVICE_LOCATOR)) = (0) then begin
                 Exit(TManager.createPlayer(resource));
             end else begin
-                Exit(TManager.createPlayer(Copy(resource, (0) + 1, ((System.Length(resource)) - (4)) - (0))));
+                Exit(TManager.createPlayer(System.Copy(resource, (0) + 1, ((System.Length(resource)) - (4)) - (0))));
             end;
         end else begin
             Exit(TNoPlayer.NO_PLAYER);

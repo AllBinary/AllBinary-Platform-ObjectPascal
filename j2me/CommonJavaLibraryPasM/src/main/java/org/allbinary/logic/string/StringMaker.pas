@@ -167,7 +167,7 @@ end;
 
 function TStringMaker.min(value: Integer; value2: Integer): Integer;
 begin
-        Exit(TJava.IfThen<Variant>(((value) <= (value2)), value, value2));
+        Exit(TJava.IfThen<System.Variant>(((value) <= (value2)), value, value2));
 end;
     
 

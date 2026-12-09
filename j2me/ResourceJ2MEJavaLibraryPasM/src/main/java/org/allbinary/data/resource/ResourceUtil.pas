@@ -92,36 +92,36 @@ begin
                 if (inputStream) = (nil) then begin
                     stringMaker_ := TStringMaker.Create();
                     index := (RPos(TJava.ToString('/'), resource) - 1);
-                    resourcePath := Copy(resource, ((index) + (1)) + 1, MaxInt);
+                    resourcePath := System.Copy(resource, ((index) + (1)) + 1, MaxInt);
                     inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
                     if (inputStream) = (nil) then begin
-                        resourcePath := Copy(resource, (index) + 1, MaxInt);
+                        resourcePath := System.Copy(resource, (index) + 1, MaxInt);
                         inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
                         if (inputStream) = (nil) then begin
                             RES := 'res';
-                            resourcePath := stringMaker_.append(RES).append(Copy(resource, (index) + 1, MaxInt)).toString();
+                            resourcePath := stringMaker_.append(RES).append(System.Copy(resource, (index) + 1, MaxInt)).toString();
                             inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
                             if (inputStream) = (nil) then begin
                                 stringMaker_.delete_(0, stringMaker_.length());
-                                resourcePath := stringMaker_.append('/').append(RES).append(Copy(resource, (index) + 1, MaxInt)).toString();
+                                resourcePath := stringMaker_.append('/').append(RES).append(System.Copy(resource, (index) + 1, MaxInt)).toString();
                                 inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
                                 COLON := TCommonSeps.getInstance().COLON;
                                 if (inputStream) = (nil) then begin
                                     stringMaker_.delete_(0, stringMaker_.length());
-                                    resourcePath := stringMaker_.append(RES).append(COLON).append(Copy(resource, (index) + 1, MaxInt)).toString();
+                                    resourcePath := stringMaker_.append(RES).append(COLON).append(System.Copy(resource, (index) + 1, MaxInt)).toString();
                                     inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
                                     if (inputStream) = (nil) then begin
                                         stringMaker_.delete_(0, stringMaker_.length());
-                                        resourcePath := stringMaker_.append(RES).append(COLON).append(Copy(resource, ((index) + (1)) + 1, MaxInt)).toString();
+                                        resourcePath := stringMaker_.append(RES).append(COLON).append(System.Copy(resource, ((index) + (1)) + 1, MaxInt)).toString();
                                         inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
                                         if (inputStream) = (nil) then begin
                                             RESOURCE_STRING := 'resource';
                                             stringMaker_.delete_(0, stringMaker_.length());
-                                            resourcePath := stringMaker_.append(RESOURCE_STRING).append(COLON).append(Copy(resource, (index) + 1, MaxInt)).toString();
+                                            resourcePath := stringMaker_.append(RESOURCE_STRING).append(COLON).append(System.Copy(resource, (index) + 1, MaxInt)).toString();
                                             inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
                                             if (inputStream) = (nil) then begin
                                                 stringMaker_.delete_(0, stringMaker_.length());
-                                                resourcePath := stringMaker_.append(RESOURCE_STRING).append(COLON).append(Copy(resource, ((index) + (1)) + 1, MaxInt)).toString();
+                                                resourcePath := stringMaker_.append(RESOURCE_STRING).append(COLON).append(System.Copy(resource, ((index) + (1)) + 1, MaxInt)).toString();
                                                 inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
                                                 if (inputStream) = (nil) then begin
                                                     stringMaker_.delete_(0, stringMaker_.length());
@@ -150,8 +150,8 @@ var
   inputStream: TInputStream;
 begin
         stringMaker_ := TStringMaker.Create();
-        index := (Pos(TJava.ToString(TCommonSeps.getInstance().COLON), resource) - 1);
-        resourcePath := Copy(resource, ((index) + (startIndex)) + 1, MaxInt);
+        index := (System.Pos(TJava.ToString(TCommonSeps.getInstance().COLON), resource) - 1);
+        resourcePath := System.Copy(resource, ((index) + (startIndex)) + 1, MaxInt);
         inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
         if (inputStream) <> (nil) then begin
             Exit(inputStream);
