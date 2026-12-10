@@ -35,7 +35,7 @@ type
     colorFillPaintable: TColorFillBasePaintable;
     anchor: Integer;
     class var DISPLAY: TCommand;
-    class var CLOSE: TCommand;
+    class var CLOSE_: TCommand;
     class var NAME: string;
     procedure InitFields;
         constructor Create(commandListener_: ICommandListener; allBinaryGameLayerManager_: TAllBinaryGameLayerManager);
@@ -72,7 +72,7 @@ end;
 procedure TGameInputMappingInstructionsCanvas.initCommands(cmdListener: ICommandListener);
 begin
         Self.removeAllCommands();
-        Self.addCommand(TGameInputMappingInstructionsCanvas.CLOSE);
+        Self.addCommand(TGameInputMappingInstructionsCanvas.CLOSE_);
         Self.setCommandListener(cmdListener);
 end;
     
@@ -96,7 +96,7 @@ initialization
   {AB:INITIALIZATION}
   try
   TGameInputMappingInstructionsCanvas.DISPLAY := TCommand.Create('Help', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
-  TGameInputMappingInstructionsCanvas.CLOSE := TCommand.Create('Close', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
+  TGameInputMappingInstructionsCanvas.CLOSE_ := TCommand.Create('Close', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
   TGameInputMappingInstructionsCanvas.NAME := 'GameInputMappingInstructionsCanvas';
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.GameInputMappingInstructionsCanvas', JClinitException);

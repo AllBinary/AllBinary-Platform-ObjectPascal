@@ -41,7 +41,7 @@ type
 
 implementation
 uses
-  SwtOpenGLESImageBridge, OpenGLFeatureFactory, OpenGLESImage, PreLogUtil, GC, SwtImmutableImage, SwtMutableImage;
+  SwtOpenGLESImageBridge, SwtGraphicsImage, OpenGLFeatureFactory, OpenGLESImage, PreLogUtil, GC, SwtImmutableImage, SwtMutableImage;
 
 
 {AB:CODE}
@@ -70,9 +70,9 @@ procedure TImageRotationUtil.rotateImage(originalImage: TImage; image_: TImage; 
 var
   originalImage2: TImage;
   openGLESImage_: TOpenGLESImage;
-  originalSwtImage: TImage;
+  originalSwtImage: TSwtGraphicsImage;
   gc_: TGC;
-  copySwtImage: TImage;
+  copySwtImage: TSwtGraphicsImage;
   swtImage: TSwtMutableImage;
 begin
         originalImage2 := originalImage;
@@ -85,12 +85,12 @@ begin
                 TPreLogUtil.put('OpenGL but image is: ' + TJava.ToString(image_) + ' type: ' + TJava.ToString(image_.getType()), TJava.Box(Self), 'rotateImage');
             end;
         end;
-        originalSwtImage := (TImage(TJava.ToObject(originalImage2.getImage())));
+        originalSwtImage := (TSwtGraphicsImage(TJava.ToObject(originalImage2.getImage())));
         gc_ := nil;
         copySwtImage := nil;
         if image_.isMutable() then begin
             swtImage := TSwtMutableImage(TJava.ToObject(image_));
-            copySwtImage := TImage(TJava.ToObject(swtImage.getImage()));
+            copySwtImage := TSwtGraphicsImage(TJava.ToObject(swtImage.getImage()));
             gc_ := swtImage.getGc();
             Self.imageSwtRotationUtil.rotateImage(originalSwtImage, copySwtImage, gc_, totalAngle);
         end else begin

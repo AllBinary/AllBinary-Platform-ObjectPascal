@@ -23,7 +23,7 @@ unit ImageUtil;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Canvas, Composite, LogUtil, CommonSeps, CommonStrings, PaintEvent, PaintListener, Image;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Canvas, Composite, LogUtil, CommonSeps, CommonStrings, PaintEvent, PaintListener, SwtGraphicsImage;
 
 type
   {AB:TYPES}
@@ -33,12 +33,12 @@ type
   public
     dx: Integer;
     dy: Integer;
-    image: TImage;
+    image: TSwtGraphicsImage;
     width: Integer;
     height: Integer;
     procedure InitFields;
     function JavaObject: TObject;
-        constructor Create(dx: Integer; dy: Integer; image_: TImage; width: Integer; height: Integer);
+        constructor Create(dx: Integer; dy: Integer; image: TSwtGraphicsImage; width: Integer; height: Integer);
         procedure paintControl(event: TPaintEvent); virtual;
   end;
   TImageUtil = class(TObject)
@@ -52,15 +52,15 @@ type
     procedure InitFields;
         class function getInstance: TImageUtil; static;
         constructor Create;
-        function create_(width: Integer; height: Integer): TImage; virtual;
-        function createBufferedImage(bufferedImageArray: TArray<TImage>; percent: Integer; scale: Boolean): TArray<TImage>; virtual;
-        function createBufferedImage2(bufferedImageArray: TArray<TImage>; percent: Single; scale: Boolean): TArray<TImage>; virtual;
-        function createBufferedImage3(bufferedImageArray: TArray<TImage>; width: Integer; height: Integer; scale: Boolean): TArray<TImage>; virtual;
-        function createBufferedImage4(bufferedImage: TImage; newWidth: Integer; newHeight: Integer): TImage; virtual;
-        function createBufferedImage5(bufferedImage: TImage; newWidth: Integer; newHeight: Integer; scale: Boolean): TImage; virtual;
-        function createBufferedImage6(bufferedImage: TImage; newWidth: Integer; newHeight: Integer; scale: Boolean; allowTranslate: Boolean): TImage; virtual;
-        function drawTransformedImage(image_: TImage; parent: TComposite; dx: Integer; dy: Integer; width: Integer; height: Integer): TCanvas; virtual;
-        function toString(bufferedImage: TImage): string; virtual;
+        function create_(width: Integer; height: Integer): TSwtGraphicsImage; virtual;
+        function createBufferedImage(bufferedImageArray: TArray<TSwtGraphicsImage>; percent: Integer; scale: Boolean): TArray<TSwtGraphicsImage>; virtual;
+        function createBufferedImage2(bufferedImageArray: TArray<TSwtGraphicsImage>; percent: Single; scale: Boolean): TArray<TSwtGraphicsImage>; virtual;
+        function createBufferedImage3(bufferedImageArray: TArray<TSwtGraphicsImage>; width: Integer; height: Integer; scale: Boolean): TArray<TSwtGraphicsImage>; virtual;
+        function createBufferedImage4(bufferedImage: TSwtGraphicsImage; newWidth: Integer; newHeight: Integer): TSwtGraphicsImage; virtual;
+        function createBufferedImage5(bufferedImage: TSwtGraphicsImage; newWidth: Integer; newHeight: Integer; scale: Boolean): TSwtGraphicsImage; virtual;
+        function createBufferedImage6(bufferedImage: TSwtGraphicsImage; newWidth: Integer; newHeight: Integer; scale: Boolean; allowTranslate: Boolean): TSwtGraphicsImage; virtual;
+        function drawTransformedImage(image: TSwtGraphicsImage; parent: TComposite; dx: Integer; dy: Integer; width: Integer; height: Integer): TCanvas; virtual;
+        function toString(bufferedImage: TSwtGraphicsImage): string; virtual;
   end;
 
 implementation
@@ -85,13 +85,13 @@ begin
 end;
     
 
-    constructor TImageUtil_Anon_drawTransformedImage_1.Create(dx: Integer; dy: Integer; image_: TImage; width: Integer; height: Integer);
+    constructor TImageUtil_Anon_drawTransformedImage_1.Create(dx: Integer; dy: Integer; image: TSwtGraphicsImage; width: Integer; height: Integer);
 begin
             inherited Create();
             InitFields;
             Self.dx := dx;
             Self.dy := dy;
-            Self.image := image_;
+            Self.image := image;
             Self.width := width;
             Self.height := height;
 end;
@@ -140,28 +140,28 @@ begin
 end;
     
 
-function TImageUtil.create_(width: Integer; height: Integer): TImage;
+function TImageUtil.create_(width: Integer; height: Integer): TSwtGraphicsImage;
 var
   display: TSwtDisplay;
 begin
         display := TBareMain.shell.getDisplay();
-        Exit(TImage.Create(display, width, height));
+        Exit(TSwtGraphicsImage.Create(display, width, height));
 end;
     
 
 // throws Exception
-function TImageUtil.createBufferedImage(bufferedImageArray: TArray<TImage>; percent: Integer; scale: Boolean): TArray<TImage>;
+function TImageUtil.createBufferedImage(bufferedImageArray: TArray<TSwtGraphicsImage>; percent: Integer; scale: Boolean): TArray<TSwtGraphicsImage>;
 var
   size: Integer;
-  scaledBufferedImageArray: TArray<TImage>;
-  bufferedImage: TImage;
+  scaledBufferedImageArray: TArray<TSwtGraphicsImage>;
+  bufferedImage: TSwtGraphicsImage;
   imageData_: TImageData;
   newWidth: Integer;
   newHeight: Integer;
   index: Integer;
 begin
         size := System.Length(bufferedImageArray);
-        scaledBufferedImageArray := TJava.NewArray<TImage>(size);
+        scaledBufferedImageArray := TJava.NewArray<TSwtGraphicsImage>(size);
         
         
         for index := 0 to size - 1 do begin
@@ -176,18 +176,18 @@ end;
     
 
 // throws Exception
-function TImageUtil.createBufferedImage2(bufferedImageArray: TArray<TImage>; percent: Single; scale: Boolean): TArray<TImage>;
+function TImageUtil.createBufferedImage2(bufferedImageArray: TArray<TSwtGraphicsImage>; percent: Single; scale: Boolean): TArray<TSwtGraphicsImage>;
 var
   size: Integer;
-  scaledBufferedImageArray: TArray<TImage>;
-  bufferedImage: TImage;
+  scaledBufferedImageArray: TArray<TSwtGraphicsImage>;
+  bufferedImage: TSwtGraphicsImage;
   imageData_: TImageData;
   newWidth: Integer;
   newHeight: Integer;
   index: Integer;
 begin
         size := System.Length(bufferedImageArray);
-        scaledBufferedImageArray := TJava.NewArray<TImage>(size);
+        scaledBufferedImageArray := TJava.NewArray<TSwtGraphicsImage>(size);
         
         
         for index := 0 to size - 1 do begin
@@ -202,14 +202,14 @@ end;
     
 
 // throws Exception
-function TImageUtil.createBufferedImage3(bufferedImageArray: TArray<TImage>; width: Integer; height: Integer; scale: Boolean): TArray<TImage>;
+function TImageUtil.createBufferedImage3(bufferedImageArray: TArray<TSwtGraphicsImage>; width: Integer; height: Integer; scale: Boolean): TArray<TSwtGraphicsImage>;
 var
   size: Integer;
-  scaledBufferedImageArray: TArray<TImage>;
+  scaledBufferedImageArray: TArray<TSwtGraphicsImage>;
   index: Integer;
 begin
         size := System.Length(bufferedImageArray);
-        scaledBufferedImageArray := TJava.NewArray<TImage>(size);
+        scaledBufferedImageArray := TJava.NewArray<TSwtGraphicsImage>(size);
         for index := 0 to size - 1 do begin
             scaledBufferedImageArray[index] := Self.createBufferedImage5(bufferedImageArray[index], width, height, scale);
         end;
@@ -218,21 +218,21 @@ end;
     
 
 // throws Exception
-function TImageUtil.createBufferedImage4(bufferedImage: TImage; newWidth: Integer; newHeight: Integer): TImage;
+function TImageUtil.createBufferedImage4(bufferedImage: TSwtGraphicsImage; newWidth: Integer; newHeight: Integer): TSwtGraphicsImage;
 begin
         Exit(Self.createBufferedImage5(bufferedImage, newWidth, newHeight, True));
 end;
     
 
 // throws Exception
-function TImageUtil.createBufferedImage5(bufferedImage: TImage; newWidth: Integer; newHeight: Integer; scale: Boolean): TImage;
+function TImageUtil.createBufferedImage5(bufferedImage: TSwtGraphicsImage; newWidth: Integer; newHeight: Integer; scale: Boolean): TSwtGraphicsImage;
 begin
         Exit(Self.createBufferedImage6(bufferedImage, newWidth, newHeight, scale, False));
 end;
     
 
 // throws Exception
-function TImageUtil.createBufferedImage6(bufferedImage: TImage; newWidth: Integer; newHeight: Integer; scale: Boolean; allowTranslate: Boolean): TImage;
+function TImageUtil.createBufferedImage6(bufferedImage: TSwtGraphicsImage; newWidth: Integer; newHeight: Integer; scale: Boolean; allowTranslate: Boolean): TSwtGraphicsImage;
 var
   imageData_: TImageData;
   width: Single;
@@ -245,7 +245,7 @@ var
   ratioY: Single;
   dx: Single;
   dy: Single;
-  newBufferedImage: TImage;
+  newBufferedImage: TSwtGraphicsImage;
   gc_: TGC;
   affineTransform: TTransform;
 begin
@@ -270,7 +270,7 @@ begin
             dy := (((newHeight) - (height))) / (2.0);
             Self.logUtil.putF(TStringMaker.Create().append('Translate dx: ').appendfloat(dx).append(' dy: ').appendfloat(dy).toString(), TJava.Box(Self), Self.CREATE_BUFFERED_IMAGE);
         end;
-        newBufferedImage := TImage.Create(TBareMain.shell.getDisplay(), newWidth, newHeight);
+        newBufferedImage := TSwtGraphicsImage.Create(TBareMain.shell.getDisplay(), newWidth, newHeight);
         gc_ := TGC.Create(newBufferedImage);
         affineTransform := TTransform.Create(gc_.getDevice());
         affineTransform.scale(ratioX, ratioY);
@@ -284,17 +284,17 @@ begin
 end;
     
 
-function TImageUtil.drawTransformedImage(image_: TImage; parent: TComposite; dx: Integer; dy: Integer; width: Integer; height: Integer): TCanvas;
+function TImageUtil.drawTransformedImage(image: TSwtGraphicsImage; parent: TComposite; dx: Integer; dy: Integer; width: Integer; height: Integer): TCanvas;
 var
   imageCanvas: TCanvas;
 begin
-        imageCanvas := TCanvas.Create(parent, TSWT.NONE);
-        imageCanvas.addPaintListener(TImageUtil_Anon_drawTransformedImage_1.Create(dx, dy, image_, width, height));
+        imageCanvas := TCanvas.Create(parent, TSWT.NONE_);
+        imageCanvas.addPaintListener(TImageUtil_Anon_drawTransformedImage_1.Create(dx, dy, image, width, height));
         Exit(imageCanvas);
 end;
     
 
-function TImageUtil.toString(bufferedImage: TImage): string;
+function TImageUtil.toString(bufferedImage: TSwtGraphicsImage): string;
 var
   commonLabels_: TCommonLabels;
   stringBuffer: TStringMaker;

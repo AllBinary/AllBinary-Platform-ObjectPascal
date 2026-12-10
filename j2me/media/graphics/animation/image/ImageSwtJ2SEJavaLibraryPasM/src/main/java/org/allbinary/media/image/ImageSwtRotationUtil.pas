@@ -23,7 +23,7 @@ unit ImageSwtRotationUtil;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Features, GameFeatureFactory, LogUtil, CommonStrings, GC, Image, ImageUtil;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Features, GameFeatureFactory, LogUtil, CommonStrings, GC, SwtGraphicsImage, ImageUtil;
 
 type
   {AB:TYPES}
@@ -39,12 +39,12 @@ type
     procedure InitFields;
         class function getInstance: TImageSwtRotationUtil; static;
         constructor Create;
-        function getRotatedImage(bufferedImage: TImage; totalAngle: Integer): TImage; virtual;
-        function getRotatedImage2(bufferedImage: TImage; newBufferedImage: TImage; gc_: TGC; angle: Single): TImage;
-        function rotateImage(originalSwtImage: TImage; newSwtImage: TImage; gc_: TGC; totalAngle: Integer): TImage; virtual;
-        function getRotatedImageSWT(bufferedImage: TImage; newSwtImage: TImage; gc_: TGC; totalAngle: Integer): TImage; virtual;
-        function getRotatedImages(bufferedImage: TImage; numberOfFrames: Integer; totalAngle: Integer): TArray<TImage>; virtual;
-        function createSpriteImage(bufferedImageArray: TArray<TImage>): TImage; virtual;
+        function getRotatedImage(bufferedImage: TSwtGraphicsImage; totalAngle: Integer): TSwtGraphicsImage; virtual;
+        function getRotatedImage2(bufferedImage: TSwtGraphicsImage; newBufferedImage: TSwtGraphicsImage; gc_: TGC; angle: Single): TSwtGraphicsImage;
+        function rotateImage(originalSwtImage: TSwtGraphicsImage; newSwtImage: TSwtGraphicsImage; gc_: TGC; totalAngle: Integer): TSwtGraphicsImage; virtual;
+        function getRotatedImageSWT(bufferedImage: TSwtGraphicsImage; newSwtImage: TSwtGraphicsImage; gc_: TGC; totalAngle: Integer): TSwtGraphicsImage; virtual;
+        function getRotatedImages(bufferedImage: TSwtGraphicsImage; numberOfFrames: Integer; totalAngle: Integer): TArray<TSwtGraphicsImage>; virtual;
+        function createSpriteImage(bufferedImageArray: TArray<TSwtGraphicsImage>): TSwtGraphicsImage; virtual;
   end;
 
 implementation
@@ -78,7 +78,7 @@ begin
 end;
     
 
-function TImageSwtRotationUtil.getRotatedImage(bufferedImage: TImage; totalAngle: Integer): TImage;
+function TImageSwtRotationUtil.getRotatedImage(bufferedImage: TSwtGraphicsImage; totalAngle: Integer): TSwtGraphicsImage;
 begin
         if not (Self.features.isFeature(Self.gameFeatureFactory.POST_IMAGE_LOADING_MODIFICATION)) then begin
             Self.logUtil.putF(Self.NO_COPY, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
@@ -88,7 +88,7 @@ begin
 end;
     
 
-function TImageSwtRotationUtil.getRotatedImage2(bufferedImage: TImage; newBufferedImage: TImage; gc_: TGC; angle: Single): TImage;
+function TImageSwtRotationUtil.getRotatedImage2(bufferedImage: TSwtGraphicsImage; newBufferedImage: TSwtGraphicsImage; gc_: TGC; angle: Single): TSwtGraphicsImage;
 begin
         if not (Self.features.isFeature(Self.gameFeatureFactory.POST_IMAGE_LOADING_MODIFICATION)) then begin
             Self.logUtil.putF(Self.NO_COPY, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
@@ -98,26 +98,26 @@ begin
 end;
     
 
-function TImageSwtRotationUtil.rotateImage(originalSwtImage: TImage; newSwtImage: TImage; gc_: TGC; totalAngle: Integer): TImage;
+function TImageSwtRotationUtil.rotateImage(originalSwtImage: TSwtGraphicsImage; newSwtImage: TSwtGraphicsImage; gc_: TGC; totalAngle: Integer): TSwtGraphicsImage;
 begin
         Exit(Self.getRotatedImage2(originalSwtImage, newSwtImage, gc_, totalAngle));
 end;
     
 
-function TImageSwtRotationUtil.getRotatedImageSWT(bufferedImage: TImage; newSwtImage: TImage; gc_: TGC; totalAngle: Integer): TImage;
+function TImageSwtRotationUtil.getRotatedImageSWT(bufferedImage: TSwtGraphicsImage; newSwtImage: TSwtGraphicsImage; gc_: TGC; totalAngle: Integer): TSwtGraphicsImage;
 begin
         Exit(Self.getRotatedImage2(bufferedImage, newSwtImage, gc_, totalAngle));
 end;
     
 
-function TImageSwtRotationUtil.getRotatedImages(bufferedImage: TImage; numberOfFrames: Integer; totalAngle: Integer): TArray<TImage>;
+function TImageSwtRotationUtil.getRotatedImages(bufferedImage: TSwtGraphicsImage; numberOfFrames: Integer; totalAngle: Integer): TArray<TSwtGraphicsImage>;
 var
-  bufferedImageArray: TArray<TImage>;
+  bufferedImageArray: TArray<TSwtGraphicsImage>;
   angle: Integer;
   size: Integer;
   index: Integer;
 begin
-        bufferedImageArray := TJava.NewArray<TImage>(numberOfFrames);
+        bufferedImageArray := TJava.NewArray<TSwtGraphicsImage>(numberOfFrames);
         
         size := System.Length(bufferedImageArray);
         for index := 0 to size - 1 do begin
@@ -128,18 +128,18 @@ begin
 end;
     
 
-function TImageSwtRotationUtil.createSpriteImage(bufferedImageArray: TArray<TImage>): TImage;
+function TImageSwtRotationUtil.createSpriteImage(bufferedImageArray: TArray<TSwtGraphicsImage>): TSwtGraphicsImage;
 var
   columns: Integer;
   rows: Integer;
   size: Integer;
-  firstBufferedImage: TImage;
+  firstBufferedImage: TSwtGraphicsImage;
   imageData_: TImageData;
-  bufferedImage: TImage;
+  bufferedImage: TSwtGraphicsImage;
   gc_: TGC;
   columnIndex: Integer;
   rowIndex: Integer;
-  nextBufferedImage: TImage;
+  nextBufferedImage: TSwtGraphicsImage;
   index: Integer;
 begin
         columns := 9;

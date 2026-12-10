@@ -57,7 +57,7 @@ procedure TNullUtil.InitFields;
 begin
   Self.NULL_OBJECT := TJava.Box(TObject.Create());
   Self.NULL_CLASS := TJava.ToObject(Self.NULL_OBJECT).ClassType;
-  Self.NULL_OBJECT_ARRAY := nil;
+  Self.NULL_OBJECT_ARRAY := TJava.EmptyObjectArray;
   Self.NULL_CHAR_ARRAY := nil;
   Self.NULL_BYTE_ARRAY := nil;
   Self.NULL_SHORT_ARRAY_ARRAY := TJava.NewArray2<SmallInt>(0, 0);

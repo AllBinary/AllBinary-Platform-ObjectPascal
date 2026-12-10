@@ -48,7 +48,7 @@ type
 
 implementation
 uses
-  SwtOpenGLESImageBridge, OpenGLFeatureFactory, ModifierOpenGLESImageProcessor, OpenGLESImage, CommonStrings, PreLogUtil, ImageData, SwtImmutableImage, SwtMutableImage;
+  SwtGraphicsImage, SwtOpenGLESImageBridge, OpenGLFeatureFactory, ModifierOpenGLESImageProcessor, OpenGLESImage, CommonStrings, PreLogUtil, ImageData, SwtImmutableImage, SwtMutableImage;
 
 
 {AB:CODE}
@@ -80,7 +80,7 @@ end;
 
 procedure TImageModifierUtil.setColor(unusedOriginalImage: TImage; image_: TImage; imageIndex: Integer; basicColor_: TBasicColor);
 var
-  newBufferedImage: TImage;
+  newBufferedImage: TSwtGraphicsImage;
   swtImage: TSwtImmutableImage;
   swtImage_2: TSwtMutableImage;
   r: SmallInt;
@@ -99,10 +99,10 @@ begin
         
         if image_.isMutable() then begin
             swtImage_2 := TSwtMutableImage(TJava.ToObject(image_));
-            newBufferedImage := TImage(TJava.ToObject(swtImage_2.getImage()));
+            newBufferedImage := TSwtGraphicsImage(TJava.ToObject(swtImage_2.getImage()));
         end else begin
             swtImage := TSwtImmutableImage(TJava.ToObject(image_));
-            newBufferedImage := TImage(TJava.ToObject(swtImage.getImage()));
+            newBufferedImage := TSwtGraphicsImage(TJava.ToObject(swtImage.getImage()));
         end;
         r := basicColor_.red;
         g := basicColor_.green;
@@ -135,7 +135,7 @@ end;
 procedure TImageModifierUtil.changeColor(unusedOriginalImage: TImage; image_: TImage; imageIndex: Integer; basicColor_: TBasicColor);
 var
   openGLESImage_: TOpenGLESImage;
-  newBufferedImage: TImage;
+  newBufferedImage: TSwtGraphicsImage;
   swtImage: TSwtImmutableImage;
   swtImage_2: TSwtMutableImage;
   MAX: Single;
@@ -162,10 +162,10 @@ begin
         
         if image_.isMutable() then begin
             swtImage_2 := TSwtMutableImage(TJava.ToObject(image_));
-            newBufferedImage := TImage(TJava.ToObject(swtImage_2.getImage()));
+            newBufferedImage := TSwtGraphicsImage(TJava.ToObject(swtImage_2.getImage()));
         end else begin
             swtImage := TSwtImmutableImage(TJava.ToObject(image_));
-            newBufferedImage := TImage(TJava.ToObject(swtImage.getImage()));
+            newBufferedImage := TSwtGraphicsImage(TJava.ToObject(swtImage.getImage()));
         end;
         MAX := 255.0;
         r := (((1.0 * (basicColor_.red)))) / (MAX);
@@ -213,7 +213,7 @@ end;
 procedure TImageModifierUtil.setAlphaSWT(image_: TImage; alphaInt: Integer);
 var
   alpha: ShortInt;
-  newBufferedImage: TImage;
+  newBufferedImage: TSwtGraphicsImage;
   swtImage: TSwtImmutableImage;
   swtImage_2: TSwtMutableImage;
 begin
@@ -221,10 +221,10 @@ begin
         
         if image_.isMutable() then begin
             swtImage_2 := TSwtMutableImage(TJava.ToObject(image_));
-            newBufferedImage := TImage(TJava.ToObject(swtImage_2.getImage()));
+            newBufferedImage := TSwtGraphicsImage(TJava.ToObject(swtImage_2.getImage()));
         end else begin
             swtImage := TSwtImmutableImage(TJava.ToObject(image_));
-            newBufferedImage := TImage(TJava.ToObject(swtImage.getImage()));
+            newBufferedImage := TSwtGraphicsImage(TJava.ToObject(swtImage.getImage()));
         end;
         newBufferedImage.getImageData().alpha := alpha;
 end;

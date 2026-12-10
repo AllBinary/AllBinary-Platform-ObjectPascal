@@ -453,7 +453,7 @@ begin
                 end;
             end else if (command_) = (THighScoreCommands.getInstance().DISPLAY) then begin
                 Self.commandAction(gameCommandsFactory_.SET_MENU_DISPLAYABLE, Self.createHighScoresCanvas());
-            end else if (command_) = (TGameInputMappingInstructionsCanvas.CLOSE) then begin
+            end else if (command_) = (TGameInputMappingInstructionsCanvas.CLOSE_) then begin
                 menuListener_ := (TJava.ToObject(displayable_) as IMenuListener);
                 menuListener_.close();
                 Self.commandAction(TGameInputMappingCanvas.DISPLAY, TNullCanvas.NULL_CANVAS);

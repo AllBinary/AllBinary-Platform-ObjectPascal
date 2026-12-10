@@ -53,7 +53,7 @@ type
 
 implementation
 uses
-  SwtOpenGLESImageBridge, DisplayInfoSingleton, OpenGLESDeviceImageTranslate, OpenGLESImage, OpenGLESImageProperties, ImageData, SwtDeviceComponent, PostLoadSwtImmutableImageProcessor, PostLoadSwtMutableImageProcessor, SwtImmutableImage, SwtMutableImage;
+  SwtOpenGLESImageBridge, SwtGraphicsImage, DisplayInfoSingleton, OpenGLESDeviceImageTranslate, OpenGLESImage, OpenGLESImageProperties, ImageData, SwtDeviceComponent, PostLoadSwtImmutableImageProcessor, PostLoadSwtMutableImageProcessor, SwtImmutableImage, SwtMutableImage;
 
 
 {AB:CODE}
@@ -322,7 +322,7 @@ begin
         end;
         image_ := Self.createImageWH(originalImage, newWidth, newHeight, True);
         if image_.isMutable() then begin
-            originalImageData := (TImage(TJava.ToObject(originalImage.getImage()))).getImageData();
+            originalImageData := (TSwtGraphicsImage(TJava.ToObject(originalImage.getImage()))).getImageData();
             mutableImage2 := TSwtMutableImage(TJava.ToObject(image_));
             halfWidthDelta := (((newWidth) - (originalImage.getWidth()))) div (2);
             halfHeightDelta := (((newHeight) - (originalImage.getHeight()))) div (2);
@@ -338,11 +338,11 @@ begin
                     newPixelArray[(index) + (((index2) * (width)))] := originalPixelArray[(((index) - (halfWidthDelta))) + (((((index2) - (halfHeightDelta))) * (width)))];
                 end;
             end;
-            (TImage(TJava.ToObject(mutableImage2.getImage()))).getImageData().setPixels(0, 0, image_.getWidth(), newPixelArray, 0);
+            (TSwtGraphicsImage(TJava.ToObject(mutableImage2.getImage()))).getImageData().setPixels(0, 0, image_.getWidth(), newPixelArray, 0);
             Exit(image_);
         end else begin
             originalImmutableImage := TSwtImmutableImage(TJava.ToObject(image_));
-            originalImageData := (TImage(TJava.ToObject(originalImage.getImage()))).getImageData();
+            originalImageData := (TSwtGraphicsImage(TJava.ToObject(originalImage.getImage()))).getImageData();
             halfWidthDelta := (((newWidth) - (originalImage.getWidth()))) div (2);
             halfHeightDelta := (((newHeight) - (originalImage.getHeight()))) div (2);
             originalPixelArray := TJava.NewArray<Integer>((originalImage.getWidth()) * (originalImage.getHeight()));
@@ -357,7 +357,7 @@ begin
                     newPixelArray[(index) + (((index2) * (width)))] := originalPixelArray[(((index) - (halfWidthDelta))) + (((((index2) - (halfHeightDelta))) * (width)))];
                 end;
             end;
-            (TImage(TJava.ToObject(originalImmutableImage.getImage()))).getImageData().setPixels(0, 0, image_.getWidth(), newPixelArray, 0);
+            (TSwtGraphicsImage(TJava.ToObject(originalImmutableImage.getImage()))).getImageData().setPixels(0, 0, image_.getWidth(), newPixelArray, 0);
             Exit(image_);
         end;
 end;

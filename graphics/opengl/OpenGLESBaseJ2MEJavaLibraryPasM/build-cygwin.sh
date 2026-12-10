@@ -144,7 +144,26 @@ program_units=0
 } > "$program"
 echo "Object Pascal static initializer program: $program_units units"
 run_failed=""
-if "$fpc" "${compiler_flags[@]}" "-FU$(cygpath -m "$output_dir")" "-FE$(cygpath -m "$run_dir")" "@$(cygpath -m "$unit_paths_file")" "$(cygpath -m "$program")" > "$run_dir/compile.log" 2>&1; then
+compile_program() {
+    "$fpc" "$@" "${compiler_flags[@]}" "-FU$(cygpath -m "$output_dir")" "-FE$(cygpath -m "$run_dir")" "@$(cygpath -m "$unit_paths_file")" "$(cygpath -m "$program")" > "$run_dir/compile.log" 2>&1
+}
+# Object Pascal integration s28 2026-12-10: fpc 3.2.2 names a specialization (TArray<TGroup>) by a crc that depends on the
+# compile session, so a unit recompiled as a dependency in another unit's session of the unit-by-unit pass can define a
+# method under another name than a caller compiled in an earlier session uses (RTSGame: CycleTypesRTSFormInput
+# TRTSFormInput.Create(TArray$1$CRC305BFB9D), NullRTSFormInputFactory called ..CRC52C18690 = the crc ImageCacheBase gives
+# TArray<TBasicArrayList>; compiling the module units once more did not help, the names moved again). On an "Undefined
+# symbol" link error the program is built once more with -B: every unit it uses (this module's and its dependencies') is
+# compiled in that ONE session, so all names agree (RTSGame: 1029 units, 14 s). A symbol that is really missing still fails.
+compile_program
+program_status=$?
+if [ "$program_status" != "0" ] && grep -q 'Undefined symbol' "$run_dir/compile.log"; then
+    grep -E 'Undefined symbol' "$run_dir/compile.log" | head -10
+    echo "Object Pascal static initializer program: undefined symbols, building the program once more with -B (one session)"
+    [ -f "$output_dir/ABClinitRun.o" ] && mv -f "$output_dir/ABClinitRun.o" "$run_dir/"
+    compile_program -B
+    program_status=$?
+fi
+if [ "$program_status" = "0" ]; then
     # fpc writes the program object to the unit output directory: keep it out of the jar
     [ -f "$output_dir/ABClinitRun.o" ] && mv -f "$output_dir/ABClinitRun.o" "$run_dir/"
     if [ -f "$run_dir/ABClinitRun.exe" ]; then
