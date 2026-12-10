@@ -36,7 +36,7 @@ type
 
 implementation
 uses
-  Color, RGB, BareMain;
+  SwtGraphicsColor, RGB, BareMain;
 
 
 {AB:CODE}

@@ -51,7 +51,7 @@ end;
 
 constructor TRTSLayerEvent.Create(rtsLayer: IPathFindingLayerInterface);
 begin
-        inherited Create(rtsLayer);
+        inherited Create(TJava.ToObject(rtsLayer));
         InitFields;
 end;
     

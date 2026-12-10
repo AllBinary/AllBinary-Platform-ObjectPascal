@@ -102,8 +102,8 @@ var
   temp: TObject;
 begin
         temp := TJava.Box(data[a]);
-        data[a] := data[b];
-        data[b] := temp;
+        data[a] := TJava.Box(data[b]);
+        data[b] := TJava.Box(temp);
 end;
     
 
