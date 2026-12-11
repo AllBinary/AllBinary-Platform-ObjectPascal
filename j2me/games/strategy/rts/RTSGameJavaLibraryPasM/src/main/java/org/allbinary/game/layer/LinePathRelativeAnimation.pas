@@ -32,7 +32,7 @@ type
     class var instanceC: TLinePathRelativeAnimation;
     constructor Create;
         class function getInstance: TLinePathAnimation; static;
-        procedure paint(graphics_: TGraphics; point: TGPoint; nextPoint: TGPoint; tiledLayer: TABLayer); override;
+        procedure paint(graphics_: TGraphics; point: TGPoint; nextPoint: TGPoint; tiledLayer: TABLayer); overload; override;
   end;
 
 implementation

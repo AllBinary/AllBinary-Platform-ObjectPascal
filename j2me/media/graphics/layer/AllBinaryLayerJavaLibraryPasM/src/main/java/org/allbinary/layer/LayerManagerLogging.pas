@@ -47,7 +47,7 @@ type
         procedure append(layerInterface: TAllBinaryLayer); override;
         procedure appendAt(layerInterface: TAllBinaryLayer; index: Integer); override;
         procedure remove(layerInterface: TAllBinaryLayer); override;
-        procedure removeResult(layerManager: TABLayerManager; layerInterface: TAllBinaryLayer; result_: Boolean); override;
+        procedure removeResult(layerManager: TABLayerManager; layerInterface: TAllBinaryLayer; result_: Boolean); overload; override;
         procedure log(layerManager: TABLayerManager);
         procedure clear; override;
   end;

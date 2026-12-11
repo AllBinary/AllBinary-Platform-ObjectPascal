@@ -23,7 +23,7 @@ unit ImageUtil;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Canvas, Composite, LogUtil, CommonSeps, CommonStrings, PaintEvent, PaintListener, SwtGraphicsImage;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, SwtWidgetsCanvas, Composite, LogUtil, CommonSeps, CommonStrings, PaintEvent, PaintListener, SwtGraphicsImage;
 
 type
   {AB:TYPES}
@@ -59,7 +59,7 @@ type
         function createBufferedImage4(bufferedImage: TSwtGraphicsImage; newWidth: Integer; newHeight: Integer): TSwtGraphicsImage; virtual;
         function createBufferedImage5(bufferedImage: TSwtGraphicsImage; newWidth: Integer; newHeight: Integer; scale: Boolean): TSwtGraphicsImage; virtual;
         function createBufferedImage6(bufferedImage: TSwtGraphicsImage; newWidth: Integer; newHeight: Integer; scale: Boolean; allowTranslate: Boolean): TSwtGraphicsImage; virtual;
-        function drawTransformedImage(image: TSwtGraphicsImage; parent: TComposite; dx: Integer; dy: Integer; width: Integer; height: Integer): TCanvas; virtual;
+        function drawTransformedImage(image: TSwtGraphicsImage; parent: TComposite; dx: Integer; dy: Integer; width: Integer; height: Integer): TSwtWidgetsCanvas; virtual;
         function toString(bufferedImage: TSwtGraphicsImage): string; virtual;
   end;
 
@@ -284,11 +284,11 @@ begin
 end;
     
 
-function TImageUtil.drawTransformedImage(image: TSwtGraphicsImage; parent: TComposite; dx: Integer; dy: Integer; width: Integer; height: Integer): TCanvas;
+function TImageUtil.drawTransformedImage(image: TSwtGraphicsImage; parent: TComposite; dx: Integer; dy: Integer; width: Integer; height: Integer): TSwtWidgetsCanvas;
 var
-  imageCanvas: TCanvas;
+  imageCanvas: TSwtWidgetsCanvas;
 begin
-        imageCanvas := TCanvas.Create(parent, TSWT.NONE_);
+        imageCanvas := TSwtWidgetsCanvas.Create(parent, TSWT.NONE_);
         imageCanvas.addPaintListener(TImageUtil_Anon_drawTransformedImage_1.Create(dx, dy, image, width, height));
         Exit(imageCanvas);
 end;

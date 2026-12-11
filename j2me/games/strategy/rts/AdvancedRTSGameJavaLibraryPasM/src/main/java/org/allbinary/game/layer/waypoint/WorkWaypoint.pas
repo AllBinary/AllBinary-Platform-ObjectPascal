@@ -31,7 +31,7 @@ type
   public
     class var ID: Integer;
         constructor Create(ownerLayer: IPathFindingLayerInterface);
-        procedure visit(unitLayer_: TUnitLayer); virtual;
+        procedure visit(unitLayer_: TUnitLayer); overload; virtual;
         function getType: Integer; override;
   end;
 
