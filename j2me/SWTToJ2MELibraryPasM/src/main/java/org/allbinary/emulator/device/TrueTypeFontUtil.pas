@@ -174,7 +174,7 @@ begin
         cellsPerRow5 := (Self.CELLS_PER_ROW) * (5);
         cellsPerRow6 := (Self.CELLS_PER_ROW) * (6);
         cellsPerRow7 := (Self.CELLS_PER_ROW) * (7);
-        image_ := TImage.createImage(Self.textureSize, Self.textureSize);
+        image_ := TImage.createImageWH(Self.textureSize, Self.textureSize);
         graphics_ := image_.getGraphics();
         graphics_.setColor(basicColor_.intValue());
         biggestHeight := 0;
@@ -182,7 +182,7 @@ begin
         
         
         for index := 0 to Self.size - 1 do begin
-            Self.characterArray[0] := Self.pattern.charAt(index);
+            Self.characterArray[0] := Self.pattern[(index) + 1];
             Self._characterWidth[index] := bounds.getMaxX();
             if ((bounds.getMaxY()) - (bounds.getPoint().getX())) > (biggestHeight) then begin
                 biggestHeight := (bounds.getMaxY()) - (bounds.getPoint().getX());
@@ -229,11 +229,11 @@ var
 begin
         commonStrings_ := TCommonStrings.getInstance();
         for index := 0 to Self.size - 1 do begin
-            Self.characterArray[0] := Self.pattern.charAt(index);
+            Self.characterArray[0] := Self.pattern[(index) + 1];
             if (Self.characterArray[0]) = (' ') then begin
                 Self._characterWidth[index] := ((fontSize) div (4));
             end else begin
-                shortPatternIndex := Self.shortPattern.indexOf(Self.characterArray[0]);
+                shortPatternIndex := (System.Pos(TJava.ToString(Self.characterArray[0]), Self.shortPattern) - 1);
                 w := (Integer(Trunc(((Self.widthFloatArray[shortPatternIndex]) / (75.0))))) + (19);
                 Self._characterWidth[index] := w;
                 if ((Self.characterArray[0]) = ('.')) or ((Self.characterArray[0]) = ('1')) then begin

@@ -288,7 +288,7 @@ var
   hashtable: TABHashtable<TObject, TObject>;
   features_: TFeatures;
   waypoint: TWaypointBase;
-function JIf_N72746: TWaypointBase;
+function JIf_N72749: TWaypointBase;
 begin
   if TJ2MEUtil.isHTML() then
     Result := TMultipassNoCacheWaypoint.Create(Self, TAttackSound.getInstance())
@@ -302,7 +302,7 @@ begin
         hashtable.put(TJava.Box(TAllBinaryGameLayerManager.ID), TJava.Box(Self.allBinaryGameLayerManagerP));
         Self.setWaypointBehavior(TUnitWaypointBehavior2.Create(Self, TAdvancedRTSGameLayer(TJava.ToObject(Self.waypointLayerInterfaceFactoryInterface.getNextInstance(hashtable, Self.x, Self.y, Self.z)))));
         features_ := TFeatures.getInstance();
-        waypoint := JIf_N72746();
+        waypoint := JIf_N72749();
         Self.getWaypointBehavior().setWaypoint(waypoint);
         inherited updateWaypointBehavior(geographicMapInterface);
         Self.initRangeHack();

@@ -23,7 +23,7 @@ unit ImageUtil;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, SwtWidgetsCanvas, Composite, LogUtil, CommonSeps, CommonStrings, PaintEvent, PaintListener, SwtGraphicsImage;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, SwtWidgetsCanvas, Composite, LogUtil, CommonSeps, CommonStrings, SwtEventsPaintEvent, PaintListener, SwtGraphicsImage;
 
 type
   {AB:TYPES}
@@ -39,7 +39,7 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(dx: Integer; dy: Integer; image: TSwtGraphicsImage; width: Integer; height: Integer);
-        procedure paintControl(event: TPaintEvent); virtual;
+        procedure paintControl(event: TSwtEventsPaintEvent); virtual;
   end;
   TImageUtil = class(TObject)
   public
@@ -97,7 +97,7 @@ begin
 end;
     
 
-    procedure TImageUtil_Anon_drawTransformedImage_1.paintControl(event: TPaintEvent);
+    procedure TImageUtil_Anon_drawTransformedImage_1.paintControl(event: TSwtEventsPaintEvent);
 var
   gc_: TGC;
   affineTransform: TTransform;
