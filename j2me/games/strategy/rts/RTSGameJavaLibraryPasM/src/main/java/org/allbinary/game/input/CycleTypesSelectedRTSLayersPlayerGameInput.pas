@@ -266,7 +266,7 @@ end;
 procedure TSelectedRTSLayersPlayerGameInput.addSelectedRTSLayer(selectedLayer: TRTSLayer);
 begin
         Self.paintSelectedRTSLayersList := TBasicArrayListUtil.getInstance().getImmutableInstance();
-        if (selectedLayer) = (TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
+        if TJava.ToObject(selectedLayer) = TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
             Self.deselectAll();
             Self.selectedRTSLayersList.clear();
         end else begin
@@ -299,7 +299,7 @@ begin
             Self.selectedRTSLayersList := tempList;
             Self.logUtil.putF(TStringMaker.Create().append('Preselected: ').append(Self.preSelectedRTSLayersList.toString()).toString(), TJava.Box(Self), 'setSelectedRTSLayer');
         end;
-        if (selectedLayer) <> (TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
+        if TJava.ToObject(selectedLayer) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
             Self.selectedRTSLayersList.add(TJava.Box(selectedLayer));
         end;
         Self.paintSelectedRTSLayersList := Self.selectedRTSLayersList;

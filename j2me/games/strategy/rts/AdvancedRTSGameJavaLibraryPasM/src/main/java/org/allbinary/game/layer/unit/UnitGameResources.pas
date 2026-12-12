@@ -75,23 +75,23 @@ var
 begin
         inherited append(ROOT, sizeString);
         string_ := TGameGraphicsResourceUtil.getInstance().getName();
-        TBasicGameResources.stringBuffer.delete_(0, System.Length(TBasicGameResources.stringBuffer));
+        TBasicGameResources.stringBuffer.delete_(0, TBasicGameResources.stringBuffer.length());
         TBasicGameResources.stringBuffer.append(ROOT);
         TBasicGameResources.stringBuffer.append(TUnitGameResources.DESTROY);
         TBasicGameResources.stringBuffer.append(string_);
         TBasicGameResources.stringBuffer.append(sizeString);
         Self.RESOURCE_DESTROY := TJava.ToString(TBasicGameResources.stringBuffer);
-        TBasicGameResources.stringBuffer.delete_(0, System.Length(TBasicGameResources.stringBuffer));
+        TBasicGameResources.stringBuffer.delete_(0, TBasicGameResources.stringBuffer.length());
         TBasicGameResources.stringBuffer.append(TUnitGameResources.ICON);
         TBasicGameResources.stringBuffer.append(ROOT);
         Self.RESOURCE_ICON_ANIMATION := TJava.ToString(TBasicGameResources.stringBuffer);
-        TBasicGameResources.stringBuffer.delete_(0, System.Length(TBasicGameResources.stringBuffer));
+        TBasicGameResources.stringBuffer.delete_(0, TBasicGameResources.stringBuffer.length());
         TBasicGameResources.stringBuffer.append(ROOT);
         TBasicGameResources.stringBuffer.append(TUnitGameResources.ICON);
         TBasicGameResources.stringBuffer.append(string_);
         TBasicGameResources.stringBuffer.append(Self.ICON_SIZE);
         Self.RESOURCE_ICON := TJava.ToString(TBasicGameResources.stringBuffer);
-        TBasicGameResources.stringBuffer.delete_(0, System.Length(TBasicGameResources.stringBuffer));
+        TBasicGameResources.stringBuffer.delete_(0, TBasicGameResources.stringBuffer.length());
         TBasicGameResources.stringBuffer.append(ROOT);
         TBasicGameResources.stringBuffer.append(TUnitGameResources.ICON_BUILD);
         TBasicGameResources.stringBuffer.append(string_);

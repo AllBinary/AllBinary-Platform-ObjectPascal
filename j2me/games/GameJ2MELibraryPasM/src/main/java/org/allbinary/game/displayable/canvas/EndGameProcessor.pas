@@ -71,7 +71,7 @@ begin
                 if (Self.gameCanvas.getGameState()) = (Self.gameStateFactory.SHOW_END_RESULT_GAME_STATE) then begin
                     highScoresBase := THighScoresHelperBase(TJava.ToObject(Self.gameCanvas.highScoresHelper));
                     highScores_ := highScoresBase.getSelectedHighScores();
-                    if (highScores_) <> (TNullHighScoresSingletonFactory.getInstance()) then begin
+                    if TJava.ToObject(highScores_) <> TJava.ToObject(TNullHighScoresSingletonFactory.getInstance()) then begin
                         highScoresBase.selectHighScores();
                         Self.gameCanvas.getRealHighScoresPaintable().setHighScores(highScores_);
                         Self.gameCanvas.setGameState(Self.gameStateFactory.SHOW_HIGH_SCORE_GAME_STATE);

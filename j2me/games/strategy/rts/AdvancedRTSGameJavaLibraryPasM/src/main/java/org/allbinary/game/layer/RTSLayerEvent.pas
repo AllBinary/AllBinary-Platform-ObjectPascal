@@ -63,7 +63,7 @@ begin
         stringBuffer := TStringMaker.Create();
         stringBuffer.append('RTSLayerEvent: '#10'');
         stringBuffer.append('RTSLayer: ');
-        stringBuffer.append(Self.getRtsLayer().toString());
+        stringBuffer.append(TJava.ToString(TJava.ToObject(Self.getRtsLayer())));
         Exit(stringBuffer.toString());
 end;
     

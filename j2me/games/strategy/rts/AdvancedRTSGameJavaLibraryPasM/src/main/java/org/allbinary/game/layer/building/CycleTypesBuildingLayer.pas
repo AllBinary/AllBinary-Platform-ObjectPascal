@@ -349,7 +349,7 @@ begin
             occupyGeographicMapCellPosition := TGeographicMapCellPosition(TJava.ToObject(occupyList.get(index2)));
             for index := (surroundList.size()) - (1) downto 0 do begin
                 surroundGeographicMapCellPosition := TGeographicMapCellPosition(TJava.ToObject(surroundList.get(index)));
-                if (geographicMapDirectionUtil_.getEightDirectionFromCellPositionToAdjacentCellPosition(surroundGeographicMapCellPosition, occupyGeographicMapCellPosition)) <> (NO_DIRECTION) then begin
+                if TJava.ToObject(geographicMapDirectionUtil_.getEightDirectionFromCellPositionToAdjacentCellPosition(surroundGeographicMapCellPosition, occupyGeographicMapCellPosition)) <> TJava.ToObject(NO_DIRECTION) then begin
                     list := TBasicArrayListS.Create(1);
                     list.add(TJava.Box(surroundGeographicMapCellPosition));
                     pathsList.add(TJava.Box(list));

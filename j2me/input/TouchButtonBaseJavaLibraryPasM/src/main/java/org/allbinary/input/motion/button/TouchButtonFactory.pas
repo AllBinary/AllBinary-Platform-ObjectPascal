@@ -83,7 +83,7 @@ procedure TTouchButtonFactory.toggle(save: Boolean; list: TBasicArrayList);
 begin
     TJava.MonitorEnter(Self);
     try
-        if (list) <> (TBasicArrayListUtil.getInstance().getImmutableInstance()) then begin
+        if TJava.ToObject(list) <> TJava.ToObject(TBasicArrayListUtil.getInstance().getImmutableInstance()) then begin
             Self.savedList := list;
             if not (Self.saved) then begin
                 Self.list := Self.savedList;

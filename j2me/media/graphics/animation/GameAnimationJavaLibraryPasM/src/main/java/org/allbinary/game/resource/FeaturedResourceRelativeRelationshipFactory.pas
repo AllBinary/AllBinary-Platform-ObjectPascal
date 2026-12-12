@@ -79,7 +79,7 @@ begin
             featureInterface := (TJava.ToObject(featureReleaseList.objectArray[index]) as IResourceRelativeRelationshipFactoryInterface);
             if featureInterface.isFeature() then begin
                 list := featureInterface.getResourceRelativeRelationshipList(resource);
-                if (list) <> (Self.basicArrayListUtil.getImmutableInstance()) then begin
+                if TJava.ToObject(list) <> TJava.ToObject(Self.basicArrayListUtil.getImmutableInstance()) then begin
                     Exit(Self.duplicate(list, layer));
                 end;
             end;

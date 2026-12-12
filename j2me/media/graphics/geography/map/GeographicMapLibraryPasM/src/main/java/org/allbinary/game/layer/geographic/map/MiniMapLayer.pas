@@ -23,11 +23,11 @@ unit MiniMapLayer;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, BasicArrayList, CircleFilledAnimation, AllBinaryTiledLayer, AllBinaryLayer, AllBinaryEventObject, BasicGeographicMap, BasicGeographicMapCellPositionFactory, GeographicMapCellPositionEvent, GeographicMapCellPositionEventListenerInterface, ViewPositionBase;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, BasicArrayList, CircleFilledAnimation, AllBinaryTiledLayer, AllBinaryLayer, AllBinaryEventObject, BasicGeographicMap, BasicGeographicMapCellPositionFactory, GeographicMapCellPositionEvent, GeographicMapCellPositionEventListenerInterface, ViewPositionBase, EventListenerInterface;
 
 type
   {AB:TYPES}
-  TMiniMapLayer = class(TAllBinaryLayer, IGeographicMapCellPositionEventListenerInterface)
+  TMiniMapLayer = class(TAllBinaryLayer, IGeographicMapCellPositionEventListenerInterface, IEventListenerInterface)
   public
     allBinaryTiledLayer: TAllBinaryTiledLayer;
     geographicMapCellPositionFactory: TBasicGeographicMapCellPositionFactory;

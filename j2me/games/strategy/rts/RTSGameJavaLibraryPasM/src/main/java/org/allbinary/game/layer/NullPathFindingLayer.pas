@@ -23,11 +23,11 @@ unit NullPathFindingLayer;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CaptionAnimationHelperBase, Group, Waypoint2LogHelper, WaypointLogHelper, WaypointRunnableLogHelper, TrackingEvent, AllBinaryLayer, GeographicMapCellHistory, GeographicMapCellPosition, BasicArrayList, GeographicMapCellPositionAreaBase, SelectionHudPaintable, PathFindingLayerInterface, RTSLayer2LogHelper, WaypointBehaviorBase;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, CaptionAnimationHelperBase, Group, Waypoint2LogHelper, WaypointLogHelper, WaypointRunnableLogHelper, TrackingEvent, AllBinaryLayer, GeographicMapCellHistory, GeographicMapCellPosition, BasicArrayList, GeographicMapCellPositionAreaBase, SelectionHudPaintable, PathFindingLayerInterface, RTSLayer2LogHelper, WaypointBehaviorBase, DestroyableInterface, GameKeyEventSourceInterface, GroupInterfaceCompositeInterface, NamedInterface, WaypointLayerInterface;
 
 type
   {AB:TYPES}
-  TNullPathFindingLayer = class(TInterfacedObject, IPathFindingLayerInterface)
+  TNullPathFindingLayer = class(TInterfacedObject, IPathFindingLayerInterface, IDestroyableInterface, IGameKeyEventSourceInterface, IGroupInterfaceCompositeInterface, INamedInterface, IWaypointLayerInterface)
   public
     class var NULL_PATH_FINDING_LAYER: TNullPathFindingLayer;
     function JavaObject: TObject;

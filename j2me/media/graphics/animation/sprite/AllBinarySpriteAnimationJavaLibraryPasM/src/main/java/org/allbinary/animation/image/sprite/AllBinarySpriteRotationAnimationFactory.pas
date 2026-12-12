@@ -121,7 +121,7 @@ constructor TAllBinarySpriteRotationAnimationFactory.Create(image_: TImage; sequ
 begin
         inherited Create(image_, sequenceArray, width, height, dx, dy, animationBehaviorFactory_);
         InitFields;
-        if (animationBehaviorFactory_) = (TAnimationBehaviorFactory.getInstance()) then begin
+        if TJava.ToObject(animationBehaviorFactory_) = TJava.ToObject(TAnimationBehaviorFactory.getInstance()) then begin
             TForcedLogUtil.log('Using default AnimationBehaviorFactory with IndexedAnimationFactory', TJava.Box(Self));
         end;
 end;

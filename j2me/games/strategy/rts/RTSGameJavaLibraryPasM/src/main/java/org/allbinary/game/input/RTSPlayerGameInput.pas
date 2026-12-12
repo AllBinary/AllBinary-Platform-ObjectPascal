@@ -116,7 +116,7 @@ end;
 procedure TRTSPlayerGameInput.setAllBinaryGameLayerManager(allBinaryGameLayerManager_: TAllBinaryGameLayerManager);
 begin
         Self.selectedRTSLayerPlayerGameInput.setAllBinaryGameLayerManager(allBinaryGameLayerManager_);
-        if (Self.selectedRtsFormInput) <> (TNullRTSFormInputFactory.getInstance()) then begin
+        if TJava.ToObject(Self.selectedRtsFormInput) <> TJava.ToObject(TNullRTSFormInputFactory.getInstance()) then begin
             Self.selectedRtsFormInput.setAllBinaryGameLayerManager(allBinaryGameLayerManager_);
         end;
 end;

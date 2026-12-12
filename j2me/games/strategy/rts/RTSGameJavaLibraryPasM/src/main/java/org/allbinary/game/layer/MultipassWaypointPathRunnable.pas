@@ -265,7 +265,7 @@ begin
             Self.pathFindingInfo := TJava.Box(Self.targetPathFindingLayer.getWaypointBehavior().getWaypoint().getPathFindingInfo(geographicMapCellPosition_));
             localPathFindingInfo := TPathFindingInfo(TJava.ToObject(Self.pathFindingInfo));
             Self.list := Self.targetPathFindingLayer.getWaypointBehavior().getWaypoint().getPathsList(geographicMapCellPosition_, localPathFindingInfo, Self.multipassState);
-            if (Self.list) <> (Self.basicArrayListUtil.getImmutableInstance()) then begin
+            if TJava.ToObject(Self.list) <> TJava.ToObject(Self.basicArrayListUtil.getImmutableInstance()) then begin
                 Self.END_RUNNABLE.run();
             end else begin
                 Self.currentPassRunnable := Self.SECOND_RUNNABLE;
@@ -291,7 +291,7 @@ begin
             geographicMapCellPosition_ := Self.pathFindingLayer.getCurrentGeographicMapCellPosition();
             localPathFindingInfo := TPathFindingInfo(TJava.ToObject(Self.pathFindingInfo));
             Self.list := Self.targetPathFindingLayer.getWaypointBehavior().getWaypoint().getPathsList(geographicMapCellPosition_, localPathFindingInfo, Self.multipassState);
-            if (Self.list) <> (Self.basicArrayListUtil.getImmutableInstance()) then begin
+            if TJava.ToObject(Self.list) <> TJava.ToObject(Self.basicArrayListUtil.getImmutableInstance()) then begin
                 Self.END_RUNNABLE.run();
             end;
         except

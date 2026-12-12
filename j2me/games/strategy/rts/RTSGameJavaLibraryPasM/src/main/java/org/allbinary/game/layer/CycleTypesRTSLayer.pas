@@ -24,7 +24,7 @@ unit CycleTypesRTSLayer;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, RTSFormInput, MultiPlayerGameLayer, Animation, AnimationInterfaceFactoryInterface, IndexedAnimation, ProceduralAnimationInterfaceFactoryInterface, RotationAnimation, CaptionAnimationHelperBase, Health, Group, GameInputInterface, GameInputProcessor, GameKeyEventSourceInterface, Waypoint2LogHelper, WaypointLogHelper, WaypointRunnableLogHelper, TickableInterface, TrackingEvent, Rectangle, ScrollSelectionForm, AllBinaryLayer, AllBinaryLayerManager, BasicGeographicMap, TimeDelayHelper, RemoteInfo, LayerDistanceUtil, GeographicMapCellHistory, GeographicMapCellPosition, ABHashtable, BasicArrayList, ViewPositionBase, RTSLayer2LogHelper, GeographicMapCellPositionAreaBase, AllBinaryGameLayerManager, RTSPlayerLayerInterface, PathFindingLayerInterface, SelectionHudPaintable, WaypointBehaviorBase, RTSInterface, NamedInterface, GroupCommonFactory, LogUtil, WeaponProperties, BaseRaceTrackGeographicMap;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, RTSFormInput, MultiPlayerGameLayer, Animation, AnimationInterfaceFactoryInterface, IndexedAnimation, ProceduralAnimationInterfaceFactoryInterface, RotationAnimation, CaptionAnimationHelperBase, Health, Group, GameInputInterface, GameInputProcessor, GameKeyEventSourceInterface, Waypoint2LogHelper, WaypointLogHelper, WaypointRunnableLogHelper, TickableInterface, TrackingEvent, Rectangle, ScrollSelectionForm, AllBinaryLayer, AllBinaryLayerManager, BasicGeographicMap, TimeDelayHelper, RemoteInfo, LayerDistanceUtil, GeographicMapCellHistory, GeographicMapCellPosition, ABHashtable, BasicArrayList, ViewPositionBase, RTSLayer2LogHelper, GeographicMapCellPositionAreaBase, AllBinaryGameLayerManager, RTSPlayerLayerInterface, PathFindingLayerInterface, SelectionHudPaintable, WaypointBehaviorBase, RTSInterface, NamedInterface, DestroyableInterface, GroupInterfaceCompositeInterface, WaypointLayerInterface, GroupCommonFactory, LogUtil, WeaponProperties, BaseRaceTrackGeographicMap;
 
 type
   { Forward declarations like C++ so the cycle members can refer to each other }
@@ -32,7 +32,7 @@ type
   TRTSLayerUtil = class;
   {AB:TYPES}
   { RTSLayer }
-  TRTSLayer = class(TMultiPlayerGameLayer, ITickableInterface, IGameInputInterface, IGameKeyEventSourceInterface, IRTSInterface, IPathFindingLayerInterface, INamedInterface)
+  TRTSLayer = class(TMultiPlayerGameLayer, ITickableInterface, IGameInputInterface, IGameKeyEventSourceInterface, IRTSInterface, IPathFindingLayerInterface, INamedInterface, IDestroyableInterface, IGroupInterfaceCompositeInterface, IWaypointLayerInterface)
   public
     debug: Boolean;
     showMoreCaptionStates: Boolean;

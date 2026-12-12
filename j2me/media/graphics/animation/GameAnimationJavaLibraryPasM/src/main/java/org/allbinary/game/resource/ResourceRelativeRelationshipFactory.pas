@@ -96,7 +96,7 @@ var
   list: TBasicArrayList;
 begin
         list := Self.getResourceRelativeRelationshipList(resource);
-        if (list) = (Self.basicArrayListUtil.getImmutableInstance()) then begin
+        if TJava.ToObject(list) = TJava.ToObject(Self.basicArrayListUtil.getImmutableInstance()) then begin
             list := TBasicArrayListD.Create();
         end;
         list.add(TJava.Box(hardPoint));

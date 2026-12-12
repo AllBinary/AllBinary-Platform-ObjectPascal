@@ -69,7 +69,7 @@ var
   commonStrings_: TCommonStrings;
 begin
         try
-            if (Self.inputToGameKeyMapping) = (TPersistentInputMapping.getNullInstance()) then begin
+            if TJava.ToObject(Self.inputToGameKeyMapping) = TJava.ToObject(TPersistentInputMapping.getNullInstance()) then begin
                 Self.inputToGameKeyMapping := TNormalJ2MEGameInputMapping.Create();
             end;
         except

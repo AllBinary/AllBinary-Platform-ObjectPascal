@@ -82,7 +82,7 @@ begin
         try
             if not (Self.created) then begin
                 Self.created := True;
-                TPreLogUtil.put(TJava.ToString(TCommonLabels.getInstance().START_LABEL) + TOpenGLCapabilities.getInstance().toString(), TJava.Box(Self), Self.renderStrings.ON_SURFACE_CREATED);
+                TPreLogUtil.put(TCommonLabels.getInstance().START_LABEL + TOpenGLCapabilities.getInstance().toString(), TJava.Box(Self), Self.renderStrings.ON_SURFACE_CREATED);
             end;
         except
             on e: SysUtils.Exception do begin

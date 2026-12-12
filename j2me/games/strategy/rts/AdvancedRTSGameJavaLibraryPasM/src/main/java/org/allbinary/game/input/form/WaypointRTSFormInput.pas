@@ -117,8 +117,8 @@ var
   geographicMapCellPosition_: TGeographicMapCellPosition;
 begin
         inherited process(layerManager);
-        if (Self.isStickyItemSelected()) or ((associatedRtsLayer) = (TCollidableDestroyableDamageableLayer.getNullInstance())) then begin
-            if (Self.isStickyItemSelected()) and ((associatedRtsLayer) = (TCollidableDestroyableDamageableLayer.getNullInstance())) then begin
+        if (Self.isStickyItemSelected()) or (TJava.ToObject(associatedRtsLayer) = TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance())) then begin
+            if (Self.isStickyItemSelected()) and (TJava.ToObject(associatedRtsLayer) = TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance())) then begin
                 geographicMapCompositeInterface_ := (TJava.ToObject(layerManager) as IGeographicMapCompositeInterface);
                 geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
                 allBinaryTiledLayer_ := geographicMapInterface.getAllBinaryTiledLayer();

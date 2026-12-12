@@ -184,7 +184,7 @@ var
 begin
         form := Self.createForm();
         Self.menuForm := form;
-        if (form) <> (TScrollSelectionFormNoneFactory.getInstance()) then begin
+        if TJava.ToObject(form) <> TJava.ToObject(TScrollSelectionFormNoneFactory.getInstance()) then begin
             Self.setMenuInputProcessor(TImmediateCommandFormInputProcessor.Create(TBasicArrayListD.Create(), -1, Self, form));
             Self.menuPaintable := TFormPaintable.Create(form);
         end;

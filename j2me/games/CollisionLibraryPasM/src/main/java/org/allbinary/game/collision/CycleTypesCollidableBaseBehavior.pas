@@ -237,7 +237,7 @@ constructor TCollidableCompositeLayer.Create(name: string; layerInfo: TRectangle
 begin
         inherited Create(name, layerInfo, viewPosition);
         InitFields;
-        if (collidableBaseBehaviorFactory_) <> (TCollidableNeverCollideBehaviorFactory.getInstance()) then begin
+        if TJava.ToObject(collidableBaseBehaviorFactory_) <> TJava.ToObject(TCollidableNeverCollideBehaviorFactory.getInstance()) then begin
             Self.setCollidableInferface(collidableBaseBehaviorFactory_.createBehavior());
         end;
 end;

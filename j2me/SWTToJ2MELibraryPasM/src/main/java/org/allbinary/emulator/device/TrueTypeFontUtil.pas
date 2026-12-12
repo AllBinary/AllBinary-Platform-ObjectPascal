@@ -148,7 +148,7 @@ begin
         end;
         imageData_.transparentPixel := imageData_.getPixel(0, 0);
         imageLoader_.data := TArray<TImageData>.Create(imageData_);
-        imageLoader_.save((TCommonSeps.getInstance().PERIOD) + (TCanvasStrings.getInstance().FONT_ATLAS), TSWT.IMAGE_PNG);
+        imageLoader_.save(TCommonSeps.getInstance().PERIOD + TCanvasStrings.getInstance().FONT_ATLAS, TSWT.IMAGE_PNG);
 end;
     
 

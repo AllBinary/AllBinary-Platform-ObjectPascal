@@ -23,11 +23,11 @@ unit NullRaceTrackGeographicMap;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, AllBinaryTiledLayer, BasicColor, ABLayer, BasicGeographicMapCellPositionFactory, GeographicMapCellPosition, GeographicMapCellPositionFactoryInterface, GeographicMapCellType, RaceTrackInfo, RaceTrackData, RaceTrackGeographicMapInterface;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, AllBinaryTiledLayer, BasicColor, ABLayer, BasicGeographicMapCellPositionFactory, GeographicMapCellPosition, GeographicMapCellPositionFactoryInterface, GeographicMapCellType, RaceTrackInfo, RaceTrackData, RaceTrackGeographicMapInterface, GeographicMapInterface;
 
 type
   {AB:TYPES}
-  TNullRaceTrackGeographicMap = class(TInterfacedObject, IRaceTrackGeographicMapInterface)
+  TNullRaceTrackGeographicMap = class(TInterfacedObject, IRaceTrackGeographicMapInterface, IGeographicMapInterface)
   public
     class var NULL_RACE_TRACK_GEOGRAPHIC_MAP: TNullRaceTrackGeographicMap;
     function JavaObject: TObject;

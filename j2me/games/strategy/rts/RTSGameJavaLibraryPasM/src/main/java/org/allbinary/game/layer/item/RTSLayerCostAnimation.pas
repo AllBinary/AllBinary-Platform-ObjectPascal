@@ -23,11 +23,11 @@ unit RTSLayerCostAnimation;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, Image, CostLayerInterfaceFactoryInterface, TechEventListenerInterface, LogUtil, Animation, MyFontProcessor, UpdateMyFontInterface, AllBinaryEventObject, PrimitiveLongUtil;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, Image, CostLayerInterfaceFactoryInterface, TechEventListenerInterface, LogUtil, Animation, MyFontProcessor, UpdateMyFontInterface, AllBinaryEventObject, PrimitiveLongUtil, EventListenerInterface;
 
 type
   {AB:TYPES}
-  TRTSLayerCostAnimation = class(TAnimation, ITechEventListenerInterface, IUpdateMyFontInterface)
+  TRTSLayerCostAnimation = class(TAnimation, ITechEventListenerInterface, IUpdateMyFontInterface, IEventListenerInterface)
   public
     logUtil: TLogUtil;
     primitiveLongUtil: TPrimitiveLongUtil;

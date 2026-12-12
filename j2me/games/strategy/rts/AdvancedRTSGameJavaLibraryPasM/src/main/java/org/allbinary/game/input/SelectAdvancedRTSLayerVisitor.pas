@@ -67,7 +67,7 @@ var
   index: Integer;
 begin
         selectedLayer := TCollidableDestroyableDamageableLayer(TJava.ToObject(anyType));
-        if ((selectedLayer) <> (TCollidableDestroyableDamageableLayer.getNullInstance())) and ((selectedLayer.getType()) = (TBuildingLayer.getStaticType())) then begin
+        if (TJava.ToObject(selectedLayer) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance())) and ((selectedLayer.getType()) = (TBuildingLayer.getStaticType())) then begin
             rtsGameLayer := TAdvancedRTSGameLayer(TJava.ToObject(selectedLayer));
             assignWaypointsUtil_ := TAssignWaypointsUtil.getInstance();
             list := Self.selectedRTSLayersPlayerGameInput.getSelectedBasicArrayList();

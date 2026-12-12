@@ -73,7 +73,7 @@ var
   commonStrings_: TCommonStrings;
 begin
         try
-            if (Self.SINGLETON) = (TCommandForm.getNullCommandForm()) then begin
+            if TJava.ToObject(Self.SINGLETON) = TJava.ToObject(TCommandForm.getNullCommandForm()) then begin
                 initInterface.init();
                 Self.SINGLETON := TInGameOptionsForm.Create(commandListener_, title, backgrounBasicColor, foregroundBasicColor);
             end;

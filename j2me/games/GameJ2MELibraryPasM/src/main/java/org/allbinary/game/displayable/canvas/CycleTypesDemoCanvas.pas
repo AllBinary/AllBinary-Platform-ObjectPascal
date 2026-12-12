@@ -612,7 +612,7 @@ begin
                 newState := 0;
             end else begin
                 highScores_ := Self.highScoresHelper.getNextHighScores();
-                if (highScores_) = (TNullHighScoresSingletonFactory.getInstance()) then begin
+                if TJava.ToObject(highScores_) = TJava.ToObject(TNullHighScoresSingletonFactory.getInstance()) then begin
                     newState := 0;
                 end else begin
                     Self.getRealHighScoresPaintable().setHighScores(highScores_);
@@ -732,14 +732,14 @@ begin
                 Self.timeDelayHelper.setStartTimeTNT();
             end;
             demoGameMidlet_ := TDemoGameMidlet(TJava.ToObject(Self.getCustomCommandListener()));
-            if ((Self.gameCanvas) <> (TNullGameCanvas.getInstance())) and (Self.gameCanvas.isGameOver()) then begin
+            if (TJava.ToObject(Self.gameCanvas) <> TJava.ToObject(TNullGameCanvas.getInstance())) and (Self.gameCanvas.isGameOver()) then begin
                 Self.stopGameDemo();
                 randomLevel := Self.getNextRandom();
                 gameInfo_ := Self.gameCanvas.getLayerManager().getGameInfo();
                 gameInfo_.setCurrentLevel(randomLevel);
                 Self.gameCanvas.setGameOver(False);
                 Self.start();
-            end else if ((Self.gameCanvas) = (TNullGameCanvas.getInstance())) and (demoGameMidlet_.isReady()) then begin
+            end else if (TJava.ToObject(Self.gameCanvas) = TJava.ToObject(TNullGameCanvas.getInstance())) and (demoGameMidlet_.isReady()) then begin
                 if not (Self.demoGameRunnable.isRunning()) then begin
                     Self.startDemoGame();
                     Self.demoGameRunnable.setRunning(True);
@@ -762,7 +762,7 @@ end;
 // throws Exception
 procedure TDemoCanvas.stopGameDemo;
 begin
-        if (Self.gameCanvas) <> (TNullGameCanvas.getInstance()) then begin
+        if TJava.ToObject(Self.gameCanvas) <> TJava.ToObject(TNullGameCanvas.getInstance()) then begin
             Self.logUtil.putF('Set Running False', TJava.Box(Self), 'stopGameDemo');
             Self.gameCanvas.setRunning(False);
         end;
@@ -778,7 +778,7 @@ begin
         METHOD_NAME := 'showGamePaintable';
         TPreLogUtil.put(Self.commonStrings.START, TJava.Box(Self), METHOD_NAME);
         isDefault := TJ2MEUtil.isHTML();
-        if (((Self.gameCanvas) <> (TNullGameCanvas.getInstance())) and ((((Self.gameCanvas.isRunning()) or (isDefault)) or (TSWTUtil.isSWT)))) and (not (((Self.gameCanvas.getType()) = (TNullGameCanvas.TYPE_)))) then begin
+        if ((TJava.ToObject(Self.gameCanvas) <> TJava.ToObject(TNullGameCanvas.getInstance())) and ((((Self.gameCanvas.isRunning()) or (isDefault)) or (TSWTUtil.isSWT)))) and (not (((Self.gameCanvas.getType()) = (TNullGameCanvas.TYPE_)))) then begin
             Self.gameRunnable := Self.gameCanvas.gameRunnable;
             TPreLogUtil.put('Showing Game', TJava.Box(Self), METHOD_NAME);
             Self.setPaintableInterface(Self.gameCanvas);
@@ -837,7 +837,7 @@ begin
             Self.initPostPaint();
             Self.updateDemoState();
             if features_.isDefault(openGLFeatureFactory_.OPENGL_AS_GAME_THREAD) then begin
-                while ((Self.gameCanvas) = (TNullGameCanvas.getInstance())) or (not (Self.gameCanvas.isInitialized())) do begin
+                while (TJava.ToObject(Self.gameCanvas) = TJava.ToObject(TNullGameCanvas.getInstance())) or (not (Self.gameCanvas.isInitialized())) do begin
                     Self.loopTimeHelper.setStartTimeTNT();
                     Self.processGame();
                     Self.processLoopSleep();
@@ -945,7 +945,7 @@ var
   gameCanvas: TAllBinaryGameCanvas;
 begin
         gameCanvas := Self.gameCanvas;
-        if (gameCanvas) = (TNullGameCanvas.getInstance()) then begin
+        if TJava.ToObject(gameCanvas) = TJava.ToObject(TNullGameCanvas.getInstance()) then begin
             Exit(True);
         end else if gameCanvas.isInitialized() then begin
             Exit(False);

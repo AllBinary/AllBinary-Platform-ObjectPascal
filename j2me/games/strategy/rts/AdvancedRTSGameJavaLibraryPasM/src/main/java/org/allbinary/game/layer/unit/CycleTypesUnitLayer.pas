@@ -131,7 +131,7 @@ type
   end;
 
   { UnitWaypointBehavior }
-  TUnitWaypointBehavior = class(TWaypointBehaviorBase, IWaypointEventListenerInterface)
+  TUnitWaypointBehavior = class(TWaypointBehaviorBase, IWaypointEventListenerInterface, IEventListenerInterface)
   public
     commonSeps: TCommonSeps;
     unitWaypointStrings: TUnitWaypointStrings;
@@ -288,7 +288,7 @@ var
   hashtable: TABHashtable<TObject, TObject>;
   features_: TFeatures;
   waypoint: TWaypointBase;
-function JIf_N72749: TWaypointBase;
+function JIf_N72752: TWaypointBase;
 begin
   if TJ2MEUtil.isHTML() then
     Result := TMultipassNoCacheWaypoint.Create(Self, TAttackSound.getInstance())
@@ -297,12 +297,12 @@ begin
 end;
 begin
         hashtable := TStdUtil.getInstance().createHashtable();
-        hashtable.put(TJava.Box(Self.groupCommonFactory.ID), TJava.Box(Self.getGroupInterface()));
+        hashtable.put(TJava.Box(Self.groupCommonFactory.ID), TJava.BoxArray<TGroup>(Self.getGroupInterface()));
         hashtable.put(TJava.Box(TABLayer.ID), TJava.Box(Self));
         hashtable.put(TJava.Box(TAllBinaryGameLayerManager.ID), TJava.Box(Self.allBinaryGameLayerManagerP));
         Self.setWaypointBehavior(TUnitWaypointBehavior2.Create(Self, TAdvancedRTSGameLayer(TJava.ToObject(Self.waypointLayerInterfaceFactoryInterface.getNextInstance(hashtable, Self.x, Self.y, Self.z)))));
         features_ := TFeatures.getInstance();
-        waypoint := JIf_N72749();
+        waypoint := JIf_N72752();
         Self.getWaypointBehavior().setWaypoint(waypoint);
         inherited updateWaypointBehavior(geographicMapInterface);
         Self.initRangeHack();
@@ -664,7 +664,7 @@ var
 begin
         angleInfo_ := Self.rotationAnimationInterfaceP.getAngleInfoP();
         angle := Integer(TJava.ToIntegral(((angleInfo_.getAngle()) + (Self.slightAngle))));
-        Self.hashtable.put(TSmallIntegerSingletonFactory.getInstance().getAt(1), TSmallIntegerSingletonFactory.getInstance().getAt(Integer(TJava.ToIntegral(TAngleFactory.getInstance().getAt(angle).getValue()))));
+        Self.hashtable.put(TObject(Pointer(PtrInt(TSmallIntegerSingletonFactory.getInstance().getAt(1)))), TObject(Pointer(PtrInt(TSmallIntegerSingletonFactory.getInstance().getAt(Integer(TJava.ToIntegral(TAngleFactory.getInstance().getAt(angle).getValue())))))));
         salvoInterface_ := (TJava.ToObject(Self.getPartInterfaceArray()[0]) as ISalvoInterface);
         salvoInterface_.process(layerManager, SmallInt(angle), SmallInt(90));
 end;
@@ -1225,7 +1225,7 @@ end;
 // throws Exception
 procedure TUnitWaypointBehavior.addWaypointFromBuilding(advancedRTSGameLayer_: TAdvancedRTSGameLayer);
 begin
-        if ((advancedRTSGameLayer_) = (TPrimaryWaypointHelper.getInstance().getWaypointLayer())) or ((advancedRTSGameLayer_.getParentLayer()) = (Self.associatedAdvancedRTSGameLayer.getParentLayer())) then begin
+        if (TJava.ToObject(advancedRTSGameLayer_) = TJava.ToObject(TPrimaryWaypointHelper.getInstance().getWaypointLayer())) or ((advancedRTSGameLayer_.getParentLayer()) = (Self.associatedAdvancedRTSGameLayer.getParentLayer())) then begin
             if not (Self.targetList.contains(TJava.Box(advancedRTSGameLayer_))) then begin
                 Self.associatedAdvancedRTSGameLayer.waypointLogHelperP.addWaypointFromBuilding(Self.associatedAdvancedRTSGameLayer, advancedRTSGameLayer_);
                 if advancedRTSGameLayer_.isDestroyed() then begin
@@ -1342,7 +1342,7 @@ var
   message: string;
 begin
         Self.associatedAdvancedRTSGameLayer.waypointLogHelperP.needToMove(Self.associatedAdvancedRTSGameLayer, Self);
-        if ((Self.isTrackingWaypoint()) or ((Self.sensorAction) = (TSensorActionFactory.getInstance().EVADE))) or ((((Self.currentTargetLayerInterfaceP) <> (TCollidableDestroyableDamageableLayer.getNullInstance())) and ((Self.getCurrentTargetDistance()) >= ((Self.longWeaponRange) + (Self.currentTargetLayerInterfaceP.getHalfHeight()))))) then begin
+        if ((Self.isTrackingWaypoint()) or ((Self.sensorAction) = (TSensorActionFactory.getInstance().EVADE))) or (((TJava.ToObject(Self.currentTargetLayerInterfaceP) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance())) and ((Self.getCurrentTargetDistance()) >= ((Self.longWeaponRange) + (Self.currentTargetLayerInterfaceP.getHalfHeight()))))) then begin
             Self.repeatedToLong.setStartTimeTNT();
             Exit(True);
         end;
@@ -1365,7 +1365,7 @@ begin
         stringBuffer.append(Self.sensorAction.name);
         stringBuffer.append(' getCurrentTargetLayerInterface: ');
         stringBuffer.append(TStringUtil.getInstance().toString(Self.currentTargetLayerInterfaceP));
-        if (Self.currentTargetLayerInterfaceP) <> (TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
+        if TJava.ToObject(Self.currentTargetLayerInterfaceP) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
             stringBuffer.append(' Target Range: ');
             stringBuffer.appendint(Self.getCurrentTargetDistance());
             stringBuffer.append(' >= ');

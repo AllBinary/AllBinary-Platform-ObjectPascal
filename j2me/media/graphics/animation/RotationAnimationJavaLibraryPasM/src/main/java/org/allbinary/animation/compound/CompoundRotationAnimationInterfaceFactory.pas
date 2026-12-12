@@ -45,7 +45,7 @@ uses
 constructor TCompoundRotationAnimationInterfaceFactory.Create(basicAnimationInterfaceFactoryInterfaceArray: TArray<IAnimationInterfaceFactoryInterface>; animationBehaviorFactory_: TAnimationBehaviorFactory);
 begin
         inherited Create(basicAnimationInterfaceFactoryInterfaceArray, animationBehaviorFactory_);
-        if (animationBehaviorFactory_) = (TAnimationBehaviorFactory.getInstance()) then begin
+        if TJava.ToObject(animationBehaviorFactory_) = TJava.ToObject(TAnimationBehaviorFactory.getInstance()) then begin
             TForcedLogUtil.log('Using default AnimationBehaviorFactory with IndexedAnimationFactory', TJava.Box(Self));
         end;
 end;

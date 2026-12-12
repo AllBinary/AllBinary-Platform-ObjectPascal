@@ -96,7 +96,7 @@ var
   logUtil_: TLogUtil;
 begin
         try
-            if (formPaintableFactory) = (TItemPaintableFactory.getInstance()) then begin
+            if TJava.ToObject(formPaintableFactory) = TJava.ToObject(TItemPaintableFactory.getInstance()) then begin
                 Exit(TScrollSelectionForm.Create(title, items, formPaintableFactory, border, -3, backgroundBasicColor, foregroundBasicColor));
             end else begin
                 commonStrings_ := TCommonStrings.getInstance();

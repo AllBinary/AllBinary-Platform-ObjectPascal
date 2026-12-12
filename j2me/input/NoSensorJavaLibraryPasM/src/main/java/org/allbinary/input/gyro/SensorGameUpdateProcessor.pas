@@ -85,7 +85,7 @@ end;
 
 function TSensorGameUpdateProcessor.isAnySensor: Boolean;
 begin
-        if (Self.inputSensor) = (TNoAllBinarySensor.getInstance()) then begin
+        if TJava.ToObject(Self.inputSensor) = TJava.ToObject(TNoAllBinarySensor.getInstance()) then begin
             Exit(False);
         end else begin
             Exit(True);

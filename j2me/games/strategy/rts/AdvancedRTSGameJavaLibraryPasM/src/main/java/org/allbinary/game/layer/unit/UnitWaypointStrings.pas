@@ -75,7 +75,7 @@ begin
   Self.ALL_VISITED := 'All Visited';
   Self.ALREADY_THERE_SHORT := 'Again?';
   Self.ALREADY_THERE := 'Already There';
-  Self.NEXT_PATH_NODE := TJava.ToString(TCommonLabels.getInstance().NEXT) + ' Path Node';
+  Self.NEXT_PATH_NODE := TCommonLabels.getInstance().NEXT + ' Path Node';
   Self._ALL_VISITED_SHORT := ' Arrived';
   Self._ALREADY_THERE_SHORT := ' Again?';
   Self.VISITED_MOST_OF_THE_PATH := ' visited most of the path';

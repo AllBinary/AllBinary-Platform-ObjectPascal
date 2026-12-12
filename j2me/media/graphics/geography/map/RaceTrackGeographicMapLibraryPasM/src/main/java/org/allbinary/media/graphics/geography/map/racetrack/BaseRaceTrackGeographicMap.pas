@@ -23,11 +23,11 @@ unit BaseRaceTrackGeographicMap;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, AllBinaryTiledLayer, BasicGeographicMap, GeographicMapCellPositionBaseFactory, GeographicMapCellPositionFactoryInterface, GeographicMapCellTypeFactory, BasicColor, GeographicMapCellPosition, GeographicMapCellType, RaceTrackInfo, RaceTrackData, RaceTrackGeographicMapInterface;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, LogUtil, AllBinaryTiledLayer, BasicGeographicMap, GeographicMapCellPositionBaseFactory, GeographicMapCellPositionFactoryInterface, GeographicMapCellTypeFactory, BasicColor, GeographicMapCellPosition, GeographicMapCellType, RaceTrackInfo, RaceTrackData, RaceTrackGeographicMapInterface, GeographicMapInterface;
 
 type
   {AB:TYPES}
-  TBaseRaceTrackGeographicMap = class(TBasicGeographicMap, IRaceTrackGeographicMapInterface)
+  TBaseRaceTrackGeographicMap = class(TBasicGeographicMap, IRaceTrackGeographicMapInterface, IGeographicMapInterface)
   public
     logUtil: TLogUtil;
     raceTrackInfo: TRaceTrackInfo;

@@ -99,7 +99,7 @@ var
 begin
         scrollSelectionForm_ := rtsPlayerLayerInterface_.getCurrentScrollSelectionForm();
         index := scrollSelectionForm_.getSelectedIndexForPoint(point);
-        if (Self.isStickyItemSelected()) and ((associatedRtsLayer) = (TCollidableDestroyableDamageableLayer.getNullInstance())) then begin
+        if (Self.isStickyItemSelected()) and (TJava.ToObject(associatedRtsLayer) = TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance())) then begin
             if (Self.getSelectedStickyItemIndex()) <= (Self.itemIndex[0]) then begin
                 Self.rtsFormInputArray[0].processAtPoint(associatedRtsLayer, rtsPlayerLayerInterface_, layerManager, point);
             end;
@@ -115,8 +115,8 @@ var
   commonStrings_: TCommonStrings;
 begin
         commonStrings_ := TCommonStrings.getInstance();
-        Self.logUtil.putF(TJava.ToString((TCommonLabels.getInstance().INDEX_LABEL) + (index)) + ' > ' + IntToStr(Self.itemIndex[0]), TJava.Box(Self), commonStrings_.PROCESS);
-        if (Self.isStickyItemSelected()) and ((associatedRtsLayer) = (TCollidableDestroyableDamageableLayer.getNullInstance())) then begin
+        Self.logUtil.putF(TCommonLabels.getInstance().INDEX_LABEL + IntToStr(index) + ' > ' + IntToStr(Self.itemIndex[0]), TJava.Box(Self), commonStrings_.PROCESS);
+        if (Self.isStickyItemSelected()) and (TJava.ToObject(associatedRtsLayer) = TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance())) then begin
             if (Self.getSelectedStickyItemIndex()) <= (Self.itemIndex[0]) then begin
                 Self.rtsFormInputArray[0].processGameSpecific(associatedRtsLayer, rtsPlayerLayerInterface_, layerManager, item, index);
             end;

@@ -23,11 +23,11 @@ unit MultipassNoCacheWaypoint;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, AllBinaryGameLayerManager, PathFindingLayerInterface, RTSLayerEvent, BuildingEventListenerInterface, LogUtil, AllBinaryEventObject, Sound, GeographicMapCellPosition, MultipassState, PathFindingInfo, BasicArrayList, WaypointBase;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, AllBinaryGameLayerManager, PathFindingLayerInterface, RTSLayerEvent, BuildingEventListenerInterface, LogUtil, AllBinaryEventObject, Sound, GeographicMapCellPosition, MultipassState, PathFindingInfo, BasicArrayList, WaypointBase, EventListenerInterface;
 
 type
   {AB:TYPES}
-  TMultipassNoCacheWaypoint = class(TWaypointBase, IBuildingEventListenerInterface)
+  TMultipassNoCacheWaypoint = class(TWaypointBase, IBuildingEventListenerInterface, IEventListenerInterface)
   public
     logUtil: TLogUtil;
     ownerLayer: IPathFindingLayerInterface;
@@ -139,7 +139,7 @@ begin
             geographicMapCompositeInterface_ := (TJava.ToObject(Self.allBinaryGameLayerManagerP) as IGeographicMapCompositeInterface);
             geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
             list := TPathGenerator.getInstance().createN(geographicMapInterface, pathFindingInfo_, 2, multipassState_);
-            if ((list) <> (nil)) and ((list) <> (TBasicArrayListUtil.getInstance().getImmutableInstance())) then begin
+            if ((list) <> (nil)) and (TJava.ToObject(list) <> TJava.ToObject(TBasicArrayListUtil.getInstance().getImmutableInstance())) then begin
                 if (list.size()) < (1) then begin
                     raise SysUtils.Exception.Create('Path may have been cleared by clearing caching');
                 end;

@@ -76,7 +76,7 @@ var
   commonStrings_: TCommonStrings;
 begin
         try
-            if (Self.inputToGameKeyMapping) = (TInputToGameKeyMapping.getNullInstance()) then begin
+            if TJava.ToObject(Self.inputToGameKeyMapping) = TJava.ToObject(TInputToGameKeyMapping.getNullInstance()) then begin
                 pcKeyFactory_ := TPCKeyFactory.getInstance();
                 inputToGameKeyMapping_ := TInputToGameKeyMapping.Create();
                 gameKeyFactory_ := TGameKeyFactory.getInstance();

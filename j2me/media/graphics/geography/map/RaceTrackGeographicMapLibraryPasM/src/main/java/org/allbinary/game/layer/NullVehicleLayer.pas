@@ -23,11 +23,11 @@ unit NullVehicleLayer;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, RotationAnimation, Group, BasicDecimal, GeographicMapCellHistory, GeographicMapCellPositionTracking, BasicArrayList, VehicleProperties, VehicleLayerInterface;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, Graphics, RotationAnimation, Group, BasicDecimal, GeographicMapCellHistory, GeographicMapCellPositionTracking, BasicArrayList, VehicleProperties, VehicleLayerInterface, GroupInterfaceCompositeInterface, LayerInterface, NamedInterface, PaintableInterface, PositionInterface, VehiclePropertiesCompositeInterface;
 
 type
   {AB:TYPES}
-  TNullVehicleLayer = class(TInterfacedObject, IVehicleLayerInterface)
+  TNullVehicleLayer = class(TInterfacedObject, IVehicleLayerInterface, IGroupInterfaceCompositeInterface, ILayerInterface, INamedInterface, IPaintableInterface, IPositionInterface, IVehiclePropertiesCompositeInterface)
   public
     class var NULL_VEHICLE_LAYER: TNullVehicleLayer;
     function JavaObject: TObject;

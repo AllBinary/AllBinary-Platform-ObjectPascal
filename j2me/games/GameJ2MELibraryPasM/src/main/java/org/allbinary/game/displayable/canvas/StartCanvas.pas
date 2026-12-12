@@ -543,7 +543,7 @@ begin
                 newState := 0;
             end else begin
                 highScores_ := Self.highScoresHelper.getNextHighScores();
-                if (highScores_) = (TNullHighScoresSingletonFactory.getInstance()) then begin
+                if TJava.ToObject(highScores_) = TJava.ToObject(TNullHighScoresSingletonFactory.getInstance()) then begin
                     newState := 0;
                 end else begin
                     Self.getRealHighScoresPaintable().setHighScores(highScores_);

@@ -171,7 +171,7 @@ end;
 constructor TUnitWaypointBehavior2.Create(ownerAdvancedRTSGameLayer: TUnitLayer; fakeWaypoint: TAdvancedRTSGameLayer);
 var
   features_: TFeatures;
-function JIf_N67244: TWaypointPathRunnableBase;
+function JIf_N67250: TWaypointPathRunnableBase;
 begin
   if TJ2MEUtil.isHTML() then
     Result := TMultipassWaypointPathRunnable.Create()
@@ -184,7 +184,7 @@ begin
         Self.progressTimeDelayHelper := TTimeDelayHelper.Create(5000);
         Self.wanderPathsList := TBasicArrayListD.Create();
         features_ := TFeatures.getInstance();
-        Self.waypointPathRunnable := JIf_N67244();
+        Self.waypointPathRunnable := JIf_N67250();
 end;
     
 
@@ -270,7 +270,7 @@ var
   isCurrentTargetDestroyed: Boolean;
 begin
         isShorterThanCurrentTargetDistance := (Self.getCurrentTargetDistance()) > (anotherTargetDistance);
-        isCurrentTargetDestroyed := ((Self.currentTargetLayerInterfaceP) <> (TCollidableDestroyableDamageableLayer.getNullInstance())) and (Self.currentTargetLayerInterfaceP.isDestroyed());
+        isCurrentTargetDestroyed := (TJava.ToObject(Self.currentTargetLayerInterfaceP) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance())) and (Self.currentTargetLayerInterfaceP.isDestroyed());
         Self.associatedAdvancedRTSGameLayer.waypoint2LogHelperP.processPossibleTarget(Self.associatedAdvancedRTSGameLayer, Self, layerInterface, anotherTargetDistance, isShorterThanCurrentTargetDistance, isCurrentTargetDestroyed);
         if ((Self.isWaypointListEmptyOrOnlyTargets()) and (Self.isInSensorRange(layerInterface, anotherTargetDistance))) and (((isShorterThanCurrentTargetDistance) or (isCurrentTargetDestroyed))) then begin
             Self.associatedAdvancedRTSGameLayer.waypoint2LogHelperP.processSetTarget(Self.associatedAdvancedRTSGameLayer, Self, layerInterface, anotherTargetDistance);
@@ -332,14 +332,14 @@ end;
 // throws Exception
 procedure TUnitWaypointBehavior2.setTargetPath;
 begin
-        if (Self.currentTargetLayerInterfaceP) <> (TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
+        if TJava.ToObject(Self.currentTargetLayerInterfaceP) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
             if Self.currentTargetLayerInterfaceP.isDestroyed() then begin
                 Self.associatedAdvancedRTSGameLayer.waypoint2LogHelperP.setTargetPath(Self.associatedAdvancedRTSGameLayer);
                 Self.associatedAdvancedRTSGameLayer.getCaptionAnimationHelper().update(Self.unitWaypointStrings.KILL, Self.basicColorFactory.ORANGE);
                 Self.clearTarget();
                 Exit;
             end;
-            if (Self.currentTargetLayerInterfaceP) = (Self.waypointPathRunnable.getTargetLayer()) then begin
+            if TJava.ToObject(Self.currentTargetLayerInterfaceP) = TJava.ToObject(Self.waypointPathRunnable.getTargetLayer()) then begin
                 Self.associatedAdvancedRTSGameLayer.waypoint2LogHelperP.setTargetPathIgnoreNewPath(Self.associatedAdvancedRTSGameLayer, Self);
                 Self.insertWaypoint(0, Self.currentTargetLayerInterfaceP);
                 Self.setRandomGeographicMapCellHistory(Self.waypointPathsListP);
@@ -380,7 +380,7 @@ begin
                     if Self.visitIfAtMidPoint(geographicMapCellPosition_) then begin
                         Self.associatedAdvancedRTSGameLayer.waypoint2LogHelperP.processWaypointTrackedVisit(Self.associatedAdvancedRTSGameLayer, geographicMapCellPosition_);
                     end;
-                    if (Self.currentGeographicMapCellHistoryP.isAllVisited2()) and ((Self.currentTargetLayerInterfaceP) <> (TCollidableDestroyableDamageableLayer.getNullInstance())) then begin
+                    if (Self.currentGeographicMapCellHistoryP.isAllVisited2()) and (TJava.ToObject(Self.currentTargetLayerInterfaceP) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance())) then begin
                         oldWaypointLayer := TAdvancedRTSGameLayer(TJava.ToObject(Self.currentTargetLayerInterfaceP));
                         oldWaypointLayer.getWaypointBehavior().getWaypoint().visit(Self.associatedAdvancedRTSGameLayer);
                         Self.associatedAdvancedRTSGameLayer.getCaptionAnimationHelper().update(Self.unitWaypointStrings.ALL_VISITED_SHORT, Self.basicColorFactory.GREEN);
@@ -473,7 +473,7 @@ begin
                 Self.onEnemyMovement(layerInterface);
             end;
         end;
-        if (Self.targetWithoutCachedPathLayerInterface) <> (TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
+        if TJava.ToObject(Self.targetWithoutCachedPathLayerInterface) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
             Self.waitingOnTargetPath := True;
             Self.associatedAdvancedRTSGameLayer.getCaptionAnimationHelper().update(Self.unitWaypointStrings.THINKING_ABOUT_TARGET, Self.basicColorFactory.GREEN);
             Self.runWaypointPathTask(TAdvancedRTSGameLayer(TJava.ToObject(Self.currentTargetLayerInterfaceP)));
@@ -489,7 +489,7 @@ var
   dy: Integer;
   point: TGPoint;
 begin
-        if ((Self.currentTargetLayerInterfaceP) <> (TCollidableDestroyableDamageableLayer.getNullInstance())) and (((Self.isInSensorRange(Self.currentTargetLayerInterfaceP, Self.getCurrentTargetDistance())) or (Self.isTrackingWaypoint()))) then begin
+        if (TJava.ToObject(Self.currentTargetLayerInterfaceP) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance())) and (((Self.isInSensorRange(Self.currentTargetLayerInterfaceP, Self.getCurrentTargetDistance())) or (Self.isTrackingWaypoint()))) then begin
             if Self.currentTargetLayerInterfaceP.isDestroyed() then begin
                 Self.associatedAdvancedRTSGameLayer.waypoint2LogHelperP.targetDestroyed(Self.associatedAdvancedRTSGameLayer);
                 Self.associatedAdvancedRTSGameLayer.getCaptionAnimationHelper().update(Self.unitWaypointStrings.KILL, Self.basicColorFactory.ORANGE);
@@ -631,7 +631,7 @@ var
   stringBuffer: TStringMaker;
 begin
         stringBuffer := TStringMaker.Create();
-        if (Self.currentTargetLayerInterfaceP) <> (TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
+        if TJava.ToObject(Self.currentTargetLayerInterfaceP) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
             stringBuffer.append(TUnitWaypointBehavior2.TARGET_LAYER);
             stringBuffer.append(Self.commonSeps.SPACE);
             stringBuffer.append(Self.currentTargetLayerInterfaceP.getName());

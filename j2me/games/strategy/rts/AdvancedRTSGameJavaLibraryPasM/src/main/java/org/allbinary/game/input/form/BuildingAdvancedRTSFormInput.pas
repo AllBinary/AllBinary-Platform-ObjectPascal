@@ -115,7 +115,7 @@ begin
         if ((TJava.ToObject(rtsPlayerLayerInterface_) as IAdvancedRTSPlayerLayerInterface)).isLocalPlayer() then begin
             TLocalPlayerBuildingEventHandler.getInstance().fireEvent(Self.BUILD_BUILDING_RTS_LAYER_EVENT);
         end;
-        inherited add(TJava.ToObject(rtsPlayerLayerInterface_), layerManager, layerInterface);
+        inherited add(rtsPlayerLayerInterface_, layerManager, layerInterface);
 end;
 
 initialization

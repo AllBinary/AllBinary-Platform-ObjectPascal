@@ -535,7 +535,7 @@ begin
         formType_ := TFormTypeFactory.getInstance().getFormType();
         rectangle_ := Self.formUtil.createFormRectangle();
         Self.menuForm.init(rectangle_, formType_);
-        if (Self.currentTouchInputFactory) <> (TNoButtonsTouchInputFactory.getInstance()) then begin
+        if TJava.ToObject(Self.currentTouchInputFactory) <> TJava.ToObject(TNoButtonsTouchInputFactory.getInstance()) then begin
             Self.touchButtonFactory.toggle(Self.isPaused(), Self.currentTouchInputFactory.getList());
         end;
         Self.myFontProcessor := Self.updateMyFontProcessor;
@@ -563,7 +563,7 @@ var
   features_: TFeatures;
   popupMenuRectangle: TRectangle;
 begin
-        if (Self.popupMenuInputProcessor) = (TNoMenuInputProcessor.getInstance()) then begin
+        if TJava.ToObject(Self.popupMenuInputProcessor) = TJava.ToObject(TNoMenuInputProcessor.getInstance()) then begin
             features_ := TFeatures.getInstance();
             popupMenuRectangle := Self.myFormUtil.getPopupMenuRectangle();
             if features_.isFeature(Self.touchFeatureFactory.TOUCH_ENABLED) then begin
@@ -612,7 +612,7 @@ begin
         end else begin
         end;
         Self.setMenuInputProcessor(Self.getPopupMenuInputProcessor());
-        if (scrollSelectionForm_) <> (TScrollSelectionFormNoneFactory.getInstance()) then begin
+        if TJava.ToObject(scrollSelectionForm_) <> TJava.ToObject(TScrollSelectionFormNoneFactory.getInstance()) then begin
             Self.setFormPaintable(TFormPaintable.Create(scrollSelectionForm_));
         end else begin
         end;

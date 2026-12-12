@@ -23,11 +23,11 @@ unit NoCacheWaypoint;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, AllBinaryGameLayerManager, PathFindingLayerInterface, RTSLayerEvent, BuildingEventListenerInterface, AllBinaryEventObject, Sound, GeographicMapCellPosition, BasicArrayList, WaypointBase;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, AllBinaryGameLayerManager, PathFindingLayerInterface, RTSLayerEvent, BuildingEventListenerInterface, AllBinaryEventObject, Sound, GeographicMapCellPosition, BasicArrayList, WaypointBase, EventListenerInterface;
 
 type
   {AB:TYPES}
-  TNoCacheWaypoint = class(TWaypointBase, IBuildingEventListenerInterface)
+  TNoCacheWaypoint = class(TWaypointBase, IBuildingEventListenerInterface, IEventListenerInterface)
   public
     ownerLayer: IPathFindingLayerInterface;
     procedure InitFields;

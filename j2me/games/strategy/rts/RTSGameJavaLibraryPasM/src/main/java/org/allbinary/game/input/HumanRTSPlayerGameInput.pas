@@ -221,7 +221,7 @@ begin
             end;
         end;
         gameLayer := Self.getSelectedBuildingPlayerGameInput().getLastSelectedRtsLayer();
-        if (gameLayer) <> (TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
+        if TJava.ToObject(gameLayer) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
             lastRTSLayer := TRTSLayer(TJava.ToObject(gameLayer));
             if (lastRTSLayer.getScrollSelectionForm()) <> (TScrollSelectionForm.getNullScrollSelectionForm()) then begin
                 Self.updateForm(lastRTSLayer.getScrollSelectionForm(), lastRTSLayer.getRTSFormInput());
@@ -293,7 +293,7 @@ var
   scrollSelectionForm_: TScrollSelectionForm;
 begin
         scrollSelectionForm_ := rtsLayer_.getScrollSelectionForm();
-        if ((scrollSelectionForm_) <> (TScrollSelectionForm.getNullScrollSelectionForm())) and ((Self.getRtsPlayerLayerInterface().getGroupInterface()[0]) = (rtsLayer_.getGroupInterface()[0])) then begin
+        if (TJava.ToObject(scrollSelectionForm_) <> TJava.ToObject(TScrollSelectionForm.getNullScrollSelectionForm())) and ((Self.getRtsPlayerLayerInterface().getGroupInterface()[0]) = (rtsLayer_.getGroupInterface()[0])) then begin
             Self.updateForm(scrollSelectionForm_, rtsLayer_.getRTSFormInput());
             Self.getSelectedBuildingPlayerGameInput().setSelectedRTSLayer(TCollidableDestroyableDamageableLayer.getNullInstance());
             Self.setSelectedRtsLayer(rtsLayer_);
@@ -320,13 +320,13 @@ var
   rtsLayer_L: TRTSLayer;
   endLevelTouchButtonsBuilder_: TEndLevelTouchButtonsBuilder;
 begin
-        if ((rtSLayer_) <> (TCollidableDestroyableDamageableLayer.getNullInstance())) and ((Self.getRtsPlayerLayerInterface().getGroupInterface()[0]) <> (rtSLayer_.getGroupInterface()[0])) then begin
+        if (TJava.ToObject(rtSLayer_) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance())) and ((Self.getRtsPlayerLayerInterface().getGroupInterface()[0]) <> (rtSLayer_.getGroupInterface()[0])) then begin
             Self.getRtsPlayerLayerInterface().add(TErrorSound.getInstance());
             TGameNotificationEventHandler.getInstance().fireEvent(Self.notYoursGameNotificationEvent);
             Exit;
         end;
         gameCanvas := Self.getGameCanvas();
-        if (rtSLayer_) <> (TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
+        if TJava.ToObject(rtSLayer_) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
             Self.getRtsPlayerLayerInterface().add(TSelectBuildingSound.getInstance());
             rtsLayer_L := TRTSLayer(TJava.ToObject(rtSLayer_));
             rtsLayer_L.select();

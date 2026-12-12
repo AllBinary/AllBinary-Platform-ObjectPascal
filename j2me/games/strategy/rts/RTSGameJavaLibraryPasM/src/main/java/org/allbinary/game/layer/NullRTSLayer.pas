@@ -23,11 +23,11 @@ unit NullRTSLayer;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GameNotificationHud, DestroyedEvent, PlayerGameInput, RTSFormInput, Capital, ScrollSelectionForm, AllBinaryLayerManager, AllBinaryEventObject, Sound, PlayerOwnedRTSLayers, NullPathFindingLayer, RTSPlayerLayerInterface;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, GameNotificationHud, DestroyedEvent, PlayerGameInput, RTSFormInput, Capital, ScrollSelectionForm, AllBinaryLayerManager, AllBinaryEventObject, Sound, PlayerOwnedRTSLayers, NullPathFindingLayer, RTSPlayerLayerInterface, BuildMenuCompositeInterface, DestroyableInterface, DestroyedEventListenerInterface, EventListenerInterface, GameInputInterface, GameKeyEventSourceInterface, GameNotificationHudCompositeInterface, GroupInterfaceCompositeInterface, NamedInterface, PathFindingLayerInterface, PlayerGameInputCompositeInterface, TickableInterface, WaypointLayerInterface;
 
 type
   {AB:TYPES}
-  TNullRTSLayer = class(TNullPathFindingLayer, IRTSPlayerLayerInterface)
+  TNullRTSLayer = class(TNullPathFindingLayer, IRTSPlayerLayerInterface, IBuildMenuCompositeInterface, IDestroyableInterface, IDestroyedEventListenerInterface, IEventListenerInterface, IGameInputInterface, IGameKeyEventSourceInterface, IGameNotificationHudCompositeInterface, IGroupInterfaceCompositeInterface, INamedInterface, IPathFindingLayerInterface, IPlayerGameInputCompositeInterface, ITickableInterface, IWaypointLayerInterface)
   public
     class var NULL_RTS_LAYER: TNullRTSLayer;
     function JavaObject: TObject;

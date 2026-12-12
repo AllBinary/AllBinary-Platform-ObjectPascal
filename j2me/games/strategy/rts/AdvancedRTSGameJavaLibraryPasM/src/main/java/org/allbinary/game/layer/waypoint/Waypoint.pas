@@ -23,11 +23,11 @@ unit Waypoint;
 interface
 
 uses
-  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, AllBinaryGameLayerManager, PathFindingLayerInterface, RTSLayerEvent, BuildingEventListenerInterface, LogUtil, AllBinaryEventObject, Sound, GeographicMapCellPosition, BasicArrayList, BasicArrayListUtil, WaypointBase;
+  SysUtils, Classes, Math, DateUtils, StrUtils, Character, JavaLang, JavaUtil, JavaIo, JavaNio, JavaAwtEvent, JavaNet, JavaSecurity, JavaxCrypto, AllBinaryGameLayerManager, PathFindingLayerInterface, RTSLayerEvent, BuildingEventListenerInterface, LogUtil, AllBinaryEventObject, Sound, GeographicMapCellPosition, BasicArrayList, BasicArrayListUtil, WaypointBase, EventListenerInterface;
 
 type
   {AB:TYPES}
-  TWaypoint = class(TWaypointBase, IBuildingEventListenerInterface)
+  TWaypoint = class(TWaypointBase, IBuildingEventListenerInterface, IEventListenerInterface)
   public
     logUtil: TLogUtil;
     basicArrayListUtil: TBasicArrayListUtil;
@@ -111,7 +111,7 @@ begin
             rowIndex := System.Length(Self.paths);
             while (TJava.PreDec(rowIndex)) >= (0) do begin
                 pathsList := Self.paths[columnIndex][rowIndex];
-                if (pathsList) <> (Self.basicArrayListUtil.getImmutableInstance()) then begin
+                if TJava.ToObject(pathsList) <> TJava.ToObject(Self.basicArrayListUtil.getImmutableInstance()) then begin
                     TBasicGeographicMapExtractedPathsCacheFactory.getInstance().release(pathsList);
                 end;
             end;
@@ -132,7 +132,7 @@ var
   pathsList: TBasicArrayList;
 begin
         pathsList := Self.paths[geographicMapCellPosition_.getColumn()][geographicMapCellPosition_.getRow()];
-        if (pathsList) = (Self.basicArrayListUtil.getImmutableInstance()) then begin
+        if TJava.ToObject(pathsList) = TJava.ToObject(Self.basicArrayListUtil.getImmutableInstance()) then begin
             pathsList := Self.createPaths(geographicMapCellPosition_);
             Self.paths[geographicMapCellPosition_.getColumn()][geographicMapCellPosition_.getRow()] := pathsList;
         end;
