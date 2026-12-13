@@ -43,7 +43,11 @@ type
     openGlReadydisplayable: TDisplayable;
     runnable: TGameRunnable;
     usedRunnable: TGameRunnable;
-    class var instance: TCurrentDisplayableFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCurrentDisplayableFactory;
+    class function abRead_instance: TCurrentDisplayableFactory; static;
+    class property instance: TCurrentDisplayableFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TCurrentDisplayableFactory; static;
         constructor Create;
@@ -83,6 +87,25 @@ begin
   Self.runnable := TNullWaitGameRunnable.getInstance();
   Self.usedRunnable := TNullWaitGameRunnable.getInstance();
 end;
+class procedure TCurrentDisplayableFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCurrentDisplayableFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCurrentDisplayableFactory.abRead_instance: TCurrentDisplayableFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TCurrentDisplayableFactory.getInstance: TCurrentDisplayableFactory;
@@ -203,10 +226,16 @@ begin
         Self.usedRunnable := usedRunnable;
 end;
 
+function abConstructTCurrentDisplayableFactory: TObject;
+begin
+  Result := TCurrentDisplayableFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCurrentDisplayableFactory, 'org.allbinary.graphics.opengles.CurrentDisplayableFactory', @abConstructTCurrentDisplayableFactory);
   try
-  TCurrentDisplayableFactory.instance := TCurrentDisplayableFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCurrentDisplayableFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.CurrentDisplayableFactory', JClinitException);
   end;

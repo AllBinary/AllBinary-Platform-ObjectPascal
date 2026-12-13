@@ -34,7 +34,10 @@ type
     MULTI_KEY_PRESS: TInputFeature;
     SINGLE_KEY_REPEAT_PRESS: TInputFeature;
     SINGLE_KEY_PRESS: TInputFeature;
-    class var instance: TInputFeatureFactory;
+    class var abSingletonValue: TInputFeatureFactory;
+    class var abSingletonState: LongInt;
+    class function abReadSingleton: TInputFeatureFactory; static;
+    class property instance: TInputFeatureFactory read abReadSingleton;
     procedure InitFields;
         class function getInstance: TInputFeatureFactory; static;
         constructor Create;
@@ -56,6 +59,20 @@ begin
   Self.SINGLE_KEY_REPEAT_PRESS := TInputFeature.Create('Single Key Repeat Press');
   Self.SINGLE_KEY_PRESS := TInputFeature.Create('Single Key Press');
 end;
+class function TInputFeatureFactory.abReadSingleton: TInputFeatureFactory;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abSingletonValue := TInputFeatureFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+  Result := abSingletonValue;
+end;
+
     
 
 class function TInputFeatureFactory.getInstance: TInputFeatureFactory;
@@ -83,10 +100,16 @@ begin
         end;
 end;
 
+function abConstructTInputFeatureFactory: TObject;
+begin
+  Result := TInputFeatureFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInputFeatureFactory, 'org.allbinary.game.configuration.feature.InputFeatureFactory', @abConstructTInputFeatureFactory);
   try
-  TInputFeatureFactory.instance := TInputFeatureFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TInputFeatureFactory.abReadSingleton();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.InputFeatureFactory', JClinitException);
   end;

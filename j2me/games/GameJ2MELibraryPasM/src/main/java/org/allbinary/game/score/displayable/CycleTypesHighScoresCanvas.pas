@@ -330,12 +330,14 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScoresCanvas, 'org.allbinary.game.score.displayable.HighScoresCanvas', nil);
   try
   THighScoresCanvas.NAME := 'HighScoresCanvas';
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.displayable.HighScoresCanvas', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(THighScoresCanvasInputProcessor, 'org.allbinary.game.score.HighScoresCanvasInputProcessor', nil);
   TJava.ClinitRan;
   TJava.ClinitRan;
   {AB:END}

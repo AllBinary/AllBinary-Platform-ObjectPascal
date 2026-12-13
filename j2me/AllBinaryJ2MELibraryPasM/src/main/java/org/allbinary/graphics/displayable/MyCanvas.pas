@@ -43,23 +43,23 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(name: string; childNameList: TBasicArrayList);
-        function getWidth: Integer; virtual;
-        function getHeight: Integer; virtual;
-        procedure setFullScreenMode(mode: Boolean); virtual;
-        procedure sizeChanged(w: Integer; h: Integer); virtual;
+        function getWidth: Integer; override;
+        function getHeight: Integer; override;
+        procedure setFullScreenMode(mode: Boolean); override;
+        procedure sizeChanged(w: Integer; h: Integer); override;
         function getCommandStack: TABStack<TObject>; virtual;
         function isCommand(command_: TCommand): Boolean; virtual;
-        procedure addCommand(command_: TCommand); virtual;
-        procedure removeCommand(command_: TCommand); virtual;
+        procedure addCommand(command_: TCommand); override;
+        procedure removeCommand(command_: TCommand); override;
         procedure removeAllCommands; virtual;
-        procedure setCommandListener(l: ICommandListener); virtual;
+        procedure setCommandListener(l: ICommandListener); override;
         function getCustomCommandListener: ICommandListener; virtual;
         function isPaused: Boolean; virtual;
         procedure removePauseCommand; virtual;
         procedure pause; virtual;
         procedure unPause; virtual;
         procedure process; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
         procedure draw(graphics_: TGraphics); virtual;
         function hasChild(displayable: TMyCanvas): Boolean; virtual;
         procedure destroy; virtual;
@@ -67,9 +67,9 @@ type
         procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); virtual;
         procedure keyRepeatedByDevice(keyCode: Integer; deviceId: Integer); virtual;
         procedure keyReleasedByDevice(keyCode: Integer; deviceId: Integer); virtual;
-        procedure pointerDragged(x: Integer; y: Integer); virtual;
-        procedure pointerPressed(x: Integer; y: Integer); virtual;
-        procedure pointerReleased(x: Integer; y: Integer); virtual;
+        procedure pointerDragged(x: Integer; y: Integer); override;
+        procedure pointerPressed(x: Integer; y: Integer); override;
+        procedure pointerReleased(x: Integer; y: Integer); override;
         procedure nextSong(nextSongSound: TSound; leftVolume: Integer; rightVolume: Integer); virtual;
   end;
 
@@ -330,6 +330,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMyCanvas, 'org.allbinary.graphics.displayable.MyCanvas', nil);
   TJava.ClinitRan;
   {AB:END}
 

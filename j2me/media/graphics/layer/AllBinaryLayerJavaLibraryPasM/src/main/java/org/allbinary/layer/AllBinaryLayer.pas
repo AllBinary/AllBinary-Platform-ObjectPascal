@@ -34,21 +34,25 @@ type
     halfHeight: Integer;
     name: string;
     viewPosition: TViewPositionBase;
-    class var NULL_ALLBINARY_LAYER: TAllBinaryLayer;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_ALLBINARY_LAYER: TAllBinaryLayer;
+    class function abRead_NULL_ALLBINARY_LAYER: TAllBinaryLayer; static;
+    class property NULL_ALLBINARY_LAYER: TAllBinaryLayer read abRead_NULL_ALLBINARY_LAYER;
     class var TYPE_: string;
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(name: string; rectangle_: TRectangle; viewPosition: TViewPositionBase);
-        procedure setPosition(x: Integer; y: Integer; z: Integer); virtual;
-        procedure moveDXYZ(dx: Integer; dy: Integer; dz: Integer); virtual;
-        function getXP: Integer; virtual;
-        function getYP: Integer; virtual;
-        function getZP: Integer; virtual;
-        function getWidth: Integer; virtual;
-        function getHeight: Integer; virtual;
-        procedure setVisible(visible: Boolean); virtual;
-        function isVisible: Boolean; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure setPosition(x: Integer; y: Integer; z: Integer); override;
+        procedure moveDXYZ(dx: Integer; dy: Integer; dz: Integer); override;
+        function getXP: Integer; override;
+        function getYP: Integer; override;
+        function getZP: Integer; override;
+        function getWidth: Integer; override;
+        function getHeight: Integer; override;
+        procedure setVisible(visible: Boolean); override;
+        function isVisible: Boolean; override;
+        procedure paint(graphics_: TGraphics); override;
         procedure onChangeEvent(layerManagerEvent: TViewPositionEvent); virtual;
         procedure paintThreed(graphics_: TGraphics); virtual;
         function getX2: Integer; virtual;
@@ -70,7 +74,7 @@ type
         function implementsThreedInterface: Boolean; virtual;
         function getType: Integer; virtual;
         function getMultiPlayerType: Integer; virtual;
-        procedure toStringAppend(stringBuffer: TStringMaker); virtual;
+        procedure toStringAppend(stringBuffer: TStringMaker); override;
         function toString: string; override;
   end;
 
@@ -89,6 +93,25 @@ begin
   
   Self.viewPosition := TViewPositionBase.NULL_VIEW_POSITION;
 end;
+class procedure TAllBinaryLayer.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_ALLBINARY_LAYER := TAllBinaryLayer.Create(TStringUtil.getInstance().EMPTY_STRING, TRectangleFactory.SINGLETON, TViewPositionBase.NULL_VIEW_POSITION);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAllBinaryLayer.abRead_NULL_ALLBINARY_LAYER: TAllBinaryLayer;
+begin
+  abInitStatics();
+  Result := abValue_NULL_ALLBINARY_LAYER;
+end;
+
 
 function TAllBinaryLayer.JavaObject: TObject;
 begin
@@ -342,8 +365,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryLayer, 'org.allbinary.layer.AllBinaryLayer', nil);
   try
-  TAllBinaryLayer.NULL_ALLBINARY_LAYER := TAllBinaryLayer.Create(TStringUtil.getInstance().EMPTY_STRING, TRectangleFactory.SINGLETON, TViewPositionBase.NULL_VIEW_POSITION);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAllBinaryLayer.abInitStatics();{$endif}
   TAllBinaryLayer.TYPE_ := 'Type: ';
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.layer.AllBinaryLayer', JClinitException);

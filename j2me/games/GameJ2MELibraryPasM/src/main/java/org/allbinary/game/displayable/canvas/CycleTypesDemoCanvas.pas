@@ -91,9 +91,9 @@ type
         procedure open; virtual;
         procedure close; virtual;
         function getSourceId: Integer; virtual;
-        procedure keyPressed(keyCode: Integer); virtual;
-        procedure keyReleased(keyCode: Integer); virtual;
-        procedure keyRepeated(keyCode: Integer); virtual;
+        procedure keyPressed(keyCode: Integer); override;
+        procedure keyReleased(keyCode: Integer); override;
+        procedure keyRepeated(keyCode: Integer); override;
         procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure keyReleasedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure keyRepeatedByDevice(keyCode: Integer; deviceId: Integer); override;
@@ -108,7 +108,7 @@ type
         function getCurrentStateHashtable: TABHashtable<TObject, TObject>; virtual;
         procedure setHighScoreSubmitted(isNotUsed: Boolean); virtual;
         procedure paint(graphics_: TGraphics); override;
-        procedure paintThreed(graphics_: TGraphics); virtual;
+        procedure paintThreed(graphics_: TGraphics); override;
         procedure processGameOver; virtual;
         procedure demoStateChange; virtual;
         procedure updateDemoState; virtual;
@@ -157,7 +157,7 @@ type
         function isRunningInAnotherThread: Boolean; virtual;
         function getGameInitializationInterfaceFactoryInterface: TBasicBuildGameInitializerFactory; virtual;
         function getType: Integer; override;
-        function getTitle: string; virtual;
+        function getTitle: string; override;
         function isPaused: Boolean; override;
   end;
 
@@ -1170,6 +1170,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDemoCanvas, 'org.allbinary.game.displayable.canvas.DemoCanvas', nil);
   try
   TDemoCanvas.id := 0;
   TDemoCanvas.BOT_GAME_STATS := 'Bot Game Statistics: ';
@@ -1178,6 +1179,7 @@ initialization
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.DemoCanvas', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TDemoGameStartupRunnable, 'org.allbinary.game.displayable.canvas.DemoGameStartupRunnable', nil);
   try
   TDemoGameStartupRunnable.TYPE_ := 4;
   except

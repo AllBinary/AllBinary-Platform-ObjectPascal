@@ -32,7 +32,11 @@ type
   public
     mathUtil: TMathUtil;
     rand: TJavaRandom;
-    class var instance: TMyRandomFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TMyRandomFactory;
+    class function abRead_instance: TMyRandomFactory; static;
+    class property instance: TMyRandomFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TMyRandomFactory; static;
         constructor Create;
@@ -59,6 +63,25 @@ begin
   Self.mathUtil := TMathUtil.getInstance();
   
 end;
+class procedure TMyRandomFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TMyRandomFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TMyRandomFactory.abRead_instance: TMyRandomFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TMyRandomFactory.getInstance: TMyRandomFactory;
@@ -71,7 +94,7 @@ constructor TMyRandomFactory.Create;
 begin
     inherited Create;
     InitFields;
-        Self.rand := TJavaRandom.Create(DateTimeToUnix(Now) * 1000);
+        Self.rand := TJavaRandom.Create(TJava.CurrentTimeMillis());
 end;
     
 
@@ -220,10 +243,16 @@ begin
         end;
 end;
 
+function abConstructTMyRandomFactory: TObject;
+begin
+  Result := TMyRandomFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMyRandomFactory, 'org.allbinary.game.rand.MyRandomFactory', @abConstructTMyRandomFactory);
   try
-  TMyRandomFactory.instance := TMyRandomFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TMyRandomFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.rand.MyRandomFactory', JClinitException);
   end;

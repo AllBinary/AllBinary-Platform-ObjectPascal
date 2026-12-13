@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     list: TBasicArrayList;
-    class var instance: TMakeCountedPartsSingletonArrayFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TMakeCountedPartsSingletonArrayFactory;
+    class function abRead_instance: TMakeCountedPartsSingletonArrayFactory; static;
+    class property instance: TMakeCountedPartsSingletonArrayFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TMakeCountedPartsSingletonArrayFactory; static;
@@ -50,6 +54,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.list := TBasicArrayListUtil.getInstance().getImmutableInstance();
 end;
+class procedure TMakeCountedPartsSingletonArrayFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TMakeCountedPartsSingletonArrayFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TMakeCountedPartsSingletonArrayFactory.abRead_instance: TMakeCountedPartsSingletonArrayFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TMakeCountedPartsSingletonArrayFactory.Create;
 begin
@@ -78,7 +101,7 @@ var
 begin
         Self.list := TBasicArrayListD.Create();
         for index := 0 to System.Length(partInterfaceArray) - 1 do begin
-            Self.list.add(TJava.Box(partInterfaceArray[index]));
+            Self.list.add(TJava.ToObject(partInterfaceArray[index]));
         end;
         countedBasicArrayList := TCountedPickedUpLayerInterfaceFactoryPool.getInstance().getList();
         
@@ -102,10 +125,16 @@ begin
         Exit(newPartInterfaceArray);
 end;
 
+function abConstructTMakeCountedPartsSingletonArrayFactory: TObject;
+begin
+  Result := TMakeCountedPartsSingletonArrayFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMakeCountedPartsSingletonArrayFactory, 'org.allbinary.game.part.MakeCountedPartsSingletonArrayFactory', @abConstructTMakeCountedPartsSingletonArrayFactory);
   try
-  TMakeCountedPartsSingletonArrayFactory.instance := TMakeCountedPartsSingletonArrayFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TMakeCountedPartsSingletonArrayFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.part.MakeCountedPartsSingletonArrayFactory', JClinitException);
   end;

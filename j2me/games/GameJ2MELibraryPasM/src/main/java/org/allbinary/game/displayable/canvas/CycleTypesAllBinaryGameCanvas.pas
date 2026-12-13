@@ -195,13 +195,13 @@ type
         procedure draw(graphics_: TGraphics); override;
         procedure clear(graphics_: TGraphics); virtual;
         procedure paint(graphics_: TGraphics); override;
-        procedure paintThreed(graphics_: TGraphics); virtual;
+        procedure paintThreed(graphics_: TGraphics); override;
         procedure processEndLevelIntermissionGameState; virtual;
         procedure nonBotPaint(graphics_: TGraphics); virtual;
         procedure paintIntermission(graphics_: TGraphics); virtual;
-        procedure keyPressed(keyCode: Integer); virtual;
-        procedure keyReleased(keyCode: Integer); virtual;
-        procedure keyRepeated(keyCode: Integer); virtual;
+        procedure keyPressed(keyCode: Integer); override;
+        procedure keyReleased(keyCode: Integer); override;
+        procedure keyRepeated(keyCode: Integer); override;
         procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure keyRepeatedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure keyReleasedByDevice(keyCode: Integer; deviceId: Integer); override;
@@ -280,14 +280,18 @@ type
         function isSingleThread: Boolean; override;
         function isRunningInAnotherThread: Boolean; virtual;
         function getType: Integer; override;
-        function getTitle: string; virtual;
+        function getTitle: string; override;
         function isPaused: Boolean; override;
   end;
 
   { BaseMenuBehavior }
   TBaseMenuBehavior = class(TObject)
   public
-    class var instance: TBaseMenuBehavior;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBaseMenuBehavior;
+    class function abRead_instance: TBaseMenuBehavior; static;
+    class property instance: TBaseMenuBehavior read abRead_instance;
     constructor Create;
         class function getInstance: TBaseMenuBehavior; static;
         procedure onDisplayChangeEvent(allBinaryGameCanvas_: TAllBinaryGameCanvas; displayChangeEvent_: TDisplayChangeEvent); virtual;
@@ -302,7 +306,11 @@ type
   TDemoGameBehavior = class(TObject)
   public
     logUtil: TLogUtil;
-    class var instance: TDemoGameBehavior;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDemoGameBehavior;
+    class function abRead_instance: TDemoGameBehavior; static;
+    class property instance: TDemoGameBehavior read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TDemoGameBehavior; static;
@@ -2081,6 +2089,25 @@ begin
         Exit(inherited isPaused());
 end;
 
+class procedure TBaseMenuBehavior.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBaseMenuBehavior.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBaseMenuBehavior.abRead_instance: TBaseMenuBehavior;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TBaseMenuBehavior.Create;
 begin
@@ -2128,11 +2155,35 @@ procedure TBaseMenuBehavior.closeMenu(allBinaryGameCanvas_: TAllBinaryGameCanvas
 begin
 end;
 
+function abConstructTBaseMenuBehavior: TObject;
+begin
+  Result := TBaseMenuBehavior.Create;
+end;
+
 
 procedure TDemoGameBehavior.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TDemoGameBehavior.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDemoGameBehavior.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDemoGameBehavior.abRead_instance: TDemoGameBehavior;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TDemoGameBehavior.Create;
 begin
@@ -2212,6 +2263,11 @@ end;
 // throws Exception
 procedure TDemoGameBehavior.setHighScore(abeClientInformation: IAbeClientInformationInterface; allBinaryGameCanvas_: TAllBinaryGameCanvas; name: string; score: Int64; autoSubmit: Boolean; isLast: Boolean);
 begin
+end;
+
+function abConstructTDemoGameBehavior: TObject;
+begin
+  Result := TDemoGameBehavior.Create;
 end;
 
 
@@ -2300,6 +2356,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryGameCanvas, 'org.allbinary.game.displayable.canvas.AllBinaryGameCanvas', nil);
   try
   TAllBinaryGameCanvas.id := 0;
   TAllBinaryGameCanvas.TYPE_ := 2;
@@ -2307,19 +2364,23 @@ initialization
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.AllBinaryGameCanvas', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TBaseMenuBehavior, 'org.allbinary.game.displayable.canvas.BaseMenuBehavior', @abConstructTBaseMenuBehavior);
   try
-  TBaseMenuBehavior.instance := TBaseMenuBehavior.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBaseMenuBehavior.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.BaseMenuBehavior', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TDemoGameBehavior, 'org.allbinary.game.displayable.canvas.DemoGameBehavior', @abConstructTDemoGameBehavior);
   try
-  TDemoGameBehavior.instance := TDemoGameBehavior.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDemoGameBehavior.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.DemoGameBehavior', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TGameCanvasPauseRunnable, 'org.allbinary.game.displayable.canvas.GameCanvasPauseRunnable', nil);
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TGameCanvasRunnable, 'org.allbinary.game.displayable.canvas.GameCanvasRunnable', nil);
   TJava.ClinitRan;
   {AB:END}
 

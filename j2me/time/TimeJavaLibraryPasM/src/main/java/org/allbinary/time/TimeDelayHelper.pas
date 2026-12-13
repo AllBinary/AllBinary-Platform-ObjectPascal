@@ -80,7 +80,7 @@ function TTimeDelayHelper.isTimeTNT: Boolean;
 var
   currentTime: Int64;
 begin
-        currentTime := DateTimeToUnix(Now) * 1000;
+        currentTime := TJava.CurrentTimeMillis();
         if ((currentTime) - (Self.startTime)) > (Int64(Self.delay)) then begin
             Self.startTime := currentTime;
             Exit(True);
@@ -93,7 +93,7 @@ function TTimeDelayHelper.isTimeSinceTNT(delay: Integer): Boolean;
 var
   currentTime: Int64;
 begin
-        currentTime := DateTimeToUnix(Now) * 1000;
+        currentTime := TJava.CurrentTimeMillis();
         if ((currentTime) - (Self.startTime)) > (Int64(delay)) then begin
             Self.startTime := currentTime;
             Exit(True);
@@ -133,7 +133,7 @@ end;
 
 function TTimeDelayHelper.getElapsedTNT: Int64;
 begin
-        Exit((DateTimeToUnix(Now) * 1000) - (Self.startTime));
+        Exit((TJava.CurrentTimeMillis()) - (Self.startTime));
 end;
     
 
@@ -177,7 +177,7 @@ end;
 
 procedure TTimeDelayHelper.setStartTimeTNT;
 begin
-        Self.startTime := DateTimeToUnix(Now) * 1000;
+        Self.startTime := TJava.CurrentTimeMillis();
 end;
     
 
@@ -191,7 +191,7 @@ end;
 function TTimeDelayHelper.resume: Boolean;
 begin
         if (Self.elapsedTimeAtPause) <> (Low(Int64)) then begin
-            Self.startTime := (DateTimeToUnix(Now) * 1000) + (Self.elapsedTimeAtPause);
+            Self.startTime := (TJava.CurrentTimeMillis()) + (Self.elapsedTimeAtPause);
             Self.elapsedTimeAtPause := Low(Int64);
             Self.setStartTimeTNT();
             Exit(True);
@@ -224,7 +224,7 @@ var
   commonLabels_: TCommonLabels;
   elapsedAsString: string;
 begin
-        currentTime := DateTimeToUnix(Now) * 1000;
+        currentTime := TJava.CurrentTimeMillis();
         elapsed := Self.getElapsed(currentTime);
         if (elapsed) > (0) then begin
             commonLabels_ := TCommonLabels.getInstance();
@@ -237,6 +237,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTimeDelayHelper, 'org.allbinary.time.TimeDelayHelper', nil);
   TJava.ClinitRan;
   {AB:END}
 

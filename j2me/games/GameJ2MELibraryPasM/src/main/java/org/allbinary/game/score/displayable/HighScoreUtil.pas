@@ -38,7 +38,11 @@ type
     gameInfo: TGameInfo;
     highScoresHelper: IHighScoresHelperBaseInterface;
     firstTime: Boolean;
-    class var SUBMIT_TEXTBOX_COMMAND: TCommand;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SUBMIT_TEXTBOX_COMMAND: TCommand;
+    class function abRead_SUBMIT_TEXTBOX_COMMAND: TCommand; static;
+    class property SUBMIT_TEXTBOX_COMMAND: TCommand read abRead_SUBMIT_TEXTBOX_COMMAND;
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(highScoresFactoryInterface_: IHighScoresFactoryInterface; highScoresHelper: IHighScoresHelperBaseInterface; abeClientInformation: IAbeClientInformationInterface; gameInfo_: TGameInfo; cmdListener: ICommandListener; name: string; highScore_: THighScore);
@@ -67,6 +71,25 @@ begin
   
   Self.firstTime := True;
 end;
+class procedure THighScoreUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SUBMIT_TEXTBOX_COMMAND := TCommand.Create('Submit', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function THighScoreUtil.abRead_SUBMIT_TEXTBOX_COMMAND: TCommand;
+begin
+  abInitStatics();
+  Result := abValue_SUBMIT_TEXTBOX_COMMAND;
+end;
+
 
 function THighScoreUtil.JavaObject: TObject;
 begin
@@ -138,8 +161,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScoreUtil, 'org.allbinary.game.score.displayable.HighScoreUtil', nil);
   try
-  THighScoreUtil.SUBMIT_TEXTBOX_COMMAND := TCommand.Create('Submit', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}THighScoreUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.displayable.HighScoreUtil', JClinitException);
   end;

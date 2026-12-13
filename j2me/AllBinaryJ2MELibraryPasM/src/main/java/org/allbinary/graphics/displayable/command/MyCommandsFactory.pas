@@ -34,7 +34,10 @@ type
     SET_DISPLAYABLE: TCommand;
     PAUSE_COMMAND: TCommand;
     RESUME_COMMAND: TCommand;
-    class var instance: TMyCommandsFactory;
+    class var abSingletonValue: TMyCommandsFactory;
+    class var abSingletonState: LongInt;
+    class function abReadSingleton: TMyCommandsFactory; static;
+    class property instance: TMyCommandsFactory read abReadSingleton;
     procedure InitFields;
         class function getInstance: TMyCommandsFactory; static;
         constructor Create;
@@ -55,6 +58,20 @@ begin
   Self.PAUSE_COMMAND := TCommand.Create('Pause', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 0);
   Self.RESUME_COMMAND := TCommand.Create('Resume', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 0);
 end;
+class function TMyCommandsFactory.abReadSingleton: TMyCommandsFactory;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abSingletonValue := TMyCommandsFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+  Result := abSingletonValue;
+end;
+
     
 
 class function TMyCommandsFactory.getInstance: TMyCommandsFactory;
@@ -69,10 +86,16 @@ begin
     InitFields;
 end;
 
+function abConstructTMyCommandsFactory: TObject;
+begin
+  Result := TMyCommandsFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMyCommandsFactory, 'org.allbinary.graphics.displayable.command.MyCommandsFactory', @abConstructTMyCommandsFactory);
   try
-  TMyCommandsFactory.instance := TMyCommandsFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TMyCommandsFactory.abReadSingleton();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.command.MyCommandsFactory', JClinitException);
   end;

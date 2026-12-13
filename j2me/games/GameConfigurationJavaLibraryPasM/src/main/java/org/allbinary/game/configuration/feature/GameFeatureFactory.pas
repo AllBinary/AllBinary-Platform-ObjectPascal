@@ -45,7 +45,10 @@ type
     TEST_DESTROYED_LAYER_PROCESSOR: TGameFeature;
     COLLISIONS_WITH_SOURCE: TGameFeature;
     COLLISIONS_FORCED_TWO_DIMENSIONAL: TGameFeature;
-    class var instance: TGameFeatureFactory;
+    class var abSingletonValue: TGameFeatureFactory;
+    class var abSingletonState: LongInt;
+    class function abReadSingleton: TGameFeatureFactory; static;
+    class property instance: TGameFeatureFactory read abReadSingleton;
     procedure InitFields;
         class function getInstance: TGameFeatureFactory; static;
         constructor Create;
@@ -74,6 +77,20 @@ begin
   Self.COLLISIONS_WITH_SOURCE := TGameFeature.Create('Allow Collisions With Source');
   Self.COLLISIONS_FORCED_TWO_DIMENSIONAL := TGameFeature.Create('Collisions Forced Two Dimensional');
 end;
+class function TGameFeatureFactory.abReadSingleton: TGameFeatureFactory;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abSingletonValue := TGameFeatureFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+  Result := abSingletonValue;
+end;
+
     
 
 class function TGameFeatureFactory.getInstance: TGameFeatureFactory;
@@ -88,10 +105,16 @@ begin
     InitFields;
 end;
 
+function abConstructTGameFeatureFactory: TObject;
+begin
+  Result := TGameFeatureFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameFeatureFactory, 'org.allbinary.game.configuration.feature.GameFeatureFactory', @abConstructTGameFeatureFactory);
   try
-  TGameFeatureFactory.instance := TGameFeatureFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameFeatureFactory.abReadSingleton();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.GameFeatureFactory', JClinitException);
   end;

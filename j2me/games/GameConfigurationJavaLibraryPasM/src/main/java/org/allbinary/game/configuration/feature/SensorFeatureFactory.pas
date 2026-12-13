@@ -37,7 +37,10 @@ type
     YAW_MINUS_LEFT_PLUS_RIGHT: TSensorFeature;
     PITCH: TSensorFeature;
     ROLL: TSensorFeature;
-    class var instance: TSensorFeatureFactory;
+    class var abSingletonValue: TSensorFeatureFactory;
+    class var abSingletonState: LongInt;
+    class function abReadSingleton: TSensorFeatureFactory; static;
+    class property instance: TSensorFeatureFactory read abReadSingleton;
     procedure InitFields;
         class function getInstance: TSensorFeatureFactory; static;
         constructor Create;
@@ -58,6 +61,20 @@ begin
   Self.PITCH := TSensorFeature.Create('Pitch');
   Self.ROLL := TSensorFeature.Create('Roll');
 end;
+class function TSensorFeatureFactory.abReadSingleton: TSensorFeatureFactory;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abSingletonValue := TSensorFeatureFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+  Result := abSingletonValue;
+end;
+
     
 
 class function TSensorFeatureFactory.getInstance: TSensorFeatureFactory;
@@ -72,10 +89,16 @@ begin
     InitFields;
 end;
 
+function abConstructTSensorFeatureFactory: TObject;
+begin
+  Result := TSensorFeatureFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSensorFeatureFactory, 'org.allbinary.game.configuration.feature.SensorFeatureFactory', @abConstructTSensorFeatureFactory);
   try
-  TSensorFeatureFactory.instance := TSensorFeatureFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSensorFeatureFactory.abReadSingleton();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.SensorFeatureFactory', JClinitException);
   end;

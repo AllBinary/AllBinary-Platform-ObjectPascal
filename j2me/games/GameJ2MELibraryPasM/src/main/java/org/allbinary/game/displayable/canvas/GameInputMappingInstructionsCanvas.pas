@@ -34,8 +34,14 @@ type
     instructions: TArray<string>;
     colorFillPaintable: TColorFillBasePaintable;
     anchor: Integer;
-    class var DISPLAY: TCommand;
-    class var CLOSE_: TCommand;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_DISPLAY: TCommand;
+    class function abRead_DISPLAY: TCommand; static;
+    class property DISPLAY: TCommand read abRead_DISPLAY;
+    class var abValue_CLOSE_: TCommand;
+    class function abRead_CLOSE_: TCommand; static;
+    class property CLOSE_: TCommand read abRead_CLOSE_;
     class var NAME: string;
     procedure InitFields;
         constructor Create(commandListener_: ICommandListener; allBinaryGameLayerManager_: TAllBinaryGameLayerManager);
@@ -58,6 +64,32 @@ begin
   
   Self.anchor := TAnchor.TOP_LEFT;
 end;
+class procedure TGameInputMappingInstructionsCanvas.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_DISPLAY := TCommand.Create('Help', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
+      abValue_CLOSE_ := TCommand.Create('Close', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameInputMappingInstructionsCanvas.abRead_DISPLAY: TCommand;
+begin
+  abInitStatics();
+  Result := abValue_DISPLAY;
+end;
+
+class function TGameInputMappingInstructionsCanvas.abRead_CLOSE_: TCommand;
+begin
+  abInitStatics();
+  Result := abValue_CLOSE_;
+end;
+
     
 
 constructor TGameInputMappingInstructionsCanvas.Create(commandListener_: ICommandListener; allBinaryGameLayerManager_: TAllBinaryGameLayerManager);
@@ -94,9 +126,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameInputMappingInstructionsCanvas, 'org.allbinary.game.displayable.canvas.GameInputMappingInstructionsCanvas', nil);
   try
-  TGameInputMappingInstructionsCanvas.DISPLAY := TCommand.Create('Help', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
-  TGameInputMappingInstructionsCanvas.CLOSE_ := TCommand.Create('Close', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameInputMappingInstructionsCanvas.abInitStatics();{$endif}
   TGameInputMappingInstructionsCanvas.NAME := 'GameInputMappingInstructionsCanvas';
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.GameInputMappingInstructionsCanvas', JClinitException);

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TABSystemWrapper = class(TObject)
   public
-    class var instance: TABSystemWrapper;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TABSystemWrapper;
+    class function abRead_instance: TABSystemWrapper; static;
+    class property instance: TABSystemWrapper read abRead_instance;
     constructor Create;
         class function getInstance: TABSystemWrapper; static;
         procedure arraycopy(src: TObject; srcPos: Integer; dest: TObject; destPos: Integer; length: Integer); virtual;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TABSystemWrapper.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TABSystemWrapper.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TABSystemWrapper.abRead_instance: TABSystemWrapper;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TABSystemWrapper.Create;
 begin
@@ -63,13 +86,19 @@ end;
 
 function TABSystemWrapper.currentTimeMillis: Int64;
 begin
-        Exit(DateTimeToUnix(Now) * 1000);
+        Exit(TJava.CurrentTimeMillis());
+end;
+
+function abConstructTABSystemWrapper: TObject;
+begin
+  Result := TABSystemWrapper.Create;
 end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TABSystemWrapper, 'org.allbinary.logic.ABSystemWrapper', @abConstructTABSystemWrapper);
   try
-  TABSystemWrapper.instance := TABSystemWrapper.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TABSystemWrapper.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.ABSystemWrapper', JClinitException);
   end;

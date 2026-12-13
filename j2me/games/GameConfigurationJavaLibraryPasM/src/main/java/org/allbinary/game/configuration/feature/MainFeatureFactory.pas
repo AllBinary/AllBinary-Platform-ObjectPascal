@@ -34,7 +34,10 @@ type
     STATIC_: TFeature;
     LOAD_ONDEMAND: TFeature;
     LOAD_ALL: TFeature;
-    class var instance: TMainFeatureFactory;
+    class var abSingletonValue: TMainFeatureFactory;
+    class var abSingletonState: LongInt;
+    class function abReadSingleton: TMainFeatureFactory; static;
+    class property instance: TMainFeatureFactory read abReadSingleton;
     procedure InitFields;
     constructor Create;
         class function getInstance: TMainFeatureFactory; static;
@@ -52,6 +55,20 @@ begin
   Self.LOAD_ONDEMAND := TFeature.Create('Load OnDemand');
   Self.LOAD_ALL := TFeature.Create('Load All');
 end;
+class function TMainFeatureFactory.abReadSingleton: TMainFeatureFactory;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abSingletonValue := TMainFeatureFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+  Result := abSingletonValue;
+end;
+
 
 constructor TMainFeatureFactory.Create;
 begin
@@ -65,10 +82,16 @@ begin
         Exit(TMainFeatureFactory.instance);
 end;
 
+function abConstructTMainFeatureFactory: TObject;
+begin
+  Result := TMainFeatureFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMainFeatureFactory, 'org.allbinary.game.configuration.feature.MainFeatureFactory', @abConstructTMainFeatureFactory);
   try
-  TMainFeatureFactory.instance := TMainFeatureFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TMainFeatureFactory.abReadSingleton();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.MainFeatureFactory', JClinitException);
   end;

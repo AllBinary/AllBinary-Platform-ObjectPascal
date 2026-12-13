@@ -29,7 +29,10 @@ type
   {AB:TYPES}
   THighScoreCommandsFactory = class(THighScoreCommandsBaseFactory)
   public
-    class var instance: THighScoreCommandsFactory;
+    class var abSingletonValue: THighScoreCommandsFactory;
+    class var abSingletonState: LongInt;
+    class function abReadSingleton: THighScoreCommandsFactory; static;
+    class property instance: THighScoreCommandsFactory read abReadSingleton;
         class function getInstance: THighScoreCommandsFactory; static;
         constructor Create;
   end;
@@ -40,6 +43,20 @@ uses
 
 
 {AB:CODE}
+class function THighScoreCommandsFactory.abReadSingleton: THighScoreCommandsFactory;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abSingletonValue := THighScoreCommandsFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+  Result := abSingletonValue;
+end;
+
     
 
 class function THighScoreCommandsFactory.getInstance: THighScoreCommandsFactory;
@@ -53,10 +70,16 @@ begin
         inherited Create(TArray<TCommand>.Create(THighScoreCommands.getInstance().PERSONAL, THighScoreCommands.getInstance().WORLD));
 end;
 
+function abConstructTHighScoreCommandsFactory: TObject;
+begin
+  Result := THighScoreCommandsFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScoreCommandsFactory, 'org.allbinary.game.score.HighScoreCommandsFactory', @abConstructTHighScoreCommandsFactory);
   try
-  THighScoreCommandsFactory.instance := THighScoreCommandsFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}THighScoreCommandsFactory.abReadSingleton();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.HighScoreCommandsFactory', JClinitException);
   end;

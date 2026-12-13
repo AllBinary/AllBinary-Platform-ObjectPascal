@@ -39,8 +39,14 @@ type
     selectedInput: TInput;
     inputFactory: TInputFactory;
     class var NAME: string;
-    class var DISPLAY: TCommand;
-    class var DEFAULT: TCommand;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_DISPLAY: TCommand;
+    class function abRead_DISPLAY: TCommand; static;
+    class property DISPLAY: TCommand read abRead_DISPLAY;
+    class var abValue_DEFAULT: TCommand;
+    class function abRead_DEFAULT: TCommand; static;
+    class property DEFAULT: TCommand read abRead_DEFAULT;
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(abeClientInformation: IAbeClientInformationInterface; commandListener_: ICommandListener; allBinaryGameLayerManager_: TAllBinaryGameLayerManager; helpPaintable_: THelpPaintable);
@@ -80,6 +86,32 @@ begin
   Self.selectedInput := Self.NONE;
   Self.inputFactory := TInputFactory.getInstance();
 end;
+class procedure TGameInputMappingCanvas.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_DISPLAY := TCommand.Create('Controls', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 2);
+      abValue_DEFAULT := TCommand.Create('Default', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 2);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameInputMappingCanvas.abRead_DISPLAY: TCommand;
+begin
+  abInitStatics();
+  Result := abValue_DISPLAY;
+end;
+
+class function TGameInputMappingCanvas.abRead_DEFAULT: TCommand;
+begin
+  abInitStatics();
+  Result := abValue_DEFAULT;
+end;
+
 
 function TGameInputMappingCanvas.JavaObject: TObject;
 begin
@@ -309,10 +341,10 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameInputMappingCanvas, 'org.allbinary.game.displayable.canvas.GameInputMappingCanvas', nil);
   try
   TGameInputMappingCanvas.NAME := 'GameInputMappingCanvas';
-  TGameInputMappingCanvas.DISPLAY := TCommand.Create('Controls', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 2);
-  TGameInputMappingCanvas.DEFAULT := TCommand.Create('Default', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 2);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameInputMappingCanvas.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.GameInputMappingCanvas', JClinitException);
   end;

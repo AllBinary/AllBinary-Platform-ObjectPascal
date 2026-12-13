@@ -155,6 +155,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDemoGameMidlet, 'org.allbinary.game.midlet.DemoGameMidlet', nil);
   TJava.ClinitRan;
   {AB:END}
 

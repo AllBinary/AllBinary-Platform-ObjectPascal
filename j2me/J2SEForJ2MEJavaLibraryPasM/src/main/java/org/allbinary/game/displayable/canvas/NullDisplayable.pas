@@ -17,7 +17,10 @@ type
   TNullDisplayable = class(TCanvas)
   public
     baseGameStatistics: TBaseGameStatistics;
-    class var SINGLETON: TNullDisplayable;
+    class var abSingletonValue: TNullDisplayable;
+    class var abSingletonState: LongInt;
+    class function abReadSingleton: TNullDisplayable; static;
+    class property SINGLETON: TNullDisplayable read abReadSingleton;
     procedure InitFields;
         class function getInstance: TNullDisplayable; static;
         constructor Create;
@@ -35,6 +38,20 @@ procedure TNullDisplayable.InitFields;
 begin
   Self.baseGameStatistics := TGameStatisticsFactory.getInstance();
 end;
+class function TNullDisplayable.abReadSingleton: TNullDisplayable;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abSingletonValue := TNullDisplayable.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+  Result := abSingletonValue;
+end;
+
     
 
 class function TNullDisplayable.getInstance: TNullDisplayable;
@@ -55,10 +72,16 @@ begin
         Self.baseGameStatistics.nextRefresh();
 end;
 
+function abConstructTNullDisplayable: TObject;
+begin
+  Result := TNullDisplayable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullDisplayable, 'org.allbinary.game.displayable.canvas.NullDisplayable', @abConstructTNullDisplayable);
   try
-  TNullDisplayable.SINGLETON := TNullDisplayable.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullDisplayable.abReadSingleton();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.NullDisplayable', JClinitException);
   end;

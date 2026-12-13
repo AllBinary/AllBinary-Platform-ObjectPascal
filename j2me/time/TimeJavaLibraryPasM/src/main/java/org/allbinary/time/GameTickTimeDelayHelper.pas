@@ -62,7 +62,7 @@ end;
 
 function TGameTickTimeDelayHelper.setStartTime: Int64;
 begin
-        Self.startTime := DateTimeToUnix(Now) * 1000;
+        Self.startTime := TJava.CurrentTimeMillis();
         Exit(Self.startTime);
 end;
     
@@ -72,7 +72,7 @@ begin
         if (Self.lastStartTime) = (Low(Int64)) then begin
             Self.timeDelta := 0;
         end else begin
-            Self.timeDelta := (DateTimeToUnix(Now) * 1000) - (Self.lastStartTime);
+            Self.timeDelta := (TJava.CurrentTimeMillis()) - (Self.lastStartTime);
         end;
 end;
     
@@ -84,6 +84,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameTickTimeDelayHelper, 'org.allbinary.time.GameTickTimeDelayHelper', nil);
   TJava.ClinitRan;
   {AB:END}
 
