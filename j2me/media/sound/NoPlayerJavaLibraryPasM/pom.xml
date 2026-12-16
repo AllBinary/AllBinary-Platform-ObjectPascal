@@ -25,7 +25,7 @@
     <properties>
         <cygwin.home>G:/cygwin64</cygwin.home>
         <!-- Free Pascal compiler. The Windows installer default is C:/FPC/<version>/bin/<target> -->
-        <fpc.executable>C:/FPC/3.2.2/bin/i386-win32/fpc.exe</fpc.executable>
+        <fpc.executable>C:/FPC/3.2.4/bin/i386-win32/fpc.exe</fpc.executable>
         <fpc.compiler.flags>-O2 -vewn</fpc.compiler.flags>
         <opascal.jsinterop.source.path>G:/mnt/bc/mydev/workingopascal/replace_these_stub_projects/allbinary_src/J2MEJsInteropCompatibilityJavaLibraryPasM/src/main/java</opascal.jsinterop.source.path>
         <!-- Set to false to continue the Maven build when the generated Object Pascal does not compile -->
