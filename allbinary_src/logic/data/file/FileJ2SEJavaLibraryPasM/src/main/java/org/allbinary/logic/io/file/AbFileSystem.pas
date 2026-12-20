@@ -32,7 +32,11 @@ type
   public
     logUtil: TLogUtil;
     commonStrings: TCommonStrings;
-    class var instance: TAbFileSystem;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAbFileSystem;
+    class function abRead_instance: TAbFileSystem; static;
+    class property instance: TAbFileSystem read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TAbFileSystem; static;
@@ -56,6 +60,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.commonStrings := TCommonStrings.getInstance();
 end;
+class procedure TAbFileSystem.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAbFileSystem.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAbFileSystem.abRead_instance: TAbFileSystem;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TAbFileSystem.Create;
 begin
@@ -152,10 +175,16 @@ begin
         end;
 end;
 
+function abConstructTAbFileSystem: TObject;
+begin
+  Result := TAbFileSystem.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAbFileSystem, 'org.allbinary.logic.io.file.AbFileSystem', @abConstructTAbFileSystem);
   try
-  TAbFileSystem.instance := TAbFileSystem.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAbFileSystem.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.file.AbFileSystem', JClinitException);
   end;

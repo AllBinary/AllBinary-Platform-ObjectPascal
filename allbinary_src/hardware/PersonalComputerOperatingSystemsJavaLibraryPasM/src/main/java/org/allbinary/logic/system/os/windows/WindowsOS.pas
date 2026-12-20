@@ -50,8 +50,14 @@ begin
         Exit(True);
 end;
 
+function abConstructTWindowsOS: TObject;
+begin
+  Result := TWindowsOS.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWindowsOS, 'org.allbinary.logic.system.os.windows.WindowsOS', @abConstructTWindowsOS);
   TJava.ClinitRan;
   {AB:END}
 

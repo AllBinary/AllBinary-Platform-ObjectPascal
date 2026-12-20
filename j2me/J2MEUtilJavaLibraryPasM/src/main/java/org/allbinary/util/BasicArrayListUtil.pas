@@ -32,7 +32,11 @@ type
     NULL_ARRAY_OF_ARRAY: TArray<TArray<TBasicArrayList>>;
     myRandomFactory: TMyRandomFactory;
     immutableInstance: TBasicArrayList;
-    class var instance: TBasicArrayListUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBasicArrayListUtil;
+    class function abRead_instance: TBasicArrayListUtil; static;
+    class property instance: TBasicArrayListUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TBasicArrayListUtil; static;
@@ -57,6 +61,25 @@ begin
   Self.myRandomFactory := TMyRandomFactory.getInstance();
   Self.immutableInstance := TImmutableBasicArrayList.Create('Immutable', 0);
 end;
+class procedure TBasicArrayListUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBasicArrayListUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBasicArrayListUtil.abRead_instance: TBasicArrayListUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TBasicArrayListUtil.Create;
 begin
@@ -155,10 +178,16 @@ begin
         WriteLn(list.toString());
 end;
 
+function abConstructTBasicArrayListUtil: TObject;
+begin
+  Result := TBasicArrayListUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicArrayListUtil, 'org.allbinary.util.BasicArrayListUtil', @abConstructTBasicArrayListUtil);
   try
-  TBasicArrayListUtil.instance := TBasicArrayListUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBasicArrayListUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.util.BasicArrayListUtil', JClinitException);
   end;

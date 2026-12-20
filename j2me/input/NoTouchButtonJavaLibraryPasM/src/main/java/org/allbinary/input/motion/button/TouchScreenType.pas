@@ -33,7 +33,7 @@ type
     procedure InitFields;
         constructor Create(name: string);
         function getName: string; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -67,6 +67,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchScreenType, 'org.allbinary.input.motion.button.TouchScreenType', nil);
   TJava.ClinitRan;
   {AB:END}
 

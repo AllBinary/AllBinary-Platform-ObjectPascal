@@ -73,8 +73,14 @@ begin
         end;
 end;
 
+function abConstructTRTSTouchButtonsBuilder: TObject;
+begin
+  Result := TRTSTouchButtonsBuilder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSTouchButtonsBuilder, 'org.allbinary.input.motion.button.RTSTouchButtonsBuilder', @abConstructTRTSTouchButtonsBuilder);
   TJava.ClinitRan;
   {AB:END}
 

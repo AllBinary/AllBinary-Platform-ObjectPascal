@@ -30,7 +30,11 @@ type
   TAnalogControllerConfigurationEventHandler = class(TBasicEventHandler)
   public
     list: TBasicArrayList;
-    class var instance: TAnalogControllerConfigurationEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAnalogControllerConfigurationEventHandler;
+    class function abRead_instance: TAnalogControllerConfigurationEventHandler; static;
+    class property instance: TAnalogControllerConfigurationEventHandler read abRead_instance;
     procedure InitFields;
         class function getInstance: TAnalogControllerConfigurationEventHandler; static;
         constructor Create;
@@ -52,6 +56,25 @@ procedure TAnalogControllerConfigurationEventHandler.InitFields;
 begin
   Self.list := TBasicArrayListD.Create();
 end;
+class procedure TAnalogControllerConfigurationEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAnalogControllerConfigurationEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAnalogControllerConfigurationEventHandler.abRead_instance: TAnalogControllerConfigurationEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TAnalogControllerConfigurationEventHandler.getInstance: TAnalogControllerConfigurationEventHandler;
@@ -119,10 +142,16 @@ begin
         analogControllerConfigurationEventListenerInterface_.onAnalogControllerConfigurationEvent(TAnalogControllerConfigurationEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTAnalogControllerConfigurationEventHandler: TObject;
+begin
+  Result := TAnalogControllerConfigurationEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnalogControllerConfigurationEventHandler, 'org.allbinary.android.input.motion.event.AnalogControllerConfigurationEventHandler', @abConstructTAnalogControllerConfigurationEventHandler);
   try
-  TAnalogControllerConfigurationEventHandler.instance := TAnalogControllerConfigurationEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAnalogControllerConfigurationEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.android.input.motion.event.AnalogControllerConfigurationEventHandler', JClinitException);
   end;

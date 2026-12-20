@@ -30,7 +30,11 @@ type
   TTerrainEventCircularStaticPool = class(TObject)
   public
     EVENT_POOL: TAllBinaryEventCircularPool;
-    class var instance: TTerrainEventCircularStaticPool;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TTerrainEventCircularStaticPool;
+    class function abRead_instance: TTerrainEventCircularStaticPool; static;
+    class property instance: TTerrainEventCircularStaticPool read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TTerrainEventCircularStaticPool; static;
@@ -49,6 +53,25 @@ procedure TTerrainEventCircularStaticPool.InitFields;
 begin
   Self.EVENT_POOL := TAllBinaryEventCircularPool.Create(20);
 end;
+class procedure TTerrainEventCircularStaticPool.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TTerrainEventCircularStaticPool.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTerrainEventCircularStaticPool.abRead_instance: TTerrainEventCircularStaticPool;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TTerrainEventCircularStaticPool.Create;
 begin
@@ -84,10 +107,16 @@ begin
     end;
 end;
 
+function abConstructTTerrainEventCircularStaticPool: TObject;
+begin
+  Result := TTerrainEventCircularStaticPool.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTerrainEventCircularStaticPool, 'org.allbinary.game.terrain.TerrainEventCircularStaticPool', @abConstructTTerrainEventCircularStaticPool);
   try
-  TTerrainEventCircularStaticPool.instance := TTerrainEventCircularStaticPool.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTerrainEventCircularStaticPool.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.terrain.TerrainEventCircularStaticPool', JClinitException);
   end;

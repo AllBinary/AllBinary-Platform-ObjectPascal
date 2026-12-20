@@ -71,6 +71,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableNeverCollideBehavior, 'org.allbinary.game.collision.CollidableNeverCollideBehavior', nil);
   TJava.ClinitRan;
   {AB:END}
 

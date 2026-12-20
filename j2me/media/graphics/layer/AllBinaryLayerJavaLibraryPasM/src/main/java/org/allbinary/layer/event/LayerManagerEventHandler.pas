@@ -32,7 +32,11 @@ type
     list: TBasicArrayList;
     CREATE_: string;
     DELETE_: string;
-    class var instance: TLayerManagerEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLayerManagerEventHandler;
+    class function abRead_instance: TLayerManagerEventHandler; static;
+    class property instance: TLayerManagerEventHandler read abRead_instance write abValue_instance;
     procedure InitFields;
         class function getInstance: TLayerManagerEventHandler; static;
         constructor Create;
@@ -57,6 +61,25 @@ begin
   Self.CREATE_ := 'Create';
   Self.DELETE_ := 'Delete';
 end;
+class procedure TLayerManagerEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLayerManagerEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLayerManagerEventHandler.abRead_instance: TLayerManagerEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TLayerManagerEventHandler.getInstance: TLayerManagerEventHandler;
@@ -169,10 +192,16 @@ begin
         layerManagerEventListenerInterface_.onCreateLayerManagerEvent(TLayerManagerEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTLayerManagerEventHandler: TObject;
+begin
+  Result := TLayerManagerEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerManagerEventHandler, 'org.allbinary.layer.event.LayerManagerEventHandler', @abConstructTLayerManagerEventHandler);
   try
-  TLayerManagerEventHandler.instance := TLayerManagerEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLayerManagerEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.layer.event.LayerManagerEventHandler', JClinitException);
   end;

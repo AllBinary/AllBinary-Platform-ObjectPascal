@@ -174,6 +174,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWeaponProperties, 'org.allbinary.game.combat.weapon.WeaponProperties', nil);
   try
   TWeaponProperties.NULL_WEAPON_PROPERTIES := TWeaponProperties.Create(0, 0, 0, 0, SmallInt(0));
   TWeaponProperties.messageSent := False;

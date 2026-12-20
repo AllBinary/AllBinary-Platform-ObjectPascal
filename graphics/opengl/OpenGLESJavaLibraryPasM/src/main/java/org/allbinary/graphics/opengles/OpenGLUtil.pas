@@ -27,7 +27,11 @@ type
     runnableList: TBasicArrayList;
     created: Boolean;
     surfaceCreatedAndInitialized: Boolean;
-    class var instance: TOpenGLUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOpenGLUtil;
+    class function abRead_instance: TOpenGLUtil; static;
+    class property instance: TOpenGLUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TOpenGLUtil; static;
@@ -63,6 +67,25 @@ begin
   Self.created := False;
   Self.surfaceCreatedAndInitialized := False;
 end;
+class procedure TOpenGLUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOpenGLUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOpenGLUtil.abRead_instance: TOpenGLUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TOpenGLUtil.Create;
 begin
@@ -202,10 +225,16 @@ begin
         end;
 end;
 
+function abConstructTOpenGLUtil: TObject;
+begin
+  Result := TOpenGLUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLUtil, 'org.allbinary.graphics.opengles.OpenGLUtil', @abConstructTOpenGLUtil);
   try
-  TOpenGLUtil.instance := TOpenGLUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOpenGLUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.OpenGLUtil', JClinitException);
   end;

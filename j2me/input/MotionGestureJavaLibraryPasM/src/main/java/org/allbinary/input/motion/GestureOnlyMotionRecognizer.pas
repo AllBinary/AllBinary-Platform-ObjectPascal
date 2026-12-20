@@ -98,8 +98,14 @@ begin
         Self.motionGestureRecognizer.processDraggedMotionEvent(point, deviceId, modifiers);
 end;
 
+function abConstructTGestureOnlyMotionRecognizer: TObject;
+begin
+  Result := TGestureOnlyMotionRecognizer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGestureOnlyMotionRecognizer, 'org.allbinary.input.motion.GestureOnlyMotionRecognizer', @abConstructTGestureOnlyMotionRecognizer);
   try
   TGestureOnlyMotionRecognizer.index := 0;
   TGestureOnlyMotionRecognizer.pointCircularPool := TGPointCircularPool.Create(40);

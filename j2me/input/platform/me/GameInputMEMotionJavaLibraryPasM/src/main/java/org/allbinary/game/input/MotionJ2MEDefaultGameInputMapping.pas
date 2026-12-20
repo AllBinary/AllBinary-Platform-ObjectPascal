@@ -89,8 +89,14 @@ begin
         inputToGameKeyMapping_.add(gameKeyFactory_.KEY_NUM2, basicTouchInputFactory_.SPECIAL_BUTTON_SIX);
 end;
 
+function abConstructTMotionJ2MEDefaultGameInputMapping: TObject;
+begin
+  Result := TMotionJ2MEDefaultGameInputMapping.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionJ2MEDefaultGameInputMapping, 'org.allbinary.game.input.MotionJ2MEDefaultGameInputMapping', @abConstructTMotionJ2MEDefaultGameInputMapping);
   TJava.ClinitRan;
   {AB:END}
 

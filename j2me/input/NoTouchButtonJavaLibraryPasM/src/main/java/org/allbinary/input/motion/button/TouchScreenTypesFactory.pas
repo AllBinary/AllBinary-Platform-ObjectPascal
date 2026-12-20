@@ -33,7 +33,11 @@ type
     NOTOUCH: TTouchScreenType;
     STYLUS: TTouchScreenType;
     UNDEFINED: TTouchScreenType;
-    class var instance: TTouchScreenTypesFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TTouchScreenTypesFactory;
+    class function abRead_instance: TTouchScreenTypesFactory; static;
+    class property instance: TTouchScreenTypesFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TTouchScreenTypesFactory; static;
@@ -50,6 +54,25 @@ begin
   Self.STYLUS := TTouchScreenType.Create('Stylus');
   Self.UNDEFINED := TTouchScreenType.Create('Undefined');
 end;
+class procedure TTouchScreenTypesFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TTouchScreenTypesFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTouchScreenTypesFactory.abRead_instance: TTouchScreenTypesFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TTouchScreenTypesFactory.Create;
 begin
@@ -63,10 +86,16 @@ begin
         Exit(TTouchScreenTypesFactory.instance);
 end;
 
+function abConstructTTouchScreenTypesFactory: TObject;
+begin
+  Result := TTouchScreenTypesFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchScreenTypesFactory, 'org.allbinary.input.motion.button.TouchScreenTypesFactory', @abConstructTTouchScreenTypesFactory);
   try
-  TTouchScreenTypesFactory.instance := TTouchScreenTypesFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTouchScreenTypesFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.TouchScreenTypesFactory', JClinitException);
   end;

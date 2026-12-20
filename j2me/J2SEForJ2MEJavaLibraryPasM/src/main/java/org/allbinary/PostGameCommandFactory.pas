@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TPostGameCommandFactory = class(TObject)
   public
-    class var instance: TPostGameCommandFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPostGameCommandFactory;
+    class function abRead_instance: TPostGameCommandFactory; static;
+    class property instance: TPostGameCommandFactory read abRead_instance;
     constructor Create;
         class function getInstance: TPostGameCommandFactory; static;
         procedure addCommands(canvas_: TCanvas); virtual;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TPostGameCommandFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPostGameCommandFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPostGameCommandFactory.abRead_instance: TPostGameCommandFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPostGameCommandFactory.Create;
 begin
@@ -59,10 +82,16 @@ begin
         TMultiPlayerGameFeatureFactory.getInstance().addCommands(canvas_);
 end;
 
+function abConstructTPostGameCommandFactory: TObject;
+begin
+  Result := TPostGameCommandFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPostGameCommandFactory, 'org.allbinary.PostGameCommandFactory', @abConstructTPostGameCommandFactory);
   try
-  TPostGameCommandFactory.instance := TPostGameCommandFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPostGameCommandFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.PostGameCommandFactory', JClinitException);
   end;

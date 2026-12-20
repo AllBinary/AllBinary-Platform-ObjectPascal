@@ -99,8 +99,14 @@ procedure TAllBinarySensorManager.shutdown;
 begin
 end;
 
+function abConstructTAllBinarySensorManager: TObject;
+begin
+  Result := TAllBinarySensorManager.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinarySensorManager, 'org.allbinary.input.AllBinarySensorManager', @abConstructTAllBinarySensorManager);
   try
   TAllBinarySensorManager.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

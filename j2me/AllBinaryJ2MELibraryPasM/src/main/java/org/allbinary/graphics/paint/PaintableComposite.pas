@@ -75,6 +75,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPaintableComposite, 'org.allbinary.graphics.paint.PaintableComposite', nil);
   TJava.ClinitRan;
   {AB:END}
 

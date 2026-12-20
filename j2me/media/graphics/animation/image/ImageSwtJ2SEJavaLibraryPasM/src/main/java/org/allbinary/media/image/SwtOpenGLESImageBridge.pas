@@ -64,8 +64,14 @@ begin
         Exit(image_);
 end;
 
+function abConstructTSwtOpenGLESImageBridge: TObject;
+begin
+  Result := TSwtOpenGLESImageBridge.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSwtOpenGLESImageBridge, 'org.allbinary.media.image.SwtOpenGLESImageBridge', @abConstructTSwtOpenGLESImageBridge);
   TJava.ClinitRan;
   {AB:END}
 

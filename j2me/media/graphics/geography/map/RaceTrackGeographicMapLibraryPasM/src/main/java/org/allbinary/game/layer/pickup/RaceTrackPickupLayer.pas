@@ -75,8 +75,14 @@ begin
         end;
 end;
 
+function abConstructTRaceTrackPickupLayer: TObject;
+begin
+  Result := TRaceTrackPickupLayer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRaceTrackPickupLayer, 'org.allbinary.game.layer.pickup.RaceTrackPickupLayer', @abConstructTRaceTrackPickupLayer);
   try
   TRaceTrackPickupLayer.NAME := 'RaceTrackPickupLayer';
   except

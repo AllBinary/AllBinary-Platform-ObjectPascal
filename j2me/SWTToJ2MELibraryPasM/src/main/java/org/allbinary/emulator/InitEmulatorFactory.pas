@@ -30,7 +30,11 @@ type
   TInitEmulatorFactory = class(TObject)
   public
     initEmulator: Boolean;
-    class var instance: TInitEmulatorFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TInitEmulatorFactory;
+    class function abRead_instance: TInitEmulatorFactory; static;
+    class property instance: TInitEmulatorFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TInitEmulatorFactory; static;
@@ -46,6 +50,25 @@ procedure TInitEmulatorFactory.InitFields;
 begin
   Self.initEmulator := False;
 end;
+class procedure TInitEmulatorFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TInitEmulatorFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TInitEmulatorFactory.abRead_instance: TInitEmulatorFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TInitEmulatorFactory.Create;
 begin
@@ -71,10 +94,16 @@ begin
         Exit(Self.initEmulator);
 end;
 
+function abConstructTInitEmulatorFactory: TObject;
+begin
+  Result := TInitEmulatorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInitEmulatorFactory, 'org.allbinary.emulator.InitEmulatorFactory', @abConstructTInitEmulatorFactory);
   try
-  TInitEmulatorFactory.instance := TInitEmulatorFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TInitEmulatorFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.emulator.InitEmulatorFactory', JClinitException);
   end;

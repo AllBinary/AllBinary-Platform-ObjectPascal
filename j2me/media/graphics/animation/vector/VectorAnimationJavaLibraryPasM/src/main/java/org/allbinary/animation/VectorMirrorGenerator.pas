@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     vectorAnimationUtil: TVectorAnimationUtil;
-    class var instance: TVectorMirrorGenerator;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TVectorMirrorGenerator;
+    class function abRead_instance: TVectorMirrorGenerator; static;
+    class property instance: TVectorMirrorGenerator read abRead_instance;
     procedure InitFields;
         class function getInstance: TVectorMirrorGenerator; overload; static;
         constructor Create;
@@ -51,6 +55,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.vectorAnimationUtil := TVectorAnimationUtil.getInstance();
 end;
+class procedure TVectorMirrorGenerator.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TVectorMirrorGenerator.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TVectorMirrorGenerator.abRead_instance: TVectorMirrorGenerator;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TVectorMirrorGenerator.getInstance: TVectorMirrorGenerator;
@@ -121,10 +144,16 @@ begin
         Exit(graphicsPipe.getMatrix());
 end;
 
+function abConstructTVectorMirrorGenerator: TObject;
+begin
+  Result := TVectorMirrorGenerator.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVectorMirrorGenerator, 'org.allbinary.animation.VectorMirrorGenerator', @abConstructTVectorMirrorGenerator);
   try
-  TVectorMirrorGenerator.instance := TVectorMirrorGenerator.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TVectorMirrorGenerator.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.VectorMirrorGenerator', JClinitException);
   end;

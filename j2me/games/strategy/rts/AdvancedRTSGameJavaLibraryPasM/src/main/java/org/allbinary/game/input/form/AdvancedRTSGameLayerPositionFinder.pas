@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TAdvancedRTSGameLayerPositionFinder = class(TInterfacedObject, ILayerPositionFinderInterface)
   public
-    class var instance: TAdvancedRTSGameLayerPositionFinder;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAdvancedRTSGameLayerPositionFinder;
+    class function abRead_instance: TAdvancedRTSGameLayerPositionFinder; static;
+    class property instance: TAdvancedRTSGameLayerPositionFinder read abRead_instance;
     function JavaObject: TObject;
         class function getInstance: TAdvancedRTSGameLayerPositionFinder; static;
         constructor Create;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TAdvancedRTSGameLayerPositionFinder.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAdvancedRTSGameLayerPositionFinder.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAdvancedRTSGameLayerPositionFinder.abRead_instance: TAdvancedRTSGameLayerPositionFinder;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TAdvancedRTSGameLayerPositionFinder.JavaObject: TObject;
 begin
@@ -72,10 +95,16 @@ begin
         Exit(layerInterface);
 end;
 
+function abConstructTAdvancedRTSGameLayerPositionFinder: TObject;
+begin
+  Result := TAdvancedRTSGameLayerPositionFinder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAdvancedRTSGameLayerPositionFinder, 'org.allbinary.game.input.form.AdvancedRTSGameLayerPositionFinder', @abConstructTAdvancedRTSGameLayerPositionFinder);
   try
-  TAdvancedRTSGameLayerPositionFinder.instance := TAdvancedRTSGameLayerPositionFinder.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAdvancedRTSGameLayerPositionFinder.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.form.AdvancedRTSGameLayerPositionFinder', JClinitException);
   end;

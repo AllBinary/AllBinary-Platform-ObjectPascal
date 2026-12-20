@@ -33,7 +33,11 @@ type
     SCALE_VALUE: Integer;
     available: Boolean;
     analogControllerConfigurationEvent: TAnalogControllerConfigurationEvent;
-    class var instance: TAnalogControllerConfigurationFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAnalogControllerConfigurationFactory;
+    class function abRead_instance: TAnalogControllerConfigurationFactory; static;
+    class property instance: TAnalogControllerConfigurationFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TAnalogControllerConfigurationFactory; static;
         constructor Create;
@@ -55,6 +59,25 @@ begin
   
   Self.analogControllerConfigurationEvent := TAnalogControllerConfigurationEvent.Create(TJava.Box(Self));
 end;
+class procedure TAnalogControllerConfigurationFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAnalogControllerConfigurationFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAnalogControllerConfigurationFactory.abRead_instance: TAnalogControllerConfigurationFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TAnalogControllerConfigurationFactory.getInstance: TAnalogControllerConfigurationFactory;
@@ -83,10 +106,16 @@ begin
         TAnalogControllerConfigurationEventHandler.getInstance().fireEvent(Self.analogControllerConfigurationEvent);
 end;
 
+function abConstructTAnalogControllerConfigurationFactory: TObject;
+begin
+  Result := TAnalogControllerConfigurationFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnalogControllerConfigurationFactory, 'org.allbinary.android.input.motion.AnalogControllerConfigurationFactory', @abConstructTAnalogControllerConfigurationFactory);
   try
-  TAnalogControllerConfigurationFactory.instance := TAnalogControllerConfigurationFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAnalogControllerConfigurationFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.android.input.motion.AnalogControllerConfigurationFactory', JClinitException);
   end;

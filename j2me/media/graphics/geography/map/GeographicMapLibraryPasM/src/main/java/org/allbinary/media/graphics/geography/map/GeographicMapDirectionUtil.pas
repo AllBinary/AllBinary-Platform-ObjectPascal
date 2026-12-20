@@ -32,7 +32,11 @@ type
     MESSAGE: string;
     ERROR: string;
     EQUAL: string;
-    class var instance: TGeographicMapDirectionUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGeographicMapDirectionUtil;
+    class function abRead_instance: TGeographicMapDirectionUtil; static;
+    class property instance: TGeographicMapDirectionUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TGeographicMapDirectionUtil; static;
         constructor Create;
@@ -55,6 +59,25 @@ begin
   Self.ERROR := 'Error: ';
   Self.EQUAL := ' == ';
 end;
+class procedure TGeographicMapDirectionUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGeographicMapDirectionUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGeographicMapDirectionUtil.abRead_instance: TGeographicMapDirectionUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TGeographicMapDirectionUtil.getInstance: TGeographicMapDirectionUtil;
@@ -228,10 +251,16 @@ begin
         raise SysUtils.Exception.Create(stringBuffer.toString());
 end;
 
+function abConstructTGeographicMapDirectionUtil: TObject;
+begin
+  Result := TGeographicMapDirectionUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeographicMapDirectionUtil, 'org.allbinary.media.graphics.geography.map.GeographicMapDirectionUtil', @abConstructTGeographicMapDirectionUtil);
   try
-  TGeographicMapDirectionUtil.instance := TGeographicMapDirectionUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGeographicMapDirectionUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.GeographicMapDirectionUtil', JClinitException);
   end;

@@ -93,8 +93,14 @@ begin
         Exit(TJava.Box(Self.OBJECT_ARRAY[index]));
 end;
 
+function abConstructTBaseCircularPool: TObject;
+begin
+  Result := TBaseCircularPool.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBaseCircularPool, 'org.allbinary.logic.util.cache.BaseCircularPool', @abConstructTBaseCircularPool);
   TJava.ClinitRan;
   {AB:END}
 

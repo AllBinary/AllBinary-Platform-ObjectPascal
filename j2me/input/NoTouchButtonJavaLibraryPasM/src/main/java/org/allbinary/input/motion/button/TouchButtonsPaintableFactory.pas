@@ -48,8 +48,14 @@ begin
         Exit(TPaintable.Create());
 end;
 
+function abConstructTTouchButtonsPaintableFactory: TObject;
+begin
+  Result := TTouchButtonsPaintableFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonsPaintableFactory, 'org.allbinary.input.motion.button.TouchButtonsPaintableFactory', @abConstructTTouchButtonsPaintableFactory);
   TJava.ClinitRan;
   {AB:END}
 

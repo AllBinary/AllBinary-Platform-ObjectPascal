@@ -30,7 +30,11 @@ type
   TGameOptionsFormFactory = class(TObject)
   public
     logUtil: TLogUtil;
-    class var instance: TGameOptionsFormFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameOptionsFormFactory;
+    class function abRead_instance: TGameOptionsFormFactory; static;
+    class property instance: TGameOptionsFormFactory read abRead_instance;
     procedure InitFields;
         constructor Create;
         class function getInstance: TGameOptionsFormFactory; static;
@@ -48,6 +52,25 @@ procedure TGameOptionsFormFactory.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TGameOptionsFormFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameOptionsFormFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameOptionsFormFactory.abRead_instance: TGameOptionsFormFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 constructor TGameOptionsFormFactory.Create;
@@ -78,10 +101,16 @@ begin
         end;
 end;
 
+function abConstructTGameOptionsFormFactory: TObject;
+begin
+  Result := TGameOptionsFormFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameOptionsFormFactory, 'org.allbinary.game.configuration.GameOptionsFormFactory', @abConstructTGameOptionsFormFactory);
   try
-  TGameOptionsFormFactory.instance := TGameOptionsFormFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameOptionsFormFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.GameOptionsFormFactory', JClinitException);
   end;

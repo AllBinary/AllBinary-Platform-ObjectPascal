@@ -30,7 +30,11 @@ type
   TAlwaysRepaintBehavior = class(TRepaintBehavior)
   public
     NAME: string;
-    class var instanceC: TAlwaysRepaintBehavior;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TAlwaysRepaintBehavior;
+    class function abRead_instanceC: TAlwaysRepaintBehavior; static;
+    class property instanceC: TAlwaysRepaintBehavior read abRead_instanceC;
     procedure InitFields;
     constructor Create;
         class function getInstance: TAlwaysRepaintBehavior; static;
@@ -49,6 +53,25 @@ procedure TAlwaysRepaintBehavior.InitFields;
 begin
   Self.NAME := 'AlwaysRepaintBehavior';
 end;
+class procedure TAlwaysRepaintBehavior.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TAlwaysRepaintBehavior.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAlwaysRepaintBehavior.abRead_instanceC: TAlwaysRepaintBehavior;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TAlwaysRepaintBehavior.Create;
 begin
@@ -84,10 +107,16 @@ procedure TAlwaysRepaintBehavior.onChangeRepaint(canvas_: TCanvas);
 begin
 end;
 
+function abConstructTAlwaysRepaintBehavior: TObject;
+begin
+  Result := TAlwaysRepaintBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAlwaysRepaintBehavior, 'org.allbinary.game.displayable.AlwaysRepaintBehavior', @abConstructTAlwaysRepaintBehavior);
   try
-  TAlwaysRepaintBehavior.instanceC := TAlwaysRepaintBehavior.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAlwaysRepaintBehavior.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.AlwaysRepaintBehavior', JClinitException);
   end;

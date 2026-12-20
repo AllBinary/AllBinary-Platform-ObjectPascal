@@ -50,8 +50,14 @@ begin
         Exit(TProcessPaintableSingletonFactory.SINGLETON);
 end;
 
+function abConstructTProcessPaintableSingletonFactory: TObject;
+begin
+  Result := TProcessPaintableSingletonFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TProcessPaintableSingletonFactory, 'org.allbinary.graphics.paint.ProcessPaintableSingletonFactory', @abConstructTProcessPaintableSingletonFactory);
   try
   TProcessPaintableSingletonFactory.SINGLETON := TProcessPaintable.Create();
   except

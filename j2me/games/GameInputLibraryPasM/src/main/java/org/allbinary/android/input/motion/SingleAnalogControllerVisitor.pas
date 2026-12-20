@@ -66,6 +66,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSingleAnalogControllerVisitor, 'org.allbinary.android.input.motion.SingleAnalogControllerVisitor', nil);
   TJava.ClinitRan;
   {AB:END}
 

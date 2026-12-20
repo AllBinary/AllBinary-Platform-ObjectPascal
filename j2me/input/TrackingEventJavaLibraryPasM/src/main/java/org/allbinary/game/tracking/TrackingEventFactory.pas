@@ -58,8 +58,14 @@ begin
         Exit(TTrackingEvent.Create(TJava.Box(TTrackingEventHandler.getInstance())));
 end;
 
+function abConstructTTrackingEventFactory: TObject;
+begin
+  Result := TTrackingEventFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTrackingEventFactory, 'org.allbinary.game.tracking.TrackingEventFactory', @abConstructTTrackingEventFactory);
   TJava.ClinitRan;
   {AB:END}
 

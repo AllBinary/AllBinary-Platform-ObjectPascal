@@ -35,8 +35,14 @@ begin
         Exit(TOpenGLESNullGraphicsFactory.instance);
 end;
 
+function abConstructTOpenGLESNullGraphicsFactory: TObject;
+begin
+  Result := TOpenGLESNullGraphicsFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLESNullGraphicsFactory, 'org.allbinary.device.OpenGLESNullGraphicsFactory', @abConstructTOpenGLESNullGraphicsFactory);
   try
   TOpenGLESNullGraphicsFactory.instance := TOpenGLESGraphics.Create();
   except

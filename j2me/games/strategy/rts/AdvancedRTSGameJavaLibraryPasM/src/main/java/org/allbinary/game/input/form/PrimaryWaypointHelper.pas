@@ -30,7 +30,11 @@ type
   TPrimaryWaypointHelper = class(TObject)
   public
     waypointLayer: IPathFindingLayerInterface;
-    class var instance: TPrimaryWaypointHelper;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPrimaryWaypointHelper;
+    class function abRead_instance: TPrimaryWaypointHelper; static;
+    class property instance: TPrimaryWaypointHelper read abRead_instance;
     procedure InitFields;
         class function getInstance: TPrimaryWaypointHelper; static;
         constructor Create;
@@ -49,6 +53,25 @@ procedure TPrimaryWaypointHelper.InitFields;
 begin
   Self.waypointLayer := TNullPathFindingLayer.NULL_PATH_FINDING_LAYER;
 end;
+class procedure TPrimaryWaypointHelper.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPrimaryWaypointHelper.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPrimaryWaypointHelper.abRead_instance: TPrimaryWaypointHelper;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TPrimaryWaypointHelper.getInstance: TPrimaryWaypointHelper;
@@ -75,10 +98,16 @@ begin
         Self.waypointLayer := waypointLayer_;
 end;
 
+function abConstructTPrimaryWaypointHelper: TObject;
+begin
+  Result := TPrimaryWaypointHelper.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPrimaryWaypointHelper, 'org.allbinary.game.input.form.PrimaryWaypointHelper', @abConstructTPrimaryWaypointHelper);
   try
-  TPrimaryWaypointHelper.instance := TPrimaryWaypointHelper.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPrimaryWaypointHelper.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.form.PrimaryWaypointHelper', JClinitException);
   end;

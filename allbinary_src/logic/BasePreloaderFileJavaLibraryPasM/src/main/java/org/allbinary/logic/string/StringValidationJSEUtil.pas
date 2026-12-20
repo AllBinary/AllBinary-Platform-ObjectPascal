@@ -60,8 +60,14 @@ begin
         Exit(True);
 end;
 
+function abConstructTStringValidationJSEUtil: TObject;
+begin
+  Result := TStringValidationJSEUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStringValidationJSEUtil, 'org.allbinary.logic.string.StringValidationJSEUtil', @abConstructTStringValidationJSEUtil);
   TJava.ClinitRan;
   {AB:END}
 

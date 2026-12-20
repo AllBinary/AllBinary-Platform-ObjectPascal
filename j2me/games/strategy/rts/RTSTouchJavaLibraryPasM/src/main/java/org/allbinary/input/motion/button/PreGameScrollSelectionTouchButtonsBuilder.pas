@@ -85,8 +85,14 @@ begin
         end;
 end;
 
+function abConstructTPreGameScrollSelectionTouchButtonsBuilder: TObject;
+begin
+  Result := TPreGameScrollSelectionTouchButtonsBuilder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPreGameScrollSelectionTouchButtonsBuilder, 'org.allbinary.input.motion.button.PreGameScrollSelectionTouchButtonsBuilder', @abConstructTPreGameScrollSelectionTouchButtonsBuilder);
   TJava.ClinitRan;
   {AB:END}
 

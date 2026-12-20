@@ -42,8 +42,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTTitleResource: TObject;
+begin
+  Result := TTitleResource.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTitleResource, 'org.allbinary.game.displayable.canvas.TitleResource', @abConstructTTitleResource);
   try
   TTitleResource.RESOURCE_TITLE := '/title_sprite_100_by_100.png';
   except

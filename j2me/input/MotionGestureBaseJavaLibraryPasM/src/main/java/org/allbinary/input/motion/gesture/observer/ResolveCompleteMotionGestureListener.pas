@@ -89,8 +89,14 @@ begin
         end;
 end;
 
+function abConstructTResolveCompleteMotionGestureListener: TObject;
+begin
+  Result := TResolveCompleteMotionGestureListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TResolveCompleteMotionGestureListener, 'org.allbinary.input.motion.gesture.observer.ResolveCompleteMotionGestureListener', @abConstructTResolveCompleteMotionGestureListener);
   TJava.ClinitRan;
   {AB:END}
 

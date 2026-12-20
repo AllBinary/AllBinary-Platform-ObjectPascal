@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TItemIndexDx = class(TObject)
   public
-    class var instance: TItemIndexDx;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TItemIndexDx;
+    class function abRead_instance: TItemIndexDx; static;
+    class property instance: TItemIndexDx read abRead_instance;
     constructor Create;
         class function getInstance: TItemIndexDx; static;
         function getDx(index: Integer; item: TABCustomItem; dx: Integer; dy: Integer): Integer; virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TItemIndexDx.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TItemIndexDx.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TItemIndexDx.abRead_instance: TItemIndexDx;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TItemIndexDx.Create;
 begin
@@ -57,10 +80,16 @@ begin
         Exit(0);
 end;
 
+function abConstructTItemIndexDx: TObject;
+begin
+  Result := TItemIndexDx.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TItemIndexDx, 'org.allbinary.graphics.form.ItemIndexDx', @abConstructTItemIndexDx);
   try
-  TItemIndexDx.instance := TItemIndexDx.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TItemIndexDx.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.form.ItemIndexDx', JClinitException);
   end;

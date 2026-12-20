@@ -77,7 +77,7 @@ end;
 
 procedure TResourceUtil.setClassLoader(classLoader: TClassLoader);
 begin
-        Self.logUtil.putF(TStringMaker.Create().append('Resource Loader: ').append(TJava.ToObject(classLoader).ClassType.ClassName).toString(), TJava.Box(Self), 'setClassLoader');
+        Self.logUtil.putF(TStringMaker.Create().append('Resource Loader: ').append(TJava.BinaryName(TJava.ToObject(classLoader).ClassType)).toString(), TJava.Box(Self), 'setClassLoader');
         TResourceUtil.classLoader := classLoader;
 end;
     
@@ -131,8 +131,14 @@ procedure TResourceUtil.addResource(resource: string; value: Integer);
 begin
 end;
 
+function abConstructTResourceUtil: TObject;
+begin
+  Result := TResourceUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TResourceUtil, 'org.allbinary.data.resource.ResourceUtil', @abConstructTResourceUtil);
   try
   TResourceUtil.classLoader := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   TResourceUtil.instance := TResourceUtil.Create();

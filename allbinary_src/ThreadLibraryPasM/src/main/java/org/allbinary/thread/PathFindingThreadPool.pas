@@ -30,7 +30,11 @@ type
   // This is mainly for network communications.
   TPathFindingThreadPool = class(TThreadPool)
   public
-    class var instance: TThreadPool;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TThreadPool;
+    class function abRead_instance: TThreadPool; static;
+    class property instance: TThreadPool read abRead_instance;
         class function getInstance: TThreadPool; static;
         constructor Create(poolName: string; numThreads: Integer; priority: Integer);
         procedure runTaskWithPriority(task: IPriorityRunnable); override;
@@ -42,6 +46,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TPathFindingThreadPool.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPathFindingThreadPool.Create('PathFinding', 1, 1);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPathFindingThreadPool.abRead_instance: TThreadPool;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TPathFindingThreadPool.getInstance: TThreadPool;
@@ -79,8 +102,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathFindingThreadPool, 'org.allbinary.thread.PathFindingThreadPool', nil);
   try
-  TPathFindingThreadPool.instance := TPathFindingThreadPool.Create('PathFinding', 1, 1);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPathFindingThreadPool.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.PathFindingThreadPool', JClinitException);
   end;

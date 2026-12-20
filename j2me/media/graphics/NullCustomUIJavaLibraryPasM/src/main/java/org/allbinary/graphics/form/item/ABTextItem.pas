@@ -83,6 +83,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TABTextItem, 'org.allbinary.graphics.form.item.ABTextItem', nil);
   TJava.ClinitRan;
   {AB:END}
 

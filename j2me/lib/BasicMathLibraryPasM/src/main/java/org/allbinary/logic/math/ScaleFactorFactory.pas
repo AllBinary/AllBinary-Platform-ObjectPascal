@@ -31,7 +31,11 @@ type
   public
     DEFAULT_SCALE_FACTOR: Integer;
     DEFAULT_SCALE_VALUE: Integer;
-    class var instance: TScaleFactorFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TScaleFactorFactory;
+    class function abRead_instance: TScaleFactorFactory; static;
+    class property instance: TScaleFactorFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TScaleFactorFactory; static;
@@ -46,6 +50,25 @@ begin
   Self.DEFAULT_SCALE_FACTOR := 10;
   Self.DEFAULT_SCALE_VALUE := 1024;
 end;
+class procedure TScaleFactorFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TScaleFactorFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TScaleFactorFactory.abRead_instance: TScaleFactorFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TScaleFactorFactory.Create;
 begin
@@ -59,10 +82,16 @@ begin
         Exit(TScaleFactorFactory.instance);
 end;
 
+function abConstructTScaleFactorFactory: TObject;
+begin
+  Result := TScaleFactorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScaleFactorFactory, 'org.allbinary.logic.math.ScaleFactorFactory', @abConstructTScaleFactorFactory);
   try
-  TScaleFactorFactory.instance := TScaleFactorFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TScaleFactorFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.ScaleFactorFactory', JClinitException);
   end;

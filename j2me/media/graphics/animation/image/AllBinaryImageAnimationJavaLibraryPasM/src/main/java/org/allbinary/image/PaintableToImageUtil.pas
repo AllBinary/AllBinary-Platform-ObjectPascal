@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TPaintableToImageUtil = class(TObject)
   public
-    class var instance: TPaintableToImageUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPaintableToImageUtil;
+    class function abRead_instance: TPaintableToImageUtil; static;
+    class property instance: TPaintableToImageUtil read abRead_instance;
     constructor Create;
         class function getImage(paintableInterface_: IPaintableInterface; width: Integer; height: Integer): TImage; static;
   end;
@@ -40,6 +44,25 @@ uses
 
 
 {AB:CODE}
+class procedure TPaintableToImageUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPaintableToImageUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPaintableToImageUtil.abRead_instance: TPaintableToImageUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPaintableToImageUtil.Create;
 begin
@@ -53,16 +76,22 @@ var
   image_: TImage;
   graphics_: TGraphics;
 begin
-        image_ := TGameFeatureImageCacheFactory.getInstance().get(TJava.ToObject(TPaintableToImageUtil.instance).ClassType.ClassName, width, height);
+        image_ := TGameFeatureImageCacheFactory.getInstance().get(TJava.BinaryName(TJava.ToObject(TPaintableToImageUtil.instance).ClassType), width, height);
         graphics_ := image_.getGraphics();
         paintableInterface_.paint(graphics_);
         Exit(image_);
 end;
 
+function abConstructTPaintableToImageUtil: TObject;
+begin
+  Result := TPaintableToImageUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPaintableToImageUtil, 'org.allbinary.image.PaintableToImageUtil', @abConstructTPaintableToImageUtil);
   try
-  TPaintableToImageUtil.instance := TPaintableToImageUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPaintableToImageUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.PaintableToImageUtil', JClinitException);
   end;

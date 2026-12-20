@@ -163,6 +163,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCustomTextBox, 'org.allbinary.graphics.form.item.CustomTextBox', nil);
   TJava.ClinitRan;
   {AB:END}
 

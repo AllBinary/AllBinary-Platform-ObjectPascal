@@ -49,8 +49,14 @@ begin
         Exit(TNoButtonsTouchInputFactory.instance);
 end;
 
+function abConstructTNoButtonsTouchInputFactory: TObject;
+begin
+  Result := TNoButtonsTouchInputFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoButtonsTouchInputFactory, 'org.allbinary.input.motion.button.NoButtonsTouchInputFactory', @abConstructTNoButtonsTouchInputFactory);
   try
   TNoButtonsTouchInputFactory.instance := TBaseTouchInput.Create();
   except

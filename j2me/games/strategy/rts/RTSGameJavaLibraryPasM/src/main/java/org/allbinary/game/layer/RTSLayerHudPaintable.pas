@@ -34,7 +34,11 @@ type
     costY: Integer;
     costY1: Integer;
     fontHeight: Integer;
-    class var instance: TRTSLayerHudPaintable;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TRTSLayerHudPaintable;
+    class function abRead_instance: TRTSLayerHudPaintable; static;
+    class property instance: TRTSLayerHudPaintable read abRead_instance;
     procedure InitFields;
     function JavaObject: TObject;
         class function getInstance: TRTSLayerHudPaintable; static;
@@ -61,6 +65,25 @@ begin
   
   
 end;
+class procedure TRTSLayerHudPaintable.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TRTSLayerHudPaintable.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRTSLayerHudPaintable.abRead_instance: TRTSLayerHudPaintable;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TRTSLayerHudPaintable.JavaObject: TObject;
 begin
@@ -132,10 +155,16 @@ begin
         Exit(Self.rtsLayer);
 end;
 
+function abConstructTRTSLayerHudPaintable: TObject;
+begin
+  Result := TRTSLayerHudPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSLayerHudPaintable, 'org.allbinary.game.layer.RTSLayerHudPaintable', @abConstructTRTSLayerHudPaintable);
   try
-  TRTSLayerHudPaintable.instance := TRTSLayerHudPaintable.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRTSLayerHudPaintable.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.RTSLayerHudPaintable', JClinitException);
   end;

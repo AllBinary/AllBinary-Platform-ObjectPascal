@@ -90,8 +90,14 @@ begin
         layer.moveDXY(x, y);
 end;
 
+function abConstructTNonPlayerTopViewCharacterBehavior: TObject;
+begin
+  Result := TNonPlayerTopViewCharacterBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNonPlayerTopViewCharacterBehavior, 'org.allbinary.game.behavior.topview.NonPlayerTopViewCharacterBehavior', @abConstructTNonPlayerTopViewCharacterBehavior);
   TJava.ClinitRan;
   {AB:END}
 

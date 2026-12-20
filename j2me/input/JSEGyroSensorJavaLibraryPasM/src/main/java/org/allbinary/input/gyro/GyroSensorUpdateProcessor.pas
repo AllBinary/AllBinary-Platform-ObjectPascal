@@ -48,8 +48,14 @@ procedure TGyroSensorUpdateProcessor.process;
 begin
 end;
 
+function abConstructTGyroSensorUpdateProcessor: TObject;
+begin
+  Result := TGyroSensorUpdateProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGyroSensorUpdateProcessor, 'org.allbinary.input.gyro.GyroSensorUpdateProcessor', @abConstructTGyroSensorUpdateProcessor);
   TJava.ClinitRan;
   {AB:END}
 

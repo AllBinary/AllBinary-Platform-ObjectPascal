@@ -31,7 +31,11 @@ type
   public
     stringUtil: TStringUtil;
     tsUtil: TTsUtil;
-    class var instance: TStringValidationUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TStringValidationUtil;
+    class function abRead_instance: TStringValidationUtil; static;
+    class property instance: TStringValidationUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TStringValidationUtil; static;
         constructor Create;
@@ -54,6 +58,25 @@ begin
   Self.stringUtil := TStringUtil.getInstance();
   Self.tsUtil := TTsUtil.getInstance();
 end;
+class procedure TStringValidationUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TStringValidationUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TStringValidationUtil.abRead_instance: TStringValidationUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TStringValidationUtil.getInstance: TStringValidationUtil;
@@ -165,10 +188,16 @@ begin
         end;
 end;
 
+function abConstructTStringValidationUtil: TObject;
+begin
+  Result := TStringValidationUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStringValidationUtil, 'org.allbinary.logic.string.StringValidationUtil', @abConstructTStringValidationUtil);
   try
-  TStringValidationUtil.instance := TStringValidationUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TStringValidationUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.string.StringValidationUtil', JClinitException);
   end;

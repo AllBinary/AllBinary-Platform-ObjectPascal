@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TFormUtil = class(TObject)
   public
-    class var instance: TFormUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TFormUtil;
+    class function abRead_instance: TFormUtil; static;
+    class property instance: TFormUtil read abRead_instance;
     constructor Create;
         class function getInstance: TFormUtil; static;
         function createFormRectangle: TRectangle; virtual;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TFormUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TFormUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TFormUtil.abRead_instance: TFormUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TFormUtil.Create;
 begin
@@ -66,10 +89,16 @@ begin
         Exit(rectangle_);
 end;
 
+function abConstructTFormUtil: TObject;
+begin
+  Result := TFormUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFormUtil, 'org.allbinary.game.displayable.canvas.FormUtil', @abConstructTFormUtil);
   try
-  TFormUtil.instance := TFormUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TFormUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.FormUtil', JClinitException);
   end;

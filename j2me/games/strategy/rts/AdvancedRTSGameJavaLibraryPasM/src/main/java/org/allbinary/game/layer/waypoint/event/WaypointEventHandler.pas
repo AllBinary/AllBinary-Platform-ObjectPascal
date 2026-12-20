@@ -55,8 +55,14 @@ begin
         waypointEventListenerInterface_.onWaypointEvent(TRTSLayerEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTWaypointEventHandler: TObject;
+begin
+  Result := TWaypointEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWaypointEventHandler, 'org.allbinary.game.layer.waypoint.event.WaypointEventHandler', @abConstructTWaypointEventHandler);
   TJava.ClinitRan;
   {AB:END}
 

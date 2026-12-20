@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TFileFactory = class(TObject)
   public
-    class var instance: TFileFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TFileFactory;
+    class function abRead_instance: TFileFactory; static;
+    class property instance: TFileFactory read abRead_instance;
     constructor Create;
         class function getInstance: TFileFactory; overload; static;
         function getInstance(filePath: string): TAbFile; overload; virtual;
@@ -40,6 +44,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TFileFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TFileFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TFileFactory.abRead_instance: TFileFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TFileFactory.Create;
 begin
@@ -80,10 +103,16 @@ begin
         end;
 end;
 
+function abConstructTFileFactory: TObject;
+begin
+  Result := TFileFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFileFactory, 'org.allbinary.logic.io.file.FileFactory', @abConstructTFileFactory);
   try
-  TFileFactory.instance := TFileFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TFileFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.file.FileFactory', JClinitException);
   end;

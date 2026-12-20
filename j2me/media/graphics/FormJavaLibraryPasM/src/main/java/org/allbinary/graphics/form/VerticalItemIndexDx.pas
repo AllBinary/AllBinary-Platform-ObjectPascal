@@ -61,6 +61,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVerticalItemIndexDx, 'org.allbinary.graphics.form.VerticalItemIndexDx', nil);
   TJava.ClinitRan;
   {AB:END}
 

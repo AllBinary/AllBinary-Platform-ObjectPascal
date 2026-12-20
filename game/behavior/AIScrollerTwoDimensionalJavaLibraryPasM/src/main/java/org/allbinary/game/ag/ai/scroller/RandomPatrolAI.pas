@@ -85,6 +85,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRandomPatrolAI, 'org.allbinary.game.ag.ai.scroller.RandomPatrolAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

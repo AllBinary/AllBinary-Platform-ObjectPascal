@@ -36,7 +36,11 @@ type
     LINE: TShapeType;
     CIRCLE: TShapeType;
     RECTANGLE: TShapeType;
-    class var instance: TShapeTypeFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TShapeTypeFactory;
+    class function abRead_instance: TShapeTypeFactory; static;
+    class property instance: TShapeTypeFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TShapeTypeFactory; static;
         constructor Create;
@@ -56,6 +60,25 @@ begin
   
   
 end;
+class procedure TShapeTypeFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TShapeTypeFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TShapeTypeFactory.abRead_instance: TShapeTypeFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TShapeTypeFactory.getInstance: TShapeTypeFactory;
@@ -73,10 +96,16 @@ begin
         Self.RECTANGLE := TShapeType.Create(Self.KEY_RECTANGLE);
 end;
 
+function abConstructTShapeTypeFactory: TObject;
+begin
+  Result := TShapeTypeFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TShapeTypeFactory, 'org.allbinary.animation.ShapeTypeFactory', @abConstructTShapeTypeFactory);
   try
-  TShapeTypeFactory.instance := TShapeTypeFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TShapeTypeFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.ShapeTypeFactory', JClinitException);
   end;

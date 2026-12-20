@@ -30,7 +30,11 @@ type
   // NoPlatform
   TSystemProperties = class(TObject)
   public
-    class var instance: TSystemProperties;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TSystemProperties;
+    class function abRead_instance: TSystemProperties; static;
+    class property instance: TSystemProperties read abRead_instance;
         class function getInstance: TSystemProperties; static;
         constructor Create;
         function getName: string; virtual;
@@ -42,6 +46,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TSystemProperties.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TSystemProperties.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSystemProperties.abRead_instance: TSystemProperties;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TSystemProperties.getInstance: TSystemProperties;
@@ -79,10 +102,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTSystemProperties: TObject;
+begin
+  Result := TSystemProperties.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSystemProperties, 'org.allbinary.logic.system.os.SystemProperties', @abConstructTSystemProperties);
   try
-  TSystemProperties.instance := TSystemProperties.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSystemProperties.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.os.SystemProperties', JClinitException);
   end;

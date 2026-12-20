@@ -85,8 +85,14 @@ begin
         Exit(True);
 end;
 
+function abConstructTRectangleCollisionPointUtil: TObject;
+begin
+  Result := TRectangleCollisionPointUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRectangleCollisionPointUtil, 'org.allbinary.math.RectangleCollisionPointUtil', @abConstructTRectangleCollisionPointUtil);
   TJava.ClinitRan;
   {AB:END}
 

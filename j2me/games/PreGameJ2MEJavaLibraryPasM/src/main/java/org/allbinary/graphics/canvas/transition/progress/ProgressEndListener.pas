@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TProgressEndListener = class(TObject)
   public
-    class var instance: TProgressEndListener;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TProgressEndListener;
+    class function abRead_instance: TProgressEndListener; static;
+    class property instance: TProgressEndListener read abRead_instance;
     constructor Create;
         procedure onEndEvent; virtual;
   end;
@@ -37,6 +41,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TProgressEndListener.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TProgressEndListener.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TProgressEndListener.abRead_instance: TProgressEndListener;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TProgressEndListener.Create;
 begin
@@ -48,10 +71,16 @@ procedure TProgressEndListener.onEndEvent;
 begin
 end;
 
+function abConstructTProgressEndListener: TObject;
+begin
+  Result := TProgressEndListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TProgressEndListener, 'org.allbinary.graphics.canvas.transition.progress.ProgressEndListener', @abConstructTProgressEndListener);
   try
-  TProgressEndListener.instance := TProgressEndListener.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TProgressEndListener.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.canvas.transition.progress.ProgressEndListener', JClinitException);
   end;

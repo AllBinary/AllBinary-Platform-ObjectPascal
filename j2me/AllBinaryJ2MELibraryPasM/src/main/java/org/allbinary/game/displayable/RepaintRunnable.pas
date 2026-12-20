@@ -75,6 +75,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRepaintRunnable, 'org.allbinary.game.displayable.RepaintRunnable', nil);
   TJava.ClinitRan;
   {AB:END}
 

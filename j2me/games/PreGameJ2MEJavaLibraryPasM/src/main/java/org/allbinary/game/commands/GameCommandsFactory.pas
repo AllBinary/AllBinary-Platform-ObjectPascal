@@ -116,8 +116,14 @@ begin
     InitFields;
 end;
 
+function abConstructTGameCommandsFactory: TObject;
+begin
+  Result := TGameCommandsFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameCommandsFactory, 'org.allbinary.game.commands.GameCommandsFactory', @abConstructTGameCommandsFactory);
   try
   TGameCommandsFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullEmulatorView = class(TInterfacedObject, IEmulatorViewInterface)
   public
-    class var NULL_EMULATOR_VIEW: TNullEmulatorView;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_EMULATOR_VIEW: TNullEmulatorView;
+    class function abRead_NULL_EMULATOR_VIEW: TNullEmulatorView; static;
+    class property NULL_EMULATOR_VIEW: TNullEmulatorView read abRead_NULL_EMULATOR_VIEW;
     function JavaObject: TObject;
     constructor Create;
         procedure setMidlet(midlet_: TMIDlet); virtual;
@@ -40,6 +44,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNullEmulatorView.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_EMULATOR_VIEW := TNullEmulatorView.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullEmulatorView.abRead_NULL_EMULATOR_VIEW: TNullEmulatorView;
+begin
+  abInitStatics();
+  Result := abValue_NULL_EMULATOR_VIEW;
+end;
+
 
 function TNullEmulatorView.JavaObject: TObject;
 begin
@@ -66,10 +89,16 @@ procedure TNullEmulatorView.onSetDisplayable(displayable_: TDisplayable);
 begin
 end;
 
+function abConstructTNullEmulatorView: TObject;
+begin
+  Result := TNullEmulatorView.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullEmulatorView, 'org.allbinary.view.NullEmulatorView', @abConstructTNullEmulatorView);
   try
-  TNullEmulatorView.NULL_EMULATOR_VIEW := TNullEmulatorView.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullEmulatorView.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.view.NullEmulatorView', JClinitException);
   end;

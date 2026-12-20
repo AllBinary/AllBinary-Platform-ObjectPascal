@@ -81,7 +81,11 @@ type
     ADD_LISTENER: string;
     REMOVE_LISTENER: string;
     SIZE: string;
-    class var instance: TCommonStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCommonStrings;
+    class function abRead_instance: TCommonStrings; static;
+    class property instance: TCommonStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCommonStrings; static;
@@ -149,6 +153,25 @@ begin
   Self.REMOVE_LISTENER := 'removeListener';
   Self.SIZE := 'size';
 end;
+class procedure TCommonStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCommonStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCommonStrings.abRead_instance: TCommonStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TCommonStrings.Create;
 begin
@@ -162,10 +185,16 @@ begin
         Exit(TCommonStrings.instance);
 end;
 
+function abConstructTCommonStrings: TObject;
+begin
+  Result := TCommonStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommonStrings, 'org.allbinary.string.CommonStrings', @abConstructTCommonStrings);
   try
-  TCommonStrings.instance := TCommonStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCommonStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.string.CommonStrings', JClinitException);
   end;

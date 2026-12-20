@@ -28,7 +28,11 @@ type
   {AB:TYPES}
   TAdvancedRTSLayerUtil = class(TObject)
   public
-    class var instance: TAdvancedRTSLayerUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAdvancedRTSLayerUtil;
+    class function abRead_instance: TAdvancedRTSLayerUtil; static;
+    class property instance: TAdvancedRTSLayerUtil read abRead_instance;
     constructor Create;
         class function getInstance: TAdvancedRTSLayerUtil; static;
         function createFakeRTSLayerHashtable(baseRaceTrackGeographicMap_: TBaseRaceTrackGeographicMap): TABHashtable<TObject, TObject>;
@@ -40,6 +44,25 @@ uses
 
 
 {AB:CODE}
+class procedure TAdvancedRTSLayerUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAdvancedRTSLayerUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAdvancedRTSLayerUtil.abRead_instance: TAdvancedRTSLayerUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TAdvancedRTSLayerUtil.Create;
 begin
@@ -62,10 +85,16 @@ begin
         Exit(hashtable);
 end;
 
+function abConstructTAdvancedRTSLayerUtil: TObject;
+begin
+  Result := TAdvancedRTSLayerUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAdvancedRTSLayerUtil, 'org.allbinary.game.layer.AdvancedRTSLayerUtil', @abConstructTAdvancedRTSLayerUtil);
   try
-  TAdvancedRTSLayerUtil.instance := TAdvancedRTSLayerUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAdvancedRTSLayerUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.AdvancedRTSLayerUtil', JClinitException);
   end;

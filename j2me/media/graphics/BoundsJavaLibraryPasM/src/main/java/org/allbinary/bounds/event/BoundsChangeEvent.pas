@@ -51,6 +51,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBoundsChangeEvent, 'org.allbinary.bounds.event.BoundsChangeEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

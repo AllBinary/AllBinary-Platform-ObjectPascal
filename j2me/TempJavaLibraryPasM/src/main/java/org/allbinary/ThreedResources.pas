@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TThreedResources = class(TObject)
   public
-    class var threedResources: TThreedResources;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_threedResources: TThreedResources;
+    class function abRead_threedResources: TThreedResources; static;
+    class property threedResources: TThreedResources read abRead_threedResources;
     constructor Create;
         class function getThreedResources: TThreedResources; static;
         procedure add; virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TThreedResources.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_threedResources := TThreedResources.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TThreedResources.abRead_threedResources: TThreedResources;
+begin
+  abInitStatics();
+  Result := abValue_threedResources;
+end;
+
 
 constructor TThreedResources.Create;
 begin
@@ -55,10 +78,16 @@ procedure TThreedResources.add;
 begin
 end;
 
+function abConstructTThreedResources: TObject;
+begin
+  Result := TThreedResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TThreedResources, 'org.allbinary.ThreedResources', @abConstructTThreedResources);
   try
-  TThreedResources.threedResources := TThreedResources.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TThreedResources.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.ThreedResources', JClinitException);
   end;

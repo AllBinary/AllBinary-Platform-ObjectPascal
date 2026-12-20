@@ -61,6 +61,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAutoCompoundRotationAnimationInterfaceFactory, 'org.allbinary.animation.compound.AutoCompoundRotationAnimationInterfaceFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

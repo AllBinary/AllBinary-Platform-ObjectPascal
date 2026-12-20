@@ -30,7 +30,11 @@ type
   TAxisMathVectorUtil = class(TObject)
   public
     noDecimalTrigTable: TNoDecimalTrigTable;
-    class var instance: TAxisMathVectorUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAxisMathVectorUtil;
+    class function abRead_instance: TAxisMathVectorUtil; static;
+    class property instance: TAxisMathVectorUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TAxisMathVectorUtil; static;
@@ -47,6 +51,25 @@ procedure TAxisMathVectorUtil.InitFields;
 begin
   Self.noDecimalTrigTable := TNoDecimalTrigTable.getInstance();
 end;
+class procedure TAxisMathVectorUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAxisMathVectorUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAxisMathVectorUtil.abRead_instance: TAxisMathVectorUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TAxisMathVectorUtil.Create;
 begin
@@ -78,10 +101,16 @@ begin
         Exit(((magnitude) * (Self.noDecimalTrigTable.sin(otherAngle))) div (10));
 end;
 
+function abConstructTAxisMathVectorUtil: TObject;
+begin
+  Result := TAxisMathVectorUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAxisMathVectorUtil, 'org.allbinary.logic.math.vector.AxisMathVectorUtil', @abConstructTAxisMathVectorUtil);
   try
-  TAxisMathVectorUtil.instance := TAxisMathVectorUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAxisMathVectorUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.vector.AxisMathVectorUtil', JClinitException);
   end;

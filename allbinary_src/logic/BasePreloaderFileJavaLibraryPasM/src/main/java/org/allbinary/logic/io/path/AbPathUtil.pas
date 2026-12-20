@@ -30,7 +30,11 @@ type
   TAbPathUtil = class(TObject)
   public
     NO_ABPATH: TAbPath;
-    class var instance: TAbPathUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAbPathUtil;
+    class function abRead_instance: TAbPathUtil; static;
+    class property instance: TAbPathUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TAbPathUtil; static;
@@ -44,6 +48,25 @@ procedure TAbPathUtil.InitFields;
 begin
   Self.NO_ABPATH := TAbPath.createAbPath();
 end;
+class procedure TAbPathUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAbPathUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAbPathUtil.abRead_instance: TAbPathUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TAbPathUtil.Create;
 begin
@@ -57,10 +80,16 @@ begin
         Exit(TAbPathUtil.instance);
 end;
 
+function abConstructTAbPathUtil: TObject;
+begin
+  Result := TAbPathUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAbPathUtil, 'org.allbinary.logic.io.path.AbPathUtil', @abConstructTAbPathUtil);
   try
-  TAbPathUtil.instance := TAbPathUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAbPathUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.path.AbPathUtil', JClinitException);
   end;

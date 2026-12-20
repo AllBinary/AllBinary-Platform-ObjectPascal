@@ -43,8 +43,14 @@ procedure TOpenGLProcessor.process(gl: IGL10);
 begin
 end;
 
+function abConstructTOpenGLProcessor: TObject;
+begin
+  Result := TOpenGLProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLProcessor, 'org.allbinary.graphics.opengles.OpenGLProcessor', @abConstructTOpenGLProcessor);
   TJava.ClinitRan;
   {AB:END}
 

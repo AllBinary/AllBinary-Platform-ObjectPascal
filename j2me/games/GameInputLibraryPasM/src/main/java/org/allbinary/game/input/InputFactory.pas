@@ -104,8 +104,14 @@ begin
         Exit(Self.inputIntegerArray[id]);
 end;
 
+function abConstructTInputFactory: TObject;
+begin
+  Result := TInputFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInputFactory, 'org.allbinary.game.input.InputFactory', @abConstructTInputFactory);
   try
   TInputFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

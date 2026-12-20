@@ -67,8 +67,14 @@ procedure TMovement.stop;
 begin
 end;
 
+function abConstructTMovement: TObject;
+begin
+  Result := TMovement.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMovement, 'org.allbinary.physics.movement.Movement', @abConstructTMovement);
   TJava.ClinitRan;
   {AB:END}
 

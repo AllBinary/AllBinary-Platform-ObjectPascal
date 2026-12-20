@@ -91,8 +91,14 @@ begin
         Exit(Self.SINGLETON);
 end;
 
+function abConstructTInGameOptionsFormFactory: TObject;
+begin
+  Result := TInGameOptionsFormFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInGameOptionsFormFactory, 'org.allbinary.game.configuration.InGameOptionsFormFactory', @abConstructTInGameOptionsFormFactory);
   try
   TInGameOptionsFormFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

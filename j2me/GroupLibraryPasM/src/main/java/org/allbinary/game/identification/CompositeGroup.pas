@@ -104,6 +104,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCompositeGroup, 'org.allbinary.game.identification.CompositeGroup', nil);
   TJava.ClinitRan;
   {AB:END}
 

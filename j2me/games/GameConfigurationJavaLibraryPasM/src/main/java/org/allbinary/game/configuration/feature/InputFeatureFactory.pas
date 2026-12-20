@@ -34,10 +34,11 @@ type
     MULTI_KEY_PRESS: TInputFeature;
     SINGLE_KEY_REPEAT_PRESS: TInputFeature;
     SINGLE_KEY_PRESS: TInputFeature;
-    class var abSingletonValue: TInputFeatureFactory;
     class var abSingletonState: LongInt;
-    class function abReadSingleton: TInputFeatureFactory; static;
-    class property instance: TInputFeatureFactory read abReadSingleton;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TInputFeatureFactory;
+    class function abRead_instance: TInputFeatureFactory; static;
+    class property instance: TInputFeatureFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TInputFeatureFactory; static;
         constructor Create;
@@ -59,18 +60,23 @@ begin
   Self.SINGLE_KEY_REPEAT_PRESS := TInputFeature.Create('Single Key Repeat Press');
   Self.SINGLE_KEY_PRESS := TInputFeature.Create('Single Key Press');
 end;
-class function TInputFeatureFactory.abReadSingleton: TInputFeatureFactory;
+class procedure TInputFeatureFactory.abInitStatics;
 begin
   if TJava.BeginClassInit(abSingletonState) then begin
     try
-      abSingletonValue := TInputFeatureFactory.Create();
+      abValue_instance := TInputFeatureFactory.Create();
       InterlockedExchange(abSingletonState, -1);
     except
       InterlockedExchange(abSingletonState, -2);
       raise;
     end;
   end;
-  Result := abSingletonValue;
+end;
+
+class function TInputFeatureFactory.abRead_instance: TInputFeatureFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
 end;
 
     
@@ -109,7 +115,7 @@ initialization
   {AB:INITIALIZATION}
   TJava.RegisterJavaType(TInputFeatureFactory, 'org.allbinary.game.configuration.feature.InputFeatureFactory', @abConstructTInputFeatureFactory);
   try
-  {$ifndef AB_DESKTOP_ACTIVE_USE}TInputFeatureFactory.abReadSingleton();{$endif}
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TInputFeatureFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.InputFeatureFactory', JClinitException);
   end;

@@ -355,6 +355,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicHud_1, 'org.allbinary.game.graphics.hud.BasicHud_1', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -48,8 +48,14 @@ begin
         Exit(nil);
 end;
 
+function abConstructTOpenGLESGraphicsFactory: TObject;
+begin
+  Result := TOpenGLESGraphicsFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLESGraphicsFactory, 'org.allbinary.device.OpenGLESGraphicsFactory', @abConstructTOpenGLESGraphicsFactory);
   TJava.ClinitRan;
   {AB:END}
 

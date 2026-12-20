@@ -42,7 +42,7 @@ type
         function getRawX: Integer; virtual;
         function getRawY: Integer; virtual;
         function getRawZ: Integer; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
         class function toStringStatic(x: Integer; y: Integer; z: Integer): string; static;
   end;
 
@@ -140,6 +140,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGPoint, 'org.allbinary.graphics.GPoint', nil);
   try
   TGPoint.POINT_LABEL := 'Point: ';
   except

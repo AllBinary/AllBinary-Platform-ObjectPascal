@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TByteUtil = class(TObject)
   public
-    class var instance: TByteUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TByteUtil;
+    class function abRead_instance: TByteUtil; static;
+    class property instance: TByteUtil read abRead_instance;
         class function getInstance: TByteUtil; static;
         constructor Create;
         function xor_(array_: TArray<ShortInt>; mask: ShortInt): TArray<ShortInt>; virtual;
@@ -42,6 +46,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TByteUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TByteUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TByteUtil.abRead_instance: TByteUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TByteUtil.getInstance: TByteUtil;
@@ -169,10 +192,16 @@ begin
         Exit(True);
 end;
 
+function abConstructTByteUtil: TObject;
+begin
+  Result := TByteUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TByteUtil, 'org.allbinary.logic.java.byteutil.ByteUtil', @abConstructTByteUtil);
   try
-  TByteUtil.instance := TByteUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TByteUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.java.byteutil.ByteUtil', JClinitException);
   end;

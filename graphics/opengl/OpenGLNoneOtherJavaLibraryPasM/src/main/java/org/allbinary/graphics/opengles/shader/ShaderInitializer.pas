@@ -30,7 +30,11 @@ type
   TShaderInitializer = class(TObject)
   public
     commonStrings: TCommonStrings;
-    class var instance: TShaderInitializer;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TShaderInitializer;
+    class function abRead_instance: TShaderInitializer; static;
+    class property instance: TShaderInitializer read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TShaderInitializer; static;
@@ -45,6 +49,25 @@ procedure TShaderInitializer.InitFields;
 begin
   Self.commonStrings := TCommonStrings.getInstance();
 end;
+class procedure TShaderInitializer.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TShaderInitializer.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TShaderInitializer.abRead_instance: TShaderInitializer;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TShaderInitializer.Create;
 begin
@@ -64,10 +87,16 @@ begin
         Exit(-1);
 end;
 
+function abConstructTShaderInitializer: TObject;
+begin
+  Result := TShaderInitializer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TShaderInitializer, 'org.allbinary.graphics.opengles.shader.ShaderInitializer', @abConstructTShaderInitializer);
   try
-  TShaderInitializer.instance := TShaderInitializer.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TShaderInitializer.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.shader.ShaderInitializer', JClinitException);
   end;

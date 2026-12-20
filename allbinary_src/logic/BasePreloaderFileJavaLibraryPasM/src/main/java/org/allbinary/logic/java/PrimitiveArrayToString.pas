@@ -58,8 +58,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTPrimitiveArrayToString: TObject;
+begin
+  Result := TPrimitiveArrayToString.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPrimitiveArrayToString, 'org.allbinary.logic.java.PrimitiveArrayToString', @abConstructTPrimitiveArrayToString);
   TJava.ClinitRan;
   {AB:END}
 

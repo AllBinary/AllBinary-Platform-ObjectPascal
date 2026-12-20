@@ -30,7 +30,11 @@ type
   TThreedObjResources = class(TObject)
   public
     hashtable: TABHashtable<TObject, TObject>;
-    class var instance: TThreedObjResources;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TThreedObjResources;
+    class function abRead_instance: TThreedObjResources; static;
+    class property instance: TThreedObjResources read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TThreedObjResources; static;
@@ -48,6 +52,25 @@ procedure TThreedObjResources.InitFields;
 begin
   Self.hashtable := TStdUtil.getInstance().createHashtable();
 end;
+class procedure TThreedObjResources.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TThreedObjResources.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TThreedObjResources.abRead_instance: TThreedObjResources;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TThreedObjResources.Create;
 begin
@@ -73,10 +96,16 @@ begin
         Exit(resourceName);
 end;
 
+function abConstructTThreedObjResources: TObject;
+begin
+  Result := TThreedObjResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TThreedObjResources, 'org.platform.ThreedObjResources', @abConstructTThreedObjResources);
   try
-  TThreedObjResources.instance := TThreedObjResources.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TThreedObjResources.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.platform.ThreedObjResources', JClinitException);
   end;

@@ -64,7 +64,11 @@ type
     percentCompleteX: Integer;
     percentCompleteArray: TArray<WideChar>;
     currentTotalDigits: Integer;
-    class var instance: TUpgradableRTSLayerHudPaintable;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TUpgradableRTSLayerHudPaintable;
+    class function abRead_instance: TUpgradableRTSLayerHudPaintable; static;
+    class property instance: TUpgradableRTSLayerHudPaintable read abRead_instance;
     procedure InitFields;
         class function getInstance: TUpgradableRTSLayerHudPaintable; static;
         constructor Create;
@@ -164,6 +168,25 @@ begin
   Self.percentCompleteArray := TCharArrayFactory.getInstance().getZeroCharArray();
   
 end;
+class procedure TUpgradableRTSLayerHudPaintable.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TUpgradableRTSLayerHudPaintable.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TUpgradableRTSLayerHudPaintable.abRead_instance: TUpgradableRTSLayerHudPaintable;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TUpgradableRTSLayerHudPaintable.getInstance: TUpgradableRTSLayerHudPaintable;
@@ -259,12 +282,19 @@ begin
         Exit(Self.rtsLayer);
 end;
 
+function abConstructTUpgradableRTSLayerHudPaintable: TObject;
+begin
+  Result := TUpgradableRTSLayerHudPaintable.Create;
+end;
+
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSLayerCompositePaintable, 'org.allbinary.game.layer.RTSLayerCompositePaintable', nil);
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TUpgradableRTSLayerHudPaintable, 'org.allbinary.game.layer.UpgradableRTSLayerHudPaintable', @abConstructTUpgradableRTSLayerHudPaintable);
   try
-  TUpgradableRTSLayerHudPaintable.instance := TUpgradableRTSLayerHudPaintable.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TUpgradableRTSLayerHudPaintable.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.UpgradableRTSLayerHudPaintable', JClinitException);
   end;

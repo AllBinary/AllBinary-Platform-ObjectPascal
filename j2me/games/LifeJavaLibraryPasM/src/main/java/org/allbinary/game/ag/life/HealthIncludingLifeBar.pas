@@ -102,6 +102,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THealthIncludingLifeBar, 'org.allbinary.game.ag.life.HealthIncludingLifeBar', nil);
   TJava.ClinitRan;
   {AB:END}
 

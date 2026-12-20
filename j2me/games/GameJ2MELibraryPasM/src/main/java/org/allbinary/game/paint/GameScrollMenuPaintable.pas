@@ -95,6 +95,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameScrollMenuPaintable, 'org.allbinary.game.paint.GameScrollMenuPaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

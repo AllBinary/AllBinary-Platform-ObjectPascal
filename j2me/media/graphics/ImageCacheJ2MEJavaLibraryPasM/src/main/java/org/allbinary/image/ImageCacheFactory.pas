@@ -55,8 +55,14 @@ class procedure TImageCacheFactory.init;
 begin
 end;
 
+function abConstructTImageCacheFactory: TObject;
+begin
+  Result := TImageCacheFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageCacheFactory, 'org.allbinary.image.ImageCacheFactory', @abConstructTImageCacheFactory);
   try
   TImageCacheFactory.IMAGE_CACHE := TImageCache.Create();
   except

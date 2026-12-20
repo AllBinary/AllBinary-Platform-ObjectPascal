@@ -96,6 +96,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVectorAnimationInterfaceFactory, 'org.allbinary.animation.VectorAnimationInterfaceFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

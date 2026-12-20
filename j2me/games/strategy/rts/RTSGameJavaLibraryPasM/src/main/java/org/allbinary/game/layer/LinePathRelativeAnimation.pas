@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TLinePathRelativeAnimation = class(TLinePathAnimation)
   public
-    class var instanceC: TLinePathRelativeAnimation;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TLinePathRelativeAnimation;
+    class function abRead_instanceC: TLinePathRelativeAnimation; static;
+    class property instanceC: TLinePathRelativeAnimation read abRead_instanceC;
     constructor Create;
         class function getInstance: TLinePathAnimation; static;
         procedure paint(graphics_: TGraphics; point: TGPoint; nextPoint: TGPoint; tiledLayer: TABLayer); overload; override;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TLinePathRelativeAnimation.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TLinePathRelativeAnimation.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLinePathRelativeAnimation.abRead_instanceC: TLinePathRelativeAnimation;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TLinePathRelativeAnimation.Create;
 begin
@@ -56,10 +79,16 @@ begin
         graphics_.drawLine((nextPoint.getX()) - (tiledLayer.getXP()), (nextPoint.getY()) - (tiledLayer.getYP()), (point.getX()) - (tiledLayer.getXP()), (point.getY()) - (tiledLayer.getYP()));
 end;
 
+function abConstructTLinePathRelativeAnimation: TObject;
+begin
+  Result := TLinePathRelativeAnimation.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLinePathRelativeAnimation, 'org.allbinary.game.layer.LinePathRelativeAnimation', @abConstructTLinePathRelativeAnimation);
   try
-  TLinePathRelativeAnimation.instanceC := TLinePathRelativeAnimation.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLinePathRelativeAnimation.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.LinePathRelativeAnimation', JClinitException);
   end;

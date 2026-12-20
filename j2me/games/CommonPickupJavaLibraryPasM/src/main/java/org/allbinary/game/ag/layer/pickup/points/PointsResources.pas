@@ -33,7 +33,11 @@ type
     RESOURCE_2: string;
     RESOURCE_3: string;
     RESOURCE_4: string;
-    class var SINGLETON: TPointsResources;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TPointsResources;
+    class function abRead_SINGLETON: TPointsResources; static;
+    class property SINGLETON: TPointsResources read abRead_SINGLETON;
     procedure InitFields;
         constructor Create;
         class function getInstance: TPointsResources; static;
@@ -50,6 +54,25 @@ begin
   Self.RESOURCE_3 := 'points_3_drop_20_by_20.png';
   Self.RESOURCE_4 := 'points_4_drop_20_by_20.png';
 end;
+class procedure TPointsResources.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TPointsResources.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPointsResources.abRead_SINGLETON: TPointsResources;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 constructor TPointsResources.Create;
@@ -64,10 +87,16 @@ begin
         Exit(TPointsResources.SINGLETON);
 end;
 
+function abConstructTPointsResources: TObject;
+begin
+  Result := TPointsResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPointsResources, 'org.allbinary.game.ag.layer.pickup.points.PointsResources', @abConstructTPointsResources);
   try
-  TPointsResources.SINGLETON := TPointsResources.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPointsResources.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.pickup.points.PointsResources', JClinitException);
   end;

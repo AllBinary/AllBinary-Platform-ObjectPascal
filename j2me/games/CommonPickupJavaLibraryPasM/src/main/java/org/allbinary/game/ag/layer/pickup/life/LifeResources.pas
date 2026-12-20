@@ -30,7 +30,11 @@ type
   TLifeResources = class(TObject)
   public
     RESOURCE: string;
-    class var SINGLETON: TLifeResources;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TLifeResources;
+    class function abRead_SINGLETON: TLifeResources; static;
+    class property SINGLETON: TLifeResources read abRead_SINGLETON;
     procedure InitFields;
         constructor Create;
         class function getInstance: TLifeResources; static;
@@ -44,6 +48,25 @@ procedure TLifeResources.InitFields;
 begin
   Self.RESOURCE := 'life_drop_20_by_20.png';
 end;
+class procedure TLifeResources.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TLifeResources.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLifeResources.abRead_SINGLETON: TLifeResources;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 constructor TLifeResources.Create;
@@ -58,10 +81,16 @@ begin
         Exit(TLifeResources.SINGLETON);
 end;
 
+function abConstructTLifeResources: TObject;
+begin
+  Result := TLifeResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLifeResources, 'org.allbinary.game.ag.layer.pickup.life.LifeResources', @abConstructTLifeResources);
   try
-  TLifeResources.SINGLETON := TLifeResources.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLifeResources.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.pickup.life.LifeResources', JClinitException);
   end;

@@ -98,6 +98,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonResourceAnimationInterfaceFactoryInterfaceFactory, 'org.allbinary.input.motion.button.TouchButtonResourceAnimationInterfaceFactoryInterfaceFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -54,6 +54,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TColorLessVectorAnimation, 'org.allbinary.animation.ColorLessVectorAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

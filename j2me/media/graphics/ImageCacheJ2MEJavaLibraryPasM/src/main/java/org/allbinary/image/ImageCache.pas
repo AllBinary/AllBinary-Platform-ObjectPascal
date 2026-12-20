@@ -31,7 +31,11 @@ type
   public
     commonStrings: TCommonStrings;
     tsUtil: TTsUtil;
-    class var NULL_IMAGE_CACHE: TImageCache;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_IMAGE_CACHE: TImageCache;
+    class function abRead_NULL_IMAGE_CACHE: TImageCache; static;
+    class property NULL_IMAGE_CACHE: TImageCache read abRead_NULL_IMAGE_CACHE;
     procedure InitFields;
         constructor Create;
         procedure addListener(renderer: TObject); virtual;
@@ -56,6 +60,25 @@ begin
   Self.commonStrings := TCommonStrings.getInstance();
   Self.tsUtil := TTsUtil.getInstance();
 end;
+class procedure TImageCache.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_IMAGE_CACHE := TImageCache.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TImageCache.abRead_NULL_IMAGE_CACHE: TImageCache;
+begin
+  abInitStatics();
+  Result := abValue_NULL_IMAGE_CACHE;
+end;
+
     
 
 constructor TImageCache.Create;
@@ -179,10 +202,16 @@ begin
         Exit(False);
 end;
 
+function abConstructTImageCache: TObject;
+begin
+  Result := TImageCache.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageCache, 'org.allbinary.image.ImageCache', @abConstructTImageCache);
   try
-  TImageCache.NULL_IMAGE_CACHE := TImageCache.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TImageCache.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.ImageCache', JClinitException);
   end;

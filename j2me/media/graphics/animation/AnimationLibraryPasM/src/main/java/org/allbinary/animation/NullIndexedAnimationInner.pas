@@ -51,8 +51,14 @@ procedure TNullIndexedAnimationInner.paintXY(graphics_: TGraphics; x: Integer; y
 begin
 end;
 
+function abConstructTNullIndexedAnimationInner: TObject;
+begin
+  Result := TNullIndexedAnimationInner.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullIndexedAnimationInner, 'org.allbinary.animation.NullIndexedAnimationInner', @abConstructTNullIndexedAnimationInner);
   TJava.ClinitRan;
   {AB:END}
 

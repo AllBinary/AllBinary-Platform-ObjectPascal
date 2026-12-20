@@ -107,6 +107,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameNotificationEvent, 'org.allbinary.game.layer.hud.event.GameNotificationEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -31,7 +31,11 @@ type
   public
     maxForwardVelocity: Integer;
     maxReverseVelocity: Integer;
-    class var NULL_VELOCITY_PROPERTIES: TVelocityProperties;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_VELOCITY_PROPERTIES: TVelocityProperties;
+    class function abRead_NULL_VELOCITY_PROPERTIES: TVelocityProperties; static;
+    class property NULL_VELOCITY_PROPERTIES: TVelocityProperties read abRead_NULL_VELOCITY_PROPERTIES;
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(maxForwardVelocity: Integer; maxReverseVelocity: Integer);
@@ -67,6 +71,25 @@ begin
   
   
 end;
+class procedure TVelocityProperties.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_VELOCITY_PROPERTIES := TVelocityProperties.Create(0, 0);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TVelocityProperties.abRead_NULL_VELOCITY_PROPERTIES: TVelocityProperties;
+begin
+  abInitStatics();
+  Result := abValue_NULL_VELOCITY_PROPERTIES;
+end;
+
 
 function TVelocityProperties.JavaObject: TObject;
 begin
@@ -236,8 +259,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVelocityProperties, 'org.allbinary.game.physics.velocity.VelocityProperties', nil);
   try
-  TVelocityProperties.NULL_VELOCITY_PROPERTIES := TVelocityProperties.Create(0, 0);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TVelocityProperties.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.physics.velocity.VelocityProperties', JClinitException);
   end;

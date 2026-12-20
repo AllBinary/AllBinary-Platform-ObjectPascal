@@ -155,6 +155,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSimpleGeographicMap, 'org.allbinary.media.graphics.geography.map.SimpleGeographicMap', nil);
   TJava.ClinitRan;
   {AB:END}
 

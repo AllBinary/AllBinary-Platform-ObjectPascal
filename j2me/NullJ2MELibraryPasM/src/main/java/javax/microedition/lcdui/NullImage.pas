@@ -43,8 +43,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTNullImage: TObject;
+begin
+  Result := TNullImage.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullImage, 'javax.microedition.lcdui.NullImage', @abConstructTNullImage);
   try
   TNullImage.NULL_IMAGE_ARRAY := nil;
   TNullImage.NULL_IMAGE := TImage.Create();

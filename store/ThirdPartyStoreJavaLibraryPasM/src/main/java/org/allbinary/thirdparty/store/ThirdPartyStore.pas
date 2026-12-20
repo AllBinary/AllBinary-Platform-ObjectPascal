@@ -82,6 +82,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TThirdPartyStore, 'org.allbinary.thirdparty.store.ThirdPartyStore', nil);
   TJava.ClinitRan;
   {AB:END}
 

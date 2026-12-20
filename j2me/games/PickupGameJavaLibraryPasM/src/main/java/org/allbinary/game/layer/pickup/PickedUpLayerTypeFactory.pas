@@ -39,7 +39,11 @@ type
     HEAL: TPickedUpLayerType;
     LIFE: TPickedUpLayerType;
     POINTS: TPickedUpLayerType;
-    class var instance: TPickedUpLayerTypeFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPickedUpLayerTypeFactory;
+    class function abRead_instance: TPickedUpLayerTypeFactory; static;
+    class property instance: TPickedUpLayerTypeFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TPickedUpLayerTypeFactory; static;
@@ -65,6 +69,25 @@ begin
   Self.LIFE := TPickedUpLayerType.Create('Life');
   Self.POINTS := TPickedUpLayerType.Create('Points');
 end;
+class procedure TPickedUpLayerTypeFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPickedUpLayerTypeFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPickedUpLayerTypeFactory.abRead_instance: TPickedUpLayerTypeFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPickedUpLayerTypeFactory.Create;
 begin
@@ -78,10 +101,16 @@ begin
         Exit(TPickedUpLayerTypeFactory.instance);
 end;
 
+function abConstructTPickedUpLayerTypeFactory: TObject;
+begin
+  Result := TPickedUpLayerTypeFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPickedUpLayerTypeFactory, 'org.allbinary.game.layer.pickup.PickedUpLayerTypeFactory', @abConstructTPickedUpLayerTypeFactory);
   try
-  TPickedUpLayerTypeFactory.instance := TPickedUpLayerTypeFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPickedUpLayerTypeFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.pickup.PickedUpLayerTypeFactory', JClinitException);
   end;

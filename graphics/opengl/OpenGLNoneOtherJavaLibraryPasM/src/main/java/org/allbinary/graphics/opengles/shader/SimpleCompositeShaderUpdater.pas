@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSimpleCompositeShaderUpdater, 'org.allbinary.graphics.opengles.shader.SimpleCompositeShaderUpdater', nil);
   TJava.ClinitRan;
   {AB:END}
 

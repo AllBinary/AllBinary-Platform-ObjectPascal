@@ -49,8 +49,14 @@ begin
         Exit(TNullOpenGLTextureProcessor.instance);
 end;
 
+function abConstructTNullOpenGLTextureProcessor: TObject;
+begin
+  Result := TNullOpenGLTextureProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullOpenGLTextureProcessor, 'org.allbinary.graphics.opengles.shader.NullOpenGLTextureProcessor', @abConstructTNullOpenGLTextureProcessor);
   try
   TNullOpenGLTextureProcessor.instance := TOpenGLObject3dProcessor.Create();
   except

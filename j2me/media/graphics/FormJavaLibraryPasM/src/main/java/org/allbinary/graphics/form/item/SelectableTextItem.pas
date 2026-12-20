@@ -68,6 +68,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSelectableTextItem, 'org.allbinary.graphics.form.item.SelectableTextItem', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -92,8 +92,14 @@ begin
         end;
 end;
 
+function abConstructTGeologicalGameResources: TObject;
+begin
+  Result := TGeologicalGameResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeologicalGameResources, 'org.allbinary.game.layer.geological.resources.GeologicalGameResources', @abConstructTGeologicalGameResources);
   try
   TGeologicalGameResources.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

@@ -60,6 +60,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TShapeType, 'org.allbinary.animation.ShapeType', nil);
   TJava.ClinitRan;
   {AB:END}
 

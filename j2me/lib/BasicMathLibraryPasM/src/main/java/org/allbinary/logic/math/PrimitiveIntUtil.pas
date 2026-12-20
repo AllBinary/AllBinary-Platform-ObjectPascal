@@ -59,8 +59,14 @@ begin
         Exit(TNullUtil.getInstance().NULL_INT_ARRAY_ARRAY);
 end;
 
+function abConstructTPrimitiveIntUtil: TObject;
+begin
+  Result := TPrimitiveIntUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPrimitiveIntUtil, 'org.allbinary.logic.math.PrimitiveIntUtil', @abConstructTPrimitiveIntUtil);
   TJava.ClinitRan;
   {AB:END}
 

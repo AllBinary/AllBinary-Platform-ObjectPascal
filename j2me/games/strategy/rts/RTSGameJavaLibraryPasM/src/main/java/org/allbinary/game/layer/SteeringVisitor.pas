@@ -59,8 +59,14 @@ begin
         Exit(Self.list);
 end;
 
+function abConstructTSteeringVisitor: TObject;
+begin
+  Result := TSteeringVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSteeringVisitor, 'org.allbinary.game.layer.SteeringVisitor', @abConstructTSteeringVisitor);
   TJava.ClinitRan;
   {AB:END}
 

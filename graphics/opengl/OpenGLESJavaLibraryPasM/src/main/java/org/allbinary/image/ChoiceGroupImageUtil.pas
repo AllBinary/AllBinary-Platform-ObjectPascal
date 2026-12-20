@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TChoiceGroupImageUtil = class(TObject)
   public
-    class var instance: TChoiceGroupImageUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TChoiceGroupImageUtil;
+    class function abRead_instance: TChoiceGroupImageUtil; static;
+    class property instance: TChoiceGroupImageUtil read abRead_instance;
     constructor Create;
         class function getInstance: TChoiceGroupImageUtil; static;
         procedure init; virtual;
@@ -43,6 +47,25 @@ uses
 
 
 {AB:CODE}
+class procedure TChoiceGroupImageUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TChoiceGroupImageUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TChoiceGroupImageUtil.abRead_instance: TChoiceGroupImageUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TChoiceGroupImageUtil.Create;
 begin
@@ -124,10 +147,16 @@ begin
         choiceGroupFactory.init(imageArray);
 end;
 
+function abConstructTChoiceGroupImageUtil: TObject;
+begin
+  Result := TChoiceGroupImageUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TChoiceGroupImageUtil, 'org.allbinary.image.ChoiceGroupImageUtil', @abConstructTChoiceGroupImageUtil);
   try
-  TChoiceGroupImageUtil.instance := TChoiceGroupImageUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TChoiceGroupImageUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.ChoiceGroupImageUtil', JClinitException);
   end;

@@ -33,7 +33,11 @@ type
     ROTATION: TVectorExplosionType;
     vectorAnimationUtil: TVectorAnimationUtil;
     randomRotationFactory: TRandomRotationFactory;
-    class var instance: TVectorExplosionGenerator;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TVectorExplosionGenerator;
+    class function abRead_instance: TVectorExplosionGenerator; static;
+    class property instance: TVectorExplosionGenerator read abRead_instance;
     procedure InitFields;
         class function getInstance: TVectorExplosionGenerator; overload; static;
         constructor Create;
@@ -58,6 +62,25 @@ begin
   Self.vectorAnimationUtil := TVectorAnimationUtil.getInstance();
   Self.randomRotationFactory := TRandomRotationFactory.getInstance();
 end;
+class procedure TVectorExplosionGenerator.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TVectorExplosionGenerator.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TVectorExplosionGenerator.abRead_instance: TVectorExplosionGenerator;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TVectorExplosionGenerator.getInstance: TVectorExplosionGenerator;
@@ -133,7 +156,7 @@ begin
             Exit(pointsBasicArrayList);
         except
             on e: SysUtils.Exception do begin
-            raise e;
+            raise;
             end;
         end;
 end;
@@ -197,10 +220,16 @@ begin
         Exit(firstPointBasicArrayList);
 end;
 
+function abConstructTVectorExplosionGenerator: TObject;
+begin
+  Result := TVectorExplosionGenerator.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVectorExplosionGenerator, 'org.allbinary.animation.VectorExplosionGenerator', @abConstructTVectorExplosionGenerator);
   try
-  TVectorExplosionGenerator.instance := TVectorExplosionGenerator.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TVectorExplosionGenerator.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.VectorExplosionGenerator', JClinitException);
   end;

@@ -228,6 +228,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableUnitBehavior, 'org.allbinary.game.layer.unit.CollidableUnitBehavior', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -128,6 +128,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TABCustomItem, 'org.allbinary.graphics.form.item.ABCustomItem', nil);
   try
   TABCustomItem.NULL_CUSTOM_ITEM := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

@@ -346,6 +346,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TProgressCanvas, 'org.allbinary.graphics.canvas.transition.progress.ProgressCanvas', nil);
   TJava.ClinitRan;
   {AB:END}
 

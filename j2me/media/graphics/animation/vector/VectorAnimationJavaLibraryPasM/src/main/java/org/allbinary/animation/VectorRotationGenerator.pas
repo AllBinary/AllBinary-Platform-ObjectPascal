@@ -32,7 +32,11 @@ type
     logUtil: TLogUtil;
     vectorAnimationUtil: TVectorAnimationUtil;
     angleFactory: TAngleFactory;
-    class var instance: TVectorRotationGenerator;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TVectorRotationGenerator;
+    class function abRead_instance: TVectorRotationGenerator; static;
+    class property instance: TVectorRotationGenerator read abRead_instance;
     procedure InitFields;
         class function getInstance: TVectorRotationGenerator; overload; static;
         constructor Create;
@@ -54,6 +58,25 @@ begin
   Self.vectorAnimationUtil := TVectorAnimationUtil.getInstance();
   Self.angleFactory := TAngleFactory.getInstance();
 end;
+class procedure TVectorRotationGenerator.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TVectorRotationGenerator.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TVectorRotationGenerator.abRead_instance: TVectorRotationGenerator;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TVectorRotationGenerator.getInstance: TVectorRotationGenerator;
@@ -127,10 +150,16 @@ begin
         Exit(graphicsPipe.getMatrix());
 end;
 
+function abConstructTVectorRotationGenerator: TObject;
+begin
+  Result := TVectorRotationGenerator.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVectorRotationGenerator, 'org.allbinary.animation.VectorRotationGenerator', @abConstructTVectorRotationGenerator);
   try
-  TVectorRotationGenerator.instance := TVectorRotationGenerator.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TVectorRotationGenerator.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.VectorRotationGenerator', JClinitException);
   end;

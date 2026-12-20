@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAbDataInputStream, 'org.allbinary.logic.io.AbDataInputStream', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -30,7 +30,11 @@ type
   TLayerCollisionUtil = class(TObject)
   public
     collisionProcessor: TCollisionProcessor;
-    class var instance: TLayerCollisionUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLayerCollisionUtil;
+    class function abRead_instance: TLayerCollisionUtil; static;
+    class property instance: TLayerCollisionUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TLayerCollisionUtil; static;
         constructor Create;
@@ -48,6 +52,25 @@ procedure TLayerCollisionUtil.InitFields;
 begin
   
 end;
+class procedure TLayerCollisionUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLayerCollisionUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLayerCollisionUtil.abRead_instance: TLayerCollisionUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TLayerCollisionUtil.getInstance: TLayerCollisionUtil;
@@ -78,10 +101,16 @@ begin
         Exit(Self.collisionProcessor.isCollision(myLayer, myLayer2));
 end;
 
+function abConstructTLayerCollisionUtil: TObject;
+begin
+  Result := TLayerCollisionUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerCollisionUtil, 'org.allbinary.game.collision.LayerCollisionUtil', @abConstructTLayerCollisionUtil);
   try
-  TLayerCollisionUtil.instance := TLayerCollisionUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLayerCollisionUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.collision.LayerCollisionUtil', JClinitException);
   end;

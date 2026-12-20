@@ -56,8 +56,14 @@ begin
         inherited Create('Left Action', TTrackballMotionGestureFactory.getInstance().LEFT, TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping());
 end;
 
+function abConstructTLeftTrackballInputToGameKeyEventAction: TObject;
+begin
+  Result := TLeftTrackballInputToGameKeyEventAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLeftTrackballInputToGameKeyEventAction, 'org.allbinary.input.motion.trackball.action.LeftTrackballInputToGameKeyEventAction', @abConstructTLeftTrackballInputToGameKeyEventAction);
   try
   TLeftTrackballInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

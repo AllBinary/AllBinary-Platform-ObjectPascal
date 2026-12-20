@@ -61,6 +61,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCompoundIndexedAnimationInterfaceFactory, 'org.allbinary.animation.compound.CompoundIndexedAnimationInterfaceFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

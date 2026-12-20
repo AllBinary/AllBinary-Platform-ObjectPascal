@@ -98,6 +98,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCustomTextBoxIndexedAnimationFactory, 'org.allbinary.animation.text.CustomTextBoxIndexedAnimationFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

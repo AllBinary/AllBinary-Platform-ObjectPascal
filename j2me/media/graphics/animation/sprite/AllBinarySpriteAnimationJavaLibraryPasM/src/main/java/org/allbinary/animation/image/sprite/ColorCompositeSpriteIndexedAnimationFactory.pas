@@ -83,6 +83,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TColorCompositeSpriteIndexedAnimationFactory, 'org.allbinary.animation.image.sprite.ColorCompositeSpriteIndexedAnimationFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

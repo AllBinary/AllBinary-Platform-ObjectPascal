@@ -116,6 +116,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPtsDamageFloaters, 'org.allbinary.game.combat.damage.PtsDamageFloaters', nil);
   try
   TPtsDamageFloaters.basicColorArrayIndexer := TBasicColorArrayIndexer.Create(TArray<TBasicColor>.Create(TBasicColorFactory.getInstance().WHITE, TBasicColorFactory.getInstance().RED, TBasicColorFactory.getInstance().YELLOW, TBasicColorFactory.getInstance().BLUE));
   except

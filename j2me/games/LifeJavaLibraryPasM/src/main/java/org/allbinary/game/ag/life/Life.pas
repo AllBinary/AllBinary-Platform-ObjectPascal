@@ -172,6 +172,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLife, 'org.allbinary.game.ag.life.Life', nil);
   try
   TLife.NO_LIFE := TLife.createLife();
   except

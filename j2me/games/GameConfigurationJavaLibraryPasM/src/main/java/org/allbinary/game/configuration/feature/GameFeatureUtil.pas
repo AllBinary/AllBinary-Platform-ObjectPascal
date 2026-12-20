@@ -34,7 +34,11 @@ type
     enumerationUtil: TEnumerationUtil;
     ON_GAME_FEATURE_CHANGE: string;
     GAME_FEATURE_CHANGED: string;
-    class var instance: TGameFeatureUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameFeatureUtil;
+    class function abRead_instance: TGameFeatureUtil; static;
+    class property instance: TGameFeatureUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGameFeatureUtil; static;
@@ -61,6 +65,25 @@ begin
   Self.ON_GAME_FEATURE_CHANGE := 'onGameFeatureChange';
   Self.GAME_FEATURE_CHANGED := 'Game Feature Changed: ';
 end;
+class procedure TGameFeatureUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameFeatureUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameFeatureUtil.abRead_instance: TGameFeatureUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGameFeatureUtil.Create;
 begin
@@ -268,10 +291,16 @@ begin
         end;
 end;
 
+function abConstructTGameFeatureUtil: TObject;
+begin
+  Result := TGameFeatureUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameFeatureUtil, 'org.allbinary.game.configuration.feature.GameFeatureUtil', @abConstructTGameFeatureUtil);
   try
-  TGameFeatureUtil.instance := TGameFeatureUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameFeatureUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.GameFeatureUtil', JClinitException);
   end;

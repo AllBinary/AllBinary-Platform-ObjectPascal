@@ -33,7 +33,11 @@ type
     deltaY: Integer;
     lower: Integer;
     higher: Integer;
-    class var instance: TBottomLimiter;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBottomLimiter;
+    class function abRead_instance: TBottomLimiter; static;
+    class property instance: TBottomLimiter read abRead_instance;
     procedure InitFields;
         class function getInstance: TBottomLimiter; static;
         constructor Create;
@@ -57,6 +61,25 @@ begin
   
   
 end;
+class procedure TBottomLimiter.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBottomLimiter.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBottomLimiter.abRead_instance: TBottomLimiter;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TBottomLimiter.getInstance: TBottomLimiter;
@@ -106,10 +129,16 @@ begin
         Exit(Self.bottom);
 end;
 
+function abConstructTBottomLimiter: TObject;
+begin
+  Result := TBottomLimiter.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBottomLimiter, 'org.allbinary.business.advertisement.BottomLimiter', @abConstructTBottomLimiter);
   try
-  TBottomLimiter.instance := TBottomLimiter.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBottomLimiter.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.advertisement.BottomLimiter', JClinitException);
   end;

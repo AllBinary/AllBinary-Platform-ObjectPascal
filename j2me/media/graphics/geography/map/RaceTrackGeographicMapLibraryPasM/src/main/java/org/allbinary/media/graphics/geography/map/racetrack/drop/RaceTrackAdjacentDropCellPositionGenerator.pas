@@ -34,7 +34,11 @@ type
     surroundingCellPositions: TArray<TGeographicMapCellPosition>;
     hashtable: TABHashtable<TObject, TObject>;
     geographicMapDirectionUtil: TGeographicMapDirectionUtil;
-    class var SINGLETON: TRaceTrackAdjacentDropCellPositionGenerator;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TRaceTrackAdjacentDropCellPositionGenerator;
+    class function abRead_SINGLETON: TRaceTrackAdjacentDropCellPositionGenerator; static;
+    class property SINGLETON: TRaceTrackAdjacentDropCellPositionGenerator read abRead_SINGLETON write abValue_SINGLETON;
     procedure InitFields;
         class function getInstance: IDropCellPositionGeneratorInterface; static;
         constructor Create;
@@ -58,6 +62,25 @@ begin
   Self.hashtable := TStdUtil.getInstance().createHashtable();
   Self.geographicMapDirectionUtil := TGeographicMapDirectionUtil.getInstance();
 end;
+class procedure TRaceTrackAdjacentDropCellPositionGenerator.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TRaceTrackAdjacentDropCellPositionGenerator.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRaceTrackAdjacentDropCellPositionGenerator.abRead_SINGLETON: TRaceTrackAdjacentDropCellPositionGenerator;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 class function TRaceTrackAdjacentDropCellPositionGenerator.getInstance: IDropCellPositionGeneratorInterface;
@@ -170,10 +193,16 @@ begin
         end;
 end;
 
+function abConstructTRaceTrackAdjacentDropCellPositionGenerator: TObject;
+begin
+  Result := TRaceTrackAdjacentDropCellPositionGenerator.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRaceTrackAdjacentDropCellPositionGenerator, 'org.allbinary.media.graphics.geography.map.racetrack.drop.RaceTrackAdjacentDropCellPositionGenerator', @abConstructTRaceTrackAdjacentDropCellPositionGenerator);
   try
-  TRaceTrackAdjacentDropCellPositionGenerator.SINGLETON := TRaceTrackAdjacentDropCellPositionGenerator.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRaceTrackAdjacentDropCellPositionGenerator.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.racetrack.drop.RaceTrackAdjacentDropCellPositionGenerator', JClinitException);
   end;

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TGameInputProcessor = class(TObject)
   public
-    class var instance: TGameInputProcessor;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameInputProcessor;
+    class function abRead_instance: TGameInputProcessor; static;
+    class property instance: TGameInputProcessor read abRead_instance;
         class function getInstance: TGameInputProcessor; static;
         constructor Create;
         procedure processEvent(allbinaryLayerManager_: TAllBinaryLayerManager; gameKeyEvent_: TGameKeyEvent); virtual;
@@ -42,6 +46,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TGameInputProcessor.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameInputProcessor.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameInputProcessor.abRead_instance: TGameInputProcessor;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TGameInputProcessor.getInstance: TGameInputProcessor;
@@ -85,10 +108,16 @@ procedure TGameInputProcessor.processReleased(allbinaryLayerManager_: TAllBinary
 begin
 end;
 
+function abConstructTGameInputProcessor: TObject;
+begin
+  Result := TGameInputProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameInputProcessor, 'org.allbinary.game.input.GameInputProcessor', @abConstructTGameInputProcessor);
   try
-  TGameInputProcessor.instance := TGameInputProcessor.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameInputProcessor.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.GameInputProcessor', JClinitException);
   end;

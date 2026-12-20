@@ -33,7 +33,11 @@ type
     ABOUT: string;
     PRIVACY_POLICY: string;
     OFFICIAL_ALLBINARY_SERVICES_SERVER: string;
-    class var instance: TLicenseInitInfoUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLicenseInitInfoUtil;
+    class function abRead_instance: TLicenseInitInfoUtil; static;
+    class property instance: TLicenseInitInfoUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TLicenseInitInfoUtil; static;
         procedure setFilePath(filePath: string); virtual;
@@ -54,6 +58,25 @@ begin
   Self.PRIVACY_POLICY := 'privacy_policy';
   Self.OFFICIAL_ALLBINARY_SERVICES_SERVER := 'https://services.allbinary.com/LicServ/serverssl.php';
 end;
+class procedure TLicenseInitInfoUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLicenseInitInfoUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLicenseInitInfoUtil.abRead_instance: TLicenseInitInfoUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TLicenseInitInfoUtil.getInstance: TLicenseInitInfoUtil;
@@ -118,10 +141,16 @@ begin
     end;
 end;
 
+function abConstructTLicenseInitInfoUtil: TObject;
+begin
+  Result := TLicenseInitInfoUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLicenseInitInfoUtil, 'org.allbinary.business.init.LicenseInitInfoUtil', @abConstructTLicenseInitInfoUtil);
   try
-  TLicenseInitInfoUtil.instance := TLicenseInitInfoUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLicenseInitInfoUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.init.LicenseInitInfoUtil', JClinitException);
   end;

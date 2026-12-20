@@ -52,8 +52,14 @@ begin
         Exit(TRemoteErrorHighScoresSingletonFactory.SINGLETON);
 end;
 
+function abConstructTRemoteErrorHighScoresSingletonFactory: TObject;
+begin
+  Result := TRemoteErrorHighScoresSingletonFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRemoteErrorHighScoresSingletonFactory, 'org.allbinary.game.score.RemoteErrorHighScoresSingletonFactory', @abConstructTRemoteErrorHighScoresSingletonFactory);
   try
   TRemoteErrorHighScoresSingletonFactory.SINGLETON := THighScores.Create(TCommonStrings.getInstance().LOADING, 'Remote High Scores Did Not Load', TCommonStrings.getInstance().PERIODS);
   except

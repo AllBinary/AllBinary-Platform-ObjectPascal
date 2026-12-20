@@ -62,8 +62,14 @@ procedure TMotionRecognizer.processDraggedMotionEvent(x: Integer; y: Integer; de
 begin
 end;
 
+function abConstructTMotionRecognizer: TObject;
+begin
+  Result := TMotionRecognizer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionRecognizer, 'org.allbinary.input.motion.MotionRecognizer', @abConstructTMotionRecognizer);
   TJava.ClinitRan;
   {AB:END}
 

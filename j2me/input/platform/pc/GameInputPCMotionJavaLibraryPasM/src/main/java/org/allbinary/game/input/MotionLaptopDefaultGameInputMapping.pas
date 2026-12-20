@@ -116,8 +116,14 @@ begin
         inputToGameKeyMapping_.add(gameKeyFactory_.LEVEL_UP, pcKeyFactory_.PERIOD);
 end;
 
+function abConstructTMotionLaptopDefaultGameInputMapping: TObject;
+begin
+  Result := TMotionLaptopDefaultGameInputMapping.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionLaptopDefaultGameInputMapping, 'org.allbinary.game.input.MotionLaptopDefaultGameInputMapping', @abConstructTMotionLaptopDefaultGameInputMapping);
   TJava.ClinitRan;
   {AB:END}
 

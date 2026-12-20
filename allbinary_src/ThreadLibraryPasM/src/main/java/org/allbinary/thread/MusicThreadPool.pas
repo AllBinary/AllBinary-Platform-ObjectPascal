@@ -59,24 +59,25 @@ end;
 
 procedure TMusicThreadPool.runTask(task: IRunnable);
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(DateTimeToUnix(Now) * 1000))).toString(), TJava.Box(Self), Self.threadPoolStrings.ADD_TASK);
+        Self.logUtil.putF(TStringMaker.Create().append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(TJava.CurrentTimeMillis()))).toString(), TJava.Box(Self), Self.threadPoolStrings.ADD_TASK);
         inherited runTask(task);
 end;
     
 
 procedure TMusicThreadPool.startTask(task: IRunnable);
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.threadPoolStrings.START_TASK).append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(DateTimeToUnix(Now) * 1000))).toString(), TJava.Box(Self), Self.commonStrings.RUN);
+        Self.logUtil.putF(TStringMaker.Create().append(Self.threadPoolStrings.START_TASK).append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(TJava.CurrentTimeMillis()))).toString(), TJava.Box(Self), Self.commonStrings.RUN);
 end;
     
 
 procedure TMusicThreadPool.completedTask(task: IRunnable);
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.threadPoolStrings.COMPLETE_TASK).append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(DateTimeToUnix(Now) * 1000))).toString(), TJava.Box(Self), Self.commonStrings.RUN);
+        Self.logUtil.putF(TStringMaker.Create().append(Self.threadPoolStrings.COMPLETE_TASK).append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(TJava.CurrentTimeMillis()))).toString(), TJava.Box(Self), Self.commonStrings.RUN);
 end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMusicThreadPool, 'org.allbinary.thread.MusicThreadPool', nil);
   try
   TMusicThreadPool.THREAD_POOL := TThreadPool.Create('Music', 2, TThreadPool.NORMAL_PRIORITY);
   except

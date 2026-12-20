@@ -31,7 +31,11 @@ type
   public
     myRandomFactory: TMyRandomFactory;
     angleFactory: TAngleFactory;
-    class var instance: TRandomRotationFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TRandomRotationFactory;
+    class function abRead_instance: TRandomRotationFactory; static;
+    class property instance: TRandomRotationFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TRandomRotationFactory; static;
@@ -51,6 +55,25 @@ begin
   Self.myRandomFactory := TMyRandomFactory.getInstance();
   Self.angleFactory := TAngleFactory.getInstance();
 end;
+class procedure TRandomRotationFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TRandomRotationFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRandomRotationFactory.abRead_instance: TRandomRotationFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TRandomRotationFactory.Create;
 begin
@@ -82,10 +105,16 @@ begin
         Exit(Self.myRandomFactory.getNextInt((howMuch) * (10)));
 end;
 
+function abConstructTRandomRotationFactory: TObject;
+begin
+  Result := TRandomRotationFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRandomRotationFactory, 'org.allbinary.graphics.pipeline.RandomRotationFactory', @abConstructTRandomRotationFactory);
   try
-  TRandomRotationFactory.instance := TRandomRotationFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRandomRotationFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.pipeline.RandomRotationFactory', JClinitException);
   end;

@@ -233,8 +233,14 @@ begin
         graphics_.drawString(Self.getName(), Self.textX, Self.y, 0);
 end;
 
+function abConstructTSelectionHudPaintable: TObject;
+begin
+  Result := TSelectionHudPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSelectionHudPaintable, 'org.allbinary.game.layer.SelectionHudPaintable', @abConstructTSelectionHudPaintable);
   TJava.ClinitRan;
   {AB:END}
 

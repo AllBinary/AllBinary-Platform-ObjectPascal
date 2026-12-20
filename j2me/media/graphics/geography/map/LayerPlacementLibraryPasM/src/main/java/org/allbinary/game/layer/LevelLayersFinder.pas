@@ -30,7 +30,11 @@ type
   TLevelLayersFinder = class(TObject)
   public
     enumerationUtil: TEnumerationUtil;
-    class var instance: TLevelLayersFinder;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLevelLayersFinder;
+    class function abRead_instance: TLevelLayersFinder; static;
+    class property instance: TLevelLayersFinder read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TLevelLayersFinder; static;
@@ -48,6 +52,25 @@ procedure TLevelLayersFinder.InitFields;
 begin
   Self.enumerationUtil := TEnumerationUtil.getInstance();
 end;
+class procedure TLevelLayersFinder.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLevelLayersFinder.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLevelLayersFinder.abRead_instance: TLevelLayersFinder;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TLevelLayersFinder.Create;
 begin
@@ -88,10 +111,16 @@ begin
         Exit(list);
 end;
 
+function abConstructTLevelLayersFinder: TObject;
+begin
+  Result := TLevelLayersFinder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLevelLayersFinder, 'org.allbinary.game.layer.LevelLayersFinder', @abConstructTLevelLayersFinder);
   try
-  TLevelLayersFinder.instance := TLevelLayersFinder.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLevelLayersFinder.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.LevelLayersFinder', JClinitException);
   end;

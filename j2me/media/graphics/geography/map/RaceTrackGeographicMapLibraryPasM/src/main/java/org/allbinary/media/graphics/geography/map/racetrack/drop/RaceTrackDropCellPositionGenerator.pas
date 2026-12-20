@@ -155,8 +155,14 @@ begin
         raise SysUtils.Exception.Create(TCommonStrings.getInstance().NOT_IMPLEMENTED);
 end;
 
+function abConstructTRaceTrackDropCellPositionGenerator: TObject;
+begin
+  Result := TRaceTrackDropCellPositionGenerator.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRaceTrackDropCellPositionGenerator, 'org.allbinary.media.graphics.geography.map.racetrack.drop.RaceTrackDropCellPositionGenerator', @abConstructTRaceTrackDropCellPositionGenerator);
   TJava.ClinitRan;
   {AB:END}
 

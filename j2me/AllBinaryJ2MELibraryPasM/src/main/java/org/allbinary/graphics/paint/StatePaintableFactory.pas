@@ -49,8 +49,14 @@ begin
         Exit(TStatePaintableFactory.instance);
 end;
 
+function abConstructTStatePaintableFactory: TObject;
+begin
+  Result := TStatePaintableFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStatePaintableFactory, 'org.allbinary.graphics.paint.StatePaintableFactory', @abConstructTStatePaintableFactory);
   try
   TStatePaintableFactory.instance := TStatePaintable.Create();
   except

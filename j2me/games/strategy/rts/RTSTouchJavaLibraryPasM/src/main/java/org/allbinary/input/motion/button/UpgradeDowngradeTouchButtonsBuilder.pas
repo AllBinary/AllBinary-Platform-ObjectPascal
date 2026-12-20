@@ -86,8 +86,14 @@ begin
         end;
 end;
 
+function abConstructTUpgradeDowngradeTouchButtonsBuilder: TObject;
+begin
+  Result := TUpgradeDowngradeTouchButtonsBuilder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUpgradeDowngradeTouchButtonsBuilder, 'org.allbinary.input.motion.button.UpgradeDowngradeTouchButtonsBuilder', @abConstructTUpgradeDowngradeTouchButtonsBuilder);
   TJava.ClinitRan;
   {AB:END}
 

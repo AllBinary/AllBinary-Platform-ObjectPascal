@@ -80,6 +80,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicColorArrayIndexer, 'org.allbinary.graphics.color.BasicColorArrayIndexer', nil);
   TJava.ClinitRan;
   {AB:END}
 

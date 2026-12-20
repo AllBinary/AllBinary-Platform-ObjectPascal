@@ -110,8 +110,14 @@ begin
         end;
 end;
 
+function abConstructTUnitGameResources: TObject;
+begin
+  Result := TUnitGameResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUnitGameResources, 'org.allbinary.game.layer.unit.UnitGameResources', @abConstructTUnitGameResources);
   try
   TUnitGameResources.ICON := '_icon';
   TUnitGameResources.BUILD := '_build';

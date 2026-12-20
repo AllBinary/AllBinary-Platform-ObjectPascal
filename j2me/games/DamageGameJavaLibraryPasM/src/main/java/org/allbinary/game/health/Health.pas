@@ -32,7 +32,11 @@ type
     health: Integer;
     maxHealth: Integer;
     healthListenerInterface: IHealthListenerInterface;
-    class var NULL_HEALTH: THealth;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_HEALTH: THealth;
+    class function abRead_NULL_HEALTH: THealth; static;
+    class property NULL_HEALTH: THealth read abRead_NULL_HEALTH;
     class var NAME: string;
     class var HEALTH_LABEL: string;
     class var MAX_HEALTH_LABEL: string;
@@ -49,7 +53,7 @@ type
         procedure setHealth(health_: Integer); virtual;
         function getHealth: Integer; virtual;
         procedure addListener(healthGraphic: IHealthListenerInterface); virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -65,6 +69,25 @@ begin
   
   Self.healthListenerInterface := TNullHealthListener.NULL_HEALTH_LISTENER;
 end;
+class procedure THealth.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_HEALTH := THealth.Create(0);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function THealth.abRead_NULL_HEALTH: THealth;
+begin
+  abInitStatics();
+  Result := abValue_NULL_HEALTH;
+end;
+
 
 function THealth.JavaObject: TObject;
 begin
@@ -192,8 +215,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THealth, 'org.allbinary.game.health.Health', nil);
   try
-  THealth.NULL_HEALTH := THealth.Create(0);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}THealth.abInitStatics();{$endif}
   THealth.NAME := 'Health Resource';
   THealth.HEALTH_LABEL := 'Health: ';
   THealth.MAX_HEALTH_LABEL := ' Max: ';

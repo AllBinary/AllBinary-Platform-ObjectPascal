@@ -103,6 +103,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionGestureToMotionGestureActionAssociation, 'org.allbinary.input.motion.gesture.MotionGestureToMotionGestureActionAssociation', nil);
   TJava.ClinitRan;
   {AB:END}
 

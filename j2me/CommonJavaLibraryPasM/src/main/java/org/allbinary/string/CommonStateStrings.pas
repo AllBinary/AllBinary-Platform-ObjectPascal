@@ -41,7 +41,11 @@ type
     BIND: string;
     ON_SAVE_INSTANCE_STATE: string;
     ON_START_COMMAND: string;
-    class var instance: TCommonStateStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCommonStateStrings;
+    class function abRead_instance: TCommonStateStrings; static;
+    class property instance: TCommonStateStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCommonStateStrings; static;
@@ -66,6 +70,25 @@ begin
   Self.ON_SAVE_INSTANCE_STATE := 'onSaveInstanceState';
   Self.ON_START_COMMAND := 'onStartCommand';
 end;
+class procedure TCommonStateStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCommonStateStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCommonStateStrings.abRead_instance: TCommonStateStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TCommonStateStrings.Create;
 begin
@@ -79,10 +102,16 @@ begin
         Exit(TCommonStateStrings.instance);
 end;
 
+function abConstructTCommonStateStrings: TObject;
+begin
+  Result := TCommonStateStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommonStateStrings, 'org.allbinary.string.CommonStateStrings', @abConstructTCommonStateStrings);
   try
-  TCommonStateStrings.instance := TCommonStateStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCommonStateStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.string.CommonStateStrings', JClinitException);
   end;

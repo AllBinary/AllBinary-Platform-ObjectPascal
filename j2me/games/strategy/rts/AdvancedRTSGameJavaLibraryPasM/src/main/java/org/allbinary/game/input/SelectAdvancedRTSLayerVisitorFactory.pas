@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TSelectAdvancedRTSLayerVisitorFactory = class(TInterfacedObject, ISelectRTSLayerVisitorFactoryInterface)
   public
-    class var instance: TSelectAdvancedRTSLayerVisitorFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TSelectAdvancedRTSLayerVisitorFactory;
+    class function abRead_instance: TSelectAdvancedRTSLayerVisitorFactory; static;
+    class property instance: TSelectAdvancedRTSLayerVisitorFactory read abRead_instance;
     function JavaObject: TObject;
         class function getInstance: TSelectAdvancedRTSLayerVisitorFactory; static;
         constructor Create;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TSelectAdvancedRTSLayerVisitorFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TSelectAdvancedRTSLayerVisitorFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSelectAdvancedRTSLayerVisitorFactory.abRead_instance: TSelectAdvancedRTSLayerVisitorFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TSelectAdvancedRTSLayerVisitorFactory.JavaObject: TObject;
 begin
@@ -66,10 +89,16 @@ begin
         Exit(TSelectAdvancedRTSLayerVisitor.Create(selectedRTSLayersPlayerGameInput_));
 end;
 
+function abConstructTSelectAdvancedRTSLayerVisitorFactory: TObject;
+begin
+  Result := TSelectAdvancedRTSLayerVisitorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSelectAdvancedRTSLayerVisitorFactory, 'org.allbinary.game.input.SelectAdvancedRTSLayerVisitorFactory', @abConstructTSelectAdvancedRTSLayerVisitorFactory);
   try
-  TSelectAdvancedRTSLayerVisitorFactory.instance := TSelectAdvancedRTSLayerVisitorFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSelectAdvancedRTSLayerVisitorFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.SelectAdvancedRTSLayerVisitorFactory', JClinitException);
   end;

@@ -35,7 +35,11 @@ type
     commonStrings: TCommonStrings;
     nullUtil: TNullUtil;
     streamUtil: TStreamUtil;
-    class var instance: TSimpleFileUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TSimpleFileUtil;
+    class function abRead_instance: TSimpleFileUtil; static;
+    class property instance: TSimpleFileUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TSimpleFileUtil; static;
@@ -63,6 +67,25 @@ begin
   Self.nullUtil := TNullUtil.getInstance();
   Self.streamUtil := TStreamUtil.getInstance();
 end;
+class procedure TSimpleFileUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TSimpleFileUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSimpleFileUtil.abRead_instance: TSimpleFileUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TSimpleFileUtil.Create;
 begin
@@ -168,10 +191,16 @@ begin
         Exit(stringMaker_.toString());
 end;
 
+function abConstructTSimpleFileUtil: TObject;
+begin
+  Result := TSimpleFileUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSimpleFileUtil, 'org.allbinary.logic.io.file.SimpleFileUtil', @abConstructTSimpleFileUtil);
   try
-  TSimpleFileUtil.instance := TSimpleFileUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSimpleFileUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.file.SimpleFileUtil', JClinitException);
   end;

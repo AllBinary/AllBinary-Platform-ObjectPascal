@@ -30,7 +30,11 @@ type
   TOpenGLESImageExclusionUtil = class(TObject)
   public
     list: TBasicArrayList;
-    class var instance: TOpenGLESImageExclusionUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOpenGLESImageExclusionUtil;
+    class function abRead_instance: TOpenGLESImageExclusionUtil; static;
+    class property instance: TOpenGLESImageExclusionUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TOpenGLESImageExclusionUtil; static;
@@ -48,6 +52,25 @@ procedure TOpenGLESImageExclusionUtil.InitFields;
 begin
   Self.list := TBasicArrayListD.Create();
 end;
+class procedure TOpenGLESImageExclusionUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOpenGLESImageExclusionUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOpenGLESImageExclusionUtil.abRead_instance: TOpenGLESImageExclusionUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TOpenGLESImageExclusionUtil.Create;
 begin
@@ -67,10 +90,16 @@ begin
         Exit(False);
 end;
 
+function abConstructTOpenGLESImageExclusionUtil: TObject;
+begin
+  Result := TOpenGLESImageExclusionUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLESImageExclusionUtil, 'org.allbinary.image.opengles.OpenGLESImageExclusionUtil', @abConstructTOpenGLESImageExclusionUtil);
   try
-  TOpenGLESImageExclusionUtil.instance := TOpenGLESImageExclusionUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOpenGLESImageExclusionUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.opengles.OpenGLESImageExclusionUtil', JClinitException);
   end;

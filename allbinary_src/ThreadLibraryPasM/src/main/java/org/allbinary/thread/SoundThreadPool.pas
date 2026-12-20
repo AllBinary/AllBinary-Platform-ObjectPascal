@@ -49,8 +49,14 @@ begin
         Exit(TSoundThreadPool.instance);
 end;
 
+function abConstructTSoundThreadPool: TObject;
+begin
+  Result := TSoundThreadPool.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSoundThreadPool, 'org.allbinary.thread.SoundThreadPool', @abConstructTSoundThreadPool);
   try
   TSoundThreadPool.instance := TThreadPool.Create('Sound', 1, TThreadPool.NORMAL_PRIORITY);
   except

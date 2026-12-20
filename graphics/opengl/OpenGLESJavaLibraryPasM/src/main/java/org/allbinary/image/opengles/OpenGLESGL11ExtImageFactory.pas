@@ -51,8 +51,14 @@ begin
         Exit(TOpenGLESGL11ExtImage.Create(image_, bitmapFactory, textureFactory));
 end;
 
+function abConstructTOpenGLESGL11ExtImageFactory: TObject;
+begin
+  Result := TOpenGLESGL11ExtImageFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLESGL11ExtImageFactory, 'org.allbinary.image.opengles.OpenGLESGL11ExtImageFactory', @abConstructTOpenGLESGL11ExtImageFactory);
   TJava.ClinitRan;
   {AB:END}
 

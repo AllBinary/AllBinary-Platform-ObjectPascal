@@ -34,8 +34,14 @@ begin
         Exit(0);
 end;
 
+function abConstructTV: TObject;
+begin
+  Result := TV.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TV, 'org.allbinary.graph.V', @abConstructTV);
   TJava.ClinitRan;
   {AB:END}
 

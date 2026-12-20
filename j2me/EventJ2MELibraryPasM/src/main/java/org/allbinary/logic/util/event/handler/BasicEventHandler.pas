@@ -46,7 +46,7 @@ type
         procedure fireEvent(eventObject: TAllBinaryEventObject); virtual;
         procedure process(eventObject: TAllBinaryEventObject; eventListenerInterface_: IEventListenerInterface); virtual;
         function getEventListenerInterfaceListP: TBasicArrayList; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -203,8 +203,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTBasicEventHandler: TObject;
+begin
+  Result := TBasicEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicEventHandler, 'org.allbinary.logic.util.event.handler.BasicEventHandler', @abConstructTBasicEventHandler);
   TJava.ClinitRan;
   {AB:END}
 

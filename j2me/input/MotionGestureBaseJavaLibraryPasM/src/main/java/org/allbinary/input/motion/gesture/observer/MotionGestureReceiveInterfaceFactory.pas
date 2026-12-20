@@ -58,8 +58,14 @@ begin
         end;
 end;
 
+function abConstructTMotionGestureReceiveInterfaceFactory: TObject;
+begin
+  Result := TMotionGestureReceiveInterfaceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionGestureReceiveInterfaceFactory, 'org.allbinary.input.motion.gesture.observer.MotionGestureReceiveInterfaceFactory', @abConstructTMotionGestureReceiveInterfaceFactory);
   TJava.ClinitRan;
   {AB:END}
 

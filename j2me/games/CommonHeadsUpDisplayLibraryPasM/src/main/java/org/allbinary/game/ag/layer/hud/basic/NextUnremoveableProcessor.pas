@@ -61,6 +61,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNextUnremoveableProcessor, 'org.allbinary.game.ag.layer.hud.basic.NextUnremoveableProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

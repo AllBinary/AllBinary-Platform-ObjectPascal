@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     eventList: TBasicArrayList;
-    class var SINGLETON: TGameKeyCompleteMotionGestureInputEventFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TGameKeyCompleteMotionGestureInputEventFactory;
+    class function abRead_SINGLETON: TGameKeyCompleteMotionGestureInputEventFactory; static;
+    class property SINGLETON: TGameKeyCompleteMotionGestureInputEventFactory read abRead_SINGLETON;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGameKeyCompleteMotionGestureInputEventFactory; static;
@@ -51,6 +55,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.eventList := TBasicArrayListD.Create();
 end;
+class procedure TGameKeyCompleteMotionGestureInputEventFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TGameKeyCompleteMotionGestureInputEventFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameKeyCompleteMotionGestureInputEventFactory.abRead_SINGLETON: TGameKeyCompleteMotionGestureInputEventFactory;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 constructor TGameKeyCompleteMotionGestureInputEventFactory.Create;
 begin
@@ -83,10 +106,16 @@ begin
         end;
 end;
 
+function abConstructTGameKeyCompleteMotionGestureInputEventFactory: TObject;
+begin
+  Result := TGameKeyCompleteMotionGestureInputEventFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameKeyCompleteMotionGestureInputEventFactory, 'org.allbinary.game.input.motion.action.GameKeyCompleteMotionGestureInputEventFactory', @abConstructTGameKeyCompleteMotionGestureInputEventFactory);
   try
-  TGameKeyCompleteMotionGestureInputEventFactory.SINGLETON := TGameKeyCompleteMotionGestureInputEventFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameKeyCompleteMotionGestureInputEventFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.motion.action.GameKeyCompleteMotionGestureInputEventFactory', JClinitException);
   end;

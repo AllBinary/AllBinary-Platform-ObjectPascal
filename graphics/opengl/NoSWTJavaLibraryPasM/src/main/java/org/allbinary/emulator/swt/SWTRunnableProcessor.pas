@@ -29,15 +29,38 @@ type
   {AB:TYPES}
   TSWTRunnableProcessor = class(TSWTProcessor)
   public
-    class var instanceR: TSWTRunnableProcessor;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceR: TSWTRunnableProcessor;
+    class function abRead_instanceR: TSWTRunnableProcessor; static;
+    class property instanceR: TSWTRunnableProcessor read abRead_instanceR;
     constructor Create;
         class function getInstance: TSWTRunnableProcessor; static;
-        procedure process(display: TSwtDisplay); override;
+        procedure process(display: TSwtDisplay); overload; override;
   end;
 
 implementation
 
 {AB:CODE}
+class procedure TSWTRunnableProcessor.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceR := TSWTRunnableProcessor.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSWTRunnableProcessor.abRead_instanceR: TSWTRunnableProcessor;
+begin
+  abInitStatics();
+  Result := abValue_instanceR;
+end;
+
 
 constructor TSWTRunnableProcessor.Create;
 begin
@@ -55,10 +78,16 @@ procedure TSWTRunnableProcessor.process(display: TSwtDisplay);
 begin
 end;
 
+function abConstructTSWTRunnableProcessor: TObject;
+begin
+  Result := TSWTRunnableProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSWTRunnableProcessor, 'org.allbinary.emulator.swt.SWTRunnableProcessor', @abConstructTSWTRunnableProcessor);
   try
-  TSWTRunnableProcessor.instanceR := TSWTRunnableProcessor.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSWTRunnableProcessor.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.emulator.swt.SWTRunnableProcessor', JClinitException);
   end;

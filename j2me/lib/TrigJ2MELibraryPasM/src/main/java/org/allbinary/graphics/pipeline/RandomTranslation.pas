@@ -63,8 +63,14 @@ begin
         Exit(graphicsPipe.getMatrix());
 end;
 
+function abConstructTRandomTranslation: TObject;
+begin
+  Result := TRandomTranslation.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRandomTranslation, 'org.allbinary.graphics.pipeline.RandomTranslation', @abConstructTRandomTranslation);
   TJava.ClinitRan;
   {AB:END}
 

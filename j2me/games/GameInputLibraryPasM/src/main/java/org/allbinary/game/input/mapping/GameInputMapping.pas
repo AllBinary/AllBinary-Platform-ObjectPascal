@@ -87,6 +87,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameInputMapping, 'org.allbinary.game.input.mapping.GameInputMapping', nil);
   TJava.ClinitRan;
   {AB:END}
 

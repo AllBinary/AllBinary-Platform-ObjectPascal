@@ -83,6 +83,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnimationInterfaceFactoryInterfaceComposite, 'org.allbinary.animation.AnimationInterfaceFactoryInterfaceComposite', nil);
   TJava.ClinitRan;
   {AB:END}
 

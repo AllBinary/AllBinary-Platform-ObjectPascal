@@ -90,8 +90,14 @@ procedure TNullIndexedAnimationFactory.setInitialScale(scaleProperties_: TScaleP
 begin
 end;
 
+function abConstructTNullIndexedAnimationFactory: TObject;
+begin
+  Result := TNullIndexedAnimationFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullIndexedAnimationFactory, 'org.allbinary.animation.NullIndexedAnimationFactory', @abConstructTNullIndexedAnimationFactory);
   try
   TNullIndexedAnimationFactory.NULL_INDEXED_ANIMATION_ARRAY := nil;
   TNullIndexedAnimationFactory.NULL_INDEXED_ANIMATION_FACTORY := TNullIndexedAnimationFactory.Create();

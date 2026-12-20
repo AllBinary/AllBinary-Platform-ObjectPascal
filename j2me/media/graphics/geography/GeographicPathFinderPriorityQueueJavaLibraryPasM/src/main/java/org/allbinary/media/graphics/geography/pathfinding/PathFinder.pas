@@ -362,8 +362,14 @@ begin
         Exit(path);
 end;
 
+function abConstructTPathFinder: TObject;
+begin
+  Result := TPathFinder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathFinder, 'org.allbinary.media.graphics.geography.pathfinding.PathFinder', @abConstructTPathFinder);
   TJava.ClinitRan;
   {AB:END}
 

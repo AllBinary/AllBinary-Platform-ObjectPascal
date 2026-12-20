@@ -91,6 +91,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScoreable, 'org.allbinary.game.score.Scoreable', nil);
   try
   TScoreable.ID := TSmallIntegerSingletonFactory.getInstance().getAt(3);
   except

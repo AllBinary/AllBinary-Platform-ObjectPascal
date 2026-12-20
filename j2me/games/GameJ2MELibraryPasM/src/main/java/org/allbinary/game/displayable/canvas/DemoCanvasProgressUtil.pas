@@ -67,8 +67,14 @@ begin
         demoCanvas_.setPaintableInterface(demoCanvas_.getDefaultPaintableInterface());
 end;
 
+function abConstructTDemoCanvasProgressUtil: TObject;
+begin
+  Result := TDemoCanvasProgressUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDemoCanvasProgressUtil, 'org.allbinary.game.displayable.canvas.DemoCanvasProgressUtil', @abConstructTDemoCanvasProgressUtil);
   TJava.ClinitRan;
   {AB:END}
 

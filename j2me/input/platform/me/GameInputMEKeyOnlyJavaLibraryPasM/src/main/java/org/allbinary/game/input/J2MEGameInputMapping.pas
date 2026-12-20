@@ -77,8 +77,14 @@ begin
         Exit(False);
 end;
 
+function abConstructTJ2MEGameInputMapping: TObject;
+begin
+  Result := TJ2MEGameInputMapping.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TJ2MEGameInputMapping, 'org.allbinary.game.input.J2MEGameInputMapping', @abConstructTJ2MEGameInputMapping);
   TJava.ClinitRan;
   {AB:END}
 

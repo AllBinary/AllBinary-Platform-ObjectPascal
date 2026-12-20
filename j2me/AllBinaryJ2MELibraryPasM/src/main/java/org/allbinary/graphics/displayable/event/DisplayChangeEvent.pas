@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDisplayChangeEvent, 'org.allbinary.graphics.displayable.event.DisplayChangeEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

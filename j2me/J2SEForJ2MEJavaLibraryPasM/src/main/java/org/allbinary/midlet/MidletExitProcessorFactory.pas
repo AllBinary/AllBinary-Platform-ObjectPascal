@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TMidletExitProcessorFactory = class(TObject)
   public
-    class var instance: TMidletExitProcessorFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TMidletExitProcessorFactory;
+    class function abRead_instance: TMidletExitProcessorFactory; static;
+    class property instance: TMidletExitProcessorFactory read abRead_instance;
     constructor Create;
         class function getInstance: TMidletExitProcessorFactory; static;
         function getExitInstance(midlet_: TMIDlet): TProcessor; virtual;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TMidletExitProcessorFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TMidletExitProcessorFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TMidletExitProcessorFactory.abRead_instance: TMidletExitProcessorFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TMidletExitProcessorFactory.Create;
 begin
@@ -63,10 +86,16 @@ begin
         end;
 end;
 
+function abConstructTMidletExitProcessorFactory: TObject;
+begin
+  Result := TMidletExitProcessorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMidletExitProcessorFactory, 'org.allbinary.midlet.MidletExitProcessorFactory', @abConstructTMidletExitProcessorFactory);
   try
-  TMidletExitProcessorFactory.instance := TMidletExitProcessorFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TMidletExitProcessorFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.midlet.MidletExitProcessorFactory', JClinitException);
   end;

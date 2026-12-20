@@ -47,7 +47,11 @@ type
     _ALREADY_THERE_SHORT: string;
     VISITED_MOST_OF_THE_PATH: string;
     RETURNING_AS_WAYPOINT_PATH_LIST: string;
-    class var instance: TUnitWaypointStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TUnitWaypointStrings;
+    class function abRead_instance: TUnitWaypointStrings; static;
+    class property instance: TUnitWaypointStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TUnitWaypointStrings; static;
@@ -81,6 +85,25 @@ begin
   Self.VISITED_MOST_OF_THE_PATH := ' visited most of the path';
   Self.RETURNING_AS_WAYPOINT_PATH_LIST := ' returning as waypointPathsList was runningWaypointPathList';
 end;
+class procedure TUnitWaypointStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TUnitWaypointStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TUnitWaypointStrings.abRead_instance: TUnitWaypointStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TUnitWaypointStrings.Create;
 begin
@@ -94,10 +117,16 @@ begin
         Exit(TUnitWaypointStrings.instance);
 end;
 
+function abConstructTUnitWaypointStrings: TObject;
+begin
+  Result := TUnitWaypointStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUnitWaypointStrings, 'org.allbinary.game.layer.unit.UnitWaypointStrings', @abConstructTUnitWaypointStrings);
   try
-  TUnitWaypointStrings.instance := TUnitWaypointStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TUnitWaypointStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.unit.UnitWaypointStrings', JClinitException);
   end;

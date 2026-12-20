@@ -30,7 +30,11 @@ type
   TViewPositionEventHandler = class(TBasicEventHandler)
   public
     list: TBasicArrayList;
-    class var SINGLETON: TViewPositionEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TViewPositionEventHandler;
+    class function abRead_SINGLETON: TViewPositionEventHandler; static;
+    class property SINGLETON: TViewPositionEventHandler read abRead_SINGLETON write abValue_SINGLETON;
     procedure InitFields;
         class function getInstance: TViewPositionEventHandler; static;
         constructor Create;
@@ -52,6 +56,25 @@ procedure TViewPositionEventHandler.InitFields;
 begin
   Self.list := TBasicArrayListD.Create();
 end;
+class procedure TViewPositionEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TViewPositionEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TViewPositionEventHandler.abRead_SINGLETON: TViewPositionEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 class function TViewPositionEventHandler.getInstance: TViewPositionEventHandler;
@@ -119,10 +142,16 @@ begin
         viewPositionEventListenerInterface_.onChangeEvent(TViewPositionEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTViewPositionEventHandler: TObject;
+begin
+  Result := TViewPositionEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TViewPositionEventHandler, 'org.allbinary.view.event.ViewPositionEventHandler', @abConstructTViewPositionEventHandler);
   try
-  TViewPositionEventHandler.SINGLETON := TViewPositionEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TViewPositionEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.view.event.ViewPositionEventHandler', JClinitException);
   end;

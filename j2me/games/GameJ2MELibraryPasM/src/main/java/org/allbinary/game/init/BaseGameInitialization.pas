@@ -38,7 +38,11 @@ type
     GAME_CHANGABLE_RESOURCES: Integer;
     gameInitialized: Boolean;
     allLoaded: Boolean;
-    class var NULL_BASE_GAME_INITIALIZATION: TBaseGameInitialization;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_BASE_GAME_INITIALIZATION: TBaseGameInitialization;
+    class function abRead_NULL_BASE_GAME_INITIALIZATION: TBaseGameInitialization; static;
+    class property NULL_BASE_GAME_INITIALIZATION: TBaseGameInitialization read abRead_NULL_BASE_GAME_INITIALIZATION;
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(resourceInitializationArray: TArray<TResourceInitialization>; portion: Integer);
@@ -74,6 +78,25 @@ begin
   
   
 end;
+class procedure TBaseGameInitialization.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_BASE_GAME_INITIALIZATION := TBaseGameInitialization.Create(nil, 0);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBaseGameInitialization.abRead_NULL_BASE_GAME_INITIALIZATION: TBaseGameInitialization;
+begin
+  abInitStatics();
+  Result := abValue_NULL_BASE_GAME_INITIALIZATION;
+end;
+
 
 function TBaseGameInitialization.JavaObject: TObject;
 begin
@@ -221,8 +244,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBaseGameInitialization, 'org.allbinary.game.init.BaseGameInitialization', nil);
   try
-  TBaseGameInitialization.NULL_BASE_GAME_INITIALIZATION := TBaseGameInitialization.Create(nil, 0);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBaseGameInitialization.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.init.BaseGameInitialization', JClinitException);
   end;

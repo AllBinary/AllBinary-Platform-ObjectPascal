@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInputFeature, 'org.allbinary.game.configuration.feature.InputFeature', nil);
   TJava.ClinitRan;
   {AB:END}
 

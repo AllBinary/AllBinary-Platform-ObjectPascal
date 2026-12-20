@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TImageScaleUtil = class(TObject)
   public
-    class var instance: TImageScaleUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TImageScaleUtil;
+    class function abRead_instance: TImageScaleUtil; static;
+    class property instance: TImageScaleUtil read abRead_instance;
         class function getInstance: TImageScaleUtil; static;
         constructor Create;
         function createImage2(imageCache_: TImageCache; originalImage: TImage; scaleNominatorX: Single; scaleDenominatorX: Single; scaleNominatorY: Single; scaleDenominatorY: Single; cached: Boolean): TImage; virtual;
@@ -39,6 +43,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TImageScaleUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TImageScaleUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TImageScaleUtil.abRead_instance: TImageScaleUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TImageScaleUtil.getInstance: TImageScaleUtil;
@@ -66,10 +89,16 @@ begin
         Exit(originalImage);
 end;
 
+function abConstructTImageScaleUtil: TObject;
+begin
+  Result := TImageScaleUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageScaleUtil, 'org.allbinary.media.image.ImageScaleUtil', @abConstructTImageScaleUtil);
   try
-  TImageScaleUtil.instance := TImageScaleUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TImageScaleUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.image.ImageScaleUtil', JClinitException);
   end;

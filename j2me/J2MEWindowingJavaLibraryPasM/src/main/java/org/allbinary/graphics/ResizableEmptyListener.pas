@@ -53,8 +53,14 @@ procedure TResizableEmptyListener.onResizable(isResizable: Boolean);
 begin
 end;
 
+function abConstructTResizableEmptyListener: TObject;
+begin
+  Result := TResizableEmptyListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TResizableEmptyListener, 'org.allbinary.graphics.ResizableEmptyListener', @abConstructTResizableEmptyListener);
   TJava.ClinitRan;
   {AB:END}
 

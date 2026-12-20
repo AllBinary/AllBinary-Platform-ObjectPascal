@@ -40,7 +40,11 @@ type
     adjusterManagementRoles: TBasicArrayList;
     shippingManagementRoles: TBasicArrayList;
     webManagementRoles: TBasicArrayList;
-    class var instance: TAdminRoleFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAdminRoleFactory;
+    class function abRead_instance: TAdminRoleFactory; static;
+    class property instance: TAdminRoleFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TAdminRoleFactory; static;
         constructor Create;
@@ -78,6 +82,25 @@ begin
   Self.shippingManagementRoles := TBasicArrayListD.Create();
   Self.webManagementRoles := TBasicArrayListD.Create();
 end;
+class procedure TAdminRoleFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAdminRoleFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAdminRoleFactory.abRead_instance: TAdminRoleFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TAdminRoleFactory.getInstance: TAdminRoleFactory;
@@ -196,10 +219,16 @@ begin
         Exit(Self.orderManagementRoles);
 end;
 
+function abConstructTAdminRoleFactory: TObject;
+begin
+  Result := TAdminRoleFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAdminRoleFactory, 'org.allbinary.business.user.role.AdminRoleFactory', @abConstructTAdminRoleFactory);
   try
-  TAdminRoleFactory.instance := TAdminRoleFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAdminRoleFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.user.role.AdminRoleFactory', JClinitException);
   end;

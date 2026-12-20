@@ -168,8 +168,14 @@ begin
         Self.stopAllPage();
 end;
 
+function abConstructTAdvertisements: TObject;
+begin
+  Result := TAdvertisements.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAdvertisements, 'org.allbinary.business.advertisement.Advertisements', @abConstructTAdvertisements);
   TJava.ClinitRan;
   {AB:END}
 

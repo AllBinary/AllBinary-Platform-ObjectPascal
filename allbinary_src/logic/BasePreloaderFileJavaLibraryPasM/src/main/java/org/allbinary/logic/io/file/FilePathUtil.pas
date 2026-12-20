@@ -64,8 +64,14 @@ begin
         Exit(path);
 end;
 
+function abConstructTFilePathUtil: TObject;
+begin
+  Result := TFilePathUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFilePathUtil, 'org.allbinary.logic.io.file.FilePathUtil', @abConstructTFilePathUtil);
   TJava.ClinitRan;
   {AB:END}
 

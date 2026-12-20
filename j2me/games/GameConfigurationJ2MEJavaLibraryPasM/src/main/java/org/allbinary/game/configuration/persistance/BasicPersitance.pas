@@ -110,7 +110,7 @@ begin
             recordStore_.deleteRecord(deleteId);
         except
             on e: SysUtils.Exception do begin
-            raise e;
+            raise;
             end;
         end;
         finally
@@ -148,6 +148,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicPersitance, 'org.allbinary.game.configuration.persistance.BasicPersitance', nil);
   TJava.ClinitRan;
   {AB:END}
 

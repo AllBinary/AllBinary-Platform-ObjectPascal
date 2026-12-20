@@ -144,6 +144,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScoreTextBox, 'org.allbinary.game.score.displayable.HighScoreTextBox', nil);
   TJava.ClinitRan;
   {AB:END}
 

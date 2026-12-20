@@ -73,6 +73,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRaceTrackFrictionProperties, 'org.allbinary.media.graphics.geography.map.racetrack.RaceTrackFrictionProperties', nil);
   TJava.ClinitRan;
   {AB:END}
 

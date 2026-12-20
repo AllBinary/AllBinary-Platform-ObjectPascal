@@ -52,8 +52,14 @@ begin
         Exit(TJava.Box(TBooleanFactory.getInstance().TRUE_));
 end;
 
+function abConstructTAllCommandsVisitor: TObject;
+begin
+  Result := TAllCommandsVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllCommandsVisitor, 'org.allbinary.graphics.form.item.validation.AllCommandsVisitor', @abConstructTAllCommandsVisitor);
   TJava.ClinitRan;
   {AB:END}
 

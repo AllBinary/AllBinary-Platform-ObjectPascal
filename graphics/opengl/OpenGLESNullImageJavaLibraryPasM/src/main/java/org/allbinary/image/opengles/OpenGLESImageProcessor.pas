@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TOpenGLESImageProcessor = class(TObject)
   public
-    class var instance: TOpenGLESImageProcessor;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOpenGLESImageProcessor;
+    class function abRead_instance: TOpenGLESImageProcessor; static;
+    class property instance: TOpenGLESImageProcessor read abRead_instance;
     constructor Create;
         class function getInstance: TOpenGLESImageProcessor; static;
         procedure translate(gl: IGL10; translateX: Single; translateY: Single); virtual;
@@ -41,6 +45,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TOpenGLESImageProcessor.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOpenGLESImageProcessor.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOpenGLESImageProcessor.abRead_instance: TOpenGLESImageProcessor;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TOpenGLESImageProcessor.Create;
 begin
@@ -73,10 +96,16 @@ procedure TOpenGLESImageProcessor.colorMask(gl: IGL10; red: Single; green: Singl
 begin
 end;
 
+function abConstructTOpenGLESImageProcessor: TObject;
+begin
+  Result := TOpenGLESImageProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLESImageProcessor, 'org.allbinary.image.opengles.OpenGLESImageProcessor', @abConstructTOpenGLESImageProcessor);
   try
-  TOpenGLESImageProcessor.instance := TOpenGLESImageProcessor.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOpenGLESImageProcessor.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.opengles.OpenGLESImageProcessor', JClinitException);
   end;

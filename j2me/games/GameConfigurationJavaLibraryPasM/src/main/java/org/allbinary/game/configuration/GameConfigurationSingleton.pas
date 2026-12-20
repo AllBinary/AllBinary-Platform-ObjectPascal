@@ -31,7 +31,11 @@ type
   public
     list: TBasicArrayList;
     hashtable: TABHashtable<TObject, TObject>;
-    class var SINGLETON: TGameConfigurationSingleton;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TGameConfigurationSingleton;
+    class function abRead_SINGLETON: TGameConfigurationSingleton; static;
+    class property SINGLETON: TGameConfigurationSingleton read abRead_SINGLETON write abValue_SINGLETON;
     procedure InitFields;
         class function getInstance: TGameConfigurationSingleton; static;
         constructor Create;
@@ -53,6 +57,25 @@ begin
   
   
 end;
+class procedure TGameConfigurationSingleton.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TGameConfigurationSingleton.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameConfigurationSingleton.abRead_SINGLETON: TGameConfigurationSingleton;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 class function TGameConfigurationSingleton.getInstance: TGameConfigurationSingleton;
@@ -93,10 +116,16 @@ begin
         Exit(Self.hashtable);
 end;
 
+function abConstructTGameConfigurationSingleton: TObject;
+begin
+  Result := TGameConfigurationSingleton.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameConfigurationSingleton, 'org.allbinary.game.configuration.GameConfigurationSingleton', @abConstructTGameConfigurationSingleton);
   try
-  TGameConfigurationSingleton.SINGLETON := TGameConfigurationSingleton.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameConfigurationSingleton.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.GameConfigurationSingleton', JClinitException);
   end;

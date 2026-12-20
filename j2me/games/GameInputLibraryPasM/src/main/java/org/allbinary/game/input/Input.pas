@@ -37,7 +37,7 @@ type
         procedure setId(key: Integer);
         function getName: string; virtual;
         procedure setName(keyName: string);
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -101,6 +101,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInput, 'org.allbinary.game.input.Input', nil);
   TJava.ClinitRan;
   {AB:END}
 

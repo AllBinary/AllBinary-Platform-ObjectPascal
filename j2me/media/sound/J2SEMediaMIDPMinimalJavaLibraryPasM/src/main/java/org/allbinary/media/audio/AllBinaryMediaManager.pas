@@ -106,7 +106,7 @@ var
   logUtil_: TLogUtil;
   commonString: TCommonStrings;
 begin
-        if resource.StartsWith(TManager.TONE_DEVICE_LOCATOR) then begin
+        if (((resource) <> ('')) and ((TManager.TONE_DEVICE_LOCATOR) <> (''))) and (resource.StartsWith(TManager.TONE_DEVICE_LOCATOR)) then begin
             Exit(TAllBinaryMediaManager.createPlayerFromInputStream(TByteArrayInputStream.Create(TNullUtil.getInstance().NULL_BYTE_ARRAY), TAudioContentTypeDataFactory.getInstance().MIME_AUDIO_TONE.getName()));
         end else if TFeatures.getInstance().isFeature(TGameFeatureFactory.getInstance().SOUND) then begin
             try
@@ -151,8 +151,14 @@ begin
         Exit(True);
 end;
 
+function abConstructTAllBinaryMediaManager: TObject;
+begin
+  Result := TAllBinaryMediaManager.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryMediaManager, 'org.allbinary.media.audio.AllBinaryMediaManager', @abConstructTAllBinaryMediaManager);
   try
   TAllBinaryMediaManager.THIS := 'AllBinaryMediaManagerPC';
   TAllBinaryMediaManager.CREATE_PLAYER := 'createPlayer';

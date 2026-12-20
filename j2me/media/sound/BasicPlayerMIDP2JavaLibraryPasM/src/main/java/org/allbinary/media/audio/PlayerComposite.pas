@@ -259,6 +259,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlayerComposite, 'org.allbinary.media.audio.PlayerComposite', nil);
   TJava.ClinitRan;
   {AB:END}
 

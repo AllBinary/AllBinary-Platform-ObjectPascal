@@ -32,7 +32,7 @@ type
     rtsLayerList: TBasicArrayList;
     procedure InitFields;
     constructor Create;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -64,8 +64,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTPlayerOwnedRTSLayers: TObject;
+begin
+  Result := TPlayerOwnedRTSLayers.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlayerOwnedRTSLayers, 'org.allbinary.game.layer.PlayerOwnedRTSLayers', @abConstructTPlayerOwnedRTSLayers);
   TJava.ClinitRan;
   {AB:END}
 

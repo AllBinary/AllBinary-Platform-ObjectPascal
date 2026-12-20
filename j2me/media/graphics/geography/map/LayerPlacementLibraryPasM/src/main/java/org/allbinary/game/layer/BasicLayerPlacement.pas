@@ -87,6 +87,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicLayerPlacement, 'org.allbinary.game.layer.BasicLayerPlacement', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TViewPositionBase = class(TGPoint)
   public
-    class var NULL_VIEW_POSITION: TViewPositionBase;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_VIEW_POSITION: TViewPositionBase;
+    class function abRead_NULL_VIEW_POSITION: TViewPositionBase; static;
+    class property NULL_VIEW_POSITION: TViewPositionBase read abRead_NULL_VIEW_POSITION;
         constructor Create(x: Integer; y: Integer; z: Integer);
         function getX2: Integer; virtual;
         function getY2: Integer; virtual;
@@ -40,6 +44,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TViewPositionBase.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_VIEW_POSITION := TViewPositionBase.Create(0, 0, 0);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TViewPositionBase.abRead_NULL_VIEW_POSITION: TViewPositionBase;
+begin
+  abInitStatics();
+  Result := abValue_NULL_VIEW_POSITION;
+end;
+
     
 
 constructor TViewPositionBase.Create(x: Integer; y: Integer; z: Integer);
@@ -72,8 +95,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TViewPositionBase, 'org.allbinary.view.ViewPositionBase', nil);
   try
-  TViewPositionBase.NULL_VIEW_POSITION := TViewPositionBase.Create(0, 0, 0);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TViewPositionBase.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.view.ViewPositionBase', JClinitException);
   end;

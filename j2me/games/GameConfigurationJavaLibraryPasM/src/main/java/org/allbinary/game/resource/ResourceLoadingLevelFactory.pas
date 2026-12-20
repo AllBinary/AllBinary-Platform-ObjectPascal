@@ -36,7 +36,11 @@ type
     MAX_LEVEL: TResourceLoadingLevel;
     LOAD_ALL: TResourceLoadingLevel;
     RESOURCE_LOADING_LEVEL_ARRAY: TArray<TResourceLoadingLevel>;
-    class var instance: TResourceLoadingLevelFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TResourceLoadingLevelFactory;
+    class function abRead_instance: TResourceLoadingLevelFactory; static;
+    class property instance: TResourceLoadingLevelFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TResourceLoadingLevelFactory; static;
@@ -57,6 +61,25 @@ begin
   Self.LOAD_ALL := TResourceLoadingLevel.Create('Load All', -1);
   Self.RESOURCE_LOADING_LEVEL_ARRAY := TArray<TResourceLoadingLevel>.Create(Self.LOAD_ALL, Self.MAX_LEVEL, Self.LEVEL, Self.LOAD_GAME, Self.LOAD_TOUCH, Self.LOAD_EARLY);
 end;
+class procedure TResourceLoadingLevelFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TResourceLoadingLevelFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TResourceLoadingLevelFactory.abRead_instance: TResourceLoadingLevelFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TResourceLoadingLevelFactory.Create;
 begin
@@ -83,10 +106,16 @@ begin
         Exit(IntToStr(level));
 end;
 
+function abConstructTResourceLoadingLevelFactory: TObject;
+begin
+  Result := TResourceLoadingLevelFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TResourceLoadingLevelFactory, 'org.allbinary.game.resource.ResourceLoadingLevelFactory', @abConstructTResourceLoadingLevelFactory);
   try
-  TResourceLoadingLevelFactory.instance := TResourceLoadingLevelFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TResourceLoadingLevelFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.resource.ResourceLoadingLevelFactory', JClinitException);
   end;

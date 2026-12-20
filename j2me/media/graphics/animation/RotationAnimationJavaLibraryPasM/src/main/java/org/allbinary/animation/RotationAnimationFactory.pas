@@ -97,6 +97,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRotationAnimationFactory, 'org.allbinary.animation.RotationAnimationFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

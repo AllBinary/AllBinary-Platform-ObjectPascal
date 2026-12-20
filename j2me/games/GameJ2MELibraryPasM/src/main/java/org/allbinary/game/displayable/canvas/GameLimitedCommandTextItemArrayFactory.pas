@@ -30,7 +30,11 @@ type
   TGameLimitedCommandTextItemArrayFactory = class(TObject)
   public
     commandTextItemArrayFactory: TCommandTextItemArrayFactory;
-    class var instance: TGameLimitedCommandTextItemArrayFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameLimitedCommandTextItemArrayFactory;
+    class function abRead_instance: TGameLimitedCommandTextItemArrayFactory; static;
+    class property instance: TGameLimitedCommandTextItemArrayFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGameLimitedCommandTextItemArrayFactory; static;
@@ -48,6 +52,25 @@ procedure TGameLimitedCommandTextItemArrayFactory.InitFields;
 begin
   Self.commandTextItemArrayFactory := TCommandTextItemArrayFactory.Create(TLimitCommandsVisitor.Create());
 end;
+class procedure TGameLimitedCommandTextItemArrayFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameLimitedCommandTextItemArrayFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameLimitedCommandTextItemArrayFactory.abRead_instance: TGameLimitedCommandTextItemArrayFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGameLimitedCommandTextItemArrayFactory.Create;
 begin
@@ -67,10 +90,16 @@ begin
         Exit(Self.commandTextItemArrayFactory);
 end;
 
+function abConstructTGameLimitedCommandTextItemArrayFactory: TObject;
+begin
+  Result := TGameLimitedCommandTextItemArrayFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameLimitedCommandTextItemArrayFactory, 'org.allbinary.game.displayable.canvas.GameLimitedCommandTextItemArrayFactory', @abConstructTGameLimitedCommandTextItemArrayFactory);
   try
-  TGameLimitedCommandTextItemArrayFactory.instance := TGameLimitedCommandTextItemArrayFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameLimitedCommandTextItemArrayFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.GameLimitedCommandTextItemArrayFactory', JClinitException);
   end;

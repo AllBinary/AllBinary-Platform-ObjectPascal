@@ -32,7 +32,11 @@ type
     INVERT_PAINT: Integer;
     PAINT: Integer;
     TEXT_FIELD_NO_FOCUS: Integer;
-    class var instance: TItemColorFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TItemColorFactory;
+    class function abRead_instance: TItemColorFactory; static;
+    class property instance: TItemColorFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TItemColorFactory; static;
@@ -48,6 +52,25 @@ begin
   Self.PAINT := $FFe07718;
   Self.TEXT_FIELD_NO_FOCUS := $7F7F7F;
 end;
+class procedure TItemColorFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TItemColorFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TItemColorFactory.abRead_instance: TItemColorFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TItemColorFactory.Create;
 begin
@@ -61,10 +84,16 @@ begin
         Exit(TItemColorFactory.instance);
 end;
 
+function abConstructTItemColorFactory: TObject;
+begin
+  Result := TItemColorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TItemColorFactory, 'org.allbinary.graphics.ItemColorFactory', @abConstructTItemColorFactory);
   try
-  TItemColorFactory.instance := TItemColorFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TItemColorFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.ItemColorFactory', JClinitException);
   end;

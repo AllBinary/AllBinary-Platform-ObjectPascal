@@ -118,6 +118,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFillAnimation, 'org.allbinary.animation.FillAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

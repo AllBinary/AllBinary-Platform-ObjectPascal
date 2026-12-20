@@ -198,8 +198,14 @@ begin
         Exit(0);
 end;
 
+function abConstructTAnimation: TObject;
+begin
+  Result := TAnimation.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnimation, 'org.allbinary.animation.Animation', @abConstructTAnimation);
   TJava.ClinitRan;
   {AB:END}
 

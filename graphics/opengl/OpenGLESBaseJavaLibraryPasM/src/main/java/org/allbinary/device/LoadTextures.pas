@@ -48,8 +48,14 @@ procedure TLoadTextures.load(gl: IGL10);
 begin
 end;
 
+function abConstructTLoadTextures: TObject;
+begin
+  Result := TLoadTextures.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLoadTextures, 'org.allbinary.device.LoadTextures', @abConstructTLoadTextures);
   TJava.ClinitRan;
   {AB:END}
 

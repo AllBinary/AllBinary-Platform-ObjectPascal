@@ -30,7 +30,11 @@ type
   TNullGameCanvasRunnable = class(TInterfacedObject, IGameCanvasRunnableInterface, IGameStateCompositeInterface, IItemStateListener, IPaintableInterface, IRunnable, IRunnableInterface)
   public
     gameStateFactory: TGameStateFactory;
-    class var NULL_GAME_CANVAS_RUNNABLE: TNullGameCanvasRunnable;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_GAME_CANVAS_RUNNABLE: TNullGameCanvasRunnable;
+    class function abRead_NULL_GAME_CANVAS_RUNNABLE: TNullGameCanvasRunnable; static;
+    class property NULL_GAME_CANVAS_RUNNABLE: TNullGameCanvasRunnable read abRead_NULL_GAME_CANVAS_RUNNABLE;
     procedure InitFields;
     function JavaObject: TObject;
     constructor Create;
@@ -70,6 +74,25 @@ procedure TNullGameCanvasRunnable.InitFields;
 begin
   Self.gameStateFactory := TGameStateFactory.getInstance();
 end;
+class procedure TNullGameCanvasRunnable.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_GAME_CANVAS_RUNNABLE := TNullGameCanvasRunnable.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullGameCanvasRunnable.abRead_NULL_GAME_CANVAS_RUNNABLE: TNullGameCanvasRunnable;
+begin
+  abInitStatics();
+  Result := abValue_NULL_GAME_CANVAS_RUNNABLE;
+end;
+
 
 function TNullGameCanvasRunnable.JavaObject: TObject;
 begin
@@ -214,10 +237,16 @@ procedure TNullGameCanvasRunnable.run;
 begin
 end;
 
+function abConstructTNullGameCanvasRunnable: TObject;
+begin
+  Result := TNullGameCanvasRunnable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullGameCanvasRunnable, 'org.allbinary.game.displayable.canvas.NullGameCanvasRunnable', @abConstructTNullGameCanvasRunnable);
   try
-  TNullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE := TNullGameCanvasRunnable.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullGameCanvasRunnable.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.NullGameCanvasRunnable', JClinitException);
   end;

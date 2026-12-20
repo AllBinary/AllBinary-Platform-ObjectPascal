@@ -58,8 +58,14 @@ begin
         Exit(TAppletUtil.applet);
 end;
 
+function abConstructTAppletUtil: TObject;
+begin
+  Result := TAppletUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAppletUtil, 'org.allbinary.AppletUtil', @abConstructTAppletUtil);
   try
   TAppletUtil.applet := False;
   except

@@ -76,6 +76,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerInterfaceFactoryImageItem, 'org.allbinary.game.layer.item.LayerInterfaceFactoryImageItem', nil);
   TJava.ClinitRan;
   {AB:END}
 

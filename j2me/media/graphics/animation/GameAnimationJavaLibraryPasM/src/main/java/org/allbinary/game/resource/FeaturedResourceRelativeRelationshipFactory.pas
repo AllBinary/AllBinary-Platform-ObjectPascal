@@ -30,7 +30,11 @@ type
   TFeaturedResourceRelativeRelationshipFactory = class(TFeaturedResourceFactory)
   public
     basicArrayListUtil: TBasicArrayListUtil;
-    class var INSTANCE: TFeaturedResourceRelativeRelationshipFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_INSTANCE: TFeaturedResourceRelativeRelationshipFactory;
+    class function abRead_INSTANCE: TFeaturedResourceRelativeRelationshipFactory; static;
+    class property INSTANCE: TFeaturedResourceRelativeRelationshipFactory read abRead_INSTANCE write abValue_INSTANCE;
     procedure InitFields;
         constructor Create;
         class function getInstance: TFeaturedResourceRelativeRelationshipFactory; static;
@@ -49,6 +53,25 @@ procedure TFeaturedResourceRelativeRelationshipFactory.InitFields;
 begin
   Self.basicArrayListUtil := TBasicArrayListUtil.getInstance();
 end;
+class procedure TFeaturedResourceRelativeRelationshipFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_INSTANCE := TFeaturedResourceRelativeRelationshipFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TFeaturedResourceRelativeRelationshipFactory.abRead_INSTANCE: TFeaturedResourceRelativeRelationshipFactory;
+begin
+  abInitStatics();
+  Result := abValue_INSTANCE;
+end;
+
     
 
 constructor TFeaturedResourceRelativeRelationshipFactory.Create;
@@ -107,10 +130,16 @@ begin
         Exit(newList);
 end;
 
+function abConstructTFeaturedResourceRelativeRelationshipFactory: TObject;
+begin
+  Result := TFeaturedResourceRelativeRelationshipFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFeaturedResourceRelativeRelationshipFactory, 'org.allbinary.game.resource.FeaturedResourceRelativeRelationshipFactory', @abConstructTFeaturedResourceRelativeRelationshipFactory);
   try
-  TFeaturedResourceRelativeRelationshipFactory.INSTANCE := TFeaturedResourceRelativeRelationshipFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TFeaturedResourceRelativeRelationshipFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.resource.FeaturedResourceRelativeRelationshipFactory', JClinitException);
   end;

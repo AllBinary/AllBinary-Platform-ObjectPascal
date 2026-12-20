@@ -96,6 +96,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCircleAnimation, 'org.allbinary.animation.vector.CircleAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

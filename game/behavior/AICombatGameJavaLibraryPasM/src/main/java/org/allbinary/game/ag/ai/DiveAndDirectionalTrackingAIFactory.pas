@@ -69,8 +69,14 @@ begin
         Exit(TDiveAndDirectionalTrackingAI.Create(ownerLayerInterface, artificialIntelligenceInterface_, gameInput_, TVisitor(TJava.ToObject(visitorCanBeNull))));
 end;
 
+function abConstructTDiveAndDirectionalTrackingAIFactory: TObject;
+begin
+  Result := TDiveAndDirectionalTrackingAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDiveAndDirectionalTrackingAIFactory, 'org.allbinary.game.ag.ai.DiveAndDirectionalTrackingAIFactory', @abConstructTDiveAndDirectionalTrackingAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

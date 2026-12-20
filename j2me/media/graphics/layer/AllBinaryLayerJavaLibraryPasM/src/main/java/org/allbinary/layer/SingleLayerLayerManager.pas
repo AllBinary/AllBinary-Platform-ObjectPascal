@@ -45,8 +45,14 @@ begin
         inherited Create(TLayerManagerNoDebug.getInstance());
 end;
 
+function abConstructTSingleLayerLayerManager: TObject;
+begin
+  Result := TSingleLayerLayerManager.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSingleLayerLayerManager, 'org.allbinary.layer.SingleLayerLayerManager', @abConstructTSingleLayerLayerManager);
   TJava.ClinitRan;
   {AB:END}
 

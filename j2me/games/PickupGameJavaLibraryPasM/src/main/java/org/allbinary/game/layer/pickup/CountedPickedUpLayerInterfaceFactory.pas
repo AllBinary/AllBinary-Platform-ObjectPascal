@@ -30,7 +30,11 @@ type
   TCountedPickedUpLayerInterfaceFactory = class(TPickedUpLayerInterfaceFactory, ICountedPickedUpLayerInterfaceFactoryInterface, ILayerInterfaceFactoryInterface, IPickedUpLayerInterfaceFactoryInterface)
   public
     id: Integer;
-    class var NULL_COUNTED_PICKUP_LAYER_FACTORY: TCountedPickedUpLayerInterfaceFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_COUNTED_PICKUP_LAYER_FACTORY: TCountedPickedUpLayerInterfaceFactory;
+    class function abRead_NULL_COUNTED_PICKUP_LAYER_FACTORY: TCountedPickedUpLayerInterfaceFactory; static;
+    class property NULL_COUNTED_PICKUP_LAYER_FACTORY: TCountedPickedUpLayerInterfaceFactory read abRead_NULL_COUNTED_PICKUP_LAYER_FACTORY;
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(pickeUpLayerType: TPickedUpLayerType; iconLayer_: TIconLayer; animationInterface: TAnimation);
@@ -50,6 +54,25 @@ procedure TCountedPickedUpLayerInterfaceFactory.InitFields;
 begin
   
 end;
+class procedure TCountedPickedUpLayerInterfaceFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_COUNTED_PICKUP_LAYER_FACTORY := TCountedPickedUpLayerInterfaceFactory.Create(TPickedUpLayerTypeFactory.getInstance().NONE, TIconLayer.NULL_ICON_LAYER, TNullAnimationFactory.getFactoryInstance().getInstance(0));
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCountedPickedUpLayerInterfaceFactory.abRead_NULL_COUNTED_PICKUP_LAYER_FACTORY: TCountedPickedUpLayerInterfaceFactory;
+begin
+  abInitStatics();
+  Result := abValue_NULL_COUNTED_PICKUP_LAYER_FACTORY;
+end;
+
 
 function TCountedPickedUpLayerInterfaceFactory.JavaObject: TObject;
 begin
@@ -89,8 +112,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCountedPickedUpLayerInterfaceFactory, 'org.allbinary.game.layer.pickup.CountedPickedUpLayerInterfaceFactory', nil);
   try
-  TCountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY := TCountedPickedUpLayerInterfaceFactory.Create(TPickedUpLayerTypeFactory.getInstance().NONE, TIconLayer.NULL_ICON_LAYER, TNullAnimationFactory.getFactoryInstance().getInstance(0));
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCountedPickedUpLayerInterfaceFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.pickup.CountedPickedUpLayerInterfaceFactory', JClinitException);
   end;

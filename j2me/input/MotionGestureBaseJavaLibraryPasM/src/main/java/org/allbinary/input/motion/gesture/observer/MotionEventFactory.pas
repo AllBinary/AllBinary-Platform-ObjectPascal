@@ -83,6 +83,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionEventFactory, 'org.allbinary.input.motion.gesture.observer.MotionEventFactory', nil);
   try
   TMotionEventFactory.index := 0;
   except

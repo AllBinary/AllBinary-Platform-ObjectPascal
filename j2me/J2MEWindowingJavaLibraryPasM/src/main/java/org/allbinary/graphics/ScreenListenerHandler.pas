@@ -30,7 +30,11 @@ type
   TScreenListenerHandler = class(TObject)
   public
     screenListenerInterface: IScreenListenerInterface;
-    class var instance: TScreenListenerHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TScreenListenerHandler;
+    class function abRead_instance: TScreenListenerHandler; static;
+    class property instance: TScreenListenerHandler read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TScreenListenerHandler; static;
@@ -50,6 +54,25 @@ procedure TScreenListenerHandler.InitFields;
 begin
   Self.screenListenerInterface := TScreenEmptyListener.Create();
 end;
+class procedure TScreenListenerHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TScreenListenerHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TScreenListenerHandler.abRead_instance: TScreenListenerHandler;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TScreenListenerHandler.Create;
 begin
@@ -81,10 +104,16 @@ begin
         Self.screenListenerInterface.onFullScreenDisplay();
 end;
 
+function abConstructTScreenListenerHandler: TObject;
+begin
+  Result := TScreenListenerHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScreenListenerHandler, 'org.allbinary.graphics.ScreenListenerHandler', @abConstructTScreenListenerHandler);
   try
-  TScreenListenerHandler.instance := TScreenListenerHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TScreenListenerHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.ScreenListenerHandler', JClinitException);
   end;

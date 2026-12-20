@@ -30,7 +30,11 @@ type
   TDistanceUtil = class(TObject)
   public
     mathUtil: TMathUtil;
-    class var instance: TDistanceUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDistanceUtil;
+    class function abRead_instance: TDistanceUtil; static;
+    class property instance: TDistanceUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TDistanceUtil; static;
@@ -45,6 +49,25 @@ procedure TDistanceUtil.InitFields;
 begin
   Self.mathUtil := TMathUtil.getInstance();
 end;
+class procedure TDistanceUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDistanceUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDistanceUtil.abRead_instance: TDistanceUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TDistanceUtil.Create;
 begin
@@ -69,10 +92,16 @@ begin
         Exit(Integer(TJava.ToIntegral(Self.mathUtil.sqrt((((dx) * (dx))) + (((dy) * (dy)))))));
 end;
 
+function abConstructTDistanceUtil: TObject;
+begin
+  Result := TDistanceUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDistanceUtil, 'org.allbinary.math.DistanceUtil', @abConstructTDistanceUtil);
   try
-  TDistanceUtil.instance := TDistanceUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDistanceUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.DistanceUtil', JClinitException);
   end;

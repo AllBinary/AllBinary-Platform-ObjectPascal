@@ -60,8 +60,14 @@ begin
         Exit(geographicMapCellTypeArray);
 end;
 
+function abConstructTMultiGeographicMapBehavior: TObject;
+begin
+  Result := TMultiGeographicMapBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMultiGeographicMapBehavior, 'org.allbinary.media.graphics.geography.map.MultiGeographicMapBehavior', @abConstructTMultiGeographicMapBehavior);
   TJava.ClinitRan;
   {AB:END}
 

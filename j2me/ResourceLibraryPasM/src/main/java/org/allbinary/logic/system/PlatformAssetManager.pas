@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TPlatformAssetManager = class(TObject)
   public
-    class var instance: TPlatformAssetManager;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPlatformAssetManager;
+    class function abRead_instance: TPlatformAssetManager; static;
+    class property instance: TPlatformAssetManager read abRead_instance;
     constructor Create;
         class function getInstance: TPlatformAssetManager; static;
         function getResourceAsStream(resource: string): TInputStream; virtual;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TPlatformAssetManager.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPlatformAssetManager.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPlatformAssetManager.abRead_instance: TPlatformAssetManager;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPlatformAssetManager.Create;
 begin
@@ -65,10 +88,16 @@ begin
         Exit(inputStream);
 end;
 
+function abConstructTPlatformAssetManager: TObject;
+begin
+  Result := TPlatformAssetManager.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlatformAssetManager, 'org.allbinary.logic.system.PlatformAssetManager', @abConstructTPlatformAssetManager);
   try
-  TPlatformAssetManager.instance := TPlatformAssetManager.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPlatformAssetManager.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.PlatformAssetManager', JClinitException);
   end;

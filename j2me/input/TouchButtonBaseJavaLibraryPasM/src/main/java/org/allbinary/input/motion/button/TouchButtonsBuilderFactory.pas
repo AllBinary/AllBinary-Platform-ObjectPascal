@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TTouchButtonsBuilderFactory = class(TObject)
   public
-    class var NO_TOUCH_BUTTON_BUILDER_FACTORY: TTouchButtonsBuilderFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NO_TOUCH_BUTTON_BUILDER_FACTORY: TTouchButtonsBuilderFactory;
+    class function abRead_NO_TOUCH_BUTTON_BUILDER_FACTORY: TTouchButtonsBuilderFactory; static;
+    class property NO_TOUCH_BUTTON_BUILDER_FACTORY: TTouchButtonsBuilderFactory read abRead_NO_TOUCH_BUTTON_BUILDER_FACTORY;
     constructor Create;
         function getInstance: TBaseTouchInput; virtual;
   end;
@@ -40,6 +44,25 @@ uses
 
 
 {AB:CODE}
+class procedure TTouchButtonsBuilderFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NO_TOUCH_BUTTON_BUILDER_FACTORY := TTouchButtonsBuilderFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTouchButtonsBuilderFactory.abRead_NO_TOUCH_BUTTON_BUILDER_FACTORY: TTouchButtonsBuilderFactory;
+begin
+  abInitStatics();
+  Result := abValue_NO_TOUCH_BUTTON_BUILDER_FACTORY;
+end;
+
 
 constructor TTouchButtonsBuilderFactory.Create;
 begin
@@ -52,10 +75,16 @@ begin
         Exit(TNoButtonsTouchInputFactory.getInstance());
 end;
 
+function abConstructTTouchButtonsBuilderFactory: TObject;
+begin
+  Result := TTouchButtonsBuilderFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonsBuilderFactory, 'org.allbinary.input.motion.button.TouchButtonsBuilderFactory', @abConstructTTouchButtonsBuilderFactory);
   try
-  TTouchButtonsBuilderFactory.NO_TOUCH_BUTTON_BUILDER_FACTORY := TTouchButtonsBuilderFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTouchButtonsBuilderFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.TouchButtonsBuilderFactory', JClinitException);
   end;

@@ -63,9 +63,9 @@ type
         procedure close; virtual;
         procedure update; virtual;
         function getSourceId: Integer; virtual;
-        procedure keyPressed(keyCode: Integer); virtual;
-        procedure keyReleased(keyCode: Integer); virtual;
-        procedure keyRepeated(keyCode: Integer); virtual;
+        procedure keyPressed(keyCode: Integer); override;
+        procedure keyReleased(keyCode: Integer); override;
+        procedure keyRepeated(keyCode: Integer); override;
         procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure keyReleasedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure keyRepeatedByDevice(keyCode: Integer; deviceId: Integer); override;
@@ -197,10 +197,16 @@ function TGameCommandCanvas.createForm: TScrollSelectionForm;
 var
   items: TArray<TABCustomItem>;
   rectangle_: TRectangle;
+  abT1: TCommandTextItemArrayFactory;
 begin
-        items := TCommandTextItemArrayFactory.Create(TAllCommandsVisitor.Create()).getInstance(Self.getCommandStack(), Self.backgroundBasicColor, Self.foregroundBasicColor);
+        abT1 := nil;
+    try
+        items := TJava.Assign<TCommandTextItemArrayFactory>(abT1, TCommandTextItemArrayFactory.Create(TAllCommandsVisitor.Create())).getInstance(Self.getCommandStack(), Self.backgroundBasicColor, Self.foregroundBasicColor);
         rectangle_ := Self.createRectangle(System.Length(items));
         Exit(TCommandCurrentSelectionFormFactory.getInstance(TStringUtil.getInstance().EMPTY_STRING, items, rectangle_, TFormTypeFactory.getInstance().VERTICAL_CENTER_FORM, 15, False, Self.backgroundBasicColor, Self.foregroundBasicColor));
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -355,6 +361,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameCommandCanvas, 'org.allbinary.game.displayable.canvas.GameCommandCanvas', nil);
   try
   TGameCommandCanvas.id := 0;
   except

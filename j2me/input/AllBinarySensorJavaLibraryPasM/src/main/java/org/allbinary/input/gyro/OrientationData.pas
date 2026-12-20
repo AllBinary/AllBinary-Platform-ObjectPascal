@@ -31,7 +31,11 @@ type
   public
     ORIENTATION_SENSOR_INPUT: string;
     ORIENTATION_TYPE: string;
-    class var SINGLETON: TOrientationData;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TOrientationData;
+    class function abRead_SINGLETON: TOrientationData; static;
+    class property SINGLETON: TOrientationData read abRead_SINGLETON;
     procedure InitFields;
         constructor Create;
         class function getInstance: TOrientationData; static;
@@ -46,6 +50,25 @@ begin
   Self.ORIENTATION_SENSOR_INPUT := 'Orientation Sensor Input';
   Self.ORIENTATION_TYPE := 'Orientation Type';
 end;
+class procedure TOrientationData.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TOrientationData.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOrientationData.abRead_SINGLETON: TOrientationData;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 constructor TOrientationData.Create;
@@ -60,10 +83,16 @@ begin
         Exit(TOrientationData.SINGLETON);
 end;
 
+function abConstructTOrientationData: TObject;
+begin
+  Result := TOrientationData.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOrientationData, 'org.allbinary.input.gyro.OrientationData', @abConstructTOrientationData);
   try
-  TOrientationData.SINGLETON := TOrientationData.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOrientationData.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.gyro.OrientationData', JClinitException);
   end;

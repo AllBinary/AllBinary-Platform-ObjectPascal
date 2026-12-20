@@ -32,7 +32,11 @@ type
     cellPositionFactory: TCellPositionFactory;
     positionList: TBasicArrayList;
     layerList: TBasicArrayList;
-    class var SINGLETON: TDropCellPositionHistory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TDropCellPositionHistory;
+    class function abRead_SINGLETON: TDropCellPositionHistory; static;
+    class property SINGLETON: TDropCellPositionHistory read abRead_SINGLETON;
     procedure InitFields;
     constructor Create;
         class function getInstance: TDropCellPositionHistory; static;
@@ -60,6 +64,25 @@ begin
   Self.positionList := TBasicArrayListD.Create();
   Self.layerList := TBasicArrayListD.Create();
 end;
+class procedure TDropCellPositionHistory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TDropCellPositionHistory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDropCellPositionHistory.abRead_SINGLETON: TDropCellPositionHistory;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 constructor TDropCellPositionHistory.Create;
 begin
@@ -172,10 +195,16 @@ begin
         end;
 end;
 
+function abConstructTDropCellPositionHistory: TObject;
+begin
+  Result := TDropCellPositionHistory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDropCellPositionHistory, 'org.allbinary.media.graphics.geography.map.drop.DropCellPositionHistory', @abConstructTDropCellPositionHistory);
   try
-  TDropCellPositionHistory.SINGLETON := TDropCellPositionHistory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDropCellPositionHistory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.drop.DropCellPositionHistory', JClinitException);
   end;

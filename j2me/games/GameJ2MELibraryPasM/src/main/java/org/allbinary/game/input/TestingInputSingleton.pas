@@ -80,7 +80,11 @@ type
   public
     inputProcessorArray: TArray<TGameInputProcessor>;
     testInputPaintable: IPaintableInterface;
-    class var instance: TTestingInputSingleton;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TTestingInputSingleton;
+    class function abRead_instance: TTestingInputSingleton; static;
+    class property instance: TTestingInputSingleton read abRead_instance;
     procedure InitFields;
     function JavaObject: TObject;
         class function getInstance: TTestingInputSingleton; static;
@@ -225,6 +229,25 @@ begin
   Self.inputProcessorArray := TJava.NewArray<TGameInputProcessor>(TInputFactory.getInstance().MAX);
   Self.testInputPaintable := TNullPaintable.getInstance();
 end;
+class procedure TTestingInputSingleton.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TTestingInputSingleton.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTestingInputSingleton.abRead_instance: TTestingInputSingleton;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TTestingInputSingleton.JavaObject: TObject;
 begin
@@ -315,10 +338,16 @@ begin
         Exit(True);
 end;
 
+function abConstructTTestingInputSingleton: TObject;
+begin
+  Result := TTestingInputSingleton.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTestingInputSingleton, 'org.allbinary.game.input.TestingInputSingleton', @abConstructTTestingInputSingleton);
   try
-  TTestingInputSingleton.instance := TTestingInputSingleton.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTestingInputSingleton.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.TestingInputSingleton', JClinitException);
   end;

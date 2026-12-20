@@ -32,7 +32,7 @@ type
         function min(value: Integer; value2: Integer): Integer; virtual;
         function delete_(start: Integer; end_: Integer): TStringMaker; virtual;
         function length: Integer; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -189,8 +189,14 @@ begin
         Exit(TJava.NewString(Self.charArray, 0, Self.currentLength));
 end;
 
+function abConstructTStringMaker: TObject;
+begin
+  Result := TStringMaker.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStringMaker, 'org.allbinary.logic.string.StringMaker', @abConstructTStringMaker);
   TJava.ClinitRan;
   {AB:END}
 

@@ -136,8 +136,14 @@ begin
         Self.index := 0;
 end;
 
+function abConstructTIndexedBasicArrayListCache: TObject;
+begin
+  Result := TIndexedBasicArrayListCache.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TIndexedBasicArrayListCache, 'org.allbinary.logic.util.cache.IndexedBasicArrayListCache', @abConstructTIndexedBasicArrayListCache);
   TJava.ClinitRan;
   {AB:END}
 

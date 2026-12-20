@@ -60,6 +60,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUpdateMyFontProcessor, 'org.allbinary.graphics.font.UpdateMyFontProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

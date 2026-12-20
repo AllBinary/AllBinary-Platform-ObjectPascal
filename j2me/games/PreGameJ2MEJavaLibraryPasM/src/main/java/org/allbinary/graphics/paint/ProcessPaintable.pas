@@ -47,8 +47,14 @@ procedure TProcessPaintable.process;
 begin
 end;
 
+function abConstructTProcessPaintable: TObject;
+begin
+  Result := TProcessPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TProcessPaintable, 'org.allbinary.graphics.paint.ProcessPaintable', @abConstructTProcessPaintable);
   TJava.ClinitRan;
   {AB:END}
 

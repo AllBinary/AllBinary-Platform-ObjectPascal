@@ -32,7 +32,11 @@ type
     STANDARD_BUTTON_SIZE: Integer;
     NORMAL_BUTTON: TRectangle;
     LARGE_BUTTON: TRectangle;
-    class var instance: TCommonButtons;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCommonButtons;
+    class function abRead_instance: TCommonButtons; static;
+    class property instance: TCommonButtons read abRead_instance;
     procedure InitFields;
         class function getInstance: TCommonButtons; static;
         constructor Create;
@@ -51,6 +55,25 @@ begin
   
   
 end;
+class procedure TCommonButtons.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCommonButtons.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCommonButtons.abRead_instance: TCommonButtons;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TCommonButtons.getInstance: TCommonButtons;
@@ -88,10 +111,16 @@ begin
         Self.LARGE_BUTTON := TRectangle.Create(TPointFactory.getInstance().ZERO_ZERO, (Self.STANDARD_BUTTON_SIZE) shl (1), (Self.STANDARD_BUTTON_SIZE) shl (1));
 end;
 
+function abConstructTCommonButtons: TObject;
+begin
+  Result := TCommonButtons.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommonButtons, 'org.allbinary.input.motion.button.CommonButtons', @abConstructTCommonButtons);
   try
-  TCommonButtons.instance := TCommonButtons.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCommonButtons.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.CommonButtons', JClinitException);
   end;

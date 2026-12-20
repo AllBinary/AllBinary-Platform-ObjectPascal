@@ -49,7 +49,7 @@ type
         function getWithKey(key: TObject): TImage; virtual;
         function createImage(caller: string; width: Integer; height: Integer): TImage; virtual;
         function createImageFromInputStream(key: TObject; inputStream: TInputStream): TImage; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
         function getHashtableP: TABHashtable<TObject, TObject>; virtual;
         procedure init(image_: TImage); virtual;
         procedure initProgress; virtual;
@@ -220,8 +220,14 @@ procedure TImageCacheBase.initProgress;
 begin
 end;
 
+function abConstructTImageCacheBase: TObject;
+begin
+  Result := TImageCacheBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageCacheBase, 'org.allbinary.image.ImageCacheBase', @abConstructTImageCacheBase);
   TJava.ClinitRan;
   {AB:END}
 

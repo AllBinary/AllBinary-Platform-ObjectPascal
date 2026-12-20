@@ -33,7 +33,11 @@ type
     TOTAL_LISTENERS: string;
     LISTENER_LABEL: string;
     FIRE_EVENT: string;
-    class var instance: TEventStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TEventStrings;
+    class function abRead_instance: TEventStrings; static;
+    class property instance: TEventStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TEventStrings; static;
@@ -50,6 +54,25 @@ begin
   Self.LISTENER_LABEL := ' Listener: ';
   Self.FIRE_EVENT := 'fireEvent';
 end;
+class procedure TEventStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TEventStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TEventStrings.abRead_instance: TEventStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TEventStrings.Create;
 begin
@@ -63,10 +86,16 @@ begin
         Exit(TEventStrings.instance);
 end;
 
+function abConstructTEventStrings: TObject;
+begin
+  Result := TEventStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TEventStrings, 'org.allbinary.logic.util.event.EventStrings', @abConstructTEventStrings);
   try
-  TEventStrings.instance := TEventStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TEventStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.util.event.EventStrings', JClinitException);
   end;

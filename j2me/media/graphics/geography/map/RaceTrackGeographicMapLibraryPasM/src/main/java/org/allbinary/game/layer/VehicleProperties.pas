@@ -77,6 +77,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVehicleProperties, 'org.allbinary.game.layer.VehicleProperties', nil);
   TJava.ClinitRan;
   {AB:END}
 

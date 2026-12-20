@@ -158,8 +158,14 @@ begin
         Self.logUtil.putF(Self.stringBuilder.appendint(Integer(TJava.ToIntegral(TTsUtil.getInstance().hashCode(TJava.Box(Self))))).append(Self.CLEAR_).toString(), TJava.Box(Self), Self.CLEAR_);
 end;
 
+function abConstructTLayerManagerLogging: TObject;
+begin
+  Result := TLayerManagerLogging.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerManagerLogging, 'org.allbinary.layer.LayerManagerLogging', @abConstructTLayerManagerLogging);
   try
   TLayerManagerLogging.instance := TLayerManagerLogging.Create();
   TLayerManagerLogging.removeFailed := False;

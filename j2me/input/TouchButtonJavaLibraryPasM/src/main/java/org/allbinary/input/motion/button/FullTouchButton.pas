@@ -80,6 +80,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFullTouchButton, 'org.allbinary.input.motion.button.FullTouchButton', nil);
   TJava.ClinitRan;
   {AB:END}
 

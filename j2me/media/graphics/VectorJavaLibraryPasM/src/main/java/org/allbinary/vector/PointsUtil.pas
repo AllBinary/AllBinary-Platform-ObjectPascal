@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TPointsUtil = class(TObject)
   public
-    class var instance: TPointsUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPointsUtil;
+    class function abRead_instance: TPointsUtil; static;
+    class property instance: TPointsUtil read abRead_instance;
     constructor Create;
         class function getInstance: TPointsUtil; static;
         function adjustXY(points: TArray<TArray<TArray<Integer>>>; x: Integer; y: Integer): TArray<TArray<TArray<Integer>>>; virtual;
@@ -40,6 +44,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TPointsUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPointsUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPointsUtil.abRead_instance: TPointsUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPointsUtil.Create;
 begin
@@ -104,10 +127,16 @@ begin
         Exit(newPoints);
 end;
 
+function abConstructTPointsUtil: TObject;
+begin
+  Result := TPointsUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPointsUtil, 'org.allbinary.vector.PointsUtil', @abConstructTPointsUtil);
   try
-  TPointsUtil.instance := TPointsUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPointsUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.vector.PointsUtil', JClinitException);
   end;

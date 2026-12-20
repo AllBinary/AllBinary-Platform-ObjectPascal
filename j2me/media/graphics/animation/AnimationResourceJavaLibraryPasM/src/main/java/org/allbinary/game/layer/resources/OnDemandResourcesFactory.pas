@@ -55,8 +55,14 @@ begin
         Exit(TOnDemandResources.NULL_ON_DEMAND_RESOURCES);
 end;
 
+function abConstructTOnDemandResourcesFactory: TObject;
+begin
+  Result := TOnDemandResourcesFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOnDemandResourcesFactory, 'org.allbinary.game.layer.resources.OnDemandResourcesFactory', @abConstructTOnDemandResourcesFactory);
   TJava.ClinitRan;
   {AB:END}
 

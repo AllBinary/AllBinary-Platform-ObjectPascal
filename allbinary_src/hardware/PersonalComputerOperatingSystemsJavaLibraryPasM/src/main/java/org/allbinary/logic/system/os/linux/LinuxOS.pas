@@ -50,8 +50,14 @@ begin
         Exit(True);
 end;
 
+function abConstructTLinuxOS: TObject;
+begin
+  Result := TLinuxOS.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLinuxOS, 'org.allbinary.logic.system.os.linux.LinuxOS', @abConstructTLinuxOS);
   TJava.ClinitRan;
   {AB:END}
 

@@ -74,6 +74,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRelativeLayerRelationship, 'org.allbinary.layer.relationship.RelativeLayerRelationship', nil);
   TJava.ClinitRan;
   {AB:END}
 

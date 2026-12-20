@@ -87,6 +87,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerManagerEvent, 'org.allbinary.layer.event.LayerManagerEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

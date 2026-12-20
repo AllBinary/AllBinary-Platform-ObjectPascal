@@ -83,6 +83,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLapWidget, 'org.allbinary.game.layer.hud.basic.LapWidget', nil);
   TJava.ClinitRan;
   {AB:END}
 

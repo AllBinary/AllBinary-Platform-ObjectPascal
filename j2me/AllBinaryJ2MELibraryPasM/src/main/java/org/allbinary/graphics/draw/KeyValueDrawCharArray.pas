@@ -101,6 +101,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TKeyValueDrawCharArray, 'org.allbinary.graphics.draw.KeyValueDrawCharArray', nil);
   TJava.ClinitRan;
   {AB:END}
 

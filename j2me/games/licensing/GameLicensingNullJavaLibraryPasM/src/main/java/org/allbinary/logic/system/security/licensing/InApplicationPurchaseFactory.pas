@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TInApplicationPurchaseFactory = class(TObject)
   public
-    class var instance: TInApplicationPurchaseFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TInApplicationPurchaseFactory;
+    class function abRead_instance: TInApplicationPurchaseFactory; static;
+    class property instance: TInApplicationPurchaseFactory read abRead_instance;
         class function getInstance: TInApplicationPurchaseFactory; static;
         constructor Create;
         procedure init(anyType: TObject; stateObject: TObject); virtual;
@@ -52,6 +56,25 @@ uses
 
 
 {AB:CODE}
+class procedure TInApplicationPurchaseFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TInApplicationPurchaseFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TInApplicationPurchaseFactory.abRead_instance: TInApplicationPurchaseFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TInApplicationPurchaseFactory.getInstance: TInApplicationPurchaseFactory;
@@ -128,10 +151,16 @@ begin
         Exit(False);
 end;
 
+function abConstructTInApplicationPurchaseFactory: TObject;
+begin
+  Result := TInApplicationPurchaseFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInApplicationPurchaseFactory, 'org.allbinary.logic.system.security.licensing.InApplicationPurchaseFactory', @abConstructTInApplicationPurchaseFactory);
   try
-  TInApplicationPurchaseFactory.instance := TInApplicationPurchaseFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TInApplicationPurchaseFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.InApplicationPurchaseFactory', JClinitException);
   end;

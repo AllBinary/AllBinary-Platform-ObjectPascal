@@ -124,6 +124,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLine, 'org.allbinary.graphics.Line', nil);
   TJava.ClinitRan;
   {AB:END}
 

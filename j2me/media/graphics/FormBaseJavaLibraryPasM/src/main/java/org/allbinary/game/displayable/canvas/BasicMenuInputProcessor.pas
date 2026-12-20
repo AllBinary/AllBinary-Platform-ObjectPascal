@@ -99,6 +99,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicMenuInputProcessor, 'org.allbinary.game.displayable.canvas.BasicMenuInputProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

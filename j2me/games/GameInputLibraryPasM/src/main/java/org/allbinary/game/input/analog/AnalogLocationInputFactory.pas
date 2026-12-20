@@ -16,7 +16,11 @@ type
   TAnalogLocationInputFactory = class(TObject)
   public
     list: TBasicArrayList;
-    class var instance: TAnalogLocationInputFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAnalogLocationInputFactory;
+    class function abRead_instance: TAnalogLocationInputFactory; static;
+    class property instance: TAnalogLocationInputFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TAnalogLocationInputFactory; static;
         constructor Create;
@@ -36,6 +40,25 @@ procedure TAnalogLocationInputFactory.InitFields;
 begin
   Self.list := TBasicArrayListD.Create();
 end;
+class procedure TAnalogLocationInputFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAnalogLocationInputFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAnalogLocationInputFactory.abRead_instance: TAnalogLocationInputFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TAnalogLocationInputFactory.getInstance: TAnalogLocationInputFactory;
@@ -77,10 +100,16 @@ begin
         Exit(Self.list);
 end;
 
+function abConstructTAnalogLocationInputFactory: TObject;
+begin
+  Result := TAnalogLocationInputFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnalogLocationInputFactory, 'org.allbinary.game.input.analog.AnalogLocationInputFactory', @abConstructTAnalogLocationInputFactory);
   try
-  TAnalogLocationInputFactory.instance := TAnalogLocationInputFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAnalogLocationInputFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.analog.AnalogLocationInputFactory', JClinitException);
   end;

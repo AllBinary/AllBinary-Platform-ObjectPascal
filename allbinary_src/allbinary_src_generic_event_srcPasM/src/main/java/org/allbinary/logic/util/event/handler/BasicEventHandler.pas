@@ -35,7 +35,7 @@ type
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create;
-        function toString: string; virtual;
+        function toString: string; override;
         procedure removeAllListeners; virtual;
         procedure addListenerSingleThreaded(eventListenerInterface_: IEventListenerInterface); virtual;
         procedure addListenerInterface(eventListenerInterface_: IEventListenerInterface); virtual;
@@ -194,8 +194,14 @@ begin
         Exit(Self.eventListenerInterfaceList);
 end;
 
+function abConstructTBasicEventHandler: TObject;
+begin
+  Result := TBasicEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicEventHandler, 'org.allbinary.logic.util.event.handler.BasicEventHandler', @abConstructTBasicEventHandler);
   try
   TBasicEventHandler.PERFORMANCE_MESSAGE := 'Use Custom onEvent Methods for needed optimization';
   except

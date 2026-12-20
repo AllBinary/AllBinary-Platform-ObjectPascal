@@ -30,7 +30,11 @@ type
   TBasicUserRoles = class(TObject)
   public
     roleVector: TBasicArrayList;
-    class var instance: TBasicUserRoles;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBasicUserRoles;
+    class function abRead_instance: TBasicUserRoles; static;
+    class property instance: TBasicUserRoles read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TBasicUserRoles; static;
@@ -49,6 +53,25 @@ procedure TBasicUserRoles.InitFields;
 begin
   Self.roleVector := TBasicArrayListD.Create();
 end;
+class procedure TBasicUserRoles.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBasicUserRoles.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBasicUserRoles.abRead_instance: TBasicUserRoles;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TBasicUserRoles.Create;
 begin
@@ -88,10 +111,16 @@ begin
         Exit(Self.roleVector);
 end;
 
+function abConstructTBasicUserRoles: TObject;
+begin
+  Result := TBasicUserRoles.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicUserRoles, 'org.allbinary.business.user.role.BasicUserRoles', @abConstructTBasicUserRoles);
   try
-  TBasicUserRoles.instance := TBasicUserRoles.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBasicUserRoles.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.user.role.BasicUserRoles', JClinitException);
   end;

@@ -17,7 +17,11 @@ type
   TFontDebugBase = class(TObject)
   public
     SET_FONT: string;
-    class var instanceBase: TFontDebugBase;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceBase: TFontDebugBase;
+    class function abRead_instanceBase: TFontDebugBase; static;
+    class property instanceBase: TFontDebugBase read abRead_instanceBase;
     procedure InitFields;
     constructor Create;
         class function getInstance: TFontDebugBase; static;
@@ -34,6 +38,25 @@ procedure TFontDebugBase.InitFields;
 begin
   Self.SET_FONT := 'setFont';
 end;
+class procedure TFontDebugBase.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceBase := TFontDebugBase.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TFontDebugBase.abRead_instanceBase: TFontDebugBase;
+begin
+  abInitStatics();
+  Result := abValue_instanceBase;
+end;
+
 
 constructor TFontDebugBase.Create;
 begin
@@ -62,10 +85,16 @@ procedure TFontDebugBase.debugDimension(currentFont: TFont; convertedTextSize: S
 begin
 end;
 
+function abConstructTFontDebugBase: TObject;
+begin
+  Result := TFontDebugBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFontDebugBase, 'org.allbinary.graphics.font.FontDebugBase', @abConstructTFontDebugBase);
   try
-  TFontDebugBase.instanceBase := TFontDebugBase.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TFontDebugBase.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.font.FontDebugBase', JClinitException);
   end;

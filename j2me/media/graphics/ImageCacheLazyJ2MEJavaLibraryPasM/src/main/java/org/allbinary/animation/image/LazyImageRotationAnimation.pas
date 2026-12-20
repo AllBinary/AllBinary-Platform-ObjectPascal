@@ -455,6 +455,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLazyImageRotationAnimation, 'org.allbinary.animation.image.LazyImageRotationAnimation', nil);
   try
   TLazyImageRotationAnimation.SET_REAL_ANIMATION := 'setRealAnimation';
   except

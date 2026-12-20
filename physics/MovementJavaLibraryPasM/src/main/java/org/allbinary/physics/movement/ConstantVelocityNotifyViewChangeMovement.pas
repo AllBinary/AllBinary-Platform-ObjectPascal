@@ -111,8 +111,14 @@ begin
         Self.basicVelocityProperties.zero();
 end;
 
+function abConstructTConstantVelocityNotifyViewChangeMovement: TObject;
+begin
+  Result := TConstantVelocityNotifyViewChangeMovement.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TConstantVelocityNotifyViewChangeMovement, 'org.allbinary.physics.movement.ConstantVelocityNotifyViewChangeMovement', @abConstructTConstantVelocityNotifyViewChangeMovement);
   TJava.ClinitRan;
   {AB:END}
 

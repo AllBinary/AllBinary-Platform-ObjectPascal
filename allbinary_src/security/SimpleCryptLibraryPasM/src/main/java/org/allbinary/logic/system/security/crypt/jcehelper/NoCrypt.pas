@@ -61,8 +61,14 @@ begin
         Exit(array_);
 end;
 
+function abConstructTNoCrypt: TObject;
+begin
+  Result := TNoCrypt.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoCrypt, 'org.allbinary.logic.system.security.crypt.jcehelper.NoCrypt', @abConstructTNoCrypt);
   TJava.ClinitRan;
   {AB:END}
 

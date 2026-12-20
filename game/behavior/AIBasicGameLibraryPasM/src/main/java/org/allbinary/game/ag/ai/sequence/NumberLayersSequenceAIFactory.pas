@@ -51,8 +51,14 @@ begin
         Exit(TNumberLayersSequenceAI.Create(numberOfEnemiesLeft, artificialIntelligenceInterface_, ownerLayerInterface, gameInput_));
 end;
 
+function abConstructTNumberLayersSequenceAIFactory: TObject;
+begin
+  Result := TNumberLayersSequenceAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNumberLayersSequenceAIFactory, 'org.allbinary.game.ag.ai.sequence.NumberLayersSequenceAIFactory', @abConstructTNumberLayersSequenceAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

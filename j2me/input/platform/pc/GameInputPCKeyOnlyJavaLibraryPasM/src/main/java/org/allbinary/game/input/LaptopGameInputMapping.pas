@@ -51,8 +51,14 @@ begin
         Exit(TLaptopDefaultGameInputMapping.Create().getInputMapping());
 end;
 
+function abConstructTLaptopGameInputMapping: TObject;
+begin
+  Result := TLaptopGameInputMapping.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLaptopGameInputMapping, 'org.allbinary.game.input.LaptopGameInputMapping', @abConstructTLaptopGameInputMapping);
   TJava.ClinitRan;
   {AB:END}
 

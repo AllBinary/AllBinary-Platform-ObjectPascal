@@ -28,7 +28,11 @@ type
   {AB:TYPES}
   TLocalPlayerBuildingEventHandler = class(TBasicEventHandler)
   public
-    class var eventHandler: TLocalPlayerBuildingEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_eventHandler: TLocalPlayerBuildingEventHandler;
+    class function abRead_eventHandler: TLocalPlayerBuildingEventHandler; static;
+    class property eventHandler: TLocalPlayerBuildingEventHandler read abRead_eventHandler write abValue_eventHandler;
         constructor Create;
         class function getInstance: TLocalPlayerBuildingEventHandler; static;
         procedure process(eventObject: TAllBinaryEventObject; eventListenerInterface_: IEventListenerInterface); override;
@@ -40,6 +44,25 @@ uses
 
 
 {AB:CODE}
+class procedure TLocalPlayerBuildingEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_eventHandler := TLocalPlayerBuildingEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLocalPlayerBuildingEventHandler.abRead_eventHandler: TLocalPlayerBuildingEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_eventHandler;
+end;
+
     
 
 constructor TLocalPlayerBuildingEventHandler.Create;
@@ -63,10 +86,16 @@ begin
         buildingEventListenerInterface_.onBuildingEvent(TRTSLayerEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTLocalPlayerBuildingEventHandler: TObject;
+begin
+  Result := TLocalPlayerBuildingEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLocalPlayerBuildingEventHandler, 'org.allbinary.game.layer.building.event.LocalPlayerBuildingEventHandler', @abConstructTLocalPlayerBuildingEventHandler);
   try
-  TLocalPlayerBuildingEventHandler.eventHandler := TLocalPlayerBuildingEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLocalPlayerBuildingEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.building.event.LocalPlayerBuildingEventHandler', JClinitException);
   end;

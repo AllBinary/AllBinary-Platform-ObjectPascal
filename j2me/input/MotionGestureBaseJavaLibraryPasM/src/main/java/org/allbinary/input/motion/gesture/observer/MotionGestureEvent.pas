@@ -135,6 +135,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionGestureEvent, 'org.allbinary.input.motion.gesture.observer.MotionGestureEvent', nil);
   try
   TMotionGestureEvent.PREVIOUS := ' Previous: ';
   TMotionGestureEvent.HASHCODE := ' hashcode: ';

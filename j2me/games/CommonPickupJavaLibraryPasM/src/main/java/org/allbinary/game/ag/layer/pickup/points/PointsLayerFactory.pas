@@ -70,6 +70,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPointsLayerFactory, 'org.allbinary.game.ag.layer.pickup.points.PointsLayerFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

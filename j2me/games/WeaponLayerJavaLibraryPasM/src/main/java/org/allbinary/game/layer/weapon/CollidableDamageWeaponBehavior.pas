@@ -136,6 +136,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableDamageWeaponBehavior, 'org.allbinary.game.layer.weapon.CollidableDamageWeaponBehavior', nil);
   TJava.ClinitRan;
   {AB:END}
 

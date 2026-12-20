@@ -167,8 +167,14 @@ begin
         Exit(Self.list);
 end;
 
+function abConstructTBasicTouchInputFactory: TObject;
+begin
+  Result := TBasicTouchInputFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicTouchInputFactory, 'org.allbinary.input.motion.button.BasicTouchInputFactory', @abConstructTBasicTouchInputFactory);
   try
   TBasicTouchInputFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

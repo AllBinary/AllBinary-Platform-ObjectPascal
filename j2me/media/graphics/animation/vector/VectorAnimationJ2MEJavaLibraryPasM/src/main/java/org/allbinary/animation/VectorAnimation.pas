@@ -272,6 +272,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVectorAnimation, 'org.allbinary.animation.VectorAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

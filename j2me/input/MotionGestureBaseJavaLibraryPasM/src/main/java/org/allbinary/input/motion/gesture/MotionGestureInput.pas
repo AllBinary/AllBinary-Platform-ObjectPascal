@@ -51,6 +51,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionGestureInput, 'org.allbinary.input.motion.gesture.MotionGestureInput', nil);
   TJava.ClinitRan;
   {AB:END}
 

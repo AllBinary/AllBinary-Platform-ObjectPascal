@@ -30,7 +30,11 @@ type
   TSWTProcessorUtil = class(TObject)
   public
     swtProcessor: TSWTProcessor;
-    class var instance: TSWTProcessorUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TSWTProcessorUtil;
+    class function abRead_instance: TSWTProcessorUtil; static;
+    class property instance: TSWTProcessorUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TSWTProcessorUtil; static;
@@ -44,6 +48,25 @@ procedure TSWTProcessorUtil.InitFields;
 begin
   Self.swtProcessor := TSWTProcessor.getInstance();
 end;
+class procedure TSWTProcessorUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TSWTProcessorUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSWTProcessorUtil.abRead_instance: TSWTProcessorUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TSWTProcessorUtil.Create;
 begin
@@ -57,10 +80,16 @@ begin
         Exit(TSWTProcessorUtil.instance);
 end;
 
+function abConstructTSWTProcessorUtil: TObject;
+begin
+  Result := TSWTProcessorUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSWTProcessorUtil, 'org.allbinary.emulator.swt.SWTProcessorUtil', @abConstructTSWTProcessorUtil);
   try
-  TSWTProcessorUtil.instance := TSWTProcessorUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSWTProcessorUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.emulator.swt.SWTProcessorUtil', JClinitException);
   end;

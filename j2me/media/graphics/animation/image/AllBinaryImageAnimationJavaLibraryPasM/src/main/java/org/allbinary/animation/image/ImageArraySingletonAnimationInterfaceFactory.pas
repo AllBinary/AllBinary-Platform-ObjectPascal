@@ -47,6 +47,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageArraySingletonAnimationInterfaceFactory, 'org.allbinary.animation.image.ImageArraySingletonAnimationInterfaceFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

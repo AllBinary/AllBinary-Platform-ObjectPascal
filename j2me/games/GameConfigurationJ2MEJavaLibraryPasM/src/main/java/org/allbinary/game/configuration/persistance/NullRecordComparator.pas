@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullRecordComparator = class(TInterfacedObject, IRecordComparator)
   public
-    class var NULL_RECORD_COMPARATOR: TNullRecordComparator;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_RECORD_COMPARATOR: TNullRecordComparator;
+    class function abRead_NULL_RECORD_COMPARATOR: TNullRecordComparator; static;
+    class property NULL_RECORD_COMPARATOR: TNullRecordComparator read abRead_NULL_RECORD_COMPARATOR;
     function JavaObject: TObject;
     constructor Create;
         function compare(rec1: TArray<ShortInt>; rec2: TArray<ShortInt>): Integer; virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNullRecordComparator.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_RECORD_COMPARATOR := TNullRecordComparator.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullRecordComparator.abRead_NULL_RECORD_COMPARATOR: TNullRecordComparator;
+begin
+  abInitStatics();
+  Result := abValue_NULL_RECORD_COMPARATOR;
+end;
+
 
 function TNullRecordComparator.JavaObject: TObject;
 begin
@@ -55,10 +78,16 @@ begin
         Exit(0);
 end;
 
+function abConstructTNullRecordComparator: TObject;
+begin
+  Result := TNullRecordComparator.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullRecordComparator, 'org.allbinary.game.configuration.persistance.NullRecordComparator', @abConstructTNullRecordComparator);
   try
-  TNullRecordComparator.NULL_RECORD_COMPARATOR := TNullRecordComparator.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullRecordComparator.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.persistance.NullRecordComparator', JClinitException);
   end;

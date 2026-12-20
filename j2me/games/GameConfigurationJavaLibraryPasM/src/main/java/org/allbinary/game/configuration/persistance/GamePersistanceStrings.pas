@@ -33,7 +33,11 @@ type
     SAVED_GAME_CONFIGURATION_RECORD_ID: string;
     DEFAULT_INPUT_MAPPING_RECORD_ID: string;
     SAVED_INPUT_CONFIGURATION_RECORD_ID: string;
-    class var instance: TGamePersistanceStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGamePersistanceStrings;
+    class function abRead_instance: TGamePersistanceStrings; static;
+    class property instance: TGamePersistanceStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGamePersistanceStrings; static;
@@ -50,6 +54,25 @@ begin
   Self.DEFAULT_INPUT_MAPPING_RECORD_ID := '_DIM';
   Self.SAVED_INPUT_CONFIGURATION_RECORD_ID := '_SIC';
 end;
+class procedure TGamePersistanceStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGamePersistanceStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGamePersistanceStrings.abRead_instance: TGamePersistanceStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGamePersistanceStrings.Create;
 begin
@@ -63,10 +86,16 @@ begin
         Exit(TGamePersistanceStrings.instance);
 end;
 
+function abConstructTGamePersistanceStrings: TObject;
+begin
+  Result := TGamePersistanceStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGamePersistanceStrings, 'org.allbinary.game.configuration.persistance.GamePersistanceStrings', @abConstructTGamePersistanceStrings);
   try
-  TGamePersistanceStrings.instance := TGamePersistanceStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGamePersistanceStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.persistance.GamePersistanceStrings', JClinitException);
   end;

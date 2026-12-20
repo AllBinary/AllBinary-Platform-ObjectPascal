@@ -155,6 +155,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSpeedTechnology, 'org.allbinary.game.rts.technology.SpeedTechnology', nil);
   TJava.ClinitRan;
   {AB:END}
 

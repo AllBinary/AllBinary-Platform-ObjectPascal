@@ -79,8 +79,14 @@ begin
         end;
 end;
 
+function abConstructTSingleKeyPressGameKeyFromMotionGestureEventListener: TObject;
+begin
+  Result := TSingleKeyPressGameKeyFromMotionGestureEventListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSingleKeyPressGameKeyFromMotionGestureEventListener, 'org.allbinary.game.input.motion.action.SingleKeyPressGameKeyFromMotionGestureEventListener', @abConstructTSingleKeyPressGameKeyFromMotionGestureEventListener);
   TJava.ClinitRan;
   {AB:END}
 

@@ -126,6 +126,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicInputMappingHelpPaintable, 'org.allbinary.game.paint.help.BasicInputMappingHelpPaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

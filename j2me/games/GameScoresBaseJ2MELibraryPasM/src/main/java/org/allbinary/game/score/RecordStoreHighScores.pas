@@ -273,7 +273,7 @@ begin
                     except
                         on e: TEOFException do begin
                         Self.logUtil.put('EOF', TJava.Box(Self), Self.commonStrings.LOAD, TJava.Box(e));
-                        raise e;
+                        raise;
                         end;
                     end;
                 end;
@@ -348,7 +348,7 @@ begin
         except
             on e: SysUtils.Exception do begin
             Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.ADD, TJava.Box(e));
-            raise e;
+            raise;
             end;
         end;
     finally
@@ -379,6 +379,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRecordStoreHighScores, 'org.allbinary.game.score.RecordStoreHighScores', nil);
   try
   TRecordStoreHighScores.hashTable := TStdUtil.getInstance().createHashtable();
   except

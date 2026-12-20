@@ -61,6 +61,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFormPlayerGameInputProcessor, 'org.allbinary.graphics.form.FormPlayerGameInputProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

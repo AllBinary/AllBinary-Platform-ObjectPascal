@@ -45,8 +45,14 @@ procedure TCompleteMotionGestureInputEventListener.onCompleteMotionGestureInputE
 begin
 end;
 
+function abConstructTCompleteMotionGestureInputEventListener: TObject;
+begin
+  Result := TCompleteMotionGestureInputEventListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCompleteMotionGestureInputEventListener, 'org.allbinary.game.input.CompleteMotionGestureInputEventListener', @abConstructTCompleteMotionGestureInputEventListener);
   TJava.ClinitRan;
   {AB:END}
 

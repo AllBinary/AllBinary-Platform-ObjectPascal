@@ -16,7 +16,11 @@ type
   TThreadObjectUtil = class(TObject)
   public
     NULL_PRIORITY_RUNNABLE: IPriorityRunnable;
-    class var instance: TThreadObjectUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TThreadObjectUtil;
+    class function abRead_instance: TThreadObjectUtil; static;
+    class property instance: TThreadObjectUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TThreadObjectUtil; static;
@@ -37,6 +41,25 @@ procedure TThreadObjectUtil.InitFields;
 begin
   Self.NULL_PRIORITY_RUNNABLE := TNullPriorityRunnable.Create();
 end;
+class procedure TThreadObjectUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TThreadObjectUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TThreadObjectUtil.abRead_instance: TThreadObjectUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TThreadObjectUtil.Create;
 begin
@@ -53,7 +76,7 @@ end;
 
 procedure TThreadObjectUtil.notifyObject(anyType: TObject);
 begin
-        TJava.Nothing;
+        TJava.Notify(anyType);
 end;
     
 
@@ -79,10 +102,16 @@ begin
         thread.start();
 end;
 
+function abConstructTThreadObjectUtil: TObject;
+begin
+  Result := TThreadObjectUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TThreadObjectUtil, 'org.allbinary.thread.ThreadObjectUtil', @abConstructTThreadObjectUtil);
   try
-  TThreadObjectUtil.instance := TThreadObjectUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TThreadObjectUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.ThreadObjectUtil', JClinitException);
   end;

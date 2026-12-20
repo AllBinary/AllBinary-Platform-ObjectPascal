@@ -47,8 +47,14 @@ procedure TDemoSetup.init(gameMidlet_: TGameMidlet);
 begin
 end;
 
+function abConstructTDemoSetup: TObject;
+begin
+  Result := TDemoSetup.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDemoSetup, 'org.allbinary.game.midlet.DemoSetup', @abConstructTDemoSetup);
   TJava.ClinitRan;
   {AB:END}
 

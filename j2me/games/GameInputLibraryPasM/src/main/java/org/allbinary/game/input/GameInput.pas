@@ -190,6 +190,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameInput, 'org.allbinary.game.input.GameInput', nil);
   TJava.ClinitRan;
   {AB:END}
 

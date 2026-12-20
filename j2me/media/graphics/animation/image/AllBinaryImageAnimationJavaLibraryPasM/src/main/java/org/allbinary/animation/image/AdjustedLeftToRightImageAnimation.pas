@@ -71,6 +71,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAdjustedLeftToRightImageAnimation, 'org.allbinary.animation.image.AdjustedLeftToRightImageAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

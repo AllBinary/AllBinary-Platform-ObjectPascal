@@ -71,6 +71,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMultitouchReleaseHelper, 'org.allbinary.input.motion.button.MultitouchReleaseHelper', nil);
   TJava.ClinitRan;
   {AB:END}
 

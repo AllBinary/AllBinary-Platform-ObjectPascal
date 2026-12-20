@@ -118,6 +118,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTimeHudWidget, 'org.allbinary.game.ag.layer.hud.basic.time.TimeHudWidget', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -289,6 +289,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommandCurrentSelectionForm, 'org.allbinary.graphics.form.CommandCurrentSelectionForm', nil);
   TJava.ClinitRan;
   {AB:END}
 

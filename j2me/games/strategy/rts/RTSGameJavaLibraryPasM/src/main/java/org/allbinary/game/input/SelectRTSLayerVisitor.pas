@@ -42,8 +42,14 @@ begin
     inherited Create;
 end;
 
+function abConstructTSelectRTSLayerVisitor: TObject;
+begin
+  Result := TSelectRTSLayerVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSelectRTSLayerVisitor, 'org.allbinary.game.input.SelectRTSLayerVisitor', @abConstructTSelectRTSLayerVisitor);
   TJava.ClinitRan;
   {AB:END}
 

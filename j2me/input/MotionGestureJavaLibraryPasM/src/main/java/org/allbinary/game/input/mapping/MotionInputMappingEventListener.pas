@@ -66,8 +66,14 @@ begin
         TBasicTouchInputFactory.getInstance().updateAll(inputMappingEvent_.getInputToGameKeyMapping());
 end;
 
+function abConstructTMotionInputMappingEventListener: TObject;
+begin
+  Result := TMotionInputMappingEventListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionInputMappingEventListener, 'org.allbinary.game.input.mapping.MotionInputMappingEventListener', @abConstructTMotionInputMappingEventListener);
   TJava.ClinitRan;
   {AB:END}
 

@@ -19,7 +19,11 @@ type
     SMALL_HEIGHT: Integer;
     MEDIUM_WIDTH: Integer;
     MEDIUM_HEIGHT: Integer;
-    class var instance: TScreenInfo;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TScreenInfo;
+    class function abRead_instance: TScreenInfo; static;
+    class property instance: TScreenInfo read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TScreenInfo; static;
@@ -36,6 +40,25 @@ begin
   Self.MEDIUM_WIDTH := 800;
   Self.MEDIUM_HEIGHT := 600;
 end;
+class procedure TScreenInfo.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TScreenInfo.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TScreenInfo.abRead_instance: TScreenInfo;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TScreenInfo.Create;
 begin
@@ -49,10 +72,16 @@ begin
         Exit(TScreenInfo.instance);
 end;
 
+function abConstructTScreenInfo: TObject;
+begin
+  Result := TScreenInfo.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScreenInfo, 'org.allbinary.graphics.form.ScreenInfo', @abConstructTScreenInfo);
   try
-  TScreenInfo.instance := TScreenInfo.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TScreenInfo.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.form.ScreenInfo', JClinitException);
   end;

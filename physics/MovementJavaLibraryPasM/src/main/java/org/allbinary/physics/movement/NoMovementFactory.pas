@@ -30,7 +30,11 @@ type
   TNoMovementFactory = class(TObject)
   public
     movement: TMovement;
-    class var instance: TNoMovementFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TNoMovementFactory;
+    class function abRead_instance: TNoMovementFactory; static;
+    class property instance: TNoMovementFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TNoMovementFactory; static;
@@ -45,6 +49,25 @@ procedure TNoMovementFactory.InitFields;
 begin
   Self.movement := TMovement.Create();
 end;
+class procedure TNoMovementFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TNoMovementFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNoMovementFactory.abRead_instance: TNoMovementFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TNoMovementFactory.Create;
 begin
@@ -64,10 +87,16 @@ begin
         Exit(Self.movement);
 end;
 
+function abConstructTNoMovementFactory: TObject;
+begin
+  Result := TNoMovementFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoMovementFactory, 'org.allbinary.physics.movement.NoMovementFactory', @abConstructTNoMovementFactory);
   try
-  TNoMovementFactory.instance := TNoMovementFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoMovementFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.physics.movement.NoMovementFactory', JClinitException);
   end;

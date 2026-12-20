@@ -83,8 +83,14 @@ begin
         Exit((((((terrainTiledLayer.getXP()) + (TDisplayInfoSingleton.getInstance().getLastWidth())) < (terrainTiledLayer.getWidth())) or ((x) < (0)))) and ((((terrainTiledLayer.getXP()) > (0)) or ((x) > (0)))));
 end;
 
+function abConstructTPlayerTopViewCharacterBehavior: TObject;
+begin
+  Result := TPlayerTopViewCharacterBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlayerTopViewCharacterBehavior, 'org.allbinary.game.behavior.topview.PlayerTopViewCharacterBehavior', @abConstructTPlayerTopViewCharacterBehavior);
   TJava.ClinitRan;
   {AB:END}
 

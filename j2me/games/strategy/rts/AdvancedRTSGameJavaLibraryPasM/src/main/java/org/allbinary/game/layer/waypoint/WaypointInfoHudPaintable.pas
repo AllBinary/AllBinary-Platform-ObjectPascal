@@ -104,8 +104,14 @@ begin
         Self.getAnimationInterface().paintXY(graphics_, Self.imageX, Self.y);
 end;
 
+function abConstructTWaypointInfoHudPaintable: TObject;
+begin
+  Result := TWaypointInfoHudPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWaypointInfoHudPaintable, 'org.allbinary.game.layer.waypoint.WaypointInfoHudPaintable', @abConstructTWaypointInfoHudPaintable);
   TJava.ClinitRan;
   {AB:END}
 

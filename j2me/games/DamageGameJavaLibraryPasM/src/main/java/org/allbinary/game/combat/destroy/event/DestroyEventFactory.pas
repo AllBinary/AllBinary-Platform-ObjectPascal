@@ -69,6 +69,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDestroyEventFactory, 'org.allbinary.game.combat.destroy.event.DestroyEventFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

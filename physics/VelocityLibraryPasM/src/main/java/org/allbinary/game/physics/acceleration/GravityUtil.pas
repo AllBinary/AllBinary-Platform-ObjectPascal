@@ -31,7 +31,11 @@ type
   public
     GAME_GRAVITY_VELOCITY: Integer;
     MAX_GAME_VELOCITY: Integer;
-    class var instance: TGravityUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGravityUtil;
+    class function abRead_instance: TGravityUtil; static;
+    class property instance: TGravityUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGravityUtil; static;
@@ -47,6 +51,25 @@ begin
   Self.GAME_GRAVITY_VELOCITY := 1800;
   Self.MAX_GAME_VELOCITY := 18000;
 end;
+class procedure TGravityUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGravityUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGravityUtil.abRead_instance: TGravityUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGravityUtil.Create;
 begin
@@ -66,10 +89,16 @@ begin
         velocityProperties.getVelocityYBasicDecimalP().addint(customGravity);
 end;
 
+function abConstructTGravityUtil: TObject;
+begin
+  Result := TGravityUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGravityUtil, 'org.allbinary.game.physics.acceleration.GravityUtil', @abConstructTGravityUtil);
   try
-  TGravityUtil.instance := TGravityUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGravityUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.physics.acceleration.GravityUtil', JClinitException);
   end;

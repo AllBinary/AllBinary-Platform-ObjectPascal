@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNoScoreable = class(TScoreable)
   public
-    class var SINGLETON: TNoScoreable;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TNoScoreable;
+    class function abRead_SINGLETON: TNoScoreable; static;
+    class property SINGLETON: TNoScoreable read abRead_SINGLETON;
         class function getInstance: TNoScoreable; static;
         constructor Create;
         procedure addPoints(points: Integer); override;
@@ -39,6 +43,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNoScoreable.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TNoScoreable.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNoScoreable.abRead_SINGLETON: TNoScoreable;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 class function TNoScoreable.getInstance: TNoScoreable;
@@ -62,10 +85,16 @@ procedure TNoScoreable.removePoints(points: Integer);
 begin
 end;
 
+function abConstructTNoScoreable: TObject;
+begin
+  Result := TNoScoreable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoScoreable, 'org.allbinary.game.score.NoScoreable', @abConstructTNoScoreable);
   try
-  TNoScoreable.SINGLETON := TNoScoreable.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoScoreable.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.NoScoreable', JClinitException);
   end;

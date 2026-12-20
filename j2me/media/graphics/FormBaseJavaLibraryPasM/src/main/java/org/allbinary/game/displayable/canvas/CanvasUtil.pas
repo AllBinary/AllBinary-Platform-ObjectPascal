@@ -66,8 +66,14 @@ begin
         Exit('UNKNOWN KEY');
 end;
 
+function abConstructTCanvasUtil: TObject;
+begin
+  Result := TCanvasUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCanvasUtil, 'org.allbinary.game.displayable.canvas.CanvasUtil', @abConstructTCanvasUtil);
   TJava.ClinitRan;
   {AB:END}
 

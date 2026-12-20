@@ -99,8 +99,14 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTOpenGLESGraphics: TObject;
+begin
+  Result := TOpenGLESGraphics.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLESGraphics, 'org.allbinary.device.OpenGLESGraphics', @abConstructTOpenGLESGraphics);
   TJava.ClinitRan;
   {AB:END}
 

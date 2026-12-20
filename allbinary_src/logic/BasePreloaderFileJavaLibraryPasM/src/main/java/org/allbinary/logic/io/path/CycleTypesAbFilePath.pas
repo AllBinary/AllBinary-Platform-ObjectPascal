@@ -54,7 +54,7 @@ type
         function getPathFromPath(aPath: string): string; virtual;
         procedure setName(name: string); virtual;
         function getName: string; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
         function toFileSystemString: string; virtual;
         function getPath: string; virtual;
         procedure setPath(path: string); virtual;
@@ -72,7 +72,11 @@ type
   public
     abPathData: TAbPathData;
     filePathData: TFilePathData;
-    class var instance: TPathUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPathUtil;
+    class function abRead_instance: TPathUtil; static;
+    class property instance: TPathUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TPathUtil; static;
         constructor Create;
@@ -283,6 +287,25 @@ begin
   Self.abPathData := TAbPathData.getInstance();
   Self.filePathData := TFilePathData.getInstance();
 end;
+class procedure TPathUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPathUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPathUtil.abRead_instance: TPathUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TPathUtil.getInstance: TPathUtil;
@@ -430,18 +453,26 @@ begin
         end;
 end;
 
+function abConstructTPathUtil: TObject;
+begin
+  Result := TPathUtil.Create;
+end;
+
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAbPath, 'org.allbinary.logic.io.path.AbPath', nil);
   try
   TAbPath.NETWORK_SEP := ':/';
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.path.AbPath', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TAbFilePath, 'org.allbinary.logic.io.path.AbFilePath', nil);
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TPathUtil, 'org.allbinary.logic.io.path.PathUtil', @abConstructTPathUtil);
   try
-  TPathUtil.instance := TPathUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPathUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.path.PathUtil', JClinitException);
   end;

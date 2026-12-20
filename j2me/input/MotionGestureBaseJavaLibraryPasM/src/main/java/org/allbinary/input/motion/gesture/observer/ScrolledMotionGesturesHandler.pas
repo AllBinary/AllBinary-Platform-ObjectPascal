@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TScrolledMotionGesturesHandler = class(TBasicEventHandler)
   public
-    class var SINGLETON: TScrolledMotionGesturesHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TScrolledMotionGesturesHandler;
+    class function abRead_SINGLETON: TScrolledMotionGesturesHandler; static;
+    class property SINGLETON: TScrolledMotionGesturesHandler read abRead_SINGLETON;
         class function getInstance: TScrolledMotionGesturesHandler; static;
         constructor Create;
         procedure process(eventObject: TAllBinaryEventObject; eventListenerInterface_: IEventListenerInterface); override;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TScrolledMotionGesturesHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TScrolledMotionGesturesHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TScrolledMotionGesturesHandler.abRead_SINGLETON: TScrolledMotionGesturesHandler;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 class function TScrolledMotionGesturesHandler.getInstance: TScrolledMotionGesturesHandler;
@@ -64,10 +87,16 @@ begin
         baseMotionGestureEventListener_.onScrolledMotionGestureEvent(TMotionGestureEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTScrolledMotionGesturesHandler: TObject;
+begin
+  Result := TScrolledMotionGesturesHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScrolledMotionGesturesHandler, 'org.allbinary.input.motion.gesture.observer.ScrolledMotionGesturesHandler', @abConstructTScrolledMotionGesturesHandler);
   try
-  TScrolledMotionGesturesHandler.SINGLETON := TScrolledMotionGesturesHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TScrolledMotionGesturesHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.gesture.observer.ScrolledMotionGesturesHandler', JClinitException);
   end;

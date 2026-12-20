@@ -59,8 +59,14 @@ procedure TScreenCapture.endRecording;
 begin
 end;
 
+function abConstructTScreenCapture: TObject;
+begin
+  Result := TScreenCapture.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScreenCapture, 'org.allbinary.graphics.ScreenCapture', @abConstructTScreenCapture);
   TJava.ClinitRan;
   {AB:END}
 

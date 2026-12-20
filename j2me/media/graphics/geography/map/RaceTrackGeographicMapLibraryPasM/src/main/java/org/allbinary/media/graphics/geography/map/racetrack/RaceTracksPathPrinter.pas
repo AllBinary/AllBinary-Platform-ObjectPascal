@@ -73,8 +73,14 @@ begin
         end;
 end;
 
+function abConstructTRaceTracksPathPrinter: TObject;
+begin
+  Result := TRaceTracksPathPrinter.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRaceTracksPathPrinter, 'org.allbinary.media.graphics.geography.map.racetrack.RaceTracksPathPrinter', @abConstructTRaceTracksPathPrinter);
   TJava.ClinitRan;
   {AB:END}
 

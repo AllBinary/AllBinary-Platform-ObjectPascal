@@ -63,8 +63,14 @@ begin
         end;
 end;
 
+function abConstructTGameInputProcessorUtil: TObject;
+begin
+  Result := TGameInputProcessorUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameInputProcessorUtil, 'org.allbinary.game.input.GameInputProcessorUtil', @abConstructTGameInputProcessorUtil);
   TJava.ClinitRan;
   {AB:END}
 

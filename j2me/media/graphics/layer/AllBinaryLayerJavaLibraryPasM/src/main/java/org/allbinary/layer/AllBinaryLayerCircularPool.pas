@@ -59,8 +59,14 @@ begin
         end;
 end;
 
+function abConstructTAllBinaryLayerCircularPool: TObject;
+begin
+  Result := TAllBinaryLayerCircularPool.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryLayerCircularPool, 'org.allbinary.layer.AllBinaryLayerCircularPool', @abConstructTAllBinaryLayerCircularPool);
   TJava.ClinitRan;
   {AB:END}
 

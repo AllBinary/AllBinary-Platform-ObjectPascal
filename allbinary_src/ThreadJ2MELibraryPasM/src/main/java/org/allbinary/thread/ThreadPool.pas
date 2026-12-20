@@ -149,7 +149,7 @@ begin
                     index := Self.taskQueue.indexOf(TJava.ToObject(lowerPriorityRunnable));
                     Self.taskQueue.addAt(index, TJava.ToObject(task));
                 end;
-                TJava.Nothing;
+                TJava.Notify(Self);
             end;
         finally
             TJava.MonitorExit(Self);
@@ -166,7 +166,7 @@ begin
             end;
             if (task) <> (nil) then begin
                 Self.taskQueue.add(TJava.ToObject(task));
-                TJava.Nothing;
+                TJava.Notify(Self);
             end;
         finally
             TJava.MonitorExit(Self);
@@ -228,7 +228,7 @@ begin
         try
             Self.isAlive := False;
             Self.taskQueue.clear();
-            TJava.Nothing;
+            TJava.NotifyAll(Self);
         finally
             TJava.MonitorExit(Self);
         end;
@@ -281,6 +281,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TThreadPool, 'org.allbinary.thread.ThreadPool', nil);
   try
   TThreadPool.ROOT_NAME := '-PooledThread-';
   TThreadPool.NORMAL_PRIORITY := 5;

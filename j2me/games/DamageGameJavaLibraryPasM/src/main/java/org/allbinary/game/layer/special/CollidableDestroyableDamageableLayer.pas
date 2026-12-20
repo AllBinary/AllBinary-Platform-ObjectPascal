@@ -435,6 +435,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableDestroyableDamageableLayer, 'org.allbinary.game.layer.special.CollidableDestroyableDamageableLayer', nil);
   try
   TCollidableDestroyableDamageableLayer.NULL_COLLIDABLE_DESTROYABLE_DAMAGE_LAYER := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   TCollidableDestroyableDamageableLayer.READYFOREXPLOSION_ := 'ReadyForExplosion: ';

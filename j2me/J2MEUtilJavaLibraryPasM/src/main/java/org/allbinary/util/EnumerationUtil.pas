@@ -30,7 +30,11 @@ type
   // ArkTs does not have this.  So this is for the ArkTs build.
   TEnumerationUtil = class(TObject)
   public
-    class var instance: TEnumerationUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TEnumerationUtil;
+    class function abRead_instance: TEnumerationUtil; static;
+    class property instance: TEnumerationUtil read abRead_instance;
     constructor Create;
         class function getInstance: TEnumerationUtil; static;
         function hasMoreElements(enumeration: TObject): Boolean; virtual;
@@ -44,6 +48,25 @@ uses
 
 
 {AB:CODE}
+class procedure TEnumerationUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TEnumerationUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TEnumerationUtil.abRead_instance: TEnumerationUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TEnumerationUtil.Create;
 begin
@@ -80,10 +103,16 @@ begin
         Exit(basicArrayList_.toArray());
 end;
 
+function abConstructTEnumerationUtil: TObject;
+begin
+  Result := TEnumerationUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TEnumerationUtil, 'org.allbinary.util.EnumerationUtil', @abConstructTEnumerationUtil);
   try
-  TEnumerationUtil.instance := TEnumerationUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TEnumerationUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.util.EnumerationUtil', JClinitException);
   end;

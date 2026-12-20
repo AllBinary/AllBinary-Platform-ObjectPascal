@@ -143,8 +143,14 @@ begin
         Exit(Self.list);
 end;
 
+function abConstructTFeaturedResourceFactory: TObject;
+begin
+  Result := TFeaturedResourceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFeaturedResourceFactory, 'org.allbinary.game.resource.FeaturedResourceFactory', @abConstructTFeaturedResourceFactory);
   TJava.ClinitRan;
   {AB:END}
 

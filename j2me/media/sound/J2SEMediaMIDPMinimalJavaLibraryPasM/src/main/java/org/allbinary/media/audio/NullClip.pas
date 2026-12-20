@@ -250,8 +250,14 @@ procedure TNullClip.removeLineListener(listener: TLineListener);
 begin
 end;
 
+function abConstructTNullClip: TObject;
+begin
+  Result := TNullClip.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullClip, 'org.allbinary.media.audio.NullClip', @abConstructTNullClip);
   try
   TNullClip.NULL_CONTROL := TNullJ2SEControl.Create(TBooleanControl.Type_.MUTE);
   except

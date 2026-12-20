@@ -31,7 +31,11 @@ type
   public
     ATTACK: TSensorAction;
     EVADE: TSensorAction;
-    class var instance: TSensorActionFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TSensorActionFactory;
+    class function abRead_instance: TSensorActionFactory; static;
+    class property instance: TSensorActionFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TSensorActionFactory; static;
         constructor Create;
@@ -46,6 +50,25 @@ begin
   Self.ATTACK := TSensorAction.Create('Attack');
   Self.EVADE := TSensorAction.Create('Evade');
 end;
+class procedure TSensorActionFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TSensorActionFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSensorActionFactory.abRead_instance: TSensorActionFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TSensorActionFactory.getInstance: TSensorActionFactory;
@@ -60,10 +83,16 @@ begin
     InitFields;
 end;
 
+function abConstructTSensorActionFactory: TObject;
+begin
+  Result := TSensorActionFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSensorActionFactory, 'org.allbinary.game.layer.SensorActionFactory', @abConstructTSensorActionFactory);
   try
-  TSensorActionFactory.instance := TSensorActionFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSensorActionFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.SensorActionFactory', JClinitException);
   end;

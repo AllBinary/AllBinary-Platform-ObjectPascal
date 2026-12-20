@@ -110,6 +110,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStraightMultiProjectileWeaponPart, 'org.allbinary.game.part.weapon.StraightMultiProjectileWeaponPart', nil);
   TJava.ClinitRan;
   {AB:END}
 

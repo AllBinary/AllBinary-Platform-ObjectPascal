@@ -205,6 +205,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPreGameSelectionGameInputProcessor, 'org.allbinary.game.input.PreGameSelectionGameInputProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

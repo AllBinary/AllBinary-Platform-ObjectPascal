@@ -34,10 +34,14 @@ type
     scaleWidth: Integer;
     scaleHeight: Integer;
     shouldScale: Boolean;
-    class var instance: TScaleProperties;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TScaleProperties;
+    class function abRead_instance: TScaleProperties; static;
+    class property instance: TScaleProperties read abRead_instance;
     procedure InitFields;
     constructor Create;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -55,6 +59,25 @@ begin
   
   
 end;
+class procedure TScaleProperties.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TScaleProperties.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TScaleProperties.abRead_instance: TScaleProperties;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TScaleProperties.Create;
 begin
@@ -68,10 +91,16 @@ begin
         Exit(TStringMaker.Create().append(TCommonLabels.getInstance().COLON_SEP).appendboolean(Self.shouldScale).append('scaleX: ').appendfloat(Self.scaleX).append('scaleY: ').appendfloat(Self.scaleY).append('scaleWidth: ').appendint(Self.scaleWidth).append('scaleHeight: ').appendint(Self.scaleHeight).toString());
 end;
 
+function abConstructTScaleProperties: TObject;
+begin
+  Result := TScaleProperties.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScaleProperties, 'org.allbinary.media.ScaleProperties', @abConstructTScaleProperties);
   try
-  TScaleProperties.instance := TScaleProperties.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TScaleProperties.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.ScaleProperties', JClinitException);
   end;

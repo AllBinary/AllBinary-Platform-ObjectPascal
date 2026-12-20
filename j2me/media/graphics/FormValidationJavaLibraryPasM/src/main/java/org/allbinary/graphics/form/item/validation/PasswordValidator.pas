@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPasswordValidator, 'org.allbinary.graphics.form.item.validation.PasswordValidator', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -52,6 +52,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScrollMapLeftGameInputProcessor, 'org.allbinary.game.input.ScrollMapLeftGameInputProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

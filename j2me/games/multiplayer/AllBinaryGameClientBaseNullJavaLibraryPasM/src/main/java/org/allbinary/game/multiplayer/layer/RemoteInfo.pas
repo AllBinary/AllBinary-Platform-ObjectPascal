@@ -41,6 +41,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRemoteInfo, 'org.allbinary.game.multiplayer.layer.RemoteInfo', nil);
   try
   TRemoteInfo.NEW_PLAYER_ID := 0;
   TRemoteInfo.REMOTE_INFO := TRemoteInfo.Create(TStringUtil.getInstance().EMPTY_STRING, -1, -1, TRemoteInfo.NEW_PLAYER_ID);

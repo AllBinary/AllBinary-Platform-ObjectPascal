@@ -44,8 +44,14 @@ begin
         Exit(TStringUtil.getInstance().EMPTY_STRING);
 end;
 
+function abConstructTKotlinUtil: TObject;
+begin
+  Result := TKotlinUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TKotlinUtil, 'org.allbinary.KotlinUtil', @abConstructTKotlinUtil);
   TJava.ClinitRan;
   {AB:END}
 

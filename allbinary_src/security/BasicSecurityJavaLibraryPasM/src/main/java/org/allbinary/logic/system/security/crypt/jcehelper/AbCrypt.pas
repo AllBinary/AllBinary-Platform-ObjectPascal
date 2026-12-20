@@ -127,6 +127,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAbCrypt, 'org.allbinary.logic.system.security.crypt.jcehelper.AbCrypt', nil);
   TJava.ClinitRan;
   {AB:END}
 

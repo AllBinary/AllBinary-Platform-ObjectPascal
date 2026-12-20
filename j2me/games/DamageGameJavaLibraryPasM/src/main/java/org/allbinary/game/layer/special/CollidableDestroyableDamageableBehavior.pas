@@ -94,6 +94,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableDestroyableDamageableBehavior, 'org.allbinary.game.layer.special.CollidableDestroyableDamageableBehavior', nil);
   TJava.ClinitRan;
   {AB:END}
 

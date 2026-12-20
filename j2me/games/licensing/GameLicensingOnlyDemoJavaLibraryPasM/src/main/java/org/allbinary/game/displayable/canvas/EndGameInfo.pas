@@ -101,8 +101,14 @@ begin
         Self.winStr := winStr;
 end;
 
+function abConstructTEndGameInfo: TObject;
+begin
+  Result := TEndGameInfo.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TEndGameInfo, 'org.allbinary.game.displayable.canvas.EndGameInfo', @abConstructTEndGameInfo);
   TJava.ClinitRan;
   {AB:END}
 

@@ -42,8 +42,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTSpecialGameInputFactory: TObject;
+begin
+  Result := TSpecialGameInputFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSpecialGameInputFactory, 'org.allbinary.game.layer.special.SpecialGameInputFactory', @abConstructTSpecialGameInputFactory);
   try
   TSpecialGameInputFactory.NO_SPECIAL_GAME_INPUT := TSpecialGameInput.Create();
   except

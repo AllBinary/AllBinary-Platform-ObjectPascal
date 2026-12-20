@@ -79,6 +79,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAbFileOutputStream, 'org.allbinary.logic.io.AbFileOutputStream', nil);
   TJava.ClinitRan;
   {AB:END}
 

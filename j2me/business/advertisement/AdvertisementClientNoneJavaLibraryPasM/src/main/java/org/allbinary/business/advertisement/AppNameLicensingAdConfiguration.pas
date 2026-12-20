@@ -31,8 +31,14 @@ begin
         inherited Create(TArray<TObject>.Create(TJava.Box(TStringUtil.getInstance().EMPTY_STRING), TJava.Box(TStringUtil.getInstance().EMPTY_STRING), TJava.Box(TStringUtil.getInstance().EMPTY_STRING)));
 end;
 
+function abConstructTAppNameLicensingAdConfiguration: TObject;
+begin
+  Result := TAppNameLicensingAdConfiguration.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAppNameLicensingAdConfiguration, 'org.allbinary.business.advertisement.AppNameLicensingAdConfiguration', @abConstructTAppNameLicensingAdConfiguration);
   TJava.ClinitRan;
   {AB:END}
 

@@ -206,6 +206,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoCacheWaypoint, 'org.allbinary.game.layer.waypoint.NoCacheWaypoint', nil);
   TJava.ClinitRan;
   {AB:END}
 

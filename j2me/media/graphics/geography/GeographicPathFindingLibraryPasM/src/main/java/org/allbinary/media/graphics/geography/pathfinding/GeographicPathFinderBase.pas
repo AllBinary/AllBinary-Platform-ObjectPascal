@@ -30,7 +30,11 @@ type
   TGeographicPathFinderBase = class(TObject)
   public
     commonStrings: TCommonStrings;
-    class var NULL_GEOGRAPHIC_PATH_FINDER_BASE: TGeographicPathFinderBase;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_GEOGRAPHIC_PATH_FINDER_BASE: TGeographicPathFinderBase;
+    class function abRead_NULL_GEOGRAPHIC_PATH_FINDER_BASE: TGeographicPathFinderBase; static;
+    class property NULL_GEOGRAPHIC_PATH_FINDER_BASE: TGeographicPathFinderBase read abRead_NULL_GEOGRAPHIC_PATH_FINDER_BASE;
     procedure InitFields;
     constructor Create;
         function searchTotalPath(startPathFindingNodeList: TBasicArrayList; endPathFindingNodeList: TBasicArrayList; totalPaths: Integer): TBasicArrayList; virtual;
@@ -45,6 +49,25 @@ procedure TGeographicPathFinderBase.InitFields;
 begin
   Self.commonStrings := TCommonStrings.getInstance();
 end;
+class procedure TGeographicPathFinderBase.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_GEOGRAPHIC_PATH_FINDER_BASE := TGeographicPathFinderBase.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGeographicPathFinderBase.abRead_NULL_GEOGRAPHIC_PATH_FINDER_BASE: TGeographicPathFinderBase;
+begin
+  abInitStatics();
+  Result := abValue_NULL_GEOGRAPHIC_PATH_FINDER_BASE;
+end;
+
 
 constructor TGeographicPathFinderBase.Create;
 begin
@@ -66,10 +89,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTGeographicPathFinderBase: TObject;
+begin
+  Result := TGeographicPathFinderBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeographicPathFinderBase, 'org.allbinary.media.graphics.geography.pathfinding.GeographicPathFinderBase', @abConstructTGeographicPathFinderBase);
   try
-  TGeographicPathFinderBase.NULL_GEOGRAPHIC_PATH_FINDER_BASE := TGeographicPathFinderBase.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGeographicPathFinderBase.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.pathfinding.GeographicPathFinderBase', JClinitException);
   end;

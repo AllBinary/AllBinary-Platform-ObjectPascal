@@ -34,7 +34,11 @@ type
     multiTouch: Boolean;
     multiTouchDistinct: Boolean;
     touchScreenType: TTouchScreenType;
-    class var SINGLETON: TTouchScreenFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TTouchScreenFactory;
+    class function abRead_SINGLETON: TTouchScreenFactory; static;
+    class property SINGLETON: TTouchScreenFactory read abRead_SINGLETON;
     procedure InitFields;
         constructor Create;
         class function getInstance: TTouchScreenFactory; static;
@@ -46,7 +50,7 @@ type
         function isMultiTouchDistinct: Boolean; virtual;
         procedure setTouchScreenType(touchScreenType_: TTouchScreenType); virtual;
         function getTouchScreenType: TTouchScreenType; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -64,6 +68,25 @@ begin
   
   Self.touchScreenType := TTouchScreenTypesFactory.getInstance().NOTOUCH;
 end;
+class procedure TTouchScreenFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TTouchScreenFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTouchScreenFactory.abRead_SINGLETON: TTouchScreenFactory;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 constructor TTouchScreenFactory.Create;
@@ -154,10 +177,16 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTTouchScreenFactory: TObject;
+begin
+  Result := TTouchScreenFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchScreenFactory, 'org.allbinary.input.motion.button.TouchScreenFactory', @abConstructTTouchScreenFactory);
   try
-  TTouchScreenFactory.SINGLETON := TTouchScreenFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTouchScreenFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.TouchScreenFactory', JClinitException);
   end;

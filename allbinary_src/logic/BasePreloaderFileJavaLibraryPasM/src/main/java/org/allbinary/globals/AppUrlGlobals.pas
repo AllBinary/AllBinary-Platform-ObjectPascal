@@ -31,7 +31,11 @@ type
   TAppUrlGlobals = class(IUrlGlobalsInterface)
   public
     path: string;
-    class var NULL_APP_URL_GLOBALS: TAppUrlGlobals;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_APP_URL_GLOBALS: TAppUrlGlobals;
+    class function abRead_NULL_APP_URL_GLOBALS: TAppUrlGlobals; static;
+    class property NULL_APP_URL_GLOBALS: TAppUrlGlobals read abRead_NULL_APP_URL_GLOBALS;
     procedure InitFields;
     constructor Create;
         function isTestingMode: Boolean; override;
@@ -52,6 +56,25 @@ procedure TAppUrlGlobals.InitFields;
 begin
   Self.path := TStringUtil.getInstance().EMPTY_STRING;
 end;
+class procedure TAppUrlGlobals.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_APP_URL_GLOBALS := TAppUrlGlobals.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAppUrlGlobals.abRead_NULL_APP_URL_GLOBALS: TAppUrlGlobals;
+begin
+  abInitStatics();
+  Result := abValue_NULL_APP_URL_GLOBALS;
+end;
+
 
 constructor TAppUrlGlobals.Create;
 begin
@@ -98,10 +121,16 @@ begin
         Exit(Self.path);
 end;
 
+function abConstructTAppUrlGlobals: TObject;
+begin
+  Result := TAppUrlGlobals.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAppUrlGlobals, 'org.allbinary.globals.AppUrlGlobals', @abConstructTAppUrlGlobals);
   try
-  TAppUrlGlobals.NULL_APP_URL_GLOBALS := TAppUrlGlobals.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAppUrlGlobals.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.globals.AppUrlGlobals', JClinitException);
   end;

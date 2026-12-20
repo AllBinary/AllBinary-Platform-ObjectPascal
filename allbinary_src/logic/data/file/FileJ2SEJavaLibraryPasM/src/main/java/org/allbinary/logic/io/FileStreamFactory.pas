@@ -99,8 +99,14 @@ begin
         file_.delete_();
 end;
 
+function abConstructTFileStreamFactory: TObject;
+begin
+  Result := TFileStreamFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFileStreamFactory, 'org.allbinary.logic.io.FileStreamFactory', @abConstructTFileStreamFactory);
   try
   TFileStreamFactory.SINGLETON := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

@@ -50,8 +50,14 @@ begin
         raise SysUtils.Exception.Create('No such ' + cacheType_.toString());
 end;
 
+function abConstructTCacheInterfaceFactory: TObject;
+begin
+  Result := TCacheInterfaceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCacheInterfaceFactory, 'org.allbinary.logic.util.cache.CacheInterfaceFactory', @abConstructTCacheInterfaceFactory);
   TJava.ClinitRan;
   {AB:END}
 

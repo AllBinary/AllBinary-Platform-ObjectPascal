@@ -56,8 +56,14 @@ begin
         inherited Create('Diagonal Up Right Action', TTouchMotionGestureFactory.getInstance().DIAGONAL_UP_RIGHT, TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping());
 end;
 
+function abConstructTDiagonalUpRightTouchInputToGameKeyEventAction: TObject;
+begin
+  Result := TDiagonalUpRightTouchInputToGameKeyEventAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDiagonalUpRightTouchInputToGameKeyEventAction, 'org.allbinary.input.motion.touch.action.DiagonalUpRightTouchInputToGameKeyEventAction', @abConstructTDiagonalUpRightTouchInputToGameKeyEventAction);
   try
   TDiagonalUpRightTouchInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TDamageableBaseBehavior = class(TInterfacedObject, IDamageableInterface, INamedInterface)
   public
-    class var instance: TDamageableBaseBehavior;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDamageableBaseBehavior;
+    class function abRead_instance: TDamageableBaseBehavior; static;
+    class property instance: TDamageableBaseBehavior read abRead_instance;
     function JavaObject: TObject;
     constructor Create;
         class function getInstance: TDamageableBaseBehavior; static;
@@ -41,6 +45,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TDamageableBaseBehavior.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDamageableBaseBehavior.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDamageableBaseBehavior.abRead_instance: TDamageableBaseBehavior;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TDamageableBaseBehavior.JavaObject: TObject;
 begin
@@ -61,7 +84,7 @@ end;
 
 function TDamageableBaseBehavior.getName: string;
 begin
-        Exit(Self.ClassType.ClassName);
+        Exit(TJava.BinaryName(Self.ClassType));
 end;
     
 
@@ -77,10 +100,16 @@ begin
         Exit(6000);
 end;
 
+function abConstructTDamageableBaseBehavior: TObject;
+begin
+  Result := TDamageableBaseBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDamageableBaseBehavior, 'org.allbinary.game.combat.damage.DamageableBaseBehavior', @abConstructTDamageableBaseBehavior);
   try
-  TDamageableBaseBehavior.instance := TDamageableBaseBehavior.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDamageableBaseBehavior.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.combat.damage.DamageableBaseBehavior', JClinitException);
   end;

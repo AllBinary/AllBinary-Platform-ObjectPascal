@@ -223,6 +223,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMultipassNoCacheWaypoint, 'org.allbinary.game.layer.waypoint.MultipassNoCacheWaypoint', nil);
   TJava.ClinitRan;
   {AB:END}
 

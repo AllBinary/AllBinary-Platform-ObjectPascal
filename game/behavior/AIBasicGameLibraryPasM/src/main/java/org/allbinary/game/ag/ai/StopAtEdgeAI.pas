@@ -91,6 +91,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStopAtEdgeAI, 'org.allbinary.game.ag.ai.StopAtEdgeAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

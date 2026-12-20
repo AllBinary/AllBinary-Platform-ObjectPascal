@@ -17,7 +17,11 @@ type
   public
     maxConcurrentPaths: Integer;
     maxPaths: Integer;
-    class var instance: TBasicGeographicMapExtractedPathCacheFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBasicGeographicMapExtractedPathCacheFactory;
+    class function abRead_instance: TBasicGeographicMapExtractedPathCacheFactory; static;
+    class property instance: TBasicGeographicMapExtractedPathCacheFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TBasicGeographicMapExtractedPathCacheFactory; static;
         constructor Create;
@@ -38,6 +42,25 @@ begin
   
   
 end;
+class procedure TBasicGeographicMapExtractedPathCacheFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBasicGeographicMapExtractedPathCacheFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBasicGeographicMapExtractedPathCacheFactory.abRead_instance: TBasicGeographicMapExtractedPathCacheFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TBasicGeographicMapExtractedPathCacheFactory.getInstance: TBasicGeographicMapExtractedPathCacheFactory;
@@ -83,10 +106,16 @@ begin
         Self.list.add(TJava.Box(list));
 end;
 
+function abConstructTBasicGeographicMapExtractedPathCacheFactory: TObject;
+begin
+  Result := TBasicGeographicMapExtractedPathCacheFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicGeographicMapExtractedPathCacheFactory, 'org.allbinary.media.graphics.geography.pathfinding.BasicGeographicMapExtractedPathCacheFactory', @abConstructTBasicGeographicMapExtractedPathCacheFactory);
   try
-  TBasicGeographicMapExtractedPathCacheFactory.instance := TBasicGeographicMapExtractedPathCacheFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBasicGeographicMapExtractedPathCacheFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.pathfinding.BasicGeographicMapExtractedPathCacheFactory', JClinitException);
   end;

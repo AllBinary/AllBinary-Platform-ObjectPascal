@@ -31,7 +31,11 @@ type
   public
     RESOURCE_LIFE: string;
     RESOURCE_HEALTH: string;
-    class var instance: THudResources;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: THudResources;
+    class function abRead_instance: THudResources; static;
+    class property instance: THudResources read abRead_instance;
     procedure InitFields;
         class function getInstance: THudResources; static;
         constructor Create;
@@ -46,6 +50,25 @@ begin
   Self.RESOURCE_LIFE := '/hud_life_10_by_10.png';
   Self.RESOURCE_HEALTH := '/hud_health_10_by_10.png';
 end;
+class procedure THudResources.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := THudResources.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function THudResources.abRead_instance: THudResources;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function THudResources.getInstance: THudResources;
@@ -60,10 +83,16 @@ begin
     InitFields;
 end;
 
+function abConstructTHudResources: TObject;
+begin
+  Result := THudResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THudResources, 'org.allbinary.game.ag.layer.hud.basic.HudResources', @abConstructTHudResources);
   try
-  THudResources.instance := THudResources.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}THudResources.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.hud.basic.HudResources', JClinitException);
   end;

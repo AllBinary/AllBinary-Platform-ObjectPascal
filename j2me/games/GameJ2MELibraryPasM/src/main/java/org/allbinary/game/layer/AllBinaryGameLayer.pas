@@ -181,6 +181,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryGameLayer, 'org.allbinary.game.layer.AllBinaryGameLayer', nil);
   TJava.ClinitRan;
   {AB:END}
 

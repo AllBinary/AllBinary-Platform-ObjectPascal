@@ -192,6 +192,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicTopViewGeographicMapCellTypeFactory, 'org.allbinary.media.graphics.geography.map.topview.BasicTopViewGeographicMapCellTypeFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

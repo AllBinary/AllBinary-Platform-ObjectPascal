@@ -31,7 +31,11 @@ type
   public
     sceneLightingOrthogonalModeOpenGLProcessor: TOpenGLProcessor;
     sceneLightsOrthogonalModeOpenGLProcessor: TOpenGLProcessor;
-    class var instance: TOrthogonalLightingOpenGLProcessorFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOrthogonalLightingOpenGLProcessorFactory;
+    class function abRead_instance: TOrthogonalLightingOpenGLProcessorFactory; static;
+    class property instance: TOrthogonalLightingOpenGLProcessorFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TOrthogonalLightingOpenGLProcessorFactory; static;
@@ -49,6 +53,25 @@ begin
   Self.sceneLightingOrthogonalModeOpenGLProcessor := TNullOpenGLProcessorFactory.getInstance();
   Self.sceneLightsOrthogonalModeOpenGLProcessor := TNullOpenGLProcessorFactory.getInstance();
 end;
+class procedure TOrthogonalLightingOpenGLProcessorFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOrthogonalLightingOpenGLProcessorFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOrthogonalLightingOpenGLProcessorFactory.abRead_instance: TOrthogonalLightingOpenGLProcessorFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TOrthogonalLightingOpenGLProcessorFactory.Create;
 begin
@@ -62,10 +85,16 @@ begin
         Exit(TOrthogonalLightingOpenGLProcessorFactory.instance);
 end;
 
+function abConstructTOrthogonalLightingOpenGLProcessorFactory: TObject;
+begin
+  Result := TOrthogonalLightingOpenGLProcessorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOrthogonalLightingOpenGLProcessorFactory, 'org.allbinary.graphics.opengles.OrthogonalLightingOpenGLProcessorFactory', @abConstructTOrthogonalLightingOpenGLProcessorFactory);
   try
-  TOrthogonalLightingOpenGLProcessorFactory.instance := TOrthogonalLightingOpenGLProcessorFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOrthogonalLightingOpenGLProcessorFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.OrthogonalLightingOpenGLProcessorFactory', JClinitException);
   end;

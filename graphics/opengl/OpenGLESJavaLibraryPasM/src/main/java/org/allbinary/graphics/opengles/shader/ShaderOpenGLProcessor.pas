@@ -58,8 +58,14 @@ procedure TShaderOpenGLProcessor.process3(gl: IGL10);
 begin
 end;
 
+function abConstructTShaderOpenGLProcessor: TObject;
+begin
+  Result := TShaderOpenGLProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TShaderOpenGLProcessor, 'org.allbinary.graphics.opengles.shader.ShaderOpenGLProcessor', @abConstructTShaderOpenGLProcessor);
   TJava.ClinitRan;
   {AB:END}
 

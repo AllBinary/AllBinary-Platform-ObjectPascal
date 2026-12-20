@@ -30,7 +30,11 @@ type
   TPressGameKeyEventHandler = class(TBasicEventHandler)
   public
     list: TBasicArrayList;
-    class var instance: TPressGameKeyEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPressGameKeyEventHandler;
+    class function abRead_instance: TPressGameKeyEventHandler; static;
+    class property instance: TPressGameKeyEventHandler read abRead_instance;
     procedure InitFields;
         class function getInstance: TPressGameKeyEventHandler; static;
         constructor Create;
@@ -52,6 +56,25 @@ procedure TPressGameKeyEventHandler.InitFields;
 begin
   Self.list := TBasicArrayListD.Create();
 end;
+class procedure TPressGameKeyEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPressGameKeyEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPressGameKeyEventHandler.abRead_instance: TPressGameKeyEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TPressGameKeyEventHandler.getInstance: TPressGameKeyEventHandler;
@@ -119,10 +142,16 @@ begin
         pressGameKeyEventListenerInterface_.onPressGameKeyEvent(TGameKeyEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTPressGameKeyEventHandler: TObject;
+begin
+  Result := TPressGameKeyEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPressGameKeyEventHandler, 'org.allbinary.game.input.event.PressGameKeyEventHandler', @abConstructTPressGameKeyEventHandler);
   try
-  TPressGameKeyEventHandler.instance := TPressGameKeyEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPressGameKeyEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.event.PressGameKeyEventHandler', JClinitException);
   end;

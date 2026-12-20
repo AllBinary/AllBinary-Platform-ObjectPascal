@@ -120,6 +120,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTopViewGameLayerBehavior, 'org.allbinary.game.behavior.topview.TopViewGameLayerBehavior', nil);
   TJava.ClinitRan;
   {AB:END}
 

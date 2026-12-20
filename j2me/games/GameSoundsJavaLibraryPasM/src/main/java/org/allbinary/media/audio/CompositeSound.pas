@@ -55,6 +55,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCompositeSound, 'org.allbinary.media.audio.CompositeSound', nil);
   TJava.ClinitRan;
   {AB:END}
 

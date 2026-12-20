@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TImageCreationUtil = class(TObject)
   public
-    class var instance: TImageCreationUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TImageCreationUtil;
+    class function abRead_instance: TImageCreationUtil; static;
+    class property instance: TImageCreationUtil read abRead_instance;
         class function getInstance: TImageCreationUtil; static;
         constructor Create;
         function createImageWH(width: Integer; height: Integer): TImage; virtual;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TImageCreationUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TImageCreationUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TImageCreationUtil.abRead_instance: TImageCreationUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TImageCreationUtil.getInstance: TImageCreationUtil;
@@ -61,7 +84,7 @@ function TImageCreationUtil.createImageWH(width: Integer; height: Integer): TIma
 var
   image_: TImage;
 begin
-        image_ := TGameFeatureImageCacheFactory.getInstance().get(Self.ClassType.ClassName, width, height);
+        image_ := TGameFeatureImageCacheFactory.getInstance().get(TJava.BinaryName(Self.ClassType), width, height);
         Exit(image_);
 end;
     
@@ -71,14 +94,20 @@ function TImageCreationUtil.createImage(width: Integer; height: Integer; maxScal
 var
   image_: TImage;
 begin
-        image_ := TGameFeatureImageCacheFactory.getInstance().get(Self.ClassType.ClassName, (Integer(Trunc(((width) * (maxScaleX))))) + (1), (Integer(Trunc(((height) * (maxScaleY))))) + (1));
+        image_ := TGameFeatureImageCacheFactory.getInstance().get(TJava.BinaryName(Self.ClassType), (Integer(Trunc(((width) * (maxScaleX))))) + (1), (Integer(Trunc(((height) * (maxScaleY))))) + (1));
         Exit(image_);
+end;
+
+function abConstructTImageCreationUtil: TObject;
+begin
+  Result := TImageCreationUtil.Create;
 end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageCreationUtil, 'org.allbinary.media.image.ImageCreationUtil', @abConstructTImageCreationUtil);
   try
-  TImageCreationUtil.instance := TImageCreationUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TImageCreationUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.image.ImageCreationUtil', JClinitException);
   end;

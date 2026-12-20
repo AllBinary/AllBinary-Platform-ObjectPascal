@@ -87,6 +87,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScoreCommandsBaseFactory, 'org.allbinary.game.score.HighScoreCommandsBaseFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

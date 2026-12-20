@@ -112,8 +112,14 @@ begin
         end;
 end;
 
+function abConstructTUpGameKeyEventHandler: TObject;
+begin
+  Result := TUpGameKeyEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUpGameKeyEventHandler, 'org.allbinary.game.input.event.UpGameKeyEventHandler', @abConstructTUpGameKeyEventHandler);
   try
   TUpGameKeyEventHandler.instance := TUpGameKeyEventHandler.Create();
   TUpGameKeyEventHandler.instanceArray := TArray<TUpGameKeyEventHandlerBase>.Create(TUpGameKeyEventHandlerBase.Create(), TUpGameKeyEventHandlerBase.Create(), TUpGameKeyEventHandlerBase.Create(), TUpGameKeyEventHandlerBase.Create(), TUpGameKeyEventHandlerBase.Create(), TUpGameKeyEventHandlerBase.Create());

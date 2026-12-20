@@ -48,8 +48,14 @@ procedure TTouchButtonVisitor.process(touchButtonInput_: TTouchButtonInput; stri
 begin
 end;
 
+function abConstructTTouchButtonVisitor: TObject;
+begin
+  Result := TTouchButtonVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonVisitor, 'org.allbinary.input.motion.button.TouchButtonVisitor', @abConstructTTouchButtonVisitor);
   TJava.ClinitRan;
   {AB:END}
 

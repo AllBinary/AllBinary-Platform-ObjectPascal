@@ -50,7 +50,11 @@ type
     maxHealthHud: TNumberStringHud;
     rtsLayer: IPathFindingLayerInterface;
     currentHealth: Integer;
-    class var instance: TBuildingInfoHudPaintable;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBuildingInfoHudPaintable;
+    class function abRead_instance: TBuildingInfoHudPaintable; static;
+    class property instance: TBuildingInfoHudPaintable read abRead_instance;
     procedure InitFields;
         class function getInstance: TBuildingInfoHudPaintable; static;
         constructor Create;
@@ -116,6 +120,25 @@ begin
   Self.rtsLayer := TNullPathFindingLayer.NULL_PATH_FINDING_LAYER;
   Self.currentHealth := 0;
 end;
+class procedure TBuildingInfoHudPaintable.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBuildingInfoHudPaintable.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBuildingInfoHudPaintable.abRead_instance: TBuildingInfoHudPaintable;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TBuildingInfoHudPaintable.getInstance: TBuildingInfoHudPaintable;
@@ -221,10 +244,16 @@ begin
         Self.rtsLayer := rtsLayer;
 end;
 
+function abConstructTBuildingInfoHudPaintable: TObject;
+begin
+  Result := TBuildingInfoHudPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBuildingInfoHudPaintable, 'org.allbinary.game.layer.building.BuildingInfoHudPaintable', @abConstructTBuildingInfoHudPaintable);
   try
-  TBuildingInfoHudPaintable.instance := TBuildingInfoHudPaintable.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBuildingInfoHudPaintable.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.building.BuildingInfoHudPaintable', JClinitException);
   end;

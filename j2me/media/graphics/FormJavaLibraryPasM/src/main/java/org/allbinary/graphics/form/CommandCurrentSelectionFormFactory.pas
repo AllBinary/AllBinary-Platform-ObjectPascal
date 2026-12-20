@@ -60,8 +60,14 @@ begin
         end;
 end;
 
+function abConstructTCommandCurrentSelectionFormFactory: TObject;
+begin
+  Result := TCommandCurrentSelectionFormFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommandCurrentSelectionFormFactory, 'org.allbinary.graphics.form.CommandCurrentSelectionFormFactory', @abConstructTCommandCurrentSelectionFormFactory);
   TJava.ClinitRan;
   {AB:END}
 

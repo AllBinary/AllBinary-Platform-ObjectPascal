@@ -64,8 +64,14 @@ begin
         lifeInterface.add(SmallInt(1));
 end;
 
+function abConstructTLifeLayer: TObject;
+begin
+  Result := TLifeLayer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLifeLayer, 'org.allbinary.game.ag.layer.pickup.life.LifeLayer', @abConstructTLifeLayer);
   TJava.ClinitRan;
   {AB:END}
 

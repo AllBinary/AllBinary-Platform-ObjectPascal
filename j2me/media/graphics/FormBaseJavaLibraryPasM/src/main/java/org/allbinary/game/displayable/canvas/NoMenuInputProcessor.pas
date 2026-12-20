@@ -29,10 +29,11 @@ type
   {AB:TYPES}
   TNoMenuInputProcessor = class(TBasicMenuInputProcessor)
   public
-    class var abSingletonValue: TNoMenuInputProcessor;
     class var abSingletonState: LongInt;
-    class function abReadSingleton: TNoMenuInputProcessor; static;
-    class property SINGLETON: TNoMenuInputProcessor read abReadSingleton;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TNoMenuInputProcessor;
+    class function abRead_SINGLETON: TNoMenuInputProcessor; static;
+    class property SINGLETON: TNoMenuInputProcessor read abRead_SINGLETON;
         class function getInstance: TNoMenuInputProcessor; static;
         constructor Create;
         procedure onDownGameKeyEvent(gameKeyEvent_: TGameKeyEvent); override;
@@ -46,18 +47,23 @@ uses
 
 
 {AB:CODE}
-class function TNoMenuInputProcessor.abReadSingleton: TNoMenuInputProcessor;
+class procedure TNoMenuInputProcessor.abInitStatics;
 begin
   if TJava.BeginClassInit(abSingletonState) then begin
     try
-      abSingletonValue := TNoMenuInputProcessor.Create();
+      abValue_SINGLETON := TNoMenuInputProcessor.Create();
       InterlockedExchange(abSingletonState, -1);
     except
       InterlockedExchange(abSingletonState, -2);
       raise;
     end;
   end;
-  Result := abSingletonValue;
+end;
+
+class function TNoMenuInputProcessor.abRead_SINGLETON: TNoMenuInputProcessor;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
 end;
 
     
@@ -107,7 +113,7 @@ initialization
   {AB:INITIALIZATION}
   TJava.RegisterJavaType(TNoMenuInputProcessor, 'org.allbinary.game.displayable.canvas.NoMenuInputProcessor', @abConstructTNoMenuInputProcessor);
   try
-  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoMenuInputProcessor.abReadSingleton();{$endif}
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoMenuInputProcessor.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.NoMenuInputProcessor', JClinitException);
   end;

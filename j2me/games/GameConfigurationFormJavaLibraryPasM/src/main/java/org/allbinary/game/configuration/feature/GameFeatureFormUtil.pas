@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     meUtil: TMIDPUtil;
-    class var instance: TGameFeatureFormUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameFeatureFormUtil;
+    class function abRead_instance: TGameFeatureFormUtil; static;
+    class property instance: TGameFeatureFormUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGameFeatureFormUtil; static;
@@ -52,6 +56,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.meUtil := TMIDPUtil.getInstance();
 end;
+class procedure TGameFeatureFormUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameFeatureFormUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameFeatureFormUtil.abRead_instance: TGameFeatureFormUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGameFeatureFormUtil.Create;
 begin
@@ -141,10 +164,16 @@ begin
         end;
 end;
 
+function abConstructTGameFeatureFormUtil: TObject;
+begin
+  Result := TGameFeatureFormUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameFeatureFormUtil, 'org.allbinary.game.configuration.feature.GameFeatureFormUtil', @abConstructTGameFeatureFormUtil);
   try
-  TGameFeatureFormUtil.instance := TGameFeatureFormUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameFeatureFormUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.GameFeatureFormUtil', JClinitException);
   end;

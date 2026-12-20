@@ -33,8 +33,8 @@ type
     gyroSensorUpdateProcessor: TProcessor;
     procedure InitFields;
     constructor Create;
-        procedure process(anyType: TObject); virtual;
-        procedure sendNotifications(anyType: TObject); virtual;
+        procedure process(anyType: TObject); override;
+        procedure sendNotifications(anyType: TObject); override;
   end;
 
 implementation
@@ -69,8 +69,14 @@ procedure TSingleSensorGameUpdateProcessor.sendNotifications(anyType: TObject);
 begin
 end;
 
+function abConstructTSingleSensorGameUpdateProcessor: TObject;
+begin
+  Result := TSingleSensorGameUpdateProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSingleSensorGameUpdateProcessor, 'org.allbinary.input.gyro.SingleSensorGameUpdateProcessor', @abConstructTSingleSensorGameUpdateProcessor);
   TJava.ClinitRan;
   {AB:END}
 

@@ -118,8 +118,14 @@ begin
         Exit(TNullUtil.getInstance().NULL_INT_ARRAY);
 end;
 
+function abConstructTPlatformImage: TObject;
+begin
+  Result := TPlatformImage.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlatformImage, 'javax.microedition.lcdui.PlatformImage', @abConstructTPlatformImage);
   TJava.ClinitRan;
   {AB:END}
 

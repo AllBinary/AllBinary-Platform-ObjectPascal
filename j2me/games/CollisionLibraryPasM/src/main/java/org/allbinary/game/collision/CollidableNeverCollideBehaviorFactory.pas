@@ -30,7 +30,11 @@ type
   TCollidableNeverCollideBehaviorFactory = class(TCollidableBaseBehaviorFactory)
   public
     instance: TCollidableNeverCollideBehavior;
-    class var instanceC: TCollidableNeverCollideBehaviorFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TCollidableNeverCollideBehaviorFactory;
+    class function abRead_instanceC: TCollidableNeverCollideBehaviorFactory; static;
+    class property instanceC: TCollidableNeverCollideBehaviorFactory read abRead_instanceC;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCollidableNeverCollideBehaviorFactory; static;
@@ -45,6 +49,25 @@ procedure TCollidableNeverCollideBehaviorFactory.InitFields;
 begin
   Self.instance := TCollidableNeverCollideBehavior.Create(False);
 end;
+class procedure TCollidableNeverCollideBehaviorFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TCollidableNeverCollideBehaviorFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCollidableNeverCollideBehaviorFactory.abRead_instanceC: TCollidableNeverCollideBehaviorFactory;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TCollidableNeverCollideBehaviorFactory.Create;
 begin
@@ -64,10 +87,16 @@ begin
         Exit(Self.instance);
 end;
 
+function abConstructTCollidableNeverCollideBehaviorFactory: TObject;
+begin
+  Result := TCollidableNeverCollideBehaviorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableNeverCollideBehaviorFactory, 'org.allbinary.game.collision.CollidableNeverCollideBehaviorFactory', @abConstructTCollidableNeverCollideBehaviorFactory);
   try
-  TCollidableNeverCollideBehaviorFactory.instanceC := TCollidableNeverCollideBehaviorFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCollidableNeverCollideBehaviorFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.collision.CollidableNeverCollideBehaviorFactory', JClinitException);
   end;

@@ -37,7 +37,7 @@ type
         function getName: string; virtual;
         function getVersion: string; virtual;
         function toShortString: string; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -102,6 +102,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSoftwareInformation, 'org.allbinary.logic.system.SoftwareInformation', nil);
   TJava.ClinitRan;
   {AB:END}
 

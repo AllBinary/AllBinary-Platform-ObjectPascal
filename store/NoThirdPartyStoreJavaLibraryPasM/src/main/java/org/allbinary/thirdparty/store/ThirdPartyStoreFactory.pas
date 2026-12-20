@@ -50,8 +50,14 @@ begin
     inherited Create;
 end;
 
+function abConstructTThirdPartyStoreFactory: TObject;
+begin
+  Result := TThirdPartyStoreFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TThirdPartyStoreFactory, 'org.allbinary.thirdparty.store.ThirdPartyStoreFactory', @abConstructTThirdPartyStoreFactory);
   try
   TThirdPartyStoreFactory.instance := TNoThirdPartyStore.Create();
   except

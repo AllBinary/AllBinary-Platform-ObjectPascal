@@ -73,8 +73,14 @@ begin
         inputToGameKeyMapping_.add(gameKeyFactory_.KEY_NUM1, gameKeyFactory_.FIRE);
 end;
 
+function abConstructTNormalJ2MEDefaultGameInputMapping: TObject;
+begin
+  Result := TNormalJ2MEDefaultGameInputMapping.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNormalJ2MEDefaultGameInputMapping, 'org.allbinary.game.input.NormalJ2MEDefaultGameInputMapping', @abConstructTNormalJ2MEDefaultGameInputMapping);
   TJava.ClinitRan;
   {AB:END}
 

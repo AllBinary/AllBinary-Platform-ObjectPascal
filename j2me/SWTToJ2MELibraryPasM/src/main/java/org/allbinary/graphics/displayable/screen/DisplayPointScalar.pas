@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TDisplayPointScalar = class(TObject)
   public
-    class var instance: TDisplayPointScalar;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDisplayPointScalar;
+    class function abRead_instance: TDisplayPointScalar; static;
+    class property instance: TDisplayPointScalar read abRead_instance;
         class function getInstance: TDisplayPointScalar; static;
         constructor Create;
         function processX(value: Integer): Integer; virtual;
@@ -43,6 +47,25 @@ uses
 
 
 {AB:CODE}
+class procedure TDisplayPointScalar.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDisplayPointScalar.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDisplayPointScalar.abRead_instance: TDisplayPointScalar;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TDisplayPointScalar.getInstance: TDisplayPointScalar;
@@ -74,10 +97,16 @@ begin
         Exit(point);
 end;
 
+function abConstructTDisplayPointScalar: TObject;
+begin
+  Result := TDisplayPointScalar.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDisplayPointScalar, 'org.allbinary.graphics.displayable.screen.DisplayPointScalar', @abConstructTDisplayPointScalar);
   try
-  TDisplayPointScalar.instance := TDisplayPointScalar.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDisplayPointScalar.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.screen.DisplayPointScalar', JClinitException);
   end;

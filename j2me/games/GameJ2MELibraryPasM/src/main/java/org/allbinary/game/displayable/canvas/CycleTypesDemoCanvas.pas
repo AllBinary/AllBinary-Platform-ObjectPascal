@@ -108,7 +108,7 @@ type
         function getCurrentStateHashtable: TABHashtable<TObject, TObject>; virtual;
         procedure setHighScoreSubmitted(isNotUsed: Boolean); virtual;
         procedure paint(graphics_: TGraphics); override;
-        procedure paintThreed(graphics_: TGraphics); override;
+        procedure paintThreed(graphics_: TGraphics); virtual;
         procedure processGameOver; virtual;
         procedure demoStateChange; virtual;
         procedure updateDemoState; virtual;
@@ -125,6 +125,7 @@ type
         function isReadyForStateChange: Boolean; virtual;
         procedure processGame; virtual;
         procedure run; override;
+        procedure runCanvasLoop;
         procedure run3; virtual;
         procedure setRunning(running: Boolean); override;
         procedure end_; virtual;
@@ -854,10 +855,7 @@ begin
                 currentDisplayableFactory_.setRunnable(demoGameRunnable_);
                 currentDisplayableFactory_.setMyCanvas(Self);
             end else begin
-                while Self.isRunning() do begin
-                    Self.run3();
-                end;
-                Self.end_();
+                Self.runCanvasLoop();
             end;
         except
             on e: SysUtils.Exception do begin
@@ -865,6 +863,16 @@ begin
             end;
         end;
         Self.logUtil.putF(Self.commonStrings.END_RUNNABLE, TJava.Box(Self), Self.commonStrings.RUN);
+end;
+    
+
+// throws Exception
+procedure TDemoCanvas.runCanvasLoop;
+begin
+        while Self.isRunning() do begin
+            Self.run3();
+        end;
+        Self.end_();
 end;
     
 

@@ -165,6 +165,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStartIntermissionPaintable, 'org.allbinary.game.displayable.canvas.StartIntermissionPaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

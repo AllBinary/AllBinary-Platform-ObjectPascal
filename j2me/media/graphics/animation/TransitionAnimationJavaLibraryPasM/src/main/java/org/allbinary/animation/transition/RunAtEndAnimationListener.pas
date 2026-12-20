@@ -77,6 +77,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRunAtEndAnimationListener, 'org.allbinary.animation.transition.RunAtEndAnimationListener', nil);
   TJava.ClinitRan;
   {AB:END}
 

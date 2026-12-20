@@ -157,8 +157,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTDownGameKeyEventHandlerBase: TObject;
+begin
+  Result := TDownGameKeyEventHandlerBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDownGameKeyEventHandlerBase, 'org.allbinary.game.input.event.DownGameKeyEventHandlerBase', @abConstructTDownGameKeyEventHandlerBase);
   try
   TDownGameKeyEventHandlerBase.TOTAL_LISTENERS := ' Total PlayerGameInput Listeners: ';
   TDownGameKeyEventHandlerBase.LISTENER_LABEL := ' PlayerGameInput Listener: ';

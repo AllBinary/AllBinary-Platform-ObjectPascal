@@ -56,8 +56,14 @@ begin
         inherited Create('Diagonal Down Left Action', TTouchMotionGestureFactory.getInstance().DIAGONAL_DOWN_LEFT, TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping());
 end;
 
+function abConstructTDiagonalDownLeftTouchInputToGameKeyEventAction: TObject;
+begin
+  Result := TDiagonalDownLeftTouchInputToGameKeyEventAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDiagonalDownLeftTouchInputToGameKeyEventAction, 'org.allbinary.input.motion.touch.action.DiagonalDownLeftTouchInputToGameKeyEventAction', @abConstructTDiagonalDownLeftTouchInputToGameKeyEventAction);
   try
   TDiagonalDownLeftTouchInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

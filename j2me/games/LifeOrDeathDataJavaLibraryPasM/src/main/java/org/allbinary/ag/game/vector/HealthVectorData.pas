@@ -42,8 +42,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTHealthVectorData: TObject;
+begin
+  Result := THealthVectorData.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THealthVectorData, 'org.allbinary.ag.game.vector.HealthVectorData', @abConstructTHealthVectorData);
   try
   THealthVectorData.points := [[TArray<Integer>.Create(2, 1), TArray<Integer>.Create(3, 2), TArray<Integer>.Create(3, 2), TArray<Integer>.Create(4, 1), TArray<Integer>.Create(4, 1), TArray<Integer>.Create(5, 1), TArray<Integer>.Create(5, 1), TArray<Integer>.Create(6, 2), TArray<Integer>.Create(6, 2), TArray<Integer>.Create(6, 3), TArray<Integer>.Create(6, 3), TArray<Integer>.Create(3, 6), TArray<Integer>.Create(3, 6), TArray<Integer>.Create(0, 3), TArray<Integer>.Create(0, 3), TArray<Integer>.Create(0, 2), TArray<Integer>.Create(0, 2), TArray<Integer>.Create(1, 1), TArray<Integer>.Create(1, 1), TArray<Integer>.Create(2, 1), TArray<Integer>.Create(1000, 1000)]];
   except

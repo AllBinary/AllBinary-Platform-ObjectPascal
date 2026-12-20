@@ -30,7 +30,11 @@ type
   TCountedPickedUpLayerInterfaceFactoryPool = class(TObject)
   public
     list: TBasicArrayList;
-    class var SINGLETON: TCountedPickedUpLayerInterfaceFactoryPool;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TCountedPickedUpLayerInterfaceFactoryPool;
+    class function abRead_SINGLETON: TCountedPickedUpLayerInterfaceFactoryPool; static;
+    class property SINGLETON: TCountedPickedUpLayerInterfaceFactoryPool read abRead_SINGLETON write abValue_SINGLETON;
     procedure InitFields;
         constructor Create;
         function getList: TBasicArrayList; virtual;
@@ -49,6 +53,25 @@ procedure TCountedPickedUpLayerInterfaceFactoryPool.InitFields;
 begin
   
 end;
+class procedure TCountedPickedUpLayerInterfaceFactoryPool.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TCountedPickedUpLayerInterfaceFactoryPool.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCountedPickedUpLayerInterfaceFactoryPool.abRead_SINGLETON: TCountedPickedUpLayerInterfaceFactoryPool;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 constructor TCountedPickedUpLayerInterfaceFactoryPool.Create;
@@ -76,10 +99,16 @@ begin
         TCountedPickedUpLayerInterfaceFactoryPool.SINGLETON := TCountedPickedUpLayerInterfaceFactoryPool.Create();
 end;
 
+function abConstructTCountedPickedUpLayerInterfaceFactoryPool: TObject;
+begin
+  Result := TCountedPickedUpLayerInterfaceFactoryPool.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCountedPickedUpLayerInterfaceFactoryPool, 'org.allbinary.game.layer.pickup.CountedPickedUpLayerInterfaceFactoryPool', @abConstructTCountedPickedUpLayerInterfaceFactoryPool);
   try
-  TCountedPickedUpLayerInterfaceFactoryPool.SINGLETON := TCountedPickedUpLayerInterfaceFactoryPool.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCountedPickedUpLayerInterfaceFactoryPool.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.pickup.CountedPickedUpLayerInterfaceFactoryPool', JClinitException);
   end;

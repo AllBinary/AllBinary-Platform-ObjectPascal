@@ -73,8 +73,14 @@ procedure TNullPriorityRunnable.run;
 begin
 end;
 
+function abConstructTNullPriorityRunnable: TObject;
+begin
+  Result := TNullPriorityRunnable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullPriorityRunnable, 'org.allbinary.thread.NullPriorityRunnable', @abConstructTNullPriorityRunnable);
   TJava.ClinitRan;
   {AB:END}
 

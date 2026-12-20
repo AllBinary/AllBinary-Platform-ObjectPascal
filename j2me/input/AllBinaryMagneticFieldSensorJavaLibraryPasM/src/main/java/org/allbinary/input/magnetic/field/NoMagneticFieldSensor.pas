@@ -61,8 +61,14 @@ procedure TNoMagneticFieldSensor.onSensorChange;
 begin
 end;
 
+function abConstructTNoMagneticFieldSensor: TObject;
+begin
+  Result := TNoMagneticFieldSensor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoMagneticFieldSensor, 'org.allbinary.input.magnetic.field.NoMagneticFieldSensor', @abConstructTNoMagneticFieldSensor);
   TJava.ClinitRan;
   {AB:END}
 

@@ -65,8 +65,8 @@ var
   message: string;
 begin
         className := TCommonStrings.getInstance().EMPTY;
-        if (TJava.ToObject(anyType).ClassType.ClassName) <> ('') then begin
-            className := TJava.NewString(TJava.ToObject(anyType).ClassType.ClassName);
+        if (TJava.BinaryName(TJava.ToObject(anyType).ClassType)) <> ('') then begin
+            className := TJava.NewString(TJava.BinaryName(TJava.ToObject(anyType).ClassType));
         end;
         message := TLogFormatUtil.getInstance().get(className, functionName, specialMessage, TJava.Box(exception));
         Write(TPreLogUtil.LOG_SUCCESS);
@@ -92,11 +92,17 @@ end;
 
 class function TPreLogUtil.getClassName(anyType: TObject): string;
 begin
-        Exit(TJava.ToObject(anyType).ClassType.ClassName);
+        Exit(TJava.BinaryName(TJava.ToObject(anyType).ClassType));
+end;
+
+function abConstructTPreLogUtil: TObject;
+begin
+  Result := TPreLogUtil.Create;
 end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPreLogUtil, 'org.allbinary.logic.communication.log.PreLogUtil', @abConstructTPreLogUtil);
   try
   TPreLogUtil.LOG_SUCCESS := 'org.allbinary: ';
   except

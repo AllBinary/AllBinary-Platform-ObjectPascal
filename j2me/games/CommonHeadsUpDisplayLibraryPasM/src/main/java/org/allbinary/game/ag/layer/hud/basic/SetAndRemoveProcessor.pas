@@ -61,6 +61,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSetAndRemoveProcessor, 'org.allbinary.game.ag.layer.hud.basic.SetAndRemoveProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

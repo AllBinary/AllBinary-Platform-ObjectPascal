@@ -149,6 +149,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTokenizer, 'org.allbinary.logic.string.tokens.Tokenizer', nil);
   TJava.ClinitRan;
   {AB:END}
 

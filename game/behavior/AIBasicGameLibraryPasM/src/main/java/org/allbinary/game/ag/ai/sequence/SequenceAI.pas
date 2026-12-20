@@ -120,6 +120,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSequenceAI, 'org.allbinary.game.ag.ai.sequence.SequenceAI', nil);
   try
   TSequenceAI.SEQUENCE_AI := 'Sequence AI';
   except

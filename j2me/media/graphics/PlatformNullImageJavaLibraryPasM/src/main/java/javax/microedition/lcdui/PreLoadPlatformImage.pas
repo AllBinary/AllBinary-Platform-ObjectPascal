@@ -30,7 +30,11 @@ type
   // PlatformNullImageJavaLibrary
   TPreLoadPlatformImage = class(TPlatformImage)
   public
-    class var instance: TPreLoadPlatformImage;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPreLoadPlatformImage;
+    class function abRead_instance: TPreLoadPlatformImage; static;
+    class property instance: TPreLoadPlatformImage read abRead_instance;
     constructor Create;
         class function getInstance: TPreLoadPlatformImage; static;
   end;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TPreLoadPlatformImage.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPreLoadPlatformImage.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPreLoadPlatformImage.abRead_instance: TPreLoadPlatformImage;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPreLoadPlatformImage.Create;
 begin
@@ -50,10 +73,16 @@ begin
         Exit(TPreLoadPlatformImage.instance);
 end;
 
+function abConstructTPreLoadPlatformImage: TObject;
+begin
+  Result := TPreLoadPlatformImage.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPreLoadPlatformImage, 'javax.microedition.lcdui.PreLoadPlatformImage', @abConstructTPreLoadPlatformImage);
   try
-  TPreLoadPlatformImage.instance := TPreLoadPlatformImage.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPreLoadPlatformImage.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('javax.microedition.lcdui.PreLoadPlatformImage', JClinitException);
   end;

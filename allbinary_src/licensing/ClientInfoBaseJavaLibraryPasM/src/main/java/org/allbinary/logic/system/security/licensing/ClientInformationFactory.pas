@@ -59,8 +59,14 @@ begin
         Exit(TClientInformation.Create(stringUtil_.NULL_STRING, stringUtil_.NULL_STRING, stringUtil_.NULL_STRING, stringUtil_.NULL_STRING));
 end;
 
+function abConstructTClientInformationFactory: TObject;
+begin
+  Result := TClientInformationFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TClientInformationFactory, 'org.allbinary.logic.system.security.licensing.ClientInformationFactory', @abConstructTClientInformationFactory);
   TJava.ClinitRan;
   {AB:END}
 

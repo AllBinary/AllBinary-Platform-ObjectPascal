@@ -218,7 +218,11 @@ type
     ELM_SHORT_NAME: string;
     UNCRYPTED_EXTENSION: string;
     ENCRYPTED_EXTENSION: string;
-    class var instance: TCommonDataFileStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCommonDataFileStrings;
+    class function abRead_instance: TCommonDataFileStrings; static;
+    class property instance: TCommonDataFileStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCommonDataFileStrings; static;
@@ -420,6 +424,25 @@ begin
   Self.UNCRYPTED_EXTENSION := Self.XML;
   Self.ENCRYPTED_EXTENSION := 'abd';
 end;
+class procedure TCommonDataFileStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCommonDataFileStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCommonDataFileStrings.abRead_instance: TCommonDataFileStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TCommonDataFileStrings.Create;
 begin
@@ -433,10 +456,16 @@ begin
         Exit(TCommonDataFileStrings.instance);
 end;
 
+function abConstructTCommonDataFileStrings: TObject;
+begin
+  Result := TCommonDataFileStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommonDataFileStrings, 'org.allbinary.logic.io.file.CommonDataFileStrings', @abConstructTCommonDataFileStrings);
   try
-  TCommonDataFileStrings.instance := TCommonDataFileStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCommonDataFileStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.file.CommonDataFileStrings', JClinitException);
   end;

@@ -51,8 +51,14 @@ begin
         Exit(TNoDebug.getInstance());
 end;
 
+function abConstructTDebugFactory: TObject;
+begin
+  Result := TDebugFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDebugFactory, 'org.allbinary.debug.DebugFactory', @abConstructTDebugFactory);
   TJava.ClinitRan;
   {AB:END}
 

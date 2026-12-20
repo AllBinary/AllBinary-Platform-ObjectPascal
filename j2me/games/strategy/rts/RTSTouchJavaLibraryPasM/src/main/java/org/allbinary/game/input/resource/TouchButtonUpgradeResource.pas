@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TTouchButtonUpgradeResource = class(TTouchButtonResource)
   public
-    class var instance: TTouchButtonResource;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TTouchButtonResource;
+    class function abRead_instance: TTouchButtonResource; static;
+    class property instance: TTouchButtonResource read abRead_instance;
         class function getInstance: TTouchButtonResource; static;
         constructor Create;
   end;
@@ -37,6 +41,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TTouchButtonUpgradeResource.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TTouchButtonUpgradeResource.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTouchButtonUpgradeResource.abRead_instance: TTouchButtonResource;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TTouchButtonUpgradeResource.getInstance: TTouchButtonResource;
@@ -50,10 +73,16 @@ begin
         inherited Create('/touch_button_upgrade_64_by_64.png', '/touch_button_upgrade_hint_64_by_64.png');
 end;
 
+function abConstructTTouchButtonUpgradeResource: TObject;
+begin
+  Result := TTouchButtonUpgradeResource.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonUpgradeResource, 'org.allbinary.game.input.resource.TouchButtonUpgradeResource', @abConstructTTouchButtonUpgradeResource);
   try
-  TTouchButtonUpgradeResource.instance := TTouchButtonUpgradeResource.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTouchButtonUpgradeResource.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.resource.TouchButtonUpgradeResource', JClinitException);
   end;

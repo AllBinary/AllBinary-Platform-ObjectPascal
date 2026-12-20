@@ -17,7 +17,11 @@ type
   public
     list: TBasicArrayList;
     basicArrayListUtil: TBasicArrayListUtil;
-    class var instance: TPlacedLayerFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPlacedLayerFactory;
+    class function abRead_instance: TPlacedLayerFactory; static;
+    class property instance: TPlacedLayerFactory read abRead_instance;
     procedure InitFields;
         constructor Create;
         procedure clear; virtual;
@@ -39,6 +43,25 @@ begin
   Self.list := TBasicArrayListD.Create();
   Self.basicArrayListUtil := TBasicArrayListUtil.getInstance();
 end;
+class procedure TPlacedLayerFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPlacedLayerFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPlacedLayerFactory.abRead_instance: TPlacedLayerFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 constructor TPlacedLayerFactory.Create;
@@ -77,10 +100,16 @@ begin
         Self.list.add(TJava.ToObject(layerInterfaceFactoryInterface));
 end;
 
+function abConstructTPlacedLayerFactory: TObject;
+begin
+  Result := TPlacedLayerFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlacedLayerFactory, 'org.allbinary.game.layer.drop.PlacedLayerFactory', @abConstructTPlacedLayerFactory);
   try
-  TPlacedLayerFactory.instance := TPlacedLayerFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPlacedLayerFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.drop.PlacedLayerFactory', JClinitException);
   end;

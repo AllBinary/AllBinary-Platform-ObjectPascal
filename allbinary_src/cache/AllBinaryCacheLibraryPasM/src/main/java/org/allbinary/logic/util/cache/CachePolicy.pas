@@ -94,6 +94,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCachePolicy, 'org.allbinary.logic.util.cache.CachePolicy', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -130,8 +130,14 @@ begin
         Exit(Self.changed);
 end;
 
+function abConstructTBaseChangedGameFeatureListener: TObject;
+begin
+  Result := TBaseChangedGameFeatureListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBaseChangedGameFeatureListener, 'org.allbinary.game.configuration.event.BaseChangedGameFeatureListener', @abConstructTBaseChangedGameFeatureListener);
   TJava.ClinitRan;
   {AB:END}
 

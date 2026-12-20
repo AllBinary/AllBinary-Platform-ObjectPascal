@@ -141,7 +141,7 @@ end;
 
 function TCollidableBaseBehavior.getName: string;
 begin
-        Exit(Self.ClassType.ClassName);
+        Exit(TJava.BinaryName(Self.ClassType));
 end;
     
 
@@ -160,7 +160,7 @@ end;
 // throws Exception
 procedure TCollidableBaseBehavior.collide(ownerLayer: TCollidableCompositeLayer; allbinaryCollidableLayer: TCollidableCompositeLayer);
 begin
-        raise SysUtils.Exception.Create(TStringMaker.Create().append(Self.commonStrings.NOT_IMPLEMENTED).append(TCommonLabels.getInstance().COLON_SEP).append(Self.ClassType.ClassName).toString());
+        raise SysUtils.Exception.Create(TStringMaker.Create().append(Self.commonStrings.NOT_IMPLEMENTED).append(TCommonLabels.getInstance().COLON_SEP).append(TJava.BinaryName(Self.ClassType)).toString());
 end;
     
 
@@ -209,6 +209,11 @@ end;
 function TCollidableBaseBehaviorFactory.createBehavior: TCollidableBaseBehavior;
 begin
         raise SysUtils.Exception.Create('');
+end;
+
+function abConstructTCollidableBaseBehaviorFactory: TObject;
+begin
+  Result := TCollidableBaseBehaviorFactory.Create;
 end;
 
 
@@ -292,10 +297,13 @@ end;
 initialization
   {AB:INITIALIZATION}
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TCollidableBaseBehavior, 'org.allbinary.game.collision.CollidableBaseBehavior', nil);
   TJava.ClinitRan;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TCollidableBaseBehaviorFactory, 'org.allbinary.game.collision.CollidableBaseBehaviorFactory', @abConstructTCollidableBaseBehaviorFactory);
   TJava.ClinitRan;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TCollidableCompositeLayer, 'org.allbinary.game.layer.CollidableCompositeLayer', nil);
   try
   TCollidableCompositeLayer.NULL_COLLIDABLE_COMPOSITE_LAYER := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

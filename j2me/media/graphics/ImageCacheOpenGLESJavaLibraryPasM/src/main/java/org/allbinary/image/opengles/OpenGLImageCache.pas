@@ -174,8 +174,14 @@ begin
         end;
 end;
 
+function abConstructTOpenGLImageCache: TObject;
+begin
+  Result := TOpenGLImageCache.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLImageCache, 'org.allbinary.image.opengles.OpenGLImageCache', @abConstructTOpenGLImageCache);
   TJava.ClinitRan;
   {AB:END}
 

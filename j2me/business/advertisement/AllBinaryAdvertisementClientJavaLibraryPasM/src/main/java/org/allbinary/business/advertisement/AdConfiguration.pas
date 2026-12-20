@@ -97,6 +97,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAdConfiguration, 'org.allbinary.business.advertisement.AdConfiguration', nil);
   TJava.ClinitRan;
   {AB:END}
 

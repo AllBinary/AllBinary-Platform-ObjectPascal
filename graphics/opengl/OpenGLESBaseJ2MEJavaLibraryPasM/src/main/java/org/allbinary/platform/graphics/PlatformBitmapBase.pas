@@ -51,8 +51,14 @@ begin
         Exit(TNullImage.NULL_IMAGE);
 end;
 
+function abConstructTPlatformBitmapBase: TObject;
+begin
+  Result := TPlatformBitmapBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlatformBitmapBase, 'org.allbinary.platform.graphics.PlatformBitmapBase', @abConstructTPlatformBitmapBase);
   TJava.ClinitRan;
   {AB:END}
 

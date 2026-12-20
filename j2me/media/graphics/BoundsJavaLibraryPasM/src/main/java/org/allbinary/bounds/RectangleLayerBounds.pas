@@ -62,6 +62,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRectangleLayerBounds, 'org.allbinary.bounds.RectangleLayerBounds', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -34,7 +34,11 @@ type
     noDecimalCos: TArray<Int64>;
     noDecimalTan: TArray<Int64>;
     SCALE: Integer;
-    class var instance: TNoDecimalTrigTable;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TNoDecimalTrigTable;
+    class function abRead_instance: TNoDecimalTrigTable; static;
+    class property instance: TNoDecimalTrigTable read abRead_instance;
     procedure InitFields;
         class function getInstance: TNoDecimalTrigTable; static;
         constructor Create;
@@ -60,6 +64,25 @@ begin
   
   Self.SCALE := 10000;
 end;
+class procedure TNoDecimalTrigTable.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TNoDecimalTrigTable.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNoDecimalTrigTable.abRead_instance: TNoDecimalTrigTable;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TNoDecimalTrigTable.getInstance: TNoDecimalTrigTable;
@@ -1299,10 +1322,16 @@ begin
         Exit(angleOfTarget);
 end;
 
+function abConstructTNoDecimalTrigTable: TObject;
+begin
+  Result := TNoDecimalTrigTable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoDecimalTrigTable, 'org.allbinary.math.NoDecimalTrigTable', @abConstructTNoDecimalTrigTable);
   try
-  TNoDecimalTrigTable.instance := TNoDecimalTrigTable.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoDecimalTrigTable.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.NoDecimalTrigTable', JClinitException);
   end;

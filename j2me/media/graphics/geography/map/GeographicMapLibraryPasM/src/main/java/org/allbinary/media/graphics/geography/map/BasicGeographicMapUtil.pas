@@ -30,7 +30,11 @@ type
   TBasicGeographicMapUtil = class(TObject)
   public
     logUtil: TLogUtil;
-    class var instance: TBasicGeographicMapUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBasicGeographicMapUtil;
+    class function abRead_instance: TBasicGeographicMapUtil; static;
+    class property instance: TBasicGeographicMapUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TBasicGeographicMapUtil; static;
@@ -51,6 +55,25 @@ procedure TBasicGeographicMapUtil.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TBasicGeographicMapUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBasicGeographicMapUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBasicGeographicMapUtil.abRead_instance: TBasicGeographicMapUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TBasicGeographicMapUtil.Create;
 begin
@@ -196,10 +219,16 @@ begin
         end;
 end;
 
+function abConstructTBasicGeographicMapUtil: TObject;
+begin
+  Result := TBasicGeographicMapUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicGeographicMapUtil, 'org.allbinary.media.graphics.geography.map.BasicGeographicMapUtil', @abConstructTBasicGeographicMapUtil);
   try
-  TBasicGeographicMapUtil.instance := TBasicGeographicMapUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBasicGeographicMapUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.BasicGeographicMapUtil', JClinitException);
   end;

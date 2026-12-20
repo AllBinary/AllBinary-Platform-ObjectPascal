@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TDamageFloaters = class(TPaintable)
   public
-    class var SINGLETON: TDamageFloaters;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TDamageFloaters;
+    class function abRead_SINGLETON: TDamageFloaters; static;
+    class property SINGLETON: TDamageFloaters read abRead_SINGLETON;
     constructor Create;
         class function getInstance: TDamageFloaters; static;
         procedure add(damage: Integer); virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TDamageFloaters.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TDamageFloaters.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDamageFloaters.abRead_SINGLETON: TDamageFloaters;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 constructor TDamageFloaters.Create;
 begin
@@ -55,10 +78,16 @@ procedure TDamageFloaters.add(damage: Integer);
 begin
 end;
 
+function abConstructTDamageFloaters: TObject;
+begin
+  Result := TDamageFloaters.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDamageFloaters, 'org.allbinary.game.combat.damage.DamageFloaters', @abConstructTDamageFloaters);
   try
-  TDamageFloaters.SINGLETON := TDamageFloaters.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDamageFloaters.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.combat.damage.DamageFloaters', JClinitException);
   end;

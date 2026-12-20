@@ -52,8 +52,14 @@ begin
         Exit(TBasicGeographicMap.Create(TSmallIntegerSingletonFactory.getInstance().getAt(((raceTrackInfo_.getId().intValue()) + (100)) + (1)), raceTrackInfo_.getName(), raceTrackData_.getCellTypeIdToGeographicMapCellTypeArray(), tiledLayerFactoryInterface.getMiniInstance(raceTrackData_), TBasicColorFactory.getInstance().CLEAR_COLOR, TBasicColorFactory.getInstance().CLEAR_COLOR, geographicMapCellPositionFactoryInterface_, TGeographicMapCellPositionBaseFactory.Create(), geographicMapCellTypeFactory_));
 end;
 
+function abConstructTBasicGeographicMapFactory: TObject;
+begin
+  Result := TBasicGeographicMapFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicGeographicMapFactory, 'org.allbinary.media.graphics.geography.map.racetrack.BasicGeographicMapFactory', @abConstructTBasicGeographicMapFactory);
   TJava.ClinitRan;
   {AB:END}
 

@@ -77,8 +77,14 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTHighScoresBase: TObject;
+begin
+  Result := THighScoresBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScoresBase, 'org.allbinary.game.score.HighScoresBase', @abConstructTHighScoresBase);
   TJava.ClinitRan;
   {AB:END}
 

@@ -201,8 +201,14 @@ procedure TAllBinaryMidlet.commandAction(command_: TCommand; displayable_: TDisp
 begin
 end;
 
+function abConstructTAllBinaryMidlet: TObject;
+begin
+  Result := TAllBinaryMidlet.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryMidlet, 'org.allbinary.midlet.AllBinaryMidlet', @abConstructTAllBinaryMidlet);
   try
   TAllBinaryMidlet.NULL_ALLBINARY_MIDLET := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

@@ -30,7 +30,11 @@ type
   TThreadFactoryUtil = class(TObject)
   public
     logUtil: TLogUtil;
-    class var instance: TThreadFactoryUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TThreadFactoryUtil;
+    class function abRead_instance: TThreadFactoryUtil; static;
+    class property instance: TThreadFactoryUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TThreadFactoryUtil; static;
@@ -51,6 +55,25 @@ procedure TThreadFactoryUtil.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TThreadFactoryUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TThreadFactoryUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TThreadFactoryUtil.abRead_instance: TThreadFactoryUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TThreadFactoryUtil.Create;
 begin
@@ -108,10 +131,16 @@ begin
         thread.start();
 end;
 
+function abConstructTThreadFactoryUtil: TObject;
+begin
+  Result := TThreadFactoryUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TThreadFactoryUtil, 'org.allbinary.thread.ThreadFactoryUtil', @abConstructTThreadFactoryUtil);
   try
-  TThreadFactoryUtil.instance := TThreadFactoryUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TThreadFactoryUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.ThreadFactoryUtil', JClinitException);
   end;

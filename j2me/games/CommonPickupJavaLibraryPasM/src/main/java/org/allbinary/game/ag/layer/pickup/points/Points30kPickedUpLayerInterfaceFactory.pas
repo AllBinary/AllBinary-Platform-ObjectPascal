@@ -90,8 +90,14 @@ begin
         Self.pool.visit(sourceLayerInterface);
 end;
 
+function abConstructTPoints30kPickedUpLayerInterfaceFactory: TObject;
+begin
+  Result := TPoints30kPickedUpLayerInterfaceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPoints30kPickedUpLayerInterfaceFactory, 'org.allbinary.game.ag.layer.pickup.points.Points30kPickedUpLayerInterfaceFactory', @abConstructTPoints30kPickedUpLayerInterfaceFactory);
   try
   TPoints30kPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface := TCountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY;
   except

@@ -217,10 +217,17 @@ begin
     end;
 end;
 
+function abConstructTTouchButtonRecognizer: TObject;
+begin
+  Result := TTouchButtonRecognizer.Create;
+end;
+
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TReleaseHelper, 'org.allbinary.input.motion.button.ReleaseHelper', nil);
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TTouchButtonRecognizer, 'org.allbinary.input.motion.button.TouchButtonRecognizer', @abConstructTTouchButtonRecognizer);
   TJava.ClinitRan;
   {AB:END}
 

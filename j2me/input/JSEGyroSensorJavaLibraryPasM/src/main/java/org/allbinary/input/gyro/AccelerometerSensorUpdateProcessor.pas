@@ -63,8 +63,14 @@ begin
         end;
 end;
 
+function abConstructTAccelerometerSensorUpdateProcessor: TObject;
+begin
+  Result := TAccelerometerSensorUpdateProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAccelerometerSensorUpdateProcessor, 'org.allbinary.input.gyro.AccelerometerSensorUpdateProcessor', @abConstructTAccelerometerSensorUpdateProcessor);
   TJava.ClinitRan;
   {AB:END}
 

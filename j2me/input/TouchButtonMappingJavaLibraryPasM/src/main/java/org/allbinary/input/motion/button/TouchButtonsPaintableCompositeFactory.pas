@@ -51,8 +51,14 @@ begin
         Exit(TTouchButtonsPaintableComposite.Create(inputMappingInterface_, basicColor_));
 end;
 
+function abConstructTTouchButtonsPaintableCompositeFactory: TObject;
+begin
+  Result := TTouchButtonsPaintableCompositeFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonsPaintableCompositeFactory, 'org.allbinary.input.motion.button.TouchButtonsPaintableCompositeFactory', @abConstructTTouchButtonsPaintableCompositeFactory);
   TJava.ClinitRan;
   {AB:END}
 

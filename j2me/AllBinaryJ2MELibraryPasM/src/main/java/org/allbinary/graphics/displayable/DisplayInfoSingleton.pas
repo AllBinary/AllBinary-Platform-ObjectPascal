@@ -67,7 +67,11 @@ type
     FULL_: string;
     LAST_: string;
     LAST_HALF: string;
-    class var SINGLETON: TDisplayInfoSingleton;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TDisplayInfoSingleton;
+    class function abRead_SINGLETON: TDisplayInfoSingleton; static;
+    class property SINGLETON: TDisplayInfoSingleton read abRead_SINGLETON;
     procedure InitFields;
         class function getInstance: TDisplayInfoSingleton; static;
         constructor Create;
@@ -84,7 +88,7 @@ type
         procedure process; virtual;
         procedure processForced; virtual;
         procedure update(displayable_: TDisplayable; reason: string); virtual;
-        function toString: string; virtual;
+        function toString: string; override;
         function toStringAppend(stringBuffer: TStringMaker): string; virtual;
         function getTop: Integer; virtual;
         function getLeft: Integer; virtual;
@@ -154,6 +158,25 @@ begin
   Self.LAST_ := 'last';
   Self.LAST_HALF := 'lastHalf';
 end;
+class procedure TDisplayInfoSingleton.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TDisplayInfoSingleton.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDisplayInfoSingleton.abRead_SINGLETON: TDisplayInfoSingleton;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 class function TDisplayInfoSingleton.getInstance: TDisplayInfoSingleton;
@@ -573,10 +596,16 @@ begin
         Exit(Self.yOffset);
 end;
 
+function abConstructTDisplayInfoSingleton: TObject;
+begin
+  Result := TDisplayInfoSingleton.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDisplayInfoSingleton, 'org.allbinary.graphics.displayable.DisplayInfoSingleton', @abConstructTDisplayInfoSingleton);
   try
-  TDisplayInfoSingleton.SINGLETON := TDisplayInfoSingleton.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDisplayInfoSingleton.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.DisplayInfoSingleton', JClinitException);
   end;

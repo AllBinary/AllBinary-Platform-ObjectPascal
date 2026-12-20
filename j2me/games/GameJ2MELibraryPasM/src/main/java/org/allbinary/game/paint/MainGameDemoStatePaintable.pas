@@ -78,6 +78,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMainGameDemoStatePaintable, 'org.allbinary.game.paint.MainGameDemoStatePaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

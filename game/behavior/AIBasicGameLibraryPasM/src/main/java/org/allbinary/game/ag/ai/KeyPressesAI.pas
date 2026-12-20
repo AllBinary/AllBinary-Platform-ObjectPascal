@@ -123,6 +123,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TKeyPressesAI, 'org.allbinary.game.ag.ai.KeyPressesAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

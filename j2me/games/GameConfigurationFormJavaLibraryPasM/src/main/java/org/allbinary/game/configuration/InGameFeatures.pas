@@ -118,8 +118,14 @@ begin
         Exit(False);
 end;
 
+function abConstructTInGameFeatures: TObject;
+begin
+  Result := TInGameFeatures.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInGameFeatures, 'org.allbinary.game.configuration.InGameFeatures', @abConstructTInGameFeatures);
   TJava.ClinitRan;
   {AB:END}
 

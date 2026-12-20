@@ -55,6 +55,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullRotationAnimation, 'org.allbinary.animation.NullRotationAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -55,7 +55,7 @@ type
         function to2DCharArray: TArray<TArray<WideChar>>; virtual;
         function toStringArray: TArray<string>; virtual;
         function toStringAt(totalTime: Int64): string; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -244,8 +244,14 @@ begin
         end;
 end;
 
+function abConstructTBaseGameStatistics: TObject;
+begin
+  Result := TBaseGameStatistics.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBaseGameStatistics, 'org.allbinary.canvas.BaseGameStatistics', @abConstructTBaseGameStatistics);
   TJava.ClinitRan;
   {AB:END}
 

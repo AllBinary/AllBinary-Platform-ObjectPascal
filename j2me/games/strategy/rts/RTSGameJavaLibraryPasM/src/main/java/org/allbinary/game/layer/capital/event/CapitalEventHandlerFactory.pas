@@ -74,8 +74,14 @@ begin
         end;
 end;
 
+function abConstructTCapitalEventHandlerFactory: TObject;
+begin
+  Result := TCapitalEventHandlerFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCapitalEventHandlerFactory, 'org.allbinary.game.layer.capital.event.CapitalEventHandlerFactory', @abConstructTCapitalEventHandlerFactory);
   try
   TCapitalEventHandlerFactory.capitalEventHandlerArray := TJava.NewArray<TCapitalEventHandler>(10);
   TCapitalEventHandlerFactory.StaticInitializer;

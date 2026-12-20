@@ -70,8 +70,14 @@ begin
     end;
 end;
 
+function abConstructTWebappClassLoaderInfo: TObject;
+begin
+  Result := TWebappClassLoaderInfo.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWebappClassLoaderInfo, 'org.allbinary.logic.system.loader.WebappClassLoaderInfo', @abConstructTWebappClassLoaderInfo);
   try
   TWebappClassLoaderInfo.classLoader := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

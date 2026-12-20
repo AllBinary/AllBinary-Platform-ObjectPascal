@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TAnimationBehavior = class(TObject)
   public
-    class var instance: TAnimationBehavior;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAnimationBehavior;
+    class function abRead_instance: TAnimationBehavior; static;
+    class property instance: TAnimationBehavior read abRead_instance;
     constructor Create;
         class function getInstance: TAnimationBehavior; static;
         procedure reset; virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TAnimationBehavior.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAnimationBehavior.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAnimationBehavior.abRead_instance: TAnimationBehavior;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TAnimationBehavior.Create;
 begin
@@ -55,10 +78,16 @@ procedure TAnimationBehavior.reset;
 begin
 end;
 
+function abConstructTAnimationBehavior: TObject;
+begin
+  Result := TAnimationBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnimationBehavior, 'org.allbinary.animation.AnimationBehavior', @abConstructTAnimationBehavior);
   try
-  TAnimationBehavior.instance := TAnimationBehavior.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAnimationBehavior.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.AnimationBehavior', JClinitException);
   end;

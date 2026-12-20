@@ -49,8 +49,14 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTOpenGLImageFactory: TObject;
+begin
+  Result := TOpenGLImageFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLImageFactory, 'org.allbinary.image.opengles.OpenGLImageFactory', @abConstructTOpenGLImageFactory);
   try
   TOpenGLImageFactory.NULL_OPENGL_IMAGE_FACTORY := TOpenGLImageFactory.Create();
   except

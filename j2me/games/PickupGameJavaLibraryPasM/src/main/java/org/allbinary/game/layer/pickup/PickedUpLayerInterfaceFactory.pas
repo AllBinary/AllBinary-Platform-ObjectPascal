@@ -80,6 +80,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPickedUpLayerInterfaceFactory, 'org.allbinary.game.layer.pickup.PickedUpLayerInterfaceFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

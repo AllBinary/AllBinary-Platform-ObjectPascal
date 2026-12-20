@@ -90,6 +90,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMineLayer, 'org.allbinary.game.ag.layer.weapon.mine.MineLayer', nil);
   try
   TMineLayer.NAME := 'MineLayer';
   except

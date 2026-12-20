@@ -60,8 +60,14 @@ begin
         end;
 end;
 
+function abConstructTAllAnalogControllerVisitor: TObject;
+begin
+  Result := TAllAnalogControllerVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllAnalogControllerVisitor, 'org.allbinary.android.input.motion.AllAnalogControllerVisitor', @abConstructTAllAnalogControllerVisitor);
   TJava.ClinitRan;
   {AB:END}
 

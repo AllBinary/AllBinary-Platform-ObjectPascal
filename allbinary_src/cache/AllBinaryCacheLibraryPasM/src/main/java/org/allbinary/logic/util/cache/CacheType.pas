@@ -35,7 +35,7 @@ type
         constructor Create(vendor: string; type_: string);
         function getVendor: string; virtual;
         function getType: string; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -87,6 +87,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCacheType, 'org.allbinary.logic.util.cache.CacheType', nil);
   TJava.ClinitRan;
   {AB:END}
 

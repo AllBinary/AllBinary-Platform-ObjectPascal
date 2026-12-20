@@ -32,7 +32,11 @@ type
     index: Integer;
     lastIndex: Integer;
     size: Integer;
-    class var NULL_CIRCULAR_INDEX_UTIL: TCircularIndexUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_CIRCULAR_INDEX_UTIL: TCircularIndexUtil;
+    class function abRead_NULL_CIRCULAR_INDEX_UTIL: TCircularIndexUtil; static;
+    class property NULL_CIRCULAR_INDEX_UTIL: TCircularIndexUtil read abRead_NULL_CIRCULAR_INDEX_UTIL;
     procedure InitFields;
         constructor Create(index: Integer; size: Integer);
         function next: Integer; virtual;
@@ -43,7 +47,7 @@ type
         class function createInstanceAt(index: Integer; max: Integer): TCircularIndexUtil; static;
         procedure setSize(size: Integer); virtual;
         function getSize: Integer; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -59,6 +63,25 @@ begin
   Self.lastIndex := 0;
   Self.size := 0;
 end;
+class procedure TCircularIndexUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_CIRCULAR_INDEX_UTIL := TCircularIndexUtil.Create(0, 0);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCircularIndexUtil.abRead_NULL_CIRCULAR_INDEX_UTIL: TCircularIndexUtil;
+begin
+  abInitStatics();
+  Result := abValue_NULL_CIRCULAR_INDEX_UTIL;
+end;
+
     
 
 constructor TCircularIndexUtil.Create(index: Integer; size: Integer);
@@ -140,8 +163,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCircularIndexUtil, 'org.allbinary.util.CircularIndexUtil', nil);
   try
-  TCircularIndexUtil.NULL_CIRCULAR_INDEX_UTIL := TCircularIndexUtil.Create(0, 0);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCircularIndexUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.util.CircularIndexUtil', JClinitException);
   end;

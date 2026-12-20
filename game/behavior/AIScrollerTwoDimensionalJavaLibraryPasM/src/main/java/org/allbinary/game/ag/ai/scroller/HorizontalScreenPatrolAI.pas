@@ -118,6 +118,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THorizontalScreenPatrolAI, 'org.allbinary.game.ag.ai.scroller.HorizontalScreenPatrolAI', nil);
   try
   THorizontalScreenPatrolAI.SOUND_ := TSmallIntegerSingletonFactory.getInstance().getAt(433);
   except

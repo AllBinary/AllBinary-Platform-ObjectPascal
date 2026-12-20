@@ -105,6 +105,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicRandomAI, 'org.allbinary.game.ag.ai.tactical.BasicRandomAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

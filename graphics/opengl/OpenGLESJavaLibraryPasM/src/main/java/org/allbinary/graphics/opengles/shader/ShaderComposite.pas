@@ -114,6 +114,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TShaderComposite, 'org.allbinary.graphics.opengles.shader.ShaderComposite', nil);
   TJava.ClinitRan;
   {AB:END}
 

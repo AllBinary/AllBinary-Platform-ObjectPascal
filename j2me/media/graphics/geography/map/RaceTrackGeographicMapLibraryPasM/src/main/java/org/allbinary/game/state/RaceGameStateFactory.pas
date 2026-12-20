@@ -67,8 +67,14 @@ begin
         Exit(TRaceGameStateFactory(TJava.ToObject(TRaceGameStateFactory.instance)));
 end;
 
+function abConstructTRaceGameStateFactory: TObject;
+begin
+  Result := TRaceGameStateFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRaceGameStateFactory, 'org.allbinary.game.state.RaceGameStateFactory', @abConstructTRaceGameStateFactory);
   try
   TRaceGameStateFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

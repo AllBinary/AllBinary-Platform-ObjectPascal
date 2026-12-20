@@ -82,6 +82,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRunnableCanvasSingleThreadStartRunnable, 'org.allbinary.game.displayable.canvas.RunnableCanvasSingleThreadStartRunnable', nil);
   TJava.ClinitRan;
   {AB:END}
 

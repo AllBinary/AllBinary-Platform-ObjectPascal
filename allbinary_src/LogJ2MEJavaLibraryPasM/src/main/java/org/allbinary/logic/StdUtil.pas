@@ -32,7 +32,11 @@ type
   public
     EMPTY_VECTOR: TABVector<TObject>;
     NULL_TABLE: TABHashtable<TObject, TObject>;
-    class var instance: TStdUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TStdUtil;
+    class function abRead_instance: TStdUtil; static;
+    class property instance: TStdUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TStdUtil; static;
@@ -50,6 +54,25 @@ begin
   Self.EMPTY_VECTOR := Self.createVector();
   Self.NULL_TABLE := Self.createHashtable();
 end;
+class procedure TStdUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TStdUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TStdUtil.abRead_instance: TStdUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TStdUtil.Create;
 begin
@@ -81,10 +104,16 @@ begin
         Exit(TABHashtable<TObject, TObject>.Create());
 end;
 
+function abConstructTStdUtil: TObject;
+begin
+  Result := TStdUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStdUtil, 'org.allbinary.logic.StdUtil', @abConstructTStdUtil);
   try
-  TStdUtil.instance := TStdUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TStdUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.StdUtil', JClinitException);
   end;

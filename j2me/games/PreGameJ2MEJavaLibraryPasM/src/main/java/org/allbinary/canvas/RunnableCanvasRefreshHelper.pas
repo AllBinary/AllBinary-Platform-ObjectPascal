@@ -60,6 +60,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRunnableCanvasRefreshHelper, 'org.allbinary.canvas.RunnableCanvasRefreshHelper', nil);
   TJava.ClinitRan;
   {AB:END}
 

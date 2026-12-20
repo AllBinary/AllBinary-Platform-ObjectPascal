@@ -55,8 +55,14 @@ procedure TSingleSensorGameUpdateProcessor.sendNotifications(anyType: TObject);
 begin
 end;
 
+function abConstructTSingleSensorGameUpdateProcessor: TObject;
+begin
+  Result := TSingleSensorGameUpdateProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSingleSensorGameUpdateProcessor, 'org.allbinary.input.gyro.SingleSensorGameUpdateProcessor', @abConstructTSingleSensorGameUpdateProcessor);
   TJava.ClinitRan;
   {AB:END}
 

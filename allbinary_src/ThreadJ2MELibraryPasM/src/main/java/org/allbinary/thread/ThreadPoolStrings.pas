@@ -32,7 +32,11 @@ type
     ADD_TASK: string;
     START_TASK: string;
     COMPLETE_TASK: string;
-    class var instance: TThreadPoolStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TThreadPoolStrings;
+    class function abRead_instance: TThreadPoolStrings; static;
+    class property instance: TThreadPoolStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TThreadPoolStrings; static;
@@ -48,6 +52,25 @@ begin
   Self.START_TASK := 'Started Task: ';
   Self.COMPLETE_TASK := 'Completed Task: ';
 end;
+class procedure TThreadPoolStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TThreadPoolStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TThreadPoolStrings.abRead_instance: TThreadPoolStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TThreadPoolStrings.Create;
 begin
@@ -61,10 +84,16 @@ begin
         Exit(TThreadPoolStrings.instance);
 end;
 
+function abConstructTThreadPoolStrings: TObject;
+begin
+  Result := TThreadPoolStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TThreadPoolStrings, 'org.allbinary.thread.ThreadPoolStrings', @abConstructTThreadPoolStrings);
   try
-  TThreadPoolStrings.instance := TThreadPoolStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TThreadPoolStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.ThreadPoolStrings', JClinitException);
   end;

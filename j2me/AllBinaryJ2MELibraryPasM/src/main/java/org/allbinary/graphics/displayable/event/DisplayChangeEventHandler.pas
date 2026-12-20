@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TDisplayChangeEventHandler = class(TBasicEventHandler)
   public
-    class var SINGLETON: TDisplayChangeEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TDisplayChangeEventHandler;
+    class function abRead_SINGLETON: TDisplayChangeEventHandler; static;
+    class property SINGLETON: TDisplayChangeEventHandler read abRead_SINGLETON;
         class function getInstance: TDisplayChangeEventHandler; static;
         constructor Create;
         procedure process(eventObject: TAllBinaryEventObject; eventListenerInterface_: IEventListenerInterface); override;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TDisplayChangeEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TDisplayChangeEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDisplayChangeEventHandler.abRead_SINGLETON: TDisplayChangeEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 class function TDisplayChangeEventHandler.getInstance: TDisplayChangeEventHandler;
@@ -64,10 +87,16 @@ begin
         displayChangeEventListener_.onDisplayChangeEvent(TDisplayChangeEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTDisplayChangeEventHandler: TObject;
+begin
+  Result := TDisplayChangeEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDisplayChangeEventHandler, 'org.allbinary.graphics.displayable.event.DisplayChangeEventHandler', @abConstructTDisplayChangeEventHandler);
   try
-  TDisplayChangeEventHandler.SINGLETON := TDisplayChangeEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDisplayChangeEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.event.DisplayChangeEventHandler', JClinitException);
   end;

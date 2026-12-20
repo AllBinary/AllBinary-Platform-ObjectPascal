@@ -152,6 +152,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableWeaponBehavior, 'org.allbinary.game.layer.weapon.CollidableWeaponBehavior', nil);
   try
   TCollidableWeaponBehavior.NULL_COLLIDABLE_WEAPON_BEHAVIOR := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

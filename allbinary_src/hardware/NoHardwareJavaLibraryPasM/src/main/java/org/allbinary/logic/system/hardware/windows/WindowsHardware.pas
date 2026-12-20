@@ -43,7 +43,7 @@ type
         function getUsb(index: Integer): IUsbInterface; virtual;
         function getVideo(index: Integer): IVideoInterface; virtual;
         function getComponent(index: Integer): IHardwareComponentInterface; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
         function compareTo(hardwareInterface_: IHardwareInterface): Boolean; virtual;
         function difference(hardwareInterface_: IHardwareInterface): TABHashtable<TObject, TObject>; virtual;
   end;
@@ -156,8 +156,14 @@ begin
         Exit(TStdUtil.getInstance().NULL_TABLE);
 end;
 
+function abConstructTWindowsHardware: TObject;
+begin
+  Result := TWindowsHardware.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWindowsHardware, 'org.allbinary.logic.system.hardware.windows.WindowsHardware', @abConstructTWindowsHardware);
   TJava.ClinitRan;
   {AB:END}
 

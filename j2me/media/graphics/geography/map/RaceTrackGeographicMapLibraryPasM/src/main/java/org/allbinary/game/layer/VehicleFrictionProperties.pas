@@ -93,6 +93,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVehicleFrictionProperties, 'org.allbinary.game.layer.VehicleFrictionProperties', nil);
   TJava.ClinitRan;
   {AB:END}
 

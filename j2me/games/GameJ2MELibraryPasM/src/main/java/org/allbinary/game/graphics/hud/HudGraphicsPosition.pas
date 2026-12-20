@@ -31,7 +31,11 @@ type
   public
     anchor: Integer;
     point: TGPoint;
-    class var NULL_HUD_GRAPHICS_POSITION: THudGraphicsPosition;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_HUD_GRAPHICS_POSITION: THudGraphicsPosition;
+    class function abRead_NULL_HUD_GRAPHICS_POSITION: THudGraphicsPosition; static;
+    class property NULL_HUD_GRAPHICS_POSITION: THudGraphicsPosition read abRead_NULL_HUD_GRAPHICS_POSITION;
     procedure InitFields;
         constructor Create(point: TGPoint; anchor: Integer);
         function getAnchor: Integer; virtual;
@@ -52,6 +56,25 @@ begin
   
   Self.point := TPointFactory.getInstance().ZERO_ZERO;
 end;
+class procedure THudGraphicsPosition.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_HUD_GRAPHICS_POSITION := THudGraphicsPosition.Create(TPointFactory.getInstance().ZERO_ZERO, 9);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function THudGraphicsPosition.abRead_NULL_HUD_GRAPHICS_POSITION: THudGraphicsPosition;
+begin
+  abInitStatics();
+  Result := abValue_NULL_HUD_GRAPHICS_POSITION;
+end;
+
     
 
 constructor THudGraphicsPosition.Create(point: TGPoint; anchor: Integer);
@@ -88,8 +111,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THudGraphicsPosition, 'org.allbinary.game.graphics.hud.HudGraphicsPosition', nil);
   try
-  THudGraphicsPosition.NULL_HUD_GRAPHICS_POSITION := THudGraphicsPosition.Create(TPointFactory.getInstance().ZERO_ZERO, 9);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}THudGraphicsPosition.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.graphics.hud.HudGraphicsPosition', JClinitException);
   end;

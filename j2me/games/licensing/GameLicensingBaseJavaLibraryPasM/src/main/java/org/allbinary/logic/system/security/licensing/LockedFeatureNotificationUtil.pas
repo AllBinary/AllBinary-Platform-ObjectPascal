@@ -30,7 +30,11 @@ type
   TLockedFeatureNotificationUtil = class(TObject)
   public
     gameNotificationEvent: TGameNotificationEvent;
-    class var instance: TLockedFeatureNotificationUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLockedFeatureNotificationUtil;
+    class function abRead_instance: TLockedFeatureNotificationUtil; static;
+    class property instance: TLockedFeatureNotificationUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TLockedFeatureNotificationUtil; static;
@@ -49,6 +53,25 @@ procedure TLockedFeatureNotificationUtil.InitFields;
 begin
   Self.gameNotificationEvent := TGameNotificationEvent.Create(TJava.Box(Self), TLicenseStrings.getInstance().LOCKED, TSmallIntegerSingletonFactory.getInstance().getAt(3), TBasicColorFactory.getInstance().RED, TBooleanFactory.getInstance().FALSE_);
 end;
+class procedure TLockedFeatureNotificationUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLockedFeatureNotificationUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLockedFeatureNotificationUtil.abRead_instance: TLockedFeatureNotificationUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TLockedFeatureNotificationUtil.Create;
 begin
@@ -79,10 +102,16 @@ begin
         TGameNotificationEventHandler.getInstance().fireEvent(Self.gameNotificationEvent);
 end;
 
+function abConstructTLockedFeatureNotificationUtil: TObject;
+begin
+  Result := TLockedFeatureNotificationUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLockedFeatureNotificationUtil, 'org.allbinary.logic.system.security.licensing.LockedFeatureNotificationUtil', @abConstructTLockedFeatureNotificationUtil);
   try
-  TLockedFeatureNotificationUtil.instance := TLockedFeatureNotificationUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLockedFeatureNotificationUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.LockedFeatureNotificationUtil', JClinitException);
   end;

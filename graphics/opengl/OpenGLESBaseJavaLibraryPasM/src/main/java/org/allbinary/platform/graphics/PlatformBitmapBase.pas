@@ -31,7 +31,11 @@ type
   public
     alpha: Integer;
     basicColor: TBasicColor;
-    class var NULL_PLATFORM_BITMAP_BASE: TPlatformBitmapBase;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_PLATFORM_BITMAP_BASE: TPlatformBitmapBase;
+    class function abRead_NULL_PLATFORM_BITMAP_BASE: TPlatformBitmapBase; static;
+    class property NULL_PLATFORM_BITMAP_BASE: TPlatformBitmapBase read abRead_NULL_PLATFORM_BITMAP_BASE;
     procedure InitFields;
     constructor Create;
         function getWidth: Integer; virtual;
@@ -51,6 +55,25 @@ begin
   Self.alpha := 255;
   Self.basicColor := TBasicColorFactory.getInstance().NULL_COLOR;
 end;
+class procedure TPlatformBitmapBase.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_PLATFORM_BITMAP_BASE := TPlatformBitmapBase.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPlatformBitmapBase.abRead_NULL_PLATFORM_BITMAP_BASE: TPlatformBitmapBase;
+begin
+  abInitStatics();
+  Result := abValue_NULL_PLATFORM_BITMAP_BASE;
+end;
+
 
 constructor TPlatformBitmapBase.Create;
 begin
@@ -76,10 +99,16 @@ begin
         Exit(TNullImage.NULL_IMAGE);
 end;
 
+function abConstructTPlatformBitmapBase: TObject;
+begin
+  Result := TPlatformBitmapBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlatformBitmapBase, 'org.allbinary.platform.graphics.PlatformBitmapBase', @abConstructTPlatformBitmapBase);
   try
-  TPlatformBitmapBase.NULL_PLATFORM_BITMAP_BASE := TPlatformBitmapBase.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPlatformBitmapBase.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.platform.graphics.PlatformBitmapBase', JClinitException);
   end;

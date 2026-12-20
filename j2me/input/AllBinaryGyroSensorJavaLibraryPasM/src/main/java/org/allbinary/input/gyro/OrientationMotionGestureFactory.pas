@@ -83,8 +83,14 @@ begin
         Self.ROLL_RIGHT := TMotionGestureInput.Create((MAX) - (25), 'Roll Right');
 end;
 
+function abConstructTOrientationMotionGestureFactory: TObject;
+begin
+  Result := TOrientationMotionGestureFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOrientationMotionGestureFactory, 'org.allbinary.input.gyro.OrientationMotionGestureFactory', @abConstructTOrientationMotionGestureFactory);
   try
   TOrientationMotionGestureFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

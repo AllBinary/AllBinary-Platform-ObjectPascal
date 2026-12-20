@@ -165,7 +165,11 @@ type
     logUtil: TLogUtil;
     groupCommonFactory: TGroupCommonFactory;
     MAX_RELOAD_TIME: Int64;
-    class var instance: TRTSLayerUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TRTSLayerUtil;
+    class function abRead_instance: TRTSLayerUtil; static;
+    class property instance: TRTSLayerUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TRTSLayerUtil; static;
@@ -837,6 +841,25 @@ begin
   Self.groupCommonFactory := TGroupCommonFactory.getInstance();
   Self.MAX_RELOAD_TIME := (Int64(High(Integer))) div (100000);
 end;
+class procedure TRTSLayerUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TRTSLayerUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRTSLayerUtil.abRead_instance: TRTSLayerUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TRTSLayerUtil.Create;
 begin
@@ -1036,9 +1059,15 @@ begin
         Exit(hashtable);
 end;
 
+function abConstructTRTSLayerUtil: TObject;
+begin
+  Result := TRTSLayerUtil.Create;
+end;
+
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSLayer, 'org.allbinary.game.layer.RTSLayer', nil);
   try
   TRTSLayer.id := 0;
   TRTSLayer.MAIN_INDEX := 0;
@@ -1047,8 +1076,9 @@ initialization
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.RTSLayer', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TRTSLayerUtil, 'org.allbinary.game.layer.RTSLayerUtil', @abConstructTRTSLayerUtil);
   try
-  TRTSLayerUtil.instance := TRTSLayerUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRTSLayerUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.RTSLayerUtil', JClinitException);
   end;

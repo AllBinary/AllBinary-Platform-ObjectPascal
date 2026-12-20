@@ -36,7 +36,11 @@ type
     columnArray: TArray<Integer>;
     cellWidth: Integer;
     cellHeight: Integer;
-    class var SINGLETON: TRaceTrackRandomDropCellPositionGenerator;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TRaceTrackRandomDropCellPositionGenerator;
+    class function abRead_SINGLETON: TRaceTrackRandomDropCellPositionGenerator; static;
+    class property SINGLETON: TRaceTrackRandomDropCellPositionGenerator read abRead_SINGLETON write abValue_SINGLETON;
     procedure InitFields;
         class function getInstance: TRaceTrackRandomDropCellPositionGenerator; static;
         constructor Create;
@@ -61,6 +65,25 @@ begin
   
   
 end;
+class procedure TRaceTrackRandomDropCellPositionGenerator.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TRaceTrackRandomDropCellPositionGenerator.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRaceTrackRandomDropCellPositionGenerator.abRead_SINGLETON: TRaceTrackRandomDropCellPositionGenerator;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 class function TRaceTrackRandomDropCellPositionGenerator.getInstance: TRaceTrackRandomDropCellPositionGenerator;
@@ -116,10 +139,16 @@ begin
         allBinaryLayerManager_.append(pickupLayer);
 end;
 
+function abConstructTRaceTrackRandomDropCellPositionGenerator: TObject;
+begin
+  Result := TRaceTrackRandomDropCellPositionGenerator.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRaceTrackRandomDropCellPositionGenerator, 'org.allbinary.media.graphics.geography.map.racetrack.drop.RaceTrackRandomDropCellPositionGenerator', @abConstructTRaceTrackRandomDropCellPositionGenerator);
   try
-  TRaceTrackRandomDropCellPositionGenerator.SINGLETON := TRaceTrackRandomDropCellPositionGenerator.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRaceTrackRandomDropCellPositionGenerator.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.racetrack.drop.RaceTrackRandomDropCellPositionGenerator', JClinitException);
   end;

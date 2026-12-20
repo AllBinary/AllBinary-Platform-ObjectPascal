@@ -56,8 +56,14 @@ begin
         inherited Create('Down Action', TOrientationMotionGestureFactory.getInstance().DOWN, TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping());
 end;
 
+function abConstructTDownOrientationInputToGameKeyEventAction: TObject;
+begin
+  Result := TDownOrientationInputToGameKeyEventAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDownOrientationInputToGameKeyEventAction, 'org.allbinary.input.motion.gyro.action.DownOrientationInputToGameKeyEventAction', @abConstructTDownOrientationInputToGameKeyEventAction);
   try
   TDownOrientationInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

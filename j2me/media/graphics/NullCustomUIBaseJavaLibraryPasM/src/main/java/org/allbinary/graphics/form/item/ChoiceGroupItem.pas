@@ -27,8 +27,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTChoiceGroupItem: TObject;
+begin
+  Result := TChoiceGroupItem.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TChoiceGroupItem, 'org.allbinary.graphics.form.item.ChoiceGroupItem', @abConstructTChoiceGroupItem);
   TJava.ClinitRan;
   {AB:END}
 

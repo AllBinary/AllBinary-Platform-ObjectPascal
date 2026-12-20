@@ -66,6 +66,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRaceTrackGeographicMapCellType, 'org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGeographicMapCellType', nil);
   TJava.ClinitRan;
   {AB:END}
 

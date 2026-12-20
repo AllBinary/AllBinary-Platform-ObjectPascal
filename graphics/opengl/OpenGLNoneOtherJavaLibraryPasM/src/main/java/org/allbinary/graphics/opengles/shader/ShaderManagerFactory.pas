@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TShaderManagerFactory = class(TObject)
   public
-    class var instance: TShaderManagerFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TShaderManagerFactory;
+    class function abRead_instance: TShaderManagerFactory; static;
+    class property instance: TShaderManagerFactory read abRead_instance;
     constructor Create;
         class function getInstance: TShaderManagerFactory; static;
         function create_: TShaderManager; virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TShaderManagerFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TShaderManagerFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TShaderManagerFactory.abRead_instance: TShaderManagerFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TShaderManagerFactory.Create;
 begin
@@ -56,10 +79,16 @@ begin
         Exit(TShaderManager.getInstance());
 end;
 
+function abConstructTShaderManagerFactory: TObject;
+begin
+  Result := TShaderManagerFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TShaderManagerFactory, 'org.allbinary.graphics.opengles.shader.ShaderManagerFactory', @abConstructTShaderManagerFactory);
   try
-  TShaderManagerFactory.instance := TShaderManagerFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TShaderManagerFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.shader.ShaderManagerFactory', JClinitException);
   end;

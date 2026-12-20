@@ -50,8 +50,14 @@ begin
     inherited Create;
 end;
 
+function abConstructTGameTickTimeDelayHelperFactory: TObject;
+begin
+  Result := TGameTickTimeDelayHelperFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameTickTimeDelayHelperFactory, 'org.allbinary.time.GameTickTimeDelayHelperFactory', @abConstructTGameTickTimeDelayHelperFactory);
   try
   TGameTickTimeDelayHelperFactory.instance := TGameTickTimeDelayHelper.Create(-1);
   except

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TRTSLayerLogHelper = class(TObject)
   public
-    class var instance: TRTSLayerLogHelper;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TRTSLayerLogHelper;
+    class function abRead_instance: TRTSLayerLogHelper; static;
+    class property instance: TRTSLayerLogHelper read abRead_instance;
     constructor Create;
         class function getInstance: TRTSLayerLogHelper; static;
         procedure setClosestGeographicMapCellHistory(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; pathsList: TBasicArrayList); virtual;
@@ -53,6 +57,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TRTSLayerLogHelper.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TRTSLayerLogHelper.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRTSLayerLogHelper.abRead_instance: TRTSLayerLogHelper;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TRTSLayerLogHelper.Create;
 begin
@@ -145,10 +168,16 @@ procedure TRTSLayerLogHelper.notOnPath(associatedAdvancedRTSGameLayer: IPathFind
 begin
 end;
 
+function abConstructTRTSLayerLogHelper: TObject;
+begin
+  Result := TRTSLayerLogHelper.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSLayerLogHelper, 'org.allbinary.game.layer.RTSLayerLogHelper', @abConstructTRTSLayerLogHelper);
   try
-  TRTSLayerLogHelper.instance := TRTSLayerLogHelper.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRTSLayerLogHelper.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.RTSLayerLogHelper', JClinitException);
   end;

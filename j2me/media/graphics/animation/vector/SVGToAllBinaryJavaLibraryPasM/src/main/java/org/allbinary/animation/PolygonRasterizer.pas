@@ -15,7 +15,11 @@ type
   {AB:TYPES}
   TPolygonRasterizer = class(TObject)
   public
-    class var instance: TPolygonRasterizer;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPolygonRasterizer;
+    class function abRead_instance: TPolygonRasterizer; static;
+    class property instance: TPolygonRasterizer read abRead_instance;
     constructor Create;
         class function getInstance: TPolygonRasterizer; static;
         function getPixelBuffer(svgPath: string; pathX: TArray<Integer>; pathY: TArray<Integer>; pixelBuffer: TArray<Integer>; width: Integer; height: Integer): TArray<Integer>; virtual;
@@ -29,6 +33,25 @@ uses
 
 
 {AB:CODE}
+class procedure TPolygonRasterizer.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPolygonRasterizer.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPolygonRasterizer.abRead_instance: TPolygonRasterizer;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPolygonRasterizer.Create;
 begin
@@ -170,10 +193,16 @@ begin
         TPolygonRasterizer.getInstance().getPixelBuffer(svgPath, pathX, pathY, pixelBuffer, width, height);
 end;
 
+function abConstructTPolygonRasterizer: TObject;
+begin
+  Result := TPolygonRasterizer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPolygonRasterizer, 'org.allbinary.animation.PolygonRasterizer', @abConstructTPolygonRasterizer);
   try
-  TPolygonRasterizer.instance := TPolygonRasterizer.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPolygonRasterizer.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.PolygonRasterizer', JClinitException);
   end;

@@ -58,8 +58,14 @@ begin
         Exit(TRandomPatrolAI.Create(hashtable, ownerLayerInterface, gameInput_));
 end;
 
+function abConstructTRandomPatrolAIFactory: TObject;
+begin
+  Result := TRandomPatrolAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRandomPatrolAIFactory, 'org.allbinary.game.ag.ai.scroller.RandomPatrolAIFactory', @abConstructTRandomPatrolAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

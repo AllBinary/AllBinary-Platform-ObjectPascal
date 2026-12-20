@@ -47,8 +47,14 @@ class procedure TScreenRepaintUtil.repaint(displayable_: TDisplayable);
 begin
 end;
 
+function abConstructTScreenRepaintUtil: TObject;
+begin
+  Result := TScreenRepaintUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScreenRepaintUtil, 'org.allbinary.graphics.displayable.screen.ScreenRepaintUtil', @abConstructTScreenRepaintUtil);
   TJava.ClinitRan;
   {AB:END}
 

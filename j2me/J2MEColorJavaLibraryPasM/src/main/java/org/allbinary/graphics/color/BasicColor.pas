@@ -43,7 +43,7 @@ type
         constructor Create(alphaValue: Integer; value: Integer; name: string);
         function intValue: Integer; virtual;
         function toInt: Integer; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
         function getName: string; virtual;
         function getRedComponent: Single; virtual;
         function getGreenComponent: Single; virtual;
@@ -175,6 +175,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicColor, 'org.allbinary.graphics.color.BasicColor', nil);
   TJava.ClinitRan;
   {AB:END}
 

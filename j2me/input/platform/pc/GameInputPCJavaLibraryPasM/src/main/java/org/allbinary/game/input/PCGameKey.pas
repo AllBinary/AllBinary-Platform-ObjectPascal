@@ -74,6 +74,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPCGameKey, 'org.allbinary.game.input.PCGameKey', nil);
   TJava.ClinitRan;
   {AB:END}
 

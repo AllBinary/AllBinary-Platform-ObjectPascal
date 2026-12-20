@@ -166,8 +166,14 @@ begin
         Self.highScores := highScores_;
 end;
 
+function abConstructTHighScoresPaintable: TObject;
+begin
+  Result := THighScoresPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScoresPaintable, 'org.allbinary.game.score.HighScoresPaintable', @abConstructTHighScoresPaintable);
   TJava.ClinitRan;
   {AB:END}
 

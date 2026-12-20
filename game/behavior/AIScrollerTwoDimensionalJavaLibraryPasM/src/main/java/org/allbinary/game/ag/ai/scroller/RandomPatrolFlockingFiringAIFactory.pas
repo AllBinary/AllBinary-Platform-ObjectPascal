@@ -63,8 +63,14 @@ begin
         Exit(TArrayAI.Create(artificialIntelligenceInterface_, ownerLayerInterface, gameInput_));
 end;
 
+function abConstructTRandomPatrolFlockingFiringAIFactory: TObject;
+begin
+  Result := TRandomPatrolFlockingFiringAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRandomPatrolFlockingFiringAIFactory, 'org.allbinary.game.ag.ai.scroller.RandomPatrolFlockingFiringAIFactory', @abConstructTRandomPatrolFlockingFiringAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

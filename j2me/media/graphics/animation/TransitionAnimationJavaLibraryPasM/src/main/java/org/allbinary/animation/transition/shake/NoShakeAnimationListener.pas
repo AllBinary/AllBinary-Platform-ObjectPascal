@@ -29,23 +29,52 @@ type
   {AB:TYPES}
   TNoShakeAnimationListener = class(TShakeAnimationListener)
   public
-    class var NO_SHAKE_ANIMATION_LISTENER: TShakeAnimationListener;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NO_SHAKE_ANIMATION_LISTENER: TShakeAnimationListener;
+    class function abRead_NO_SHAKE_ANIMATION_LISTENER: TShakeAnimationListener; static;
+    class property NO_SHAKE_ANIMATION_LISTENER: TShakeAnimationListener read abRead_NO_SHAKE_ANIMATION_LISTENER;
     constructor Create;
   end;
 
 implementation
 
 {AB:CODE}
+class procedure TNoShakeAnimationListener.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NO_SHAKE_ANIMATION_LISTENER := TNoShakeAnimationListener.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNoShakeAnimationListener.abRead_NO_SHAKE_ANIMATION_LISTENER: TShakeAnimationListener;
+begin
+  abInitStatics();
+  Result := abValue_NO_SHAKE_ANIMATION_LISTENER;
+end;
+
 
 constructor TNoShakeAnimationListener.Create;
 begin
   inherited Create;
 end;
 
+function abConstructTNoShakeAnimationListener: TObject;
+begin
+  Result := TNoShakeAnimationListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoShakeAnimationListener, 'org.allbinary.animation.transition.shake.NoShakeAnimationListener', @abConstructTNoShakeAnimationListener);
   try
-  TNoShakeAnimationListener.NO_SHAKE_ANIMATION_LISTENER := TNoShakeAnimationListener.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoShakeAnimationListener.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.transition.shake.NoShakeAnimationListener', JClinitException);
   end;

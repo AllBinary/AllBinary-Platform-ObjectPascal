@@ -65,8 +65,14 @@ begin
         end;
 end;
 
+function abConstructTKeyPressesAIFactory: TObject;
+begin
+  Result := TKeyPressesAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TKeyPressesAIFactory, 'org.allbinary.game.ag.ai.KeyPressesAIFactory', @abConstructTKeyPressesAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

@@ -31,7 +31,7 @@ type
   TCharacterSet = class(TObject)
   public
         constructor Create;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -50,8 +50,14 @@ begin
         Exit('Default Character Set: Empty Implementation');
 end;
 
+function abConstructTCharacterSet: TObject;
+begin
+  Result := TCharacterSet.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCharacterSet, 'org.allbinary.logic.java.character.CharacterSet', @abConstructTCharacterSet);
   TJava.ClinitRan;
   {AB:END}
 

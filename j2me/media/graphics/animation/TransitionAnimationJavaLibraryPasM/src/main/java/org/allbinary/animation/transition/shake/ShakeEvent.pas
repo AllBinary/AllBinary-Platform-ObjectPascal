@@ -42,8 +42,14 @@ begin
     inherited Create;
 end;
 
+function abConstructTShakeEvent: TObject;
+begin
+  Result := TShakeEvent.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TShakeEvent, 'org.allbinary.animation.transition.shake.ShakeEvent', @abConstructTShakeEvent);
   TJava.ClinitRan;
   {AB:END}
 

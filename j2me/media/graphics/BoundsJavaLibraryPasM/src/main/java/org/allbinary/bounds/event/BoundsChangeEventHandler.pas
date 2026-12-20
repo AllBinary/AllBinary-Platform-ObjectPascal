@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TBoundsChangeEventHandler = class(TBasicEventHandler)
   public
-    class var SINGLETON: TBasicEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TBasicEventHandler;
+    class function abRead_SINGLETON: TBasicEventHandler; static;
+    class property SINGLETON: TBasicEventHandler read abRead_SINGLETON write abValue_SINGLETON;
         constructor Create;
         class function getInstance: TBasicEventHandler; static;
         procedure process(eventObject: TAllBinaryEventObject; eventListenerInterface_: IEventListenerInterface); override;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TBoundsChangeEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TBoundsChangeEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBoundsChangeEventHandler.abRead_SINGLETON: TBasicEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 constructor TBoundsChangeEventHandler.Create;
@@ -64,10 +87,16 @@ begin
         boundsChangeEventListener_.onBoundsChangeEvent(TBoundsChangeEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTBoundsChangeEventHandler: TObject;
+begin
+  Result := TBoundsChangeEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBoundsChangeEventHandler, 'org.allbinary.bounds.event.BoundsChangeEventHandler', @abConstructTBoundsChangeEventHandler);
   try
-  TBoundsChangeEventHandler.SINGLETON := TBoundsChangeEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBoundsChangeEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.bounds.event.BoundsChangeEventHandler', JClinitException);
   end;

@@ -62,8 +62,14 @@ begin
         Exit(imageArray);
 end;
 
+function abConstructTIndexedAnimationToImageArrayUtil: TObject;
+begin
+  Result := TIndexedAnimationToImageArrayUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TIndexedAnimationToImageArrayUtil, 'org.allbinary.image.IndexedAnimationToImageArrayUtil', @abConstructTIndexedAnimationToImageArrayUtil);
   TJava.ClinitRan;
   {AB:END}
 

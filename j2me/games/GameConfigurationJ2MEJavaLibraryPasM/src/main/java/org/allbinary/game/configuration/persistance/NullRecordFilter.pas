@@ -55,8 +55,14 @@ begin
         Exit(True);
 end;
 
+function abConstructTNullRecordFilter: TObject;
+begin
+  Result := TNullRecordFilter.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullRecordFilter, 'org.allbinary.game.configuration.persistance.NullRecordFilter', @abConstructTNullRecordFilter);
   try
   TNullRecordFilter.NULL_RECORD_FILTER := TNullRecordFilter.Create();
   except

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TLockedUtil = class(TInterfacedObject, ILockedUtilInterface)
   public
-    class var instance: TLockedUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLockedUtil;
+    class function abRead_instance: TLockedUtil; static;
+    class property instance: TLockedUtil read abRead_instance;
     function JavaObject: TObject;
     constructor Create;
         class function getInstance: TLockedUtil; static;
@@ -40,6 +44,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TLockedUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLockedUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLockedUtil.abRead_instance: TLockedUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TLockedUtil.JavaObject: TObject;
 begin
@@ -69,10 +92,16 @@ begin
         Exit(True);
 end;
 
+function abConstructTLockedUtil: TObject;
+begin
+  Result := TLockedUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLockedUtil, 'org.allbinary.logic.system.security.licensing.LockedUtil', @abConstructTLockedUtil);
   try
-  TLockedUtil.instance := TLockedUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLockedUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.LockedUtil', JClinitException);
   end;

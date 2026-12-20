@@ -50,8 +50,14 @@ begin
         Exit(TRaceTrackRoadsGeographicMapCellHistoryFactory.geographicMapCellHistory);
 end;
 
+function abConstructTRaceTrackRoadsGeographicMapCellHistoryFactory: TObject;
+begin
+  Result := TRaceTrackRoadsGeographicMapCellHistoryFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRaceTrackRoadsGeographicMapCellHistoryFactory, 'org.allbinary.media.graphics.geography.map.racetrack.RaceTrackRoadsGeographicMapCellHistoryFactory', @abConstructTRaceTrackRoadsGeographicMapCellHistoryFactory);
   try
   TRaceTrackRoadsGeographicMapCellHistoryFactory.geographicMapCellHistory := TGeographicMapCellHistory.Create();
   except

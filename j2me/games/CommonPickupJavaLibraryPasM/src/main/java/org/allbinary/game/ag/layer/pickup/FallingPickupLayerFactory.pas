@@ -58,8 +58,14 @@ begin
         Exit(TFallingPickupLayer.Create(TRemoteInfo.REMOTE_INFO));
 end;
 
+function abConstructTFallingPickupLayerFactory: TObject;
+begin
+  Result := TFallingPickupLayerFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFallingPickupLayerFactory, 'org.allbinary.game.ag.layer.pickup.FallingPickupLayerFactory', @abConstructTFallingPickupLayerFactory);
   TJava.ClinitRan;
   {AB:END}
 

@@ -61,8 +61,14 @@ procedure TTouchJ2ME.pointerReleased(x: Integer; y: Integer);
 begin
 end;
 
+function abConstructTTouchJ2ME: TObject;
+begin
+  Result := TTouchJ2ME.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchJ2ME, 'org.allbinary.input.TouchJ2ME', @abConstructTTouchJ2ME);
   TJava.ClinitRan;
   {AB:END}
 

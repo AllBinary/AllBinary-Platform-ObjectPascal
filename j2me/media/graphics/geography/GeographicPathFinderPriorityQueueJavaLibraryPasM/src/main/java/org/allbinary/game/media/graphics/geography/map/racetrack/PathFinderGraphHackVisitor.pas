@@ -97,6 +97,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathFinderGraphHackVisitor, 'org.allbinary.game.media.graphics.geography.map.racetrack.PathFinderGraphHackVisitor', nil);
   TJava.ClinitRan;
   {AB:END}
 

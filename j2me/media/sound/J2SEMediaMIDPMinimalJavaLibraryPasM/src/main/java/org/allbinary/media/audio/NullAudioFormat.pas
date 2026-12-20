@@ -42,8 +42,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTNullAudioFormat: TObject;
+begin
+  Result := TNullAudioFormat.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullAudioFormat, 'org.allbinary.media.audio.NullAudioFormat', @abConstructTNullAudioFormat);
   try
   TNullAudioFormat.NULL_AUDIO_FORMAT := TAudioFormat.Create(TAudioFormat.Encoding.PCM_UNSIGNED, 0.0, 0, 0, 0, 0.0, False);
   except

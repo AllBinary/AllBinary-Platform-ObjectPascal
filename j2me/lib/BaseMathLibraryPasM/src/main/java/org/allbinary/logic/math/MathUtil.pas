@@ -16,7 +16,11 @@ type
   TMathUtil = class(TObject)
   public
     ACCURACY: Integer;
-    class var instance: TMathUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TMathUtil;
+    class function abRead_instance: TMathUtil; static;
+    class property instance: TMathUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TMathUtil; static;
@@ -40,6 +44,25 @@ procedure TMathUtil.InitFields;
 begin
   Self.ACCURACY := 100;
 end;
+class procedure TMathUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TMathUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TMathUtil.abRead_instance: TMathUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TMathUtil.Create;
 begin
@@ -127,10 +150,16 @@ begin
         Exit(TJava.IfThen<System.Variant>(((value) >= (value2)), value, value2));
 end;
 
+function abConstructTMathUtil: TObject;
+begin
+  Result := TMathUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMathUtil, 'org.allbinary.logic.math.MathUtil', @abConstructTMathUtil);
   try
-  TMathUtil.instance := TMathUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TMathUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.MathUtil', JClinitException);
   end;

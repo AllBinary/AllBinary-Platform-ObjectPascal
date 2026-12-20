@@ -190,6 +190,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TABLayer, 'org.allbinary.layer.Layer', nil);
   try
   TABLayer.ID := TSmallIntegerSingletonFactory.getInstance().getAt(0);
   except

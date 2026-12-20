@@ -40,7 +40,11 @@ type
     NULL_INT_ARRAY_ARRAY: TArray<TArray<Integer>>;
     NULL_INT_ARRAY_ARRAY_ARRAY: TArray<TArray<TArray<Integer>>>;
     NULL_FLOAT_ARRAY: TArray<Single>;
-    class var instance: TNullUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TNullUtil;
+    class function abRead_instance: TNullUtil; static;
+    class property instance: TNullUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TNullUtil; static;
@@ -66,6 +70,25 @@ begin
   Self.NULL_INT_ARRAY_ARRAY_ARRAY := TJava.NewArray3<Integer>(0, 0, 0);
   Self.NULL_FLOAT_ARRAY := nil;
 end;
+class procedure TNullUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TNullUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullUtil.abRead_instance: TNullUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TNullUtil.Create;
 begin
@@ -79,10 +102,16 @@ begin
         Exit(TNullUtil.instance);
 end;
 
+function abConstructTNullUtil: TObject;
+begin
+  Result := TNullUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullUtil, 'org.allbinary.logic.NullUtil', @abConstructTNullUtil);
   try
-  TNullUtil.instance := TNullUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.NullUtil', JClinitException);
   end;

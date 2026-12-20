@@ -200,6 +200,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryJ2METiledLayer, 'org.allbinary.game.layer.AllBinaryJ2METiledLayer', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -30,7 +30,11 @@ type
   TLinuxOperatingSystemFactory = class(TObject)
   public
     logUtil: TLogUtil;
-    class var instance: TLinuxOperatingSystemFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLinuxOperatingSystemFactory;
+    class function abRead_instance: TLinuxOperatingSystemFactory; static;
+    class property instance: TLinuxOperatingSystemFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TLinuxOperatingSystemFactory; static;
         constructor Create;
@@ -48,6 +52,25 @@ procedure TLinuxOperatingSystemFactory.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TLinuxOperatingSystemFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLinuxOperatingSystemFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLinuxOperatingSystemFactory.abRead_instance: TLinuxOperatingSystemFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TLinuxOperatingSystemFactory.getInstance: TLinuxOperatingSystemFactory;
@@ -95,10 +118,16 @@ begin
         end;
 end;
 
+function abConstructTLinuxOperatingSystemFactory: TObject;
+begin
+  Result := TLinuxOperatingSystemFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLinuxOperatingSystemFactory, 'org.allbinary.logic.system.os.linux.LinuxOperatingSystemFactory', @abConstructTLinuxOperatingSystemFactory);
   try
-  TLinuxOperatingSystemFactory.instance := TLinuxOperatingSystemFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLinuxOperatingSystemFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.os.linux.LinuxOperatingSystemFactory', JClinitException);
   end;

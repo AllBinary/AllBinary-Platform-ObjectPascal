@@ -34,7 +34,11 @@ type
     key: Integer;
     gameActionKey: Integer;
     originalKey: Integer;
-    class var NONE: TGameKeyEvent;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NONE: TGameKeyEvent;
+    class function abRead_NONE: TGameKeyEvent; static;
+    class property NONE: TGameKeyEvent read abRead_NONE;
     procedure InitFields;
         class function createEvent(anyType: TObject; sourceId: Integer; key: Integer): TGameKeyEvent; static;
         constructor Create(anyType: TObject; sourceId: Integer; originalKey: Integer; gameActionKey: Integer; key: Integer; repeated: Boolean);
@@ -65,6 +69,25 @@ begin
   
   
 end;
+class procedure TGameKeyEvent.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NONE := TGameKeyEvent.Create(TJava.Box(TNullUtil.getInstance().NULL_OBJECT), -1, -1, -1, -1, False);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameKeyEvent.abRead_NONE: TGameKeyEvent;
+begin
+  abInitStatics();
+  Result := abValue_NONE;
+end;
+
     
 
 class function TGameKeyEvent.createEvent(anyType: TObject; sourceId: Integer; key: Integer): TGameKeyEvent;
@@ -151,8 +174,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameKeyEvent, 'org.allbinary.game.input.event.GameKeyEvent', nil);
   try
-  TGameKeyEvent.NONE := TGameKeyEvent.Create(TJava.Box(TNullUtil.getInstance().NULL_OBJECT), -1, -1, -1, -1, False);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameKeyEvent.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.event.GameKeyEvent', JClinitException);
   end;

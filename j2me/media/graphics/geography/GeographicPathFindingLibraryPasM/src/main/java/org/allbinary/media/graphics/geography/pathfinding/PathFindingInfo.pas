@@ -33,7 +33,11 @@ type
     startPathFindingNodeList: TBasicArrayList;
     endPathFindingNodeList: TBasicArrayList;
     pathFindingNodeCostInfoFactoryInterface: TPathFindingNodeCostInfoFactoryBase;
-    class var NULL_PATH_FINDING_INFO: TPathFindingInfo;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_PATH_FINDING_INFO: TPathFindingInfo;
+    class function abRead_NULL_PATH_FINDING_INFO: TPathFindingInfo; static;
+    class property NULL_PATH_FINDING_INFO: TPathFindingInfo read abRead_NULL_PATH_FINDING_INFO;
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(pathFindingNodeCostInfoFactoryInterface: TPathFindingNodeCostInfoFactoryBase; startPathFindingNodeList: TBasicArrayList; endPathFindingNodeList: TBasicArrayList);
@@ -60,6 +64,25 @@ begin
   
   
 end;
+class procedure TPathFindingInfo.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_PATH_FINDING_INFO := TPathFindingInfo.Create(TPathFindingNodeCostInfoFactoryBase.NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE, TBasicArrayListUtil.getInstance().getImmutableInstance(), TBasicArrayListUtil.getInstance().getImmutableInstance());
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPathFindingInfo.abRead_NULL_PATH_FINDING_INFO: TPathFindingInfo;
+begin
+  abInitStatics();
+  Result := abValue_NULL_PATH_FINDING_INFO;
+end;
+
 
 function TPathFindingInfo.JavaObject: TObject;
 begin
@@ -120,8 +143,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathFindingInfo, 'org.allbinary.media.graphics.geography.pathfinding.PathFindingInfo', nil);
   try
-  TPathFindingInfo.NULL_PATH_FINDING_INFO := TPathFindingInfo.Create(TPathFindingNodeCostInfoFactoryBase.NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE, TBasicArrayListUtil.getInstance().getImmutableInstance(), TBasicArrayListUtil.getInstance().getImmutableInstance());
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPathFindingInfo.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.pathfinding.PathFindingInfo', JClinitException);
   end;

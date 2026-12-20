@@ -90,6 +90,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTerrainEvent, 'org.allbinary.game.terrain.TerrainEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

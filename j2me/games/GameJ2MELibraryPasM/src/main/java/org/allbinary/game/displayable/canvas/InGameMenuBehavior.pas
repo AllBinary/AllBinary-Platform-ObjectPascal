@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TInGameMenuBehavior = class(TBaseMenuBehavior)
   public
-    class var instanceC: TInGameMenuBehavior;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TInGameMenuBehavior;
+    class function abRead_instanceC: TInGameMenuBehavior; static;
+    class property instanceC: TInGameMenuBehavior read abRead_instanceC;
     constructor Create;
         class function getInstance: TInGameMenuBehavior; static;
         procedure onDisplayChangeEvent(allBinaryGameCanvas_: TAllBinaryGameCanvas; displayChangeEvent_: TDisplayChangeEvent); override;
@@ -46,6 +50,25 @@ uses
 
 
 {AB:CODE}
+class procedure TInGameMenuBehavior.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TInGameMenuBehavior.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TInGameMenuBehavior.abRead_instanceC: TInGameMenuBehavior;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TInGameMenuBehavior.Create;
 begin
@@ -98,10 +121,16 @@ begin
         allBinaryGameCanvas_.closeMenu2();
 end;
 
+function abConstructTInGameMenuBehavior: TObject;
+begin
+  Result := TInGameMenuBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInGameMenuBehavior, 'org.allbinary.game.displayable.canvas.InGameMenuBehavior', @abConstructTInGameMenuBehavior);
   try
-  TInGameMenuBehavior.instanceC := TInGameMenuBehavior.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TInGameMenuBehavior.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.InGameMenuBehavior', JClinitException);
   end;

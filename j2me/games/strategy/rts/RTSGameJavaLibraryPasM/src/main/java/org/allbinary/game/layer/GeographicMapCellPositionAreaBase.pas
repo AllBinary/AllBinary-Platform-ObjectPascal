@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TGeographicMapCellPositionAreaBase = class(TInterfacedObject, IGeographicMapCellPositionAreaInterface)
   public
-    class var NULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE: TGeographicMapCellPositionAreaBase;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE: TGeographicMapCellPositionAreaBase;
+    class function abRead_NULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE: TGeographicMapCellPositionAreaBase; static;
+    class property NULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE: TGeographicMapCellPositionAreaBase read abRead_NULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE;
     function JavaObject: TObject;
     constructor Create;
         function getNextSurroundingGeographicMapCellPosition: TGeographicMapCellPosition; virtual;
@@ -41,6 +45,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TGeographicMapCellPositionAreaBase.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE := TGeographicMapCellPositionAreaBase.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGeographicMapCellPositionAreaBase.abRead_NULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE: TGeographicMapCellPositionAreaBase;
+begin
+  abInitStatics();
+  Result := abValue_NULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE;
+end;
+
 
 function TGeographicMapCellPositionAreaBase.JavaObject: TObject;
 begin
@@ -77,10 +100,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTGeographicMapCellPositionAreaBase: TObject;
+begin
+  Result := TGeographicMapCellPositionAreaBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeographicMapCellPositionAreaBase, 'org.allbinary.game.layer.GeographicMapCellPositionAreaBase', @abConstructTGeographicMapCellPositionAreaBase);
   try
-  TGeographicMapCellPositionAreaBase.NULL_GEOGRPAHIC_MAP_POSITION_AREA_BASE := TGeographicMapCellPositionAreaBase.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGeographicMapCellPositionAreaBase.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.GeographicMapCellPositionAreaBase', JClinitException);
   end;

@@ -131,8 +131,14 @@ procedure TThirdPartyInApplicationPurchase.requestProducts;
 begin
 end;
 
+function abConstructTThirdPartyInApplicationPurchase: TObject;
+begin
+  Result := TThirdPartyInApplicationPurchase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TThirdPartyInApplicationPurchase, 'org.allbinary.logic.system.security.licensing.ThirdPartyInApplicationPurchase', @abConstructTThirdPartyInApplicationPurchase);
   TJava.ClinitRan;
   {AB:END}
 

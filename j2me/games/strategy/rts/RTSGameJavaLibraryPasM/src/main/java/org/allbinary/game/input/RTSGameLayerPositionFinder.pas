@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TRTSGameLayerPositionFinder = class(TInterfacedObject, ILayerPositionFinderInterface)
   public
-    class var instance: TRTSGameLayerPositionFinder;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TRTSGameLayerPositionFinder;
+    class function abRead_instance: TRTSGameLayerPositionFinder; static;
+    class property instance: TRTSGameLayerPositionFinder read abRead_instance;
     function JavaObject: TObject;
         class function getInstance: TRTSGameLayerPositionFinder; static;
         constructor Create;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TRTSGameLayerPositionFinder.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TRTSGameLayerPositionFinder.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRTSGameLayerPositionFinder.abRead_instance: TRTSGameLayerPositionFinder;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TRTSGameLayerPositionFinder.JavaObject: TObject;
 begin
@@ -66,10 +89,16 @@ begin
         Exit(TDropCellPositionHistory.getInstance().getLayerInterface(geographicMapCellPosition_));
 end;
 
+function abConstructTRTSGameLayerPositionFinder: TObject;
+begin
+  Result := TRTSGameLayerPositionFinder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSGameLayerPositionFinder, 'org.allbinary.game.input.RTSGameLayerPositionFinder', @abConstructTRTSGameLayerPositionFinder);
   try
-  TRTSGameLayerPositionFinder.instance := TRTSGameLayerPositionFinder.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRTSGameLayerPositionFinder.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.RTSGameLayerPositionFinder', JClinitException);
   end;

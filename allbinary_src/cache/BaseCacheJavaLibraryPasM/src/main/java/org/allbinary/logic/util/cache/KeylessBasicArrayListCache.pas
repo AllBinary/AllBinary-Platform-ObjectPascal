@@ -112,8 +112,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTKeylessBasicArrayListCache: TObject;
+begin
+  Result := TKeylessBasicArrayListCache.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TKeylessBasicArrayListCache, 'org.allbinary.logic.util.cache.KeylessBasicArrayListCache', @abConstructTKeylessBasicArrayListCache);
   TJava.ClinitRan;
   {AB:END}
 

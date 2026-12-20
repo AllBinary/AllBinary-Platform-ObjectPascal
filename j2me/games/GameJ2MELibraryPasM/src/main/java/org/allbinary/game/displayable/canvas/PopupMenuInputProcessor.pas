@@ -171,6 +171,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPopupMenuInputProcessor, 'org.allbinary.game.displayable.canvas.PopupMenuInputProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

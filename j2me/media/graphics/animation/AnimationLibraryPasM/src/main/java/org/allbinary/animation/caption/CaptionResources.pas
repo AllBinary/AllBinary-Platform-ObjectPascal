@@ -42,8 +42,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTCaptionResources: TObject;
+begin
+  Result := TCaptionResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCaptionResources, 'org.allbinary.animation.caption.CaptionResources', @abConstructTCaptionResources);
   try
   TCaptionResources.RESOURCE := '/character_message_bubbled_box.png';
   except

@@ -54,7 +54,7 @@ end;
 
 function TBaseDropCellPositionGenerator.getName: string;
 begin
-        Exit(Self.ClassType.ClassName);
+        Exit(TJava.BinaryName(Self.ClassType));
 end;
     
 
@@ -76,8 +76,14 @@ procedure TBaseDropCellPositionGenerator.processTick(allBinaryLayerManager_: TAl
 begin
 end;
 
+function abConstructTBaseDropCellPositionGenerator: TObject;
+begin
+  Result := TBaseDropCellPositionGenerator.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBaseDropCellPositionGenerator, 'org.allbinary.media.graphics.geography.map.drop.BaseDropCellPositionGenerator', @abConstructTBaseDropCellPositionGenerator);
   TJava.ClinitRan;
   {AB:END}
 

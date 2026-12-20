@@ -48,8 +48,14 @@ begin
         Exit(TJava.ToString(ch));
 end;
 
+function abConstructTABCharacter: TObject;
+begin
+  Result := TABCharacter.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TABCharacter, 'org.allbinary.util.ABCharacter', @abConstructTABCharacter);
   TJava.ClinitRan;
   {AB:END}
 

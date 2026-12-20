@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TResizableListenerHandler = class(TObject)
   public
-    class var instance: TResizableListenerHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TResizableListenerHandler;
+    class function abRead_instance: TResizableListenerHandler; static;
+    class property instance: TResizableListenerHandler read abRead_instance;
     constructor Create;
         class function getInstance: TResizableListenerHandler; static;
         procedure setListener(resizableListenerInterface_: IResizableListenerInterface); virtual;
@@ -40,6 +44,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TResizableListenerHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TResizableListenerHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TResizableListenerHandler.abRead_instance: TResizableListenerHandler;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TResizableListenerHandler.Create;
 begin
@@ -73,10 +96,16 @@ begin
     end;
 end;
 
+function abConstructTResizableListenerHandler: TObject;
+begin
+  Result := TResizableListenerHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TResizableListenerHandler, 'org.allbinary.graphics.ResizableListenerHandler', @abConstructTResizableListenerHandler);
   try
-  TResizableListenerHandler.instance := TResizableListenerHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TResizableListenerHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.ResizableListenerHandler', JClinitException);
   end;

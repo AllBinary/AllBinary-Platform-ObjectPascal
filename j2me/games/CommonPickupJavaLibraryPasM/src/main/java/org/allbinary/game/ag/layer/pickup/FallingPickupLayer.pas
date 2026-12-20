@@ -68,6 +68,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFallingPickupLayer, 'org.allbinary.game.ag.layer.pickup.FallingPickupLayer', nil);
   try
   TFallingPickupLayer.NAME := 'FallingPickupLayer';
   except

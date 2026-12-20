@@ -57,6 +57,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLBitmap, 'org.allbinary.graphics.OpenGLBitmap', nil);
   TJava.ClinitRan;
   {AB:END}
 

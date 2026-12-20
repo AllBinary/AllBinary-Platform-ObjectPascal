@@ -40,7 +40,11 @@ type
     ERROR_LOADING_ID: string;
     ID: string;
     GAME_ACTION_INPUT: string;
-    class var instance: TPersistanceStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPersistanceStrings;
+    class function abRead_instance: TPersistanceStrings; static;
+    class property instance: TPersistanceStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TPersistanceStrings; static;
@@ -64,6 +68,25 @@ begin
   Self.ID := ' id: ';
   Self.GAME_ACTION_INPUT := ' GameActionInput: ';
 end;
+class procedure TPersistanceStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPersistanceStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPersistanceStrings.abRead_instance: TPersistanceStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPersistanceStrings.Create;
 begin
@@ -77,10 +100,16 @@ begin
         Exit(TPersistanceStrings.instance);
 end;
 
+function abConstructTPersistanceStrings: TObject;
+begin
+  Result := TPersistanceStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPersistanceStrings, 'org.allbinary.game.configuration.persistance.PersistanceStrings', @abConstructTPersistanceStrings);
   try
-  TPersistanceStrings.instance := TPersistanceStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPersistanceStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.persistance.PersistanceStrings', JClinitException);
   end;

@@ -91,6 +91,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerBounds, 'org.allbinary.bounds.LayerBounds', nil);
   TJava.ClinitRan;
   {AB:END}
 

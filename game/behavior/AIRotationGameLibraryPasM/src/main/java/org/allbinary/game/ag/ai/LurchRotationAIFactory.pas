@@ -57,8 +57,14 @@ begin
         Exit(TLurchRotationAI.Create(ownerLayerInterface, gameInput_));
 end;
 
+function abConstructTLurchRotationAIFactory: TObject;
+begin
+  Result := TLurchRotationAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLurchRotationAIFactory, 'org.allbinary.game.ag.ai.LurchRotationAIFactory', @abConstructTLurchRotationAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

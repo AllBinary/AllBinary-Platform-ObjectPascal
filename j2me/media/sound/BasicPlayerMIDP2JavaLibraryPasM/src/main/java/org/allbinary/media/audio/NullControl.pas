@@ -47,8 +47,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTNullControl: TObject;
+begin
+  Result := TNullControl.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullControl, 'org.allbinary.media.audio.NullControl', @abConstructTNullControl);
   TJava.ClinitRan;
   {AB:END}
 

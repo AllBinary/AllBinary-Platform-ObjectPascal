@@ -98,8 +98,14 @@ begin
         Self.keyvalueDrawString.paint(graphics_, ((Self.y) + (Self.fontHeight)));
 end;
 
+function abConstructTGeologicalResourceInfoHudPaintable: TObject;
+begin
+  Result := TGeologicalResourceInfoHudPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeologicalResourceInfoHudPaintable, 'org.allbinary.game.layer.geological.resources.GeologicalResourceInfoHudPaintable', @abConstructTGeologicalResourceInfoHudPaintable);
   try
   TGeologicalResourceInfoHudPaintable.RESOURCES := 'Resources: ';
   except

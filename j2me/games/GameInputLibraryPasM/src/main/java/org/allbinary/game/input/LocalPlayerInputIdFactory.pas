@@ -36,7 +36,11 @@ type
     playerIdToDeviceId: TArray<Integer>;
     playersInPlay: TArray<Boolean>;
     totalDevicesMapped: Integer;
-    class var instance: TLocalPlayerInputIdFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLocalPlayerInputIdFactory;
+    class function abRead_instance: TLocalPlayerInputIdFactory; static;
+    class property instance: TLocalPlayerInputIdFactory read abRead_instance;
     procedure InitFields;
         constructor Create;
         class function getInstance: TLocalPlayerInputIdFactory; static;
@@ -66,6 +70,25 @@ begin
   Self.playersInPlay := TJava.NewArray<Boolean>(Self.MAX_NUMBER_OF_PLAYERS);
   Self.totalDevicesMapped := 0;
 end;
+class procedure TLocalPlayerInputIdFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLocalPlayerInputIdFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLocalPlayerInputIdFactory.abRead_instance: TLocalPlayerInputIdFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 constructor TLocalPlayerInputIdFactory.Create;
@@ -164,10 +187,16 @@ begin
         Exit(Self.playersInPlay);
 end;
 
+function abConstructTLocalPlayerInputIdFactory: TObject;
+begin
+  Result := TLocalPlayerInputIdFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLocalPlayerInputIdFactory, 'org.allbinary.game.input.LocalPlayerInputIdFactory', @abConstructTLocalPlayerInputIdFactory);
   try
-  TLocalPlayerInputIdFactory.instance := TLocalPlayerInputIdFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLocalPlayerInputIdFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.LocalPlayerInputIdFactory', JClinitException);
   end;

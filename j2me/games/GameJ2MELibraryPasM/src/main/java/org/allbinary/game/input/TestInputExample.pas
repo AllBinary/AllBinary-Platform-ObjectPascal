@@ -105,8 +105,14 @@ procedure TTestInputExample.paintThreed(graphics_: TGraphics);
 begin
 end;
 
+function abConstructTTestInputExample: TObject;
+begin
+  Result := TTestInputExample.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTestInputExample, 'org.allbinary.game.input.TestInputExample', @abConstructTTestInputExample);
   TJava.ClinitRan;
   {AB:END}
 

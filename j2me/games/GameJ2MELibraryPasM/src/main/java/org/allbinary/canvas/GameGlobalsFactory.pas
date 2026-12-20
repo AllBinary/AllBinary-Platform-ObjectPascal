@@ -32,7 +32,11 @@ type
     newCanvas: Boolean;
     newDisplaybleTime: Int64;
     point: TGPoint;
-    class var instance: TGameGlobalsFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameGlobalsFactory;
+    class function abRead_instance: TGameGlobalsFactory; static;
+    class property instance: TGameGlobalsFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGameGlobalsFactory; static;
@@ -51,6 +55,25 @@ begin
   Self.newDisplaybleTime := Int64(Low(Integer));
   Self.point := TPointFactory.getInstance().ZERO_ZERO;
 end;
+class procedure TGameGlobalsFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameGlobalsFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameGlobalsFactory.abRead_instance: TGameGlobalsFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGameGlobalsFactory.Create;
 begin
@@ -64,10 +87,16 @@ begin
         Exit(TGameGlobalsFactory.instance);
 end;
 
+function abConstructTGameGlobalsFactory: TObject;
+begin
+  Result := TGameGlobalsFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameGlobalsFactory, 'org.allbinary.canvas.GameGlobalsFactory', @abConstructTGameGlobalsFactory);
   try
-  TGameGlobalsFactory.instance := TGameGlobalsFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameGlobalsFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.canvas.GameGlobalsFactory', JClinitException);
   end;

@@ -104,8 +104,14 @@ begin
         Self.range := range;
 end;
 
+function abConstructTSimpleWeaponProperties: TObject;
+begin
+  Result := TSimpleWeaponProperties.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSimpleWeaponProperties, 'org.allbinary.game.combat.weapon.SimpleWeaponProperties', @abConstructTSimpleWeaponProperties);
   TJava.ClinitRan;
   {AB:END}
 

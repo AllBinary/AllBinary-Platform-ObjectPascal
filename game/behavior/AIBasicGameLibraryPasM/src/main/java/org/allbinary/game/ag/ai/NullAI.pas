@@ -49,8 +49,14 @@ procedure TNullAI.processAI(allBinaryLayerManager_: TAllBinaryLayerManager);
 begin
 end;
 
+function abConstructTNullAI: TObject;
+begin
+  Result := TNullAI.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullAI, 'org.allbinary.game.ag.ai.NullAI', @abConstructTNullAI);
   TJava.ClinitRan;
   {AB:END}
 

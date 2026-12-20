@@ -53,8 +53,14 @@ begin
   InitFields;
 end;
 
+function abConstructTMultipassState: TObject;
+begin
+  Result := TMultipassState.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMultipassState, 'org.allbinary.media.graphics.geography.pathfinding.MultipassState', @abConstructTMultipassState);
   TJava.ClinitRan;
   {AB:END}
 

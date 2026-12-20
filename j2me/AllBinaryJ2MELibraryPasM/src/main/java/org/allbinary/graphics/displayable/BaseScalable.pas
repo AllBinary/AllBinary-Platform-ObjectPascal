@@ -74,8 +74,14 @@ procedure TBaseScalable.scale(ratio: Single);
 begin
 end;
 
+function abConstructTBaseScalable: TObject;
+begin
+  Result := TBaseScalable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBaseScalable, 'org.allbinary.graphics.displayable.BaseScalable', @abConstructTBaseScalable);
   TJava.ClinitRan;
   {AB:END}
 

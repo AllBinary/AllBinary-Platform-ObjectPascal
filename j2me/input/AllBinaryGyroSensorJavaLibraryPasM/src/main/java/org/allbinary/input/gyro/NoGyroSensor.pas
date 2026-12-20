@@ -31,8 +31,8 @@ type
   public
     function JavaObject: TObject;
         constructor Create;
-        function getOrientation: TOrientation; virtual;
-        procedure onSensorChange; virtual;
+        function getOrientation: TOrientation; override;
+        procedure onSensorChange; override;
   end;
 
 implementation
@@ -63,8 +63,14 @@ procedure TNoGyroSensor.onSensorChange;
 begin
 end;
 
+function abConstructTNoGyroSensor: TObject;
+begin
+  Result := TNoGyroSensor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoGyroSensor, 'org.allbinary.input.gyro.NoGyroSensor', @abConstructTNoGyroSensor);
   TJava.ClinitRan;
   {AB:END}
 

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TImageToRotationImageArrayUtil = class(TObject)
   public
-    class var instance: TImageToRotationImageArrayUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TImageToRotationImageArrayUtil;
+    class function abRead_instance: TImageToRotationImageArrayUtil; static;
+    class property instance: TImageToRotationImageArrayUtil read abRead_instance;
         class function getInstance: TImageToRotationImageArrayUtil; static;
         constructor Create;
         function generate(image_: TImage; angleIncrement: Integer; totalAngle: Integer): TArray<TImage>; virtual;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TImageToRotationImageArrayUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TImageToRotationImageArrayUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TImageToRotationImageArrayUtil.abRead_instance: TImageToRotationImageArrayUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TImageToRotationImageArrayUtil.getInstance: TImageToRotationImageArrayUtil;
@@ -73,10 +96,16 @@ begin
         Exit(imageArray);
 end;
 
+function abConstructTImageToRotationImageArrayUtil: TObject;
+begin
+  Result := TImageToRotationImageArrayUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageToRotationImageArrayUtil, 'org.allbinary.media.image.ImageToRotationImageArrayUtil', @abConstructTImageToRotationImageArrayUtil);
   try
-  TImageToRotationImageArrayUtil.instance := TImageToRotationImageArrayUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TImageToRotationImageArrayUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.image.ImageToRotationImageArrayUtil', JClinitException);
   end;

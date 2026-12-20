@@ -18,7 +18,11 @@ type
     MAX_TEXTURE: string;
     LOG_ERROR: string;
     IMAGE: string;
-    class var instance: TOpenGLLogUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOpenGLLogUtil;
+    class function abRead_instance: TOpenGLLogUtil; static;
+    class property instance: TOpenGLLogUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TOpenGLLogUtil; static;
@@ -39,6 +43,25 @@ begin
   Self.LOG_ERROR := 'logError';
   Self.IMAGE := ' Image: ';
 end;
+class procedure TOpenGLLogUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOpenGLLogUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOpenGLLogUtil.abRead_instance: TOpenGLLogUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TOpenGLLogUtil.Create;
 begin
@@ -102,10 +125,16 @@ begin
         end;
 end;
 
+function abConstructTOpenGLLogUtil: TObject;
+begin
+  Result := TOpenGLLogUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLLogUtil, 'org.allbinary.graphics.opengles.OpenGLLogUtil', @abConstructTOpenGLLogUtil);
   try
-  TOpenGLLogUtil.instance := TOpenGLLogUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOpenGLLogUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.OpenGLLogUtil', JClinitException);
   end;

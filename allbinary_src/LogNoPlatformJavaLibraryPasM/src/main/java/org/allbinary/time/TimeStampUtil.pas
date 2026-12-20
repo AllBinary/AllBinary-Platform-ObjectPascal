@@ -30,7 +30,11 @@ type
   // NoPlatform
   TTimeStampUtil = class(TObject)
   public
-    class var instance: TTimeStampUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TTimeStampUtil;
+    class function abRead_instance: TTimeStampUtil; static;
+    class property instance: TTimeStampUtil read abRead_instance;
         class function getInstance: TTimeStampUtil; static;
         constructor Create;
         function getAsString: string; virtual;
@@ -39,6 +43,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TTimeStampUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TTimeStampUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTimeStampUtil.abRead_instance: TTimeStampUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TTimeStampUtil.getInstance: TTimeStampUtil;
@@ -58,10 +81,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTTimeStampUtil: TObject;
+begin
+  Result := TTimeStampUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTimeStampUtil, 'org.allbinary.time.TimeStampUtil', @abConstructTTimeStampUtil);
   try
-  TTimeStampUtil.instance := TTimeStampUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTimeStampUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.time.TimeStampUtil', JClinitException);
   end;

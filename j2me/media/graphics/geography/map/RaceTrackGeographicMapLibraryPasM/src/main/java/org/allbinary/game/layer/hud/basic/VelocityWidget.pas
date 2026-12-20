@@ -141,6 +141,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVelocityWidget, 'org.allbinary.game.layer.hud.basic.VelocityWidget', nil);
   TJava.ClinitRan;
   {AB:END}
 

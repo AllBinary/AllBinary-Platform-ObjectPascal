@@ -42,7 +42,7 @@ type
         procedure setCells(mapTwoDArray: TArray<TArray<Integer>>); virtual;
         procedure updateCells(mapTwoDArray: TArray<TArray<Integer>>; fromTileId: Integer; toTileId: Integer); virtual;
         function getName: string; virtual;
-        procedure paint(graphics_: TGraphics); virtual;
+        procedure paint(graphics_: TGraphics); override;
         procedure paintThreed(graphics_: TGraphics); virtual;
         function getX2: Integer; virtual;
         function getY2: Integer; virtual;
@@ -153,7 +153,7 @@ end;
 
 function TAllBinaryTiledLayer.getName: string;
 begin
-        Exit(Self.ClassType.ClassName);
+        Exit(TJava.BinaryName(Self.ClassType));
 end;
     
 
@@ -267,6 +267,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryTiledLayer, 'org.allbinary.game.layer.AllBinaryTiledLayer', nil);
   TJava.ClinitRan;
   {AB:END}
 

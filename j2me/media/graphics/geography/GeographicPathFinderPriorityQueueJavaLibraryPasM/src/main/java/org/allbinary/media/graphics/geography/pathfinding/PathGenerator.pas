@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TPathGenerator = class(TInterfacedObject, IPathGeneratorInterface)
   public
-    class var SINGLETON: TPathGenerator;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TPathGenerator;
+    class function abRead_SINGLETON: TPathGenerator; static;
+    class property SINGLETON: TPathGenerator read abRead_SINGLETON;
     function JavaObject: TObject;
         class function getInstance: TPathGenerator; static;
         constructor Create;
@@ -47,6 +51,25 @@ uses
 
 
 {AB:CODE}
+class procedure TPathGenerator.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TPathGenerator.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPathGenerator.abRead_SINGLETON: TPathGenerator;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 function TPathGenerator.JavaObject: TObject;
 begin
@@ -127,10 +150,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTPathGenerator: TObject;
+begin
+  Result := TPathGenerator.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathGenerator, 'org.allbinary.media.graphics.geography.pathfinding.PathGenerator', @abConstructTPathGenerator);
   try
-  TPathGenerator.SINGLETON := TPathGenerator.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPathGenerator.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.pathfinding.PathGenerator', JClinitException);
   end;

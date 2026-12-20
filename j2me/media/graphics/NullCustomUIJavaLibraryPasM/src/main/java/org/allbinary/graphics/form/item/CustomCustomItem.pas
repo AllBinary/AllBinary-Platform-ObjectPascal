@@ -55,6 +55,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCustomCustomItem, 'org.allbinary.graphics.form.item.CustomCustomItem', nil);
   TJava.ClinitRan;
   {AB:END}
 

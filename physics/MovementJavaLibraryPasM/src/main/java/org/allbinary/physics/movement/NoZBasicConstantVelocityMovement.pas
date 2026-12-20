@@ -142,6 +142,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoZBasicConstantVelocityMovement, 'org.allbinary.physics.movement.NoZBasicConstantVelocityMovement', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -110,6 +110,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameConfigurationTextInput, 'org.allbinary.game.configuration.GameConfigurationTextInput', nil);
   try
   TGameConfigurationTextInput.hashtable := TStdUtil.getInstance().createHashtable();
   TGameConfigurationTextInput.SIMULATOR_IP := TGameConfigurationTextInput.Create('IP: ', '192.168.1.3');

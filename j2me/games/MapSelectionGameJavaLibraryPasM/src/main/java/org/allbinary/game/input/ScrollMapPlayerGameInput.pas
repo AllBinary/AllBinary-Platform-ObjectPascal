@@ -330,6 +330,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScrollMapPlayerGameInput, 'org.allbinary.game.input.ScrollMapPlayerGameInput', nil);
   TJava.ClinitRan;
   {AB:END}
 

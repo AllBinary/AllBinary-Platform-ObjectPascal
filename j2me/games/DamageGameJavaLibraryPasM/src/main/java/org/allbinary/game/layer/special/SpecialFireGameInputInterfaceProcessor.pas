@@ -52,6 +52,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSpecialFireGameInputInterfaceProcessor, 'org.allbinary.game.layer.special.SpecialFireGameInputInterfaceProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

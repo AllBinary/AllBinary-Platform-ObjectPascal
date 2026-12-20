@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     eventListenerInterfaceList: TBasicArrayList;
-    class var instance: TRawKeyEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TRawKeyEventHandler;
+    class function abRead_instance: TRawKeyEventHandler; static;
+    class property instance: TRawKeyEventHandler read abRead_instance;
     class var TOTAL_LISTENERS: string;
     class var LISTENER_LABEL: string;
     procedure InitFields;
@@ -46,7 +50,7 @@ type
         procedure fireEvent(keyCode: Integer; deviceId: Integer; repeated: Boolean); virtual;
         procedure process(keyCode: Integer; deviceId: Integer; repeated: Boolean; eventListenerInterface: IRawKeyEventListener); virtual;
         function getEventListenerInterfaceListP: TBasicArrayList; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -61,6 +65,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   
 end;
+class procedure TRawKeyEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TRawKeyEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRawKeyEventHandler.abRead_instance: TRawKeyEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TRawKeyEventHandler.getInstance: TRawKeyEventHandler;
@@ -191,10 +214,16 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTRawKeyEventHandler: TObject;
+begin
+  Result := TRawKeyEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRawKeyEventHandler, 'org.allbinary.game.input.event.RawKeyEventHandler', @abConstructTRawKeyEventHandler);
   try
-  TRawKeyEventHandler.instance := TRawKeyEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRawKeyEventHandler.abInitStatics();{$endif}
   TRawKeyEventHandler.TOTAL_LISTENERS := 'Total Listeners: ';
   TRawKeyEventHandler.LISTENER_LABEL := ' Listener: ';
   except

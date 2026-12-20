@@ -33,8 +33,14 @@ procedure TCustomDisplayable.setTitle(title: string);
 begin
 end;
 
+function abConstructTCustomDisplayable: TObject;
+begin
+  Result := TCustomDisplayable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCustomDisplayable, 'org.allbinary.graphics.form.CustomDisplayable', @abConstructTCustomDisplayable);
   TJava.ClinitRan;
   {AB:END}
 

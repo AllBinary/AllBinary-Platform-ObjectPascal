@@ -199,6 +199,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageArrayBaseRotationAnimation, 'org.allbinary.animation.image.ImageArrayBaseRotationAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

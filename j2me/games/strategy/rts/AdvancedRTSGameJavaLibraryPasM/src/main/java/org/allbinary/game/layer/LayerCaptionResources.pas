@@ -30,7 +30,11 @@ type
   TLayerCaptionResources = class(TObject)
   public
     RESOURCE: string;
-    class var instance: TLayerCaptionResources;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLayerCaptionResources;
+    class function abRead_instance: TLayerCaptionResources; static;
+    class property instance: TLayerCaptionResources read abRead_instance;
     procedure InitFields;
         class function getInstance: TLayerCaptionResources; static;
         constructor Create;
@@ -44,6 +48,25 @@ procedure TLayerCaptionResources.InitFields;
 begin
   Self.RESOURCE := '/unit_message_bubbled_box.png';
 end;
+class procedure TLayerCaptionResources.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLayerCaptionResources.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLayerCaptionResources.abRead_instance: TLayerCaptionResources;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TLayerCaptionResources.getInstance: TLayerCaptionResources;
@@ -58,10 +81,16 @@ begin
     InitFields;
 end;
 
+function abConstructTLayerCaptionResources: TObject;
+begin
+  Result := TLayerCaptionResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerCaptionResources, 'org.allbinary.game.layer.LayerCaptionResources', @abConstructTLayerCaptionResources);
   try
-  TLayerCaptionResources.instance := TLayerCaptionResources.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLayerCaptionResources.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.LayerCaptionResources', JClinitException);
   end;

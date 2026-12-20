@@ -65,8 +65,14 @@ begin
         TImageCacheFactory.getInstance().releaseAll();
 end;
 
+function abConstructTGameFeatureImageCacheFactory: TObject;
+begin
+  Result := TGameFeatureImageCacheFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameFeatureImageCacheFactory, 'org.allbinary.image.GameFeatureImageCacheFactory', @abConstructTGameFeatureImageCacheFactory);
   TJava.ClinitRan;
   {AB:END}
 

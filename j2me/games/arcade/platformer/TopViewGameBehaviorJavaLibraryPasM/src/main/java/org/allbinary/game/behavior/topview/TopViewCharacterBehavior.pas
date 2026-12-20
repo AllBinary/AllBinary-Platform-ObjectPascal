@@ -76,8 +76,14 @@ begin
         Exit(False);
 end;
 
+function abConstructTTopViewCharacterBehavior: TObject;
+begin
+  Result := TTopViewCharacterBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTopViewCharacterBehavior, 'org.allbinary.game.behavior.topview.TopViewCharacterBehavior', @abConstructTTopViewCharacterBehavior);
   TJava.ClinitRan;
   {AB:END}
 

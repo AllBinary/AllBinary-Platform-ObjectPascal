@@ -52,8 +52,14 @@ begin
         TDragVelocityBehavior.instance.reduce(velocityProperties_, nominator, TFrictionData.getFrictionDenominator());
 end;
 
+function abConstructTFrictionProperties: TObject;
+begin
+  Result := TFrictionProperties.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFrictionProperties, 'org.allbinary.game.physics.FrictionProperties', @abConstructTFrictionProperties);
   TJava.ClinitRan;
   {AB:END}
 

@@ -89,8 +89,14 @@ begin
         end;
 end;
 
+function abConstructTGameKeyFromMotionGestureEventListener: TObject;
+begin
+  Result := TGameKeyFromMotionGestureEventListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameKeyFromMotionGestureEventListener, 'org.allbinary.game.input.motion.action.GameKeyFromMotionGestureEventListener', @abConstructTGameKeyFromMotionGestureEventListener);
   TJava.ClinitRan;
   {AB:END}
 

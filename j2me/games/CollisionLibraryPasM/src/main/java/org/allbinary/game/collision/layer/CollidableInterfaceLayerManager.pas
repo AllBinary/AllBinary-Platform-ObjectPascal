@@ -45,8 +45,14 @@ begin
         inherited Create(TLayerManagerNoDebug.getInstance());
 end;
 
+function abConstructTCollidableInterfaceLayerManager: TObject;
+begin
+  Result := TCollidableInterfaceLayerManager.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableInterfaceLayerManager, 'org.allbinary.game.collision.layer.CollidableInterfaceLayerManager', @abConstructTCollidableInterfaceLayerManager);
   TJava.ClinitRan;
   {AB:END}
 

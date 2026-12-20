@@ -55,8 +55,14 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTArtificialIntelligenceFactory: TObject;
+begin
+  Result := TArtificialIntelligenceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TArtificialIntelligenceFactory, 'org.allbinary.ai.ArtificialIntelligenceFactory', @abConstructTArtificialIntelligenceFactory);
   TJava.ClinitRan;
   {AB:END}
 

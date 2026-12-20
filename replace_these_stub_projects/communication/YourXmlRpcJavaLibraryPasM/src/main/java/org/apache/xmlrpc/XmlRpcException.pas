@@ -30,6 +30,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TXmlRpcException, 'org.apache.xmlrpc.XmlRpcException', nil);
   TJava.ClinitRan;
   {AB:END}
 

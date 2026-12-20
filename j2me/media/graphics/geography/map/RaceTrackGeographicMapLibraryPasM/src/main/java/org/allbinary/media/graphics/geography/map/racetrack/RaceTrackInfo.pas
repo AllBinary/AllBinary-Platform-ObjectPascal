@@ -186,6 +186,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRaceTrackInfo, 'org.allbinary.media.graphics.geography.map.racetrack.RaceTrackInfo', nil);
   TJava.ClinitRan;
   {AB:END}
 

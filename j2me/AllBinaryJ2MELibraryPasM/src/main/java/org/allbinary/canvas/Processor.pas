@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TProcessor = class(TObject)
   public
-    class var SINGLETON: TProcessor;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TProcessor;
+    class function abRead_SINGLETON: TProcessor; static;
+    class property SINGLETON: TProcessor read abRead_SINGLETON;
     constructor Create;
         class function getInstance: TProcessor; static;
         procedure process; virtual;
@@ -39,6 +43,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TProcessor.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TProcessor.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TProcessor.abRead_SINGLETON: TProcessor;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 constructor TProcessor.Create;
 begin
@@ -63,10 +86,16 @@ procedure TProcessor.processt(timeDelta: Int64);
 begin
 end;
 
+function abConstructTProcessor: TObject;
+begin
+  Result := TProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TProcessor, 'org.allbinary.canvas.Processor', @abConstructTProcessor);
   try
-  TProcessor.SINGLETON := TProcessor.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TProcessor.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.canvas.Processor', JClinitException);
   end;

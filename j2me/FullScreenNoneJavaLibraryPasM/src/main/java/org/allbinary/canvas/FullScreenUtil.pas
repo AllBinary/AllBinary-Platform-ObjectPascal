@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TFullScreenUtil = class(TObject)
   public
-    class var instance: TFullScreenUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TFullScreenUtil;
+    class function abRead_instance: TFullScreenUtil; static;
+    class property instance: TFullScreenUtil read abRead_instance;
     constructor Create;
         class function getInstance: TFullScreenUtil; static;
         procedure initOnRun(fullScreenInterface: TCanvas; commandListener_: ICommandListener);
@@ -44,6 +48,25 @@ uses
 
 
 {AB:CODE}
+class procedure TFullScreenUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TFullScreenUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TFullScreenUtil.abRead_instance: TFullScreenUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TFullScreenUtil.Create;
 begin
@@ -90,10 +113,16 @@ begin
         Exit(Self.isScreenChange(False));
 end;
 
+function abConstructTFullScreenUtil: TObject;
+begin
+  Result := TFullScreenUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFullScreenUtil, 'org.allbinary.canvas.FullScreenUtil', @abConstructTFullScreenUtil);
   try
-  TFullScreenUtil.instance := TFullScreenUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TFullScreenUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.canvas.FullScreenUtil', JClinitException);
   end;

@@ -72,8 +72,14 @@ begin
         Exit(0);
 end;
 
+function abConstructTShakeAnimationListener: TObject;
+begin
+  Result := TShakeAnimationListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TShakeAnimationListener, 'org.allbinary.animation.transition.shake.ShakeAnimationListener', @abConstructTShakeAnimationListener);
   TJava.ClinitRan;
   {AB:END}
 

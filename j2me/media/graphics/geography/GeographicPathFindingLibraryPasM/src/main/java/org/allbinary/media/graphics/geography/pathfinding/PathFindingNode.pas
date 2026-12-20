@@ -35,7 +35,7 @@ type
         constructor Create(parent: TObject; geographicMapCellPosition_: TGeographicMapCellPosition);
         function getParentP: TPathFindingNode; virtual;
         procedure setGeographicMapCellPositionP(geographicMapCellPosition_: TGeographicMapCellPosition); virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -82,7 +82,7 @@ var
   pathFindingNode_: TPathFindingNode;
 begin
         stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.ClassType.ClassName);
+        stringBuffer.append(TJava.BinaryName(Self.ClassType));
         stringBuffer.append(TCommonLabels.getInstance().COLON_SEP);
         stringBuffer.append(' Path: ');
         stringBuffer.append(Self.geographicMapCellPosition.toString());
@@ -97,6 +97,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathFindingNode, 'org.allbinary.media.graphics.geography.pathfinding.PathFindingNode', nil);
   TJava.ClinitRan;
   {AB:END}
 

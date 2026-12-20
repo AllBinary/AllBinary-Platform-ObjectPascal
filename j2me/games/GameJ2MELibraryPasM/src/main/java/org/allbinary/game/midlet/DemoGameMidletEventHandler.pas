@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TDemoGameMidletEventHandler = class(TBasicEventHandler)
   public
-    class var gameKeyEventHandler: TDemoGameMidletEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_gameKeyEventHandler: TDemoGameMidletEventHandler;
+    class function abRead_gameKeyEventHandler: TDemoGameMidletEventHandler; static;
+    class property gameKeyEventHandler: TDemoGameMidletEventHandler read abRead_gameKeyEventHandler;
         constructor Create;
         class function getInstance: TDemoGameMidletEventHandler; static;
         procedure process(eventObject: TAllBinaryEventObject; eventListenerInterface_: IEventListenerInterface); override;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TDemoGameMidletEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_gameKeyEventHandler := TDemoGameMidletEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDemoGameMidletEventHandler.abRead_gameKeyEventHandler: TDemoGameMidletEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_gameKeyEventHandler;
+end;
+
     
 
 constructor TDemoGameMidletEventHandler.Create;
@@ -64,10 +87,16 @@ begin
         demoGameMidletEventListener_.onDemoGameMidletEvent(TDemoGameMidletEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTDemoGameMidletEventHandler: TObject;
+begin
+  Result := TDemoGameMidletEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDemoGameMidletEventHandler, 'org.allbinary.game.midlet.DemoGameMidletEventHandler', @abConstructTDemoGameMidletEventHandler);
   try
-  TDemoGameMidletEventHandler.gameKeyEventHandler := TDemoGameMidletEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDemoGameMidletEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.midlet.DemoGameMidletEventHandler', JClinitException);
   end;

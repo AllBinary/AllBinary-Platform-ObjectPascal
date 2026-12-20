@@ -120,6 +120,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnimationDamageFloaters, 'org.allbinary.game.combat.damage.AnimationDamageFloaters', nil);
   TJava.ClinitRan;
   {AB:END}
 

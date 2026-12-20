@@ -52,6 +52,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSPlayerRightGameInputProcessor, 'org.allbinary.game.input.RTSPlayerRightGameInputProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

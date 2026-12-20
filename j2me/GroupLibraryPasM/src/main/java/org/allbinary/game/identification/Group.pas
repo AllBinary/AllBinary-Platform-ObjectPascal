@@ -38,7 +38,7 @@ type
         function getGroupName: string; virtual;
         procedure setName(name: string); virtual;
         function getGroupId: SmallInt; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -105,6 +105,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGroup, 'org.allbinary.game.identification.Group', nil);
   TJava.ClinitRan;
   {AB:END}
 

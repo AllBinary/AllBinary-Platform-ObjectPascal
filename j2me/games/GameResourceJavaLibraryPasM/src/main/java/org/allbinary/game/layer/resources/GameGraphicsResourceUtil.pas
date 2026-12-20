@@ -143,8 +143,14 @@ begin
         Exit(Self.name);
 end;
 
+function abConstructTGameGraphicsResourceUtil: TObject;
+begin
+  Result := TGameGraphicsResourceUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameGraphicsResourceUtil, 'org.allbinary.game.layer.resources.GameGraphicsResourceUtil', @abConstructTGameGraphicsResourceUtil);
   try
   TGameGraphicsResourceUtil.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

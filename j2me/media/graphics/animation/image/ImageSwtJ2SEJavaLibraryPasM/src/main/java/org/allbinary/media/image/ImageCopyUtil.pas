@@ -40,7 +40,11 @@ type
     UNABLE: string;
     INFORMATION: string;
     LEADERBOARD: string;
-    class var instance: TImageCopyUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TImageCopyUtil;
+    class function abRead_instance: TImageCopyUtil; static;
+    class property instance: TImageCopyUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TImageCopyUtil; static;
         constructor Create;
@@ -72,6 +76,25 @@ begin
   Self.INFORMATION := 'about_';
   Self.LEADERBOARD := 'leaderboard';
 end;
+class procedure TImageCopyUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TImageCopyUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TImageCopyUtil.abRead_instance: TImageCopyUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TImageCopyUtil.getInstance: TImageCopyUtil;
@@ -362,10 +385,16 @@ begin
         end;
 end;
 
+function abConstructTImageCopyUtil: TObject;
+begin
+  Result := TImageCopyUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageCopyUtil, 'org.allbinary.media.image.ImageCopyUtil', @abConstructTImageCopyUtil);
   try
-  TImageCopyUtil.instance := TImageCopyUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TImageCopyUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.image.ImageCopyUtil', JClinitException);
   end;

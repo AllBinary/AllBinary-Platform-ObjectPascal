@@ -31,7 +31,11 @@ type
   public
     TOTAL_ITERATIONS_TABLE: string;
     FINISHED: string;
-    class var instance: TOrderedIntArrayPermutationUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOrderedIntArrayPermutationUtil;
+    class function abRead_instance: TOrderedIntArrayPermutationUtil; static;
+    class property instance: TOrderedIntArrayPermutationUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TOrderedIntArrayPermutationUtil; static;
         constructor Create;
@@ -54,6 +58,25 @@ begin
   Self.TOTAL_ITERATIONS_TABLE := 'Total Iterations: ';
   Self.FINISHED := ''#10'FINISHED';
 end;
+class procedure TOrderedIntArrayPermutationUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOrderedIntArrayPermutationUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOrderedIntArrayPermutationUtil.abRead_instance: TOrderedIntArrayPermutationUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TOrderedIntArrayPermutationUtil.getInstance: TOrderedIntArrayPermutationUtil;
@@ -158,10 +181,16 @@ begin
         TOrderedIntArrayPermutationUtil.getInstance().generate(data, permutationVisitor);
 end;
 
+function abConstructTOrderedIntArrayPermutationUtil: TObject;
+begin
+  Result := TOrderedIntArrayPermutationUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOrderedIntArrayPermutationUtil, 'org.allbinary.logic.math.permutations.OrderedIntArrayPermutationUtil', @abConstructTOrderedIntArrayPermutationUtil);
   try
-  TOrderedIntArrayPermutationUtil.instance := TOrderedIntArrayPermutationUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOrderedIntArrayPermutationUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.permutations.OrderedIntArrayPermutationUtil', JClinitException);
   end;

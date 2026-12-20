@@ -362,6 +362,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBuildingRTSFormInput, 'org.allbinary.game.input.form.BuildingRTSFormInput', nil);
   TJava.ClinitRan;
   {AB:END}
 

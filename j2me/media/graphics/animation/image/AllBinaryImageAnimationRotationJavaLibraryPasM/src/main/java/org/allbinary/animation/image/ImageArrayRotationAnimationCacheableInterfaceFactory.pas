@@ -58,8 +58,14 @@ begin
         Exit(TImageArrayRotationAnimationCacheable.Create(TJava.Box(key), TAnimationBehavior.getInstance()));
 end;
 
+function abConstructTImageArrayRotationAnimationCacheableInterfaceFactory: TObject;
+begin
+  Result := TImageArrayRotationAnimationCacheableInterfaceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageArrayRotationAnimationCacheableInterfaceFactory, 'org.allbinary.animation.image.ImageArrayRotationAnimationCacheableInterfaceFactory', @abConstructTImageArrayRotationAnimationCacheableInterfaceFactory);
   TJava.ClinitRan;
   {AB:END}
 

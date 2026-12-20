@@ -32,7 +32,11 @@ type
     logUtil: TLogUtil;
     commonStrings: TCommonStrings;
     hardwareInterface: IHardwareInterface;
-    class var instance: TSystemHardwareFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TSystemHardwareFactory;
+    class function abRead_instance: TSystemHardwareFactory; static;
+    class property instance: TSystemHardwareFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TSystemHardwareFactory; overload; static;
         constructor Create;
@@ -53,6 +57,25 @@ begin
   Self.commonStrings := TCommonStrings.getInstance();
   Self.hardwareInterface := TNoHardware.getInstance();
 end;
+class procedure TSystemHardwareFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TSystemHardwareFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSystemHardwareFactory.abRead_instance: TSystemHardwareFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TSystemHardwareFactory.getInstance: TSystemHardwareFactory;
@@ -100,10 +123,16 @@ begin
         Exit(osBuffer.toString());
 end;
 
+function abConstructTSystemHardwareFactory: TObject;
+begin
+  Result := TSystemHardwareFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSystemHardwareFactory, 'org.allbinary.logic.system.hardware.SystemHardwareFactory', @abConstructTSystemHardwareFactory);
   try
-  TSystemHardwareFactory.instance := TSystemHardwareFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSystemHardwareFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.hardware.SystemHardwareFactory', JClinitException);
   end;

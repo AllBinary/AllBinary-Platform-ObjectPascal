@@ -34,7 +34,11 @@ type
     TEMP_HORIZONTAL_FORM: TFormType;
     HORIZONTAL_FORM: TFormType;
     VERTICAL_CENTER_FORM: TFormType;
-    class var instance: TFormTypeFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TFormTypeFactory;
+    class function abRead_instance: TFormTypeFactory; static;
+    class property instance: TFormTypeFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TFormTypeFactory; static;
@@ -56,6 +60,25 @@ begin
   Self.HORIZONTAL_FORM := TFormType.Create('Horizontal');
   Self.VERTICAL_CENTER_FORM := TFormType.Create('Vertical');
 end;
+class procedure TFormTypeFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TFormTypeFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TFormTypeFactory.abRead_instance: TFormTypeFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TFormTypeFactory.Create;
 begin
@@ -85,10 +108,16 @@ begin
         Exit(formType_);
 end;
 
+function abConstructTFormTypeFactory: TObject;
+begin
+  Result := TFormTypeFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFormTypeFactory, 'org.allbinary.graphics.form.FormTypeFactory', @abConstructTFormTypeFactory);
   try
-  TFormTypeFactory.instance := TFormTypeFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TFormTypeFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.form.FormTypeFactory', JClinitException);
   end;

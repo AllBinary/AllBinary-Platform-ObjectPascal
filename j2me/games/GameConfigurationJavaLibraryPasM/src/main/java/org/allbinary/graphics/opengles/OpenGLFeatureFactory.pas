@@ -51,7 +51,11 @@ type
     OPENGL_COMPLEX_OBJECT3D_PROCESSOR: TOpenGLFeature;
     OPENGL_SIMPLE_TEXTURE_PROCESSOR: TOpenGLFeature;
     OPENGL_COMPLEX_TEXTURE_PROCESSOR: TOpenGLFeature;
-    class var instance: TOpenGLFeatureFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOpenGLFeatureFactory;
+    class function abRead_instance: TOpenGLFeatureFactory; static;
+    class property instance: TOpenGLFeatureFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TOpenGLFeatureFactory; static;
         constructor Create;
@@ -86,6 +90,25 @@ begin
   Self.OPENGL_SIMPLE_TEXTURE_PROCESSOR := TOpenGLFeature.Create('Simple Texture Processor');
   Self.OPENGL_COMPLEX_TEXTURE_PROCESSOR := TOpenGLFeature.Create('Complex Texture Processor');
 end;
+class procedure TOpenGLFeatureFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOpenGLFeatureFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOpenGLFeatureFactory.abRead_instance: TOpenGLFeatureFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TOpenGLFeatureFactory.getInstance: TOpenGLFeatureFactory;
@@ -100,10 +123,16 @@ begin
     InitFields;
 end;
 
+function abConstructTOpenGLFeatureFactory: TObject;
+begin
+  Result := TOpenGLFeatureFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLFeatureFactory, 'org.allbinary.graphics.opengles.OpenGLFeatureFactory', @abConstructTOpenGLFeatureFactory);
   try
-  TOpenGLFeatureFactory.instance := TOpenGLFeatureFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOpenGLFeatureFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.OpenGLFeatureFactory', JClinitException);
   end;

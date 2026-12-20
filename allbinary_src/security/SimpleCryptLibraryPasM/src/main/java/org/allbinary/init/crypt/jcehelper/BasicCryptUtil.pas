@@ -32,7 +32,11 @@ type
     logUtil: TLogUtil;
     tsUtil: TTsUtil;
     XML_START: string;
-    class var instance: TBasicCryptUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBasicCryptUtil;
+    class function abRead_instance: TBasicCryptUtil; static;
+    class property instance: TBasicCryptUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TBasicCryptUtil; static;
@@ -49,6 +53,25 @@ begin
   Self.tsUtil := TTsUtil.getInstance();
   Self.XML_START := '<?xml';
 end;
+class procedure TBasicCryptUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBasicCryptUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBasicCryptUtil.abRead_instance: TBasicCryptUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TBasicCryptUtil.Create;
 begin
@@ -90,10 +113,16 @@ begin
         Exit(TByteArrayInputStream.Create(Self.tsUtil.getByteArray(decryptedString)));
 end;
 
+function abConstructTBasicCryptUtil: TObject;
+begin
+  Result := TBasicCryptUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicCryptUtil, 'org.allbinary.init.crypt.jcehelper.BasicCryptUtil', @abConstructTBasicCryptUtil);
   try
-  TBasicCryptUtil.instance := TBasicCryptUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBasicCryptUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.init.crypt.jcehelper.BasicCryptUtil', JClinitException);
   end;

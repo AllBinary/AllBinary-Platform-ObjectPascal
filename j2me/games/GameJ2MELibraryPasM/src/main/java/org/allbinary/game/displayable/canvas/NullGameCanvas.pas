@@ -193,6 +193,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullGameCanvas, 'org.allbinary.game.displayable.canvas.NullGameCanvas', nil);
   try
   TNullGameCanvas.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   TNullGameCanvas.NO_GAME := 'No Background Game';

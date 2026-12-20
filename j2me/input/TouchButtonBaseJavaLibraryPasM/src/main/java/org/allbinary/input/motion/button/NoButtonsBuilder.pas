@@ -70,8 +70,14 @@ begin
         end;
 end;
 
+function abConstructTNoButtonsBuilder: TObject;
+begin
+  Result := TNoButtonsBuilder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoButtonsBuilder, 'org.allbinary.input.motion.button.NoButtonsBuilder', @abConstructTNoButtonsBuilder);
   TJava.ClinitRan;
   {AB:END}
 

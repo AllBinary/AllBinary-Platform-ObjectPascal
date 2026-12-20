@@ -17,7 +17,11 @@ type
   public
     gameAdStateArray: TArray<TGameAdState>;
     gameAdState: TGameAdState;
-    class var instance: TGameAdStateFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameAdStateFactory;
+    class function abRead_instance: TGameAdStateFactory; static;
+    class property instance: TGameAdStateFactory read abRead_instance;
     procedure InitFields;
     function JavaObject: TObject;
     constructor Create;
@@ -39,6 +43,25 @@ begin
   Self.gameAdStateArray := TArray<TGameAdState>.Create(TGameAdState.Create(TAppNameLicensingAdConfiguration.Create()));
   Self.gameAdState := Self.gameAdStateArray[0];
 end;
+class procedure TGameAdStateFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameAdStateFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameAdStateFactory.abRead_instance: TGameAdStateFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TGameAdStateFactory.JavaObject: TObject;
 begin
@@ -77,10 +100,16 @@ begin
         Exit(False);
 end;
 
+function abConstructTGameAdStateFactory: TObject;
+begin
+  Result := TGameAdStateFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameAdStateFactory, 'org.allbinary.business.advertisement.GameAdStateFactory', @abConstructTGameAdStateFactory);
   try
-  TGameAdStateFactory.instance := TGameAdStateFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameAdStateFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.advertisement.GameAdStateFactory', JClinitException);
   end;

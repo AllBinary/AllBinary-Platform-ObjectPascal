@@ -42,8 +42,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTPlayersSingletonFactory: TObject;
+begin
+  Result := TPlayersSingletonFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlayersSingletonFactory, 'org.allbinary.game.input.form.PlayersSingletonFactory', @abConstructTPlayersSingletonFactory);
   try
   
   except

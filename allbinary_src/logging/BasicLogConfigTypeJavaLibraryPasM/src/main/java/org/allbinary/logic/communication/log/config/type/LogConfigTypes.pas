@@ -46,8 +46,14 @@ begin
     inherited Create;
 end;
 
+function abConstructTLogConfigTypes: TObject;
+begin
+  Result := TLogConfigTypes.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLogConfigTypes, 'org.allbinary.logic.communication.log.config.type.LogConfigTypes', @abConstructTLogConfigTypes);
   try
   TLogConfigTypes.LOGGING := TBasicArrayListD.Create();
   except

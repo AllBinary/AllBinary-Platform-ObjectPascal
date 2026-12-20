@@ -68,8 +68,14 @@ begin
         end;
 end;
 
+function abConstructTGameLayerUtil: TObject;
+begin
+  Result := TGameLayerUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameLayerUtil, 'org.allbinary.game.layer.GameLayerUtil', @abConstructTGameLayerUtil);
   TJava.ClinitRan;
   {AB:END}
 

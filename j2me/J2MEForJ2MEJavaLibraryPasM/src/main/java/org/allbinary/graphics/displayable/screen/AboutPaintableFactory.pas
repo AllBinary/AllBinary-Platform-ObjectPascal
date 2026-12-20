@@ -30,7 +30,11 @@ type
   TAboutPaintableFactory = class(TObject)
   public
     paintableArray: TArray<TPaintable>;
-    class var instance: TAboutPaintableFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAboutPaintableFactory;
+    class function abRead_instance: TAboutPaintableFactory; static;
+    class property instance: TAboutPaintableFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TAboutPaintableFactory; static;
         constructor Create;
@@ -47,6 +51,25 @@ procedure TAboutPaintableFactory.InitFields;
 begin
   Self.paintableArray := TArray<TPaintable>.Create(TNullPaintable.getInstance());
 end;
+class procedure TAboutPaintableFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAboutPaintableFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAboutPaintableFactory.abRead_instance: TAboutPaintableFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TAboutPaintableFactory.getInstance: TAboutPaintableFactory;
@@ -67,10 +90,16 @@ begin
         Self.paintableArray := TAboutPaintable.getInstance(INFO, DEVELOPERS).getPaintableArrayInstance();
 end;
 
+function abConstructTAboutPaintableFactory: TObject;
+begin
+  Result := TAboutPaintableFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAboutPaintableFactory, 'org.allbinary.graphics.displayable.screen.AboutPaintableFactory', @abConstructTAboutPaintableFactory);
   try
-  TAboutPaintableFactory.instance := TAboutPaintableFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAboutPaintableFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.screen.AboutPaintableFactory', JClinitException);
   end;

@@ -39,7 +39,11 @@ type
     BOTTOMCENTER: Integer;
     TOPCENTER: Integer;
     ABSOLUTE_: Integer;
-    class var instance: TBasicHudFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBasicHudFactory;
+    class function abRead_instance: TBasicHudFactory; static;
+    class property instance: TBasicHudFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TBasicHudFactory; static;
         constructor Create;
@@ -62,6 +66,25 @@ begin
   Self.TOPCENTER := 5;
   Self.ABSOLUTE_ := 6;
 end;
+class procedure TBasicHudFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBasicHudFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBasicHudFactory.abRead_instance: TBasicHudFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TBasicHudFactory.getInstance: TBasicHudFactory;
@@ -76,10 +99,16 @@ begin
     InitFields;
 end;
 
+function abConstructTBasicHudFactory: TObject;
+begin
+  Result := TBasicHudFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicHudFactory, 'org.allbinary.game.graphics.hud.BasicHudFactory', @abConstructTBasicHudFactory);
   try
-  TBasicHudFactory.instance := TBasicHudFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBasicHudFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.graphics.hud.BasicHudFactory', JClinitException);
   end;

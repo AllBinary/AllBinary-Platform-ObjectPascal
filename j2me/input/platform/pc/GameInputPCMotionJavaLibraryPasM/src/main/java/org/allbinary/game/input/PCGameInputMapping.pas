@@ -80,8 +80,14 @@ begin
         Exit(False);
 end;
 
+function abConstructTPCGameInputMapping: TObject;
+begin
+  Result := TPCGameInputMapping.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPCGameInputMapping, 'org.allbinary.game.input.PCGameInputMapping', @abConstructTPCGameInputMapping);
   TJava.ClinitRan;
   {AB:END}
 

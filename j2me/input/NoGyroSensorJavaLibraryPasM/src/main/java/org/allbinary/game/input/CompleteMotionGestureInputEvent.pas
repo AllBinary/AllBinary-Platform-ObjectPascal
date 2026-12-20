@@ -104,6 +104,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCompleteMotionGestureInputEvent, 'org.allbinary.game.input.CompleteMotionGestureInputEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

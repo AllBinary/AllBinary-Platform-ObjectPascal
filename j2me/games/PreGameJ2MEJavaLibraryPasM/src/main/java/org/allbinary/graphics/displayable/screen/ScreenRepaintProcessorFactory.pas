@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TScreenRepaintProcessorFactory = class(TObject)
   public
-    class var instance: TScreenRepaintProcessorFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TScreenRepaintProcessorFactory;
+    class function abRead_instance: TScreenRepaintProcessorFactory; static;
+    class property instance: TScreenRepaintProcessorFactory read abRead_instance;
         class function getInstance: TScreenRepaintProcessorFactory; static;
         constructor Create;
         function create_(displayable_: TDisplayable): TProcessor; virtual;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TScreenRepaintProcessorFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TScreenRepaintProcessorFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TScreenRepaintProcessorFactory.abRead_instance: TScreenRepaintProcessorFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TScreenRepaintProcessorFactory.getInstance: TScreenRepaintProcessorFactory;
@@ -64,10 +87,16 @@ begin
         end;
 end;
 
+function abConstructTScreenRepaintProcessorFactory: TObject;
+begin
+  Result := TScreenRepaintProcessorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScreenRepaintProcessorFactory, 'org.allbinary.graphics.displayable.screen.ScreenRepaintProcessorFactory', @abConstructTScreenRepaintProcessorFactory);
   try
-  TScreenRepaintProcessorFactory.instance := TScreenRepaintProcessorFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TScreenRepaintProcessorFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.screen.ScreenRepaintProcessorFactory', JClinitException);
   end;

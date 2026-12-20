@@ -116,6 +116,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInputPersistance, 'org.allbinary.game.input.InputPersistance', nil);
   TJava.ClinitRan;
   {AB:END}
 

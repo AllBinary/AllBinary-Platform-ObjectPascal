@@ -35,8 +35,14 @@ begin
         Exit(TNullOpenGLProcessorFactory.instance);
 end;
 
+function abConstructTNullOpenGLProcessorFactory: TObject;
+begin
+  Result := TNullOpenGLProcessorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullOpenGLProcessorFactory, 'org.allbinary.graphics.opengles.NullOpenGLProcessorFactory', @abConstructTNullOpenGLProcessorFactory);
   try
   TNullOpenGLProcessorFactory.instance := TOpenGLProcessor.Create();
   except

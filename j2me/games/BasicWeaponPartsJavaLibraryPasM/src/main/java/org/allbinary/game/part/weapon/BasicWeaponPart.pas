@@ -167,6 +167,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicWeaponPart, 'org.allbinary.game.part.weapon.BasicWeaponPart', nil);
   try
   TBasicWeaponPart.NULL_BASIC_WEAPON_PART := TBasicWeaponPart.createBasicWeaponPart(TNullAnimationFactory.getFactoryInstance().getInstance(0));
   except

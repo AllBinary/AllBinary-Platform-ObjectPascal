@@ -32,7 +32,11 @@ type
     logUtil: TLogUtil;
     imageCopyUtil: TImageCopyUtil;
     features: TFeatures;
-    class var instance: TImageModifierUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TImageModifierUtil;
+    class function abRead_instance: TImageModifierUtil; static;
+    class property instance: TImageModifierUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstanceOrCreate: TImageModifierUtil; static;
@@ -59,6 +63,25 @@ begin
   Self.imageCopyUtil := TImageCopyUtil.getInstance();
   Self.features := TFeatures.getInstance();
 end;
+class procedure TImageModifierUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TImageModifierUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TImageModifierUtil.abRead_instance: TImageModifierUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TImageModifierUtil.Create;
 begin
@@ -268,10 +291,16 @@ procedure TImageModifierUtil.reset;
 begin
 end;
 
+function abConstructTImageModifierUtil: TObject;
+begin
+  Result := TImageModifierUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageModifierUtil, 'org.allbinary.media.image.ImageModifierUtil', @abConstructTImageModifierUtil);
   try
-  TImageModifierUtil.instance := TImageModifierUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TImageModifierUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.image.ImageModifierUtil', JClinitException);
   end;

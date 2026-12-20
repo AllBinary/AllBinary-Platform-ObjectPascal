@@ -155,6 +155,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TReloadTechnology, 'org.allbinary.game.rts.technology.ReloadTechnology', nil);
   TJava.ClinitRan;
   {AB:END}
 

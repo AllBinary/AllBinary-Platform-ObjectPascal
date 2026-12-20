@@ -98,8 +98,14 @@ begin
         Exit(-1);
 end;
 
+function abConstructTABRunnable: TObject;
+begin
+  Result := TABRunnable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TABRunnable, 'org.allbinary.thread.ABRunnable', @abConstructTABRunnable);
   TJava.ClinitRan;
   {AB:END}
 

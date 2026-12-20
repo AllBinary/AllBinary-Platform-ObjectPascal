@@ -55,6 +55,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPreGameScrollSelectionForm, 'org.allbinary.game.displayable.canvas.PreGameScrollSelectionForm', nil);
   TJava.ClinitRan;
   {AB:END}
 

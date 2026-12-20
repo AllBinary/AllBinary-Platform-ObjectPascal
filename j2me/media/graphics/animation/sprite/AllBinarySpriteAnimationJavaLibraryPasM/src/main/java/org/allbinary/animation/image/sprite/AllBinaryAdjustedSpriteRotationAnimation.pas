@@ -64,6 +64,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryAdjustedSpriteRotationAnimation, 'org.allbinary.animation.image.sprite.AllBinaryAdjustedSpriteRotationAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

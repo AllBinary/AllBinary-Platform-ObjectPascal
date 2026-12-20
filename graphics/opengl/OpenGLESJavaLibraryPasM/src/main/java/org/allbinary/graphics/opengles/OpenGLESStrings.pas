@@ -123,8 +123,14 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTOpenGLESStrings: TObject;
+begin
+  Result := TOpenGLESStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLESStrings, 'org.allbinary.graphics.opengles.OpenGLESStrings', @abConstructTOpenGLESStrings);
   TJava.ClinitRan;
   {AB:END}
 

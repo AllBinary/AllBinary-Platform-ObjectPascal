@@ -159,6 +159,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLoadGameForm, 'org.allbinary.game.configuration.LoadGameForm', nil);
   TJava.ClinitRan;
   {AB:END}
 

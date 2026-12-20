@@ -27,8 +27,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTTextFieldItemHelper: TObject;
+begin
+  Result := TTextFieldItemHelper.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTextFieldItemHelper, 'org.allbinary.graphics.form.item.TextFieldItemHelper', @abConstructTTextFieldItemHelper);
   TJava.ClinitRan;
   {AB:END}
 

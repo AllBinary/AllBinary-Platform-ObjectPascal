@@ -225,6 +225,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommandFormInputProcessor, 'org.allbinary.game.displayable.canvas.CommandFormInputProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -72,6 +72,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableWaypointBehavior, 'org.allbinary.game.layer.waypoint.CollidableWaypointBehavior', nil);
   TJava.ClinitRan;
   {AB:END}
 

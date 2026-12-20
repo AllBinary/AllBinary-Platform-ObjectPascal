@@ -74,6 +74,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TArrayAI, 'org.allbinary.game.ag.ai.ArrayAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

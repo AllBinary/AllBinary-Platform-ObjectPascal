@@ -31,7 +31,11 @@ type
   public
     SEPARATORCHAR: WideChar;
     PATH_START: string;
-    class var instance: TFilePathData;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TFilePathData;
+    class function abRead_instance: TFilePathData; static;
+    class property instance: TFilePathData read abRead_instance;
     procedure InitFields;
         class function getInstance: TFilePathData; static;
         constructor Create;
@@ -46,6 +50,25 @@ begin
   Self.SEPARATORCHAR := '\';
   Self.PATH_START := '\\';
 end;
+class procedure TFilePathData.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TFilePathData.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TFilePathData.abRead_instance: TFilePathData;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TFilePathData.getInstance: TFilePathData;
@@ -60,10 +83,16 @@ begin
     InitFields;
 end;
 
+function abConstructTFilePathData: TObject;
+begin
+  Result := TFilePathData.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFilePathData, 'org.allbinary.logic.io.file.FilePathData', @abConstructTFilePathData);
   try
-  TFilePathData.instance := TFilePathData.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TFilePathData.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.file.FilePathData', JClinitException);
   end;

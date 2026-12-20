@@ -127,8 +127,14 @@ begin
         Exit(Self.initialized);
 end;
 
+function abConstructTResourceRelativeRelationshipFactory: TObject;
+begin
+  Result := TResourceRelativeRelationshipFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TResourceRelativeRelationshipFactory, 'org.allbinary.game.resource.ResourceRelativeRelationshipFactory', @abConstructTResourceRelativeRelationshipFactory);
   TJava.ClinitRan;
   {AB:END}
 

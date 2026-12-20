@@ -58,8 +58,14 @@ begin
         Exit(TTerrainEvent.Create(TJava.Box(TNullUtil.getInstance().NULL_OBJECT)));
 end;
 
+function abConstructTTerrainEventFactory: TObject;
+begin
+  Result := TTerrainEventFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTerrainEventFactory, 'org.allbinary.game.terrain.TerrainEventFactory', @abConstructTTerrainEventFactory);
   TJava.ClinitRan;
   {AB:END}
 

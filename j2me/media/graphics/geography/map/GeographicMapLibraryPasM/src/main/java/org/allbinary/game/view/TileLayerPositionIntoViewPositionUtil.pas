@@ -58,8 +58,14 @@ begin
         viewPosition.setTiledLayer(tiledLayer);
 end;
 
+function abConstructTTileLayerPositionIntoViewPositionUtil: TObject;
+begin
+  Result := TTileLayerPositionIntoViewPositionUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTileLayerPositionIntoViewPositionUtil, 'org.allbinary.game.view.TileLayerPositionIntoViewPositionUtil', @abConstructTTileLayerPositionIntoViewPositionUtil);
   TJava.ClinitRan;
   {AB:END}
 

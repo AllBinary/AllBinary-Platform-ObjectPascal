@@ -50,8 +50,14 @@ begin
         raise SysUtils.Exception.Create('No Such PoolType: ' + poolType_.toString());
 end;
 
+function abConstructTPoolInterfaceFactory: TObject;
+begin
+  Result := TPoolInterfaceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPoolInterfaceFactory, 'org.allbinary.logic.util.cache.PoolInterfaceFactory', @abConstructTPoolInterfaceFactory);
   TJava.ClinitRan;
   {AB:END}
 

@@ -50,6 +50,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUniformCameraPositionOpenGLProcessor, 'org.allbinary.graphics.opengles.shader.UniformCameraPositionOpenGLProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

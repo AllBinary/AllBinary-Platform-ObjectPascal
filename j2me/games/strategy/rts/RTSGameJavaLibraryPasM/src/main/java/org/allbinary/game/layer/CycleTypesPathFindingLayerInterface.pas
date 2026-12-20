@@ -84,7 +84,11 @@ type
   { RTSLayer2LogHelper }
   TRTSLayer2LogHelper = class(TObject)
   public
-    class var instance: TRTSLayer2LogHelper;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TRTSLayer2LogHelper;
+    class function abRead_instance: TRTSLayer2LogHelper; static;
+    class property instance: TRTSLayer2LogHelper read abRead_instance;
     constructor Create;
         class function getInstance: TRTSLayer2LogHelper; static;
         procedure steeringUp(pathFindingLayerInterface_: IPathFindingLayerInterface); virtual;
@@ -102,7 +106,11 @@ type
   { Waypoint2LogHelper }
   TWaypoint2LogHelper = class(TObject)
   public
-    class var instance: TWaypoint2LogHelper;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TWaypoint2LogHelper;
+    class function abRead_instance: TWaypoint2LogHelper; static;
+    class property instance: TWaypoint2LogHelper read abRead_instance;
     constructor Create;
         class function getInstance: TWaypoint2LogHelper; static;
         procedure initRange(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; closeRange: Integer; sensorRange: Integer); virtual;
@@ -190,7 +198,11 @@ type
   { WaypointLogHelper }
   TWaypointLogHelper = class(TObject)
   public
-    class var instance: TWaypointLogHelper;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TWaypointLogHelper;
+    class function abRead_instance: TWaypointLogHelper; static;
+    class property instance: TWaypointLogHelper read abRead_instance;
     constructor Create;
         class function getInstance: TWaypointLogHelper; static;
         procedure onWaypointEvent(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; advancedRTSGameLayer: IPathFindingLayerInterface); virtual;
@@ -209,7 +221,11 @@ type
   { WaypointRunnableLogHelper }
   TWaypointRunnableLogHelper = class(TObject)
   public
-    class var instance: TWaypointRunnableLogHelper;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TWaypointRunnableLogHelper;
+    class function abRead_instance: TWaypointRunnableLogHelper; static;
+    class property instance: TWaypointRunnableLogHelper read abRead_instance;
     constructor Create;
         class function getInstance: TWaypointRunnableLogHelper; static;
         procedure start(pathFindingLayerInterface_: IPathFindingLayerInterface); virtual;
@@ -224,6 +240,25 @@ uses
 
 {AB:CODE}
 
+
+class procedure TRTSLayer2LogHelper.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TRTSLayer2LogHelper.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRTSLayer2LogHelper.abRead_instance: TRTSLayer2LogHelper;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
 
 
 constructor TRTSLayer2LogHelper.Create;
@@ -285,6 +320,30 @@ end;
 
 procedure TRTSLayer2LogHelper.buildingRight;
 begin
+end;
+
+function abConstructTRTSLayer2LogHelper: TObject;
+begin
+  Result := TRTSLayer2LogHelper.Create;
+end;
+
+class procedure TWaypoint2LogHelper.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TWaypoint2LogHelper.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TWaypoint2LogHelper.abRead_instance: TWaypoint2LogHelper;
+begin
+  abInitStatics();
+  Result := abValue_instance;
 end;
 
 
@@ -404,6 +463,11 @@ procedure TWaypoint2LogHelper.targetMovedSoRetarget(associatedAdvancedRTSGameLay
 begin
 end;
 
+function abConstructTWaypoint2LogHelper: TObject;
+begin
+  Result := TWaypoint2LogHelper.Create;
+end;
+
 
 procedure TWaypointBase.InitFields;
 begin
@@ -520,7 +584,7 @@ end;
 
 function TWaypointBehaviorBase.getName: string;
 begin
-        Exit(Self.ClassType.ClassName);
+        Exit(TJava.BinaryName(Self.ClassType));
 end;
     
 
@@ -664,6 +728,30 @@ procedure TWaypointBehaviorBase.updatePathOnTargetMove(reason: string);
 begin
 end;
 
+function abConstructTWaypointBehaviorBase: TObject;
+begin
+  Result := TWaypointBehaviorBase.Create;
+end;
+
+class procedure TWaypointLogHelper.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TWaypointLogHelper.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TWaypointLogHelper.abRead_instance: TWaypointLogHelper;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TWaypointLogHelper.Create;
 begin
@@ -731,6 +819,30 @@ procedure TWaypointLogHelper.setNextUnvisitedPathGeographicMapCellPosition(assoc
 begin
 end;
 
+function abConstructTWaypointLogHelper: TObject;
+begin
+  Result := TWaypointLogHelper.Create;
+end;
+
+class procedure TWaypointRunnableLogHelper.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TWaypointRunnableLogHelper.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TWaypointRunnableLogHelper.abRead_instance: TWaypointRunnableLogHelper;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TWaypointRunnableLogHelper.Create;
 begin
@@ -753,38 +865,49 @@ procedure TWaypointRunnableLogHelper.end_(pathFindingLayerInterface_: IPathFindi
 begin
 end;
 
+function abConstructTWaypointRunnableLogHelper: TObject;
+begin
+  Result := TWaypointRunnableLogHelper.Create;
+end;
+
 
 initialization
   {AB:INITIALIZATION}
   TJava.ClinitRan;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TRTSLayer2LogHelper, 'org.allbinary.game.layer.RTSLayer2LogHelper', @abConstructTRTSLayer2LogHelper);
   try
-  TRTSLayer2LogHelper.instance := TRTSLayer2LogHelper.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRTSLayer2LogHelper.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.RTSLayer2LogHelper', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TWaypoint2LogHelper, 'org.allbinary.game.layer.waypoint.Waypoint2LogHelper', @abConstructTWaypoint2LogHelper);
   try
-  TWaypoint2LogHelper.instance := TWaypoint2LogHelper.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TWaypoint2LogHelper.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.Waypoint2LogHelper', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TWaypointBase, 'org.allbinary.game.layer.waypoint.WaypointBase', nil);
   try
   TWaypointBase.NULL_WAYPOINT_BASE := TWaypointBase.Create(TNoSound.getInstance());
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.WaypointBase', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TWaypointBehaviorBase, 'org.allbinary.game.layer.WaypointBehaviorBase', @abConstructTWaypointBehaviorBase);
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TWaypointLogHelper, 'org.allbinary.game.layer.waypoint.WaypointLogHelper', @abConstructTWaypointLogHelper);
   try
-  TWaypointLogHelper.instance := TWaypointLogHelper.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TWaypointLogHelper.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.WaypointLogHelper', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TWaypointRunnableLogHelper, 'org.allbinary.game.layer.waypoint.WaypointRunnableLogHelper', @abConstructTWaypointRunnableLogHelper);
   try
-  TWaypointRunnableLogHelper.instance := TWaypointRunnableLogHelper.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TWaypointRunnableLogHelper.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.WaypointRunnableLogHelper', JClinitException);
   end;

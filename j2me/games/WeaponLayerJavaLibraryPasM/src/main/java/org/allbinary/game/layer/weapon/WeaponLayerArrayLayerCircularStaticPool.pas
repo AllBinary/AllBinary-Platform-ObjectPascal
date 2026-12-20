@@ -34,7 +34,11 @@ type
     WEAPONLAYER_ARRAY: TArray<TArray<TWeaponLayer>>;
     TWO_WEAPONLAYER_ARRAY: TArray<TArray<TWeaponLayer>>;
     THREE_WEAPONLAYER_ARRAY: TArray<TArray<TWeaponLayer>>;
-    class var instance: TWeaponLayerArrayLayerCircularStaticPool;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TWeaponLayerArrayLayerCircularStaticPool;
+    class function abRead_instance: TWeaponLayerArrayLayerCircularStaticPool; static;
+    class property instance: TWeaponLayerArrayLayerCircularStaticPool read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TWeaponLayerArrayLayerCircularStaticPool; static;
@@ -55,6 +59,25 @@ begin
   Self.TWO_WEAPONLAYER_ARRAY := TJava.NewArray2<TWeaponLayer>(Self.MAX, 0);
   Self.THREE_WEAPONLAYER_ARRAY := TJava.NewArray2<TWeaponLayer>(Self.MAX, 0);
 end;
+class procedure TWeaponLayerArrayLayerCircularStaticPool.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TWeaponLayerArrayLayerCircularStaticPool.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TWeaponLayerArrayLayerCircularStaticPool.abRead_instance: TWeaponLayerArrayLayerCircularStaticPool;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TWeaponLayerArrayLayerCircularStaticPool.Create;
 begin
@@ -107,10 +130,16 @@ begin
         Exit(weaponLayerArray);
 end;
 
+function abConstructTWeaponLayerArrayLayerCircularStaticPool: TObject;
+begin
+  Result := TWeaponLayerArrayLayerCircularStaticPool.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWeaponLayerArrayLayerCircularStaticPool, 'org.allbinary.game.layer.weapon.WeaponLayerArrayLayerCircularStaticPool', @abConstructTWeaponLayerArrayLayerCircularStaticPool);
   try
-  TWeaponLayerArrayLayerCircularStaticPool.instance := TWeaponLayerArrayLayerCircularStaticPool.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TWeaponLayerArrayLayerCircularStaticPool.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.weapon.WeaponLayerArrayLayerCircularStaticPool', JClinitException);
   end;

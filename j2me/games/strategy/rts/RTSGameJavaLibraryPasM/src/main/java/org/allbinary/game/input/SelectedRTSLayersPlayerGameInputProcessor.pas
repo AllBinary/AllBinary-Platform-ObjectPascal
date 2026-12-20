@@ -53,6 +53,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSelectedRTSLayersPlayerGameInputProcessor, 'org.allbinary.game.input.SelectedRTSLayersPlayerGameInputProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

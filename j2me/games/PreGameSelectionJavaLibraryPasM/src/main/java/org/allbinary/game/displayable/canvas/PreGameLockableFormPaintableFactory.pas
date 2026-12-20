@@ -64,6 +64,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPreGameLockableFormPaintableFactory, 'org.allbinary.game.displayable.canvas.PreGameLockableFormPaintableFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

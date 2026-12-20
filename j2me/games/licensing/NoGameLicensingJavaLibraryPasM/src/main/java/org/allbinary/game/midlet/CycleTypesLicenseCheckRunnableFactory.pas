@@ -65,6 +65,11 @@ begin
         Exit(TNullABRunnable.getInstance());
 end;
 
+function abConstructTLicenseCheckRunnableFactory: TObject;
+begin
+  Result := TLicenseCheckRunnableFactory.Create;
+end;
+
     
 
 constructor TSpecialDemoGameMidlet.Create(clientInformationFactory_: TClientInformationFactory; licenseLoadingType_: TLicenseLoadingType; demoSetupFactory: TLicensedDemoSetupFactory; licenseCheckRunnableFactory_: TLicenseCheckRunnableFactory);
@@ -86,7 +91,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLicenseCheckRunnableFactory, 'org.allbinary.game.midlet.LicenseCheckRunnableFactory', @abConstructTLicenseCheckRunnableFactory);
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TSpecialDemoGameMidlet, 'org.allbinary.game.midlet.SpecialDemoGameMidlet', nil);
   TJava.ClinitRan;
   {AB:END}
 

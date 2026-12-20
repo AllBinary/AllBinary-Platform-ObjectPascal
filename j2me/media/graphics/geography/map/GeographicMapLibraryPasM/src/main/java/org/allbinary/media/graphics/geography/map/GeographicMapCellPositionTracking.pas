@@ -118,8 +118,14 @@ begin
         Exit(Self.currentGeographicMapCellPosition);
 end;
 
+function abConstructTGeographicMapCellPositionTracking: TObject;
+begin
+  Result := TGeographicMapCellPositionTracking.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeographicMapCellPositionTracking, 'org.allbinary.media.graphics.geography.map.GeographicMapCellPositionTracking', @abConstructTGeographicMapCellPositionTracking);
   TJava.ClinitRan;
   {AB:END}
 

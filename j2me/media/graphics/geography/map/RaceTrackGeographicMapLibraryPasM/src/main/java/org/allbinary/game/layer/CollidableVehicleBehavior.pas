@@ -129,6 +129,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableVehicleBehavior, 'org.allbinary.game.layer.CollidableVehicleBehavior', nil);
   TJava.ClinitRan;
   {AB:END}
 

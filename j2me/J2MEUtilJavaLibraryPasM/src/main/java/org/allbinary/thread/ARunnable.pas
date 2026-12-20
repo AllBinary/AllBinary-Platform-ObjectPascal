@@ -56,8 +56,14 @@ procedure TARunnable.run;
 begin
 end;
 
+function abConstructTARunnable: TObject;
+begin
+  Result := TARunnable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TARunnable, 'org.allbinary.thread.ARunnable', @abConstructTARunnable);
   TJava.ClinitRan;
   {AB:END}
 

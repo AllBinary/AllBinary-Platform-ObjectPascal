@@ -105,8 +105,14 @@ begin
         end;
 end;
 
+function abConstructTDatabaseEncoder: TObject;
+begin
+  Result := TDatabaseEncoder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDatabaseEncoder, 'org.allbinary.logic.system.security.crypt.DatabaseEncoder', @abConstructTDatabaseEncoder);
   TJava.ClinitRan;
   {AB:END}
 

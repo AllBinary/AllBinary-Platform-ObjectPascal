@@ -186,8 +186,14 @@ begin
         Self.mouseButtonMask := mouseButtonMask;
 end;
 
+function abConstructTMotionGestureConfiguration: TObject;
+begin
+  Result := TMotionGestureConfiguration.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionGestureConfiguration, 'org.allbinary.input.motion.gesture.configuration.MotionGestureConfiguration', @abConstructTMotionGestureConfiguration);
   TJava.ClinitRan;
   {AB:END}
 

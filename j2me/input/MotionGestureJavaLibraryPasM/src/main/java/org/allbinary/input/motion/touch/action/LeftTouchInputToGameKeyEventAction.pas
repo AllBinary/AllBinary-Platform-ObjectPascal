@@ -56,8 +56,14 @@ begin
         inherited Create('Left Action', TTouchMotionGestureFactory.getInstance().LEFT, TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping());
 end;
 
+function abConstructTLeftTouchInputToGameKeyEventAction: TObject;
+begin
+  Result := TLeftTouchInputToGameKeyEventAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLeftTouchInputToGameKeyEventAction, 'org.allbinary.input.motion.touch.action.LeftTouchInputToGameKeyEventAction', @abConstructTLeftTouchInputToGameKeyEventAction);
   try
   TLeftTouchInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

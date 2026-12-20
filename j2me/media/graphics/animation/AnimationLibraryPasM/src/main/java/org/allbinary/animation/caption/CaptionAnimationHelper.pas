@@ -99,6 +99,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCaptionAnimationHelper, 'org.allbinary.animation.caption.CaptionAnimationHelper', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -30,7 +30,11 @@ type
   TCompleteMotionGestureInputEventHandler = class(TBasicEventHandler)
   public
     list: TBasicArrayList;
-    class var SINGLETON: TCompleteMotionGestureInputEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TCompleteMotionGestureInputEventHandler;
+    class function abRead_SINGLETON: TCompleteMotionGestureInputEventHandler; static;
+    class property SINGLETON: TCompleteMotionGestureInputEventHandler read abRead_SINGLETON;
     procedure InitFields;
         class function getInstance: TCompleteMotionGestureInputEventHandler; static;
         constructor Create;
@@ -52,6 +56,25 @@ procedure TCompleteMotionGestureInputEventHandler.InitFields;
 begin
   Self.list := TBasicArrayListD.Create();
 end;
+class procedure TCompleteMotionGestureInputEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TCompleteMotionGestureInputEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCompleteMotionGestureInputEventHandler.abRead_SINGLETON: TCompleteMotionGestureInputEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 class function TCompleteMotionGestureInputEventHandler.getInstance: TCompleteMotionGestureInputEventHandler;
@@ -119,10 +142,16 @@ begin
         completeMotionGestureInputEventListenerInterface_.onCompleteMotionGestureInputEvent(TCompleteMotionGestureInputEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTCompleteMotionGestureInputEventHandler: TObject;
+begin
+  Result := TCompleteMotionGestureInputEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCompleteMotionGestureInputEventHandler, 'org.allbinary.game.input.CompleteMotionGestureInputEventHandler', @abConstructTCompleteMotionGestureInputEventHandler);
   try
-  TCompleteMotionGestureInputEventHandler.SINGLETON := TCompleteMotionGestureInputEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCompleteMotionGestureInputEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.CompleteMotionGestureInputEventHandler', JClinitException);
   end;

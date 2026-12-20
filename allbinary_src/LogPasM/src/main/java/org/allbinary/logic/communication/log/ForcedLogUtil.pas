@@ -57,8 +57,14 @@ begin
         end;
 end;
 
+function abConstructTForcedLogUtil: TObject;
+begin
+  Result := TForcedLogUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TForcedLogUtil, 'org.allbinary.logic.communication.log.ForcedLogUtil', @abConstructTForcedLogUtil);
   TJava.ClinitRan;
   {AB:END}
 

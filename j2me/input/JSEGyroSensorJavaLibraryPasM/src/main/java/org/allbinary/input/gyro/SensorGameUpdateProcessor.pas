@@ -100,8 +100,14 @@ begin
         Self.setInputSensor(TNoAllBinarySensor.getInstance());
 end;
 
+function abConstructTSensorGameUpdateProcessor: TObject;
+begin
+  Result := TSensorGameUpdateProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSensorGameUpdateProcessor, 'org.allbinary.input.gyro.SensorGameUpdateProcessor', @abConstructTSensorGameUpdateProcessor);
   TJava.ClinitRan;
   {AB:END}
 

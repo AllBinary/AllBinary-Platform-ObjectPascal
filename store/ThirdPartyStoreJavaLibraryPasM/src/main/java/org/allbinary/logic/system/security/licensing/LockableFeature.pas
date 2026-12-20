@@ -60,6 +60,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLockableFeature, 'org.allbinary.logic.system.security.licensing.LockableFeature', nil);
   TJava.ClinitRan;
   {AB:END}
 

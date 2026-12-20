@@ -15,7 +15,11 @@ type
   {AB:TYPES}
   TPGUtil = class(TObject)
   public
-    class var instance: TPGUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPGUtil;
+    class function abRead_instance: TPGUtil; static;
+    class property instance: TPGUtil read abRead_instance;
     constructor Create;
         class function getInstance: TPGUtil; static;
         procedure flattenCubicBezier(x0: Integer; y0: Integer; x1: Integer; y1: Integer; x2: Integer; y2: Integer; x3: Integer; y3: Integer; outX: TArray<Integer>; outY: TArray<Integer>; count: TArray<Integer>; maxPoints: Integer); virtual;
@@ -27,6 +31,25 @@ uses
 
 
 {AB:CODE}
+class procedure TPGUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPGUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPGUtil.abRead_instance: TPGUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPGUtil.Create;
 begin
@@ -73,10 +96,16 @@ begin
         end;
 end;
 
+function abConstructTPGUtil: TObject;
+begin
+  Result := TPGUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPGUtil, 'org.allbinary.animation.PGUtil', @abConstructTPGUtil);
   try
-  TPGUtil.instance := TPGUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPGUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.PGUtil', JClinitException);
   end;

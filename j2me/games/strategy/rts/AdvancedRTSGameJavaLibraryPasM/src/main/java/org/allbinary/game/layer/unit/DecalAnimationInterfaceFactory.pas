@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TDecalAnimationInterfaceFactory = class(TObject)
   public
-    class var instance: TDecalAnimationInterfaceFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDecalAnimationInterfaceFactory;
+    class function abRead_instance: TDecalAnimationInterfaceFactory; static;
+    class property instance: TDecalAnimationInterfaceFactory read abRead_instance;
     constructor Create;
         class function getInstance: TDecalAnimationInterfaceFactory; static;
         function getAnimationFactory(basicGameResources_: TBasicGameResources; basicColor_: TBasicColor): IAnimationInterfaceFactoryInterface; virtual;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TDecalAnimationInterfaceFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDecalAnimationInterfaceFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDecalAnimationInterfaceFactory.abRead_instance: TDecalAnimationInterfaceFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TDecalAnimationInterfaceFactory.Create;
 begin
@@ -68,10 +91,16 @@ begin
         Exit(animationInterfaceFactoryInterface_);
 end;
 
+function abConstructTDecalAnimationInterfaceFactory: TObject;
+begin
+  Result := TDecalAnimationInterfaceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDecalAnimationInterfaceFactory, 'org.allbinary.game.layer.unit.DecalAnimationInterfaceFactory', @abConstructTDecalAnimationInterfaceFactory);
   try
-  TDecalAnimationInterfaceFactory.instance := TDecalAnimationInterfaceFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDecalAnimationInterfaceFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.unit.DecalAnimationInterfaceFactory', JClinitException);
   end;

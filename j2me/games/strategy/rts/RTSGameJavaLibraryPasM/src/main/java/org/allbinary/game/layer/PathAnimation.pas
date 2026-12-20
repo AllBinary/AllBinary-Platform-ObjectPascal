@@ -141,6 +141,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathAnimation, 'org.allbinary.game.layer.PathAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -31,7 +31,11 @@ type
   public
     METHOD_NAME: string;
     lastGameNotificationEvent: TGameNotificationEvent;
-    class var NULL_GAME_NOTIFICATION: TGameNotificationHud;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_GAME_NOTIFICATION: TGameNotificationHud;
+    class function abRead_NULL_GAME_NOTIFICATION: TGameNotificationHud; static;
+    class property NULL_GAME_NOTIFICATION: TGameNotificationHud read abRead_NULL_GAME_NOTIFICATION;
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(location: Integer; direction: Integer; bufferZone: Integer; basicColor_: TBasicColor);
@@ -55,6 +59,25 @@ begin
   Self.METHOD_NAME := 'onGameNotificationEvent';
   Self.lastGameNotificationEvent := TGameNotification.NULL_GAME_NOTIFICATION_EVENT;
 end;
+class procedure TGameNotificationHud.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_GAME_NOTIFICATION := TGameNotificationHud.Create(TBasicHudFactory.getInstance().TOPCENTER, TBasicHudFactory.getInstance().HORIZONTAL, 0, TBasicColorFactory.getInstance().RED);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameNotificationHud.abRead_NULL_GAME_NOTIFICATION: TGameNotificationHud;
+begin
+  abInitStatics();
+  Result := abValue_NULL_GAME_NOTIFICATION;
+end;
+
 
 function TGameNotificationHud.JavaObject: TObject;
 begin
@@ -108,8 +131,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameNotificationHud, 'org.allbinary.game.ag.layer.hud.basic.notification.GameNotificationHud', nil);
   try
-  TGameNotificationHud.NULL_GAME_NOTIFICATION := TGameNotificationHud.Create(TBasicHudFactory.getInstance().TOPCENTER, TBasicHudFactory.getInstance().HORIZONTAL, 0, TBasicColorFactory.getInstance().RED);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameNotificationHud.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.hud.basic.notification.GameNotificationHud', JClinitException);
   end;

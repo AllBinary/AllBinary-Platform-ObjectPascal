@@ -30,7 +30,11 @@ type
   TFeatureResourceInitializationUtil = class(TObject)
   public
     logUtil: TLogUtil;
-    class var instance: TFeatureResourceInitializationUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TFeatureResourceInitializationUtil;
+    class function abRead_instance: TFeatureResourceInitializationUtil; static;
+    class property instance: TFeatureResourceInitializationUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TFeatureResourceInitializationUtil; static;
@@ -48,6 +52,25 @@ procedure TFeatureResourceInitializationUtil.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TFeatureResourceInitializationUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TFeatureResourceInitializationUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TFeatureResourceInitializationUtil.abRead_instance: TFeatureResourceInitializationUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TFeatureResourceInitializationUtil.Create;
 begin
@@ -75,10 +98,16 @@ begin
         TFeaturedResourceRelativeRelationshipFactory.getInstance().init(level);
 end;
 
+function abConstructTFeatureResourceInitializationUtil: TObject;
+begin
+  Result := TFeatureResourceInitializationUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFeatureResourceInitializationUtil, 'org.allbinary.game.resource.FeatureResourceInitializationUtil', @abConstructTFeatureResourceInitializationUtil);
   try
-  TFeatureResourceInitializationUtil.instance := TFeatureResourceInitializationUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TFeatureResourceInitializationUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.resource.FeatureResourceInitializationUtil', JClinitException);
   end;

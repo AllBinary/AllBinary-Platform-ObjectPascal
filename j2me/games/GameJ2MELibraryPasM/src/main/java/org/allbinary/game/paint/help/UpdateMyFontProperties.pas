@@ -64,8 +64,14 @@ begin
   InitFields;
 end;
 
+function abConstructTUpdateMyFontProperties: TObject;
+begin
+  Result := TUpdateMyFontProperties.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUpdateMyFontProperties, 'org.allbinary.game.paint.help.UpdateMyFontProperties', @abConstructTUpdateMyFontProperties);
   TJava.ClinitRan;
   {AB:END}
 

@@ -87,6 +87,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVectorRotationAnimation, 'org.allbinary.animation.VectorRotationAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

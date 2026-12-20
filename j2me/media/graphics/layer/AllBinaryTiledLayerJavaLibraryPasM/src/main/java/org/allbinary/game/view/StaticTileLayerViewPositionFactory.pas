@@ -58,8 +58,14 @@ begin
         Exit(TStaticTileLayerIntoPositionViewPosition.Create());
 end;
 
+function abConstructTStaticTileLayerViewPositionFactory: TObject;
+begin
+  Result := TStaticTileLayerViewPositionFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStaticTileLayerViewPositionFactory, 'org.allbinary.game.view.StaticTileLayerViewPositionFactory', @abConstructTStaticTileLayerViewPositionFactory);
   TJava.ClinitRan;
   {AB:END}
 

@@ -30,7 +30,11 @@ type
   // ActualPlatform
   TLogUtil = class(TObject)
   public
-    class var instance: TLogUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLogUtil;
+    class function abRead_instance: TLogUtil; static;
+    class property instance: TLogUtil read abRead_instance;
         class function getInstance: TLogUtil; static;
         constructor Create;
         procedure putP(log_: TLog); virtual;
@@ -42,6 +46,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TLogUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLogUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLogUtil.abRead_instance: TLogUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TLogUtil.getInstance: TLogUtil;
@@ -75,10 +98,16 @@ procedure TLogUtil.put(specialMessage: string; anyType: TObject; functionName: s
 begin
 end;
 
+function abConstructTLogUtil: TObject;
+begin
+  Result := TLogUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLogUtil, 'org.allbinary.logic.communication.log.LogUtil', @abConstructTLogUtil);
   try
-  TLogUtil.instance := TLogUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLogUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.communication.log.LogUtil', JClinitException);
   end;

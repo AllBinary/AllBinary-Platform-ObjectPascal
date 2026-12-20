@@ -76,6 +76,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TJ2MEGameKey, 'org.allbinary.game.input.J2MEGameKey', nil);
   TJava.ClinitRan;
   {AB:END}
 

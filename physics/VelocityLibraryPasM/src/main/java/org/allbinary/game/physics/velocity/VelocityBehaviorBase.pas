@@ -59,8 +59,14 @@ procedure TVelocityBehaviorBase.reduceY(velocityProperties: TBasicVelocityProper
 begin
 end;
 
+function abConstructTVelocityBehaviorBase: TObject;
+begin
+  Result := TVelocityBehaviorBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVelocityBehaviorBase, 'org.allbinary.game.physics.velocity.VelocityBehaviorBase', @abConstructTVelocityBehaviorBase);
   TJava.ClinitRan;
   {AB:END}
 

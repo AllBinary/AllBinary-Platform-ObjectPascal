@@ -37,7 +37,11 @@ type
     DX_LABEL: string;
     DY_LABEL: string;
     DZ_LABEL: string;
-    class var instance: TPositionStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPositionStrings;
+    class function abRead_instance: TPositionStrings; static;
+    class property instance: TPositionStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TPositionStrings; static;
@@ -61,6 +65,25 @@ begin
   Self.DY_LABEL := 'dy: ';
   Self.DZ_LABEL := 'dz: ';
 end;
+class procedure TPositionStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPositionStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPositionStrings.abRead_instance: TPositionStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPositionStrings.Create;
 begin
@@ -74,10 +97,16 @@ begin
         Exit(TPositionStrings.instance);
 end;
 
+function abConstructTPositionStrings: TObject;
+begin
+  Result := TPositionStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPositionStrings, 'org.allbinary.math.PositionStrings', @abConstructTPositionStrings);
   try
-  TPositionStrings.instance := TPositionStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPositionStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.PositionStrings', JClinitException);
   end;

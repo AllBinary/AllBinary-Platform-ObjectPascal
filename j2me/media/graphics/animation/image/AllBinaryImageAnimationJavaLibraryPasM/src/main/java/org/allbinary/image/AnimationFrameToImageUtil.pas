@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TAnimationFrameToImageUtil = class(TObject)
   public
-    class var instance: TAnimationFrameToImageUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAnimationFrameToImageUtil;
+    class function abRead_instance: TAnimationFrameToImageUtil; static;
+    class property instance: TAnimationFrameToImageUtil read abRead_instance;
     constructor Create;
         class function getInstance: TAnimationFrameToImageUtil; static;
         function getInstanceTranslate(width: Integer; height: Integer; animationInterface: TAnimation): TImage; virtual;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TAnimationFrameToImageUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAnimationFrameToImageUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAnimationFrameToImageUtil.abRead_instance: TAnimationFrameToImageUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TAnimationFrameToImageUtil.Create;
 begin
@@ -63,7 +86,7 @@ var
   tranlateX: Integer;
   tranlateY: Integer;
 begin
-        image_ := TGameFeatureImageCacheFactory.getInstance().get(TJava.ToObject(TAnimationFrameToImageUtil.instance).ClassType.ClassName, (TJava.SignedRightShift(((width) * (3)), 1)), (TJava.SignedRightShift(((height) * (3)), 1)));
+        image_ := TGameFeatureImageCacheFactory.getInstance().get(TJava.BinaryName(TJava.ToObject(TAnimationFrameToImageUtil.instance).ClassType), (TJava.SignedRightShift(((width) * (3)), 1)), (TJava.SignedRightShift(((height) * (3)), 1)));
         graphics_ := image_.getGraphics();
         tranlateX := (TJava.SignedRightShift(width, 2));
         tranlateY := (TJava.SignedRightShift(height, 2));
@@ -80,16 +103,22 @@ var
   image_: TImage;
   graphics_: TGraphics;
 begin
-        image_ := TGameFeatureImageCacheFactory.getInstance().get(TJava.ToObject(TAnimationFrameToImageUtil.instance).ClassType.ClassName, width, height);
+        image_ := TGameFeatureImageCacheFactory.getInstance().get(TJava.BinaryName(TJava.ToObject(TAnimationFrameToImageUtil.instance).ClassType), width, height);
         graphics_ := image_.getGraphics();
         animationInterface.paintXY(graphics_, 0, 0);
         Exit(image_);
 end;
 
+function abConstructTAnimationFrameToImageUtil: TObject;
+begin
+  Result := TAnimationFrameToImageUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnimationFrameToImageUtil, 'org.allbinary.image.AnimationFrameToImageUtil', @abConstructTAnimationFrameToImageUtil);
   try
-  TAnimationFrameToImageUtil.instance := TAnimationFrameToImageUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAnimationFrameToImageUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.AnimationFrameToImageUtil', JClinitException);
   end;

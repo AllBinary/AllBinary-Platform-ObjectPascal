@@ -31,7 +31,11 @@ type
   public
     TOTAL_ITERATIONS_TABLE: string;
     FINISHED: string;
-    class var instance: TOrderedObjectArrayPermutationUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOrderedObjectArrayPermutationUtil;
+    class function abRead_instance: TOrderedObjectArrayPermutationUtil; static;
+    class property instance: TOrderedObjectArrayPermutationUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TOrderedObjectArrayPermutationUtil; static;
         constructor Create;
@@ -54,6 +58,25 @@ begin
   Self.TOTAL_ITERATIONS_TABLE := 'Total Iterations: ';
   Self.FINISHED := ''#10'FINISHED';
 end;
+class procedure TOrderedObjectArrayPermutationUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOrderedObjectArrayPermutationUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOrderedObjectArrayPermutationUtil.abRead_instance: TOrderedObjectArrayPermutationUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TOrderedObjectArrayPermutationUtil.getInstance: TOrderedObjectArrayPermutationUtil;
@@ -161,10 +184,16 @@ begin
         TOrderedObjectArrayPermutationUtil.getInstance().generate(data, permutationVisitor);
 end;
 
+function abConstructTOrderedObjectArrayPermutationUtil: TObject;
+begin
+  Result := TOrderedObjectArrayPermutationUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOrderedObjectArrayPermutationUtil, 'org.allbinary.logic.math.permutations.OrderedObjectArrayPermutationUtil', @abConstructTOrderedObjectArrayPermutationUtil);
   try
-  TOrderedObjectArrayPermutationUtil.instance := TOrderedObjectArrayPermutationUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOrderedObjectArrayPermutationUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.permutations.OrderedObjectArrayPermutationUtil', JClinitException);
   end;

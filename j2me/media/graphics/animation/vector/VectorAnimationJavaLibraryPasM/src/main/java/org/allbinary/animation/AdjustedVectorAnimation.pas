@@ -63,6 +63,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAdjustedVectorAnimation, 'org.allbinary.animation.AdjustedVectorAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -29,8 +29,14 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTEGLConfig: TObject;
+begin
+  Result := TEGLConfig.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TEGLConfig, 'javax.microedition.khronos.egl.EGLConfig', @abConstructTEGLConfig);
   TJava.ClinitRan;
   {AB:END}
 

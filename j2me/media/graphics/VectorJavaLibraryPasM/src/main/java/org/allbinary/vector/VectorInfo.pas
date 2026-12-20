@@ -118,6 +118,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVectorInfo, 'org.allbinary.vector.VectorInfo', nil);
   TJava.ClinitRan;
   {AB:END}
 

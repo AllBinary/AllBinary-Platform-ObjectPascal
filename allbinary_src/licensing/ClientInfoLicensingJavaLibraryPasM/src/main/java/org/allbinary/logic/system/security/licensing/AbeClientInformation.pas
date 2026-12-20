@@ -87,6 +87,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAbeClientInformation, 'org.allbinary.logic.system.security.licensing.AbeClientInformation', nil);
   TJava.ClinitRan;
   {AB:END}
 

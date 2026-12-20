@@ -281,6 +281,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWaypointRTSFormInput, 'org.allbinary.game.input.form.WaypointRTSFormInput', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -41,8 +41,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTVectorExplosionType: TObject;
+begin
+  Result := TVectorExplosionType.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVectorExplosionType, 'org.allbinary.animation.VectorExplosionType', @abConstructTVectorExplosionType);
   TJava.ClinitRan;
   {AB:END}
 

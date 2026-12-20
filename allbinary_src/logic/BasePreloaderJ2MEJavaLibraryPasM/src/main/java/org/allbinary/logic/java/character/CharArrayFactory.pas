@@ -30,7 +30,11 @@ type
   TCharArrayFactory = class(TObject)
   public
     zeroCharArray: TArray<WideChar>;
-    class var instance: TCharArrayFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCharArrayFactory;
+    class function abRead_instance: TCharArrayFactory; static;
+    class property instance: TCharArrayFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCharArrayFactory; static;
@@ -45,6 +49,25 @@ procedure TCharArrayFactory.InitFields;
 begin
   Self.zeroCharArray := nil;
 end;
+class procedure TCharArrayFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCharArrayFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCharArrayFactory.abRead_instance: TCharArrayFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TCharArrayFactory.Create;
 begin
@@ -64,10 +87,16 @@ begin
         Exit(Self.zeroCharArray);
 end;
 
+function abConstructTCharArrayFactory: TObject;
+begin
+  Result := TCharArrayFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCharArrayFactory, 'org.allbinary.logic.java.character.CharArrayFactory', @abConstructTCharArrayFactory);
   try
-  TCharArrayFactory.instance := TCharArrayFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCharArrayFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.java.character.CharArrayFactory', JClinitException);
   end;

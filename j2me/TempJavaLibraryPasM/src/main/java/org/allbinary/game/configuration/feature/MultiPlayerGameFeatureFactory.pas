@@ -15,7 +15,11 @@ type
   {AB:TYPES}
   TMultiPlayerGameFeatureFactory = class(TObject)
   public
-    class var instance: TMultiPlayerGameFeatureFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TMultiPlayerGameFeatureFactory;
+    class function abRead_instance: TMultiPlayerGameFeatureFactory; static;
+    class property instance: TMultiPlayerGameFeatureFactory read abRead_instance;
         class function getInstance: TMultiPlayerGameFeatureFactory; static;
         constructor Create;
         procedure addCommands(anyType: TObject); virtual;
@@ -24,6 +28,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TMultiPlayerGameFeatureFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TMultiPlayerGameFeatureFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TMultiPlayerGameFeatureFactory.abRead_instance: TMultiPlayerGameFeatureFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TMultiPlayerGameFeatureFactory.getInstance: TMultiPlayerGameFeatureFactory;
@@ -42,10 +65,16 @@ procedure TMultiPlayerGameFeatureFactory.addCommands(anyType: TObject);
 begin
 end;
 
+function abConstructTMultiPlayerGameFeatureFactory: TObject;
+begin
+  Result := TMultiPlayerGameFeatureFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMultiPlayerGameFeatureFactory, 'org.allbinary.game.configuration.feature.MultiPlayerGameFeatureFactory', @abConstructTMultiPlayerGameFeatureFactory);
   try
-  TMultiPlayerGameFeatureFactory.instance := TMultiPlayerGameFeatureFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TMultiPlayerGameFeatureFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.MultiPlayerGameFeatureFactory', JClinitException);
   end;

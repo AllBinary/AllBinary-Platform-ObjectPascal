@@ -45,7 +45,11 @@ type
     UDPATE_CURRENT_TOUCH_INPUT_FACTORY: string;
     ENABLE_PLAYER_GAME_INPUTS: string;
     ENABLE_PLAYER_GAME_INPUT: string;
-    class var instance: TGameInputStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameInputStrings;
+    class function abRead_instance: TGameInputStrings; static;
+    class property instance: TGameInputStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGameInputStrings; static;
@@ -74,6 +78,25 @@ begin
   Self.ENABLE_PLAYER_GAME_INPUTS := 'Enabling PlayerGameInputs: ';
   Self.ENABLE_PLAYER_GAME_INPUT := 'Enabling PlayerGameInput: ';
 end;
+class procedure TGameInputStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameInputStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameInputStrings.abRead_instance: TGameInputStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGameInputStrings.Create;
 begin
@@ -87,10 +110,16 @@ begin
         Exit(TGameInputStrings.instance);
 end;
 
+function abConstructTGameInputStrings: TObject;
+begin
+  Result := TGameInputStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameInputStrings, 'org.allbinary.game.input.GameInputStrings', @abConstructTGameInputStrings);
   try
-  TGameInputStrings.instance := TGameInputStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameInputStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.GameInputStrings', JClinitException);
   end;

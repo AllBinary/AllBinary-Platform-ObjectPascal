@@ -41,7 +41,11 @@ type
     CURRENT_TARGET_DESTROYED: string;
     CURRENT_TARGET_NOT_AVAILABLE: string;
     PROCESS_POSSIBLE_TARGET: string;
-    class var instanceC: TWaypoint2SelectedLogHelper;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TWaypoint2SelectedLogHelper;
+    class function abRead_instanceC: TWaypoint2SelectedLogHelper; static;
+    class property instanceC: TWaypoint2SelectedLogHelper read abRead_instanceC;
     procedure InitFields;
     constructor Create;
         class function getInstance: TWaypoint2LogHelper; static;
@@ -90,6 +94,25 @@ begin
   Self.CURRENT_TARGET_NOT_AVAILABLE := ' isCurrentTargetNotAvailable: ';
   Self.PROCESS_POSSIBLE_TARGET := 'selected: processPossibleTarget1';
 end;
+class procedure TWaypoint2SelectedLogHelper.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TWaypoint2SelectedLogHelper.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TWaypoint2SelectedLogHelper.abRead_instanceC: TWaypoint2SelectedLogHelper;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TWaypoint2SelectedLogHelper.Create;
 begin
@@ -369,10 +392,16 @@ begin
         Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' - target moved so retargeting').toString(), TJava.Box(Self), 'turnTo');
 end;
 
+function abConstructTWaypoint2SelectedLogHelper: TObject;
+begin
+  Result := TWaypoint2SelectedLogHelper.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWaypoint2SelectedLogHelper, 'org.allbinary.game.layer.waypoint.Waypoint2SelectedLogHelper', @abConstructTWaypoint2SelectedLogHelper);
   try
-  TWaypoint2SelectedLogHelper.instanceC := TWaypoint2SelectedLogHelper.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TWaypoint2SelectedLogHelper.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.Waypoint2SelectedLogHelper', JClinitException);
   end;

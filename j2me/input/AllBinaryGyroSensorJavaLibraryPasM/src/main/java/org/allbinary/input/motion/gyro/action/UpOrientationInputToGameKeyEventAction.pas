@@ -56,8 +56,14 @@ begin
         inherited Create('Up Action', TOrientationMotionGestureFactory.getInstance().UP, TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping());
 end;
 
+function abConstructTUpOrientationInputToGameKeyEventAction: TObject;
+begin
+  Result := TUpOrientationInputToGameKeyEventAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUpOrientationInputToGameKeyEventAction, 'org.allbinary.input.motion.gyro.action.UpOrientationInputToGameKeyEventAction', @abConstructTUpOrientationInputToGameKeyEventAction);
   try
   TUpOrientationInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

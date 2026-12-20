@@ -67,6 +67,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameFeatureEvent, 'org.allbinary.game.configuration.event.GameFeatureEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

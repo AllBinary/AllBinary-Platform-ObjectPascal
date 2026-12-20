@@ -60,6 +60,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMidletExitProcessor, 'org.allbinary.midlet.MidletExitProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

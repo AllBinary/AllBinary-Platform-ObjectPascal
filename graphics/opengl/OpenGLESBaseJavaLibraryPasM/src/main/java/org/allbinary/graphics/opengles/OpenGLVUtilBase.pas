@@ -59,8 +59,14 @@ procedure TOpenGLVUtilBase.glGenerateMipmap(gl: IGL10; textureId: Integer; targe
 begin
 end;
 
+function abConstructTOpenGLVUtilBase: TObject;
+begin
+  Result := TOpenGLVUtilBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLVUtilBase, 'org.allbinary.graphics.opengles.OpenGLVUtilBase', @abConstructTOpenGLVUtilBase);
   TJava.ClinitRan;
   {AB:END}
 

@@ -47,8 +47,14 @@ procedure TSwtDisplay.sleep;
 begin
 end;
 
+function abConstructTSwtDisplay: TObject;
+begin
+  Result := TSwtDisplay.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSwtDisplay, 'org.eclipse.swt.widgets.Display', @abConstructTSwtDisplay);
   TJava.ClinitRan;
   {AB:END}
 

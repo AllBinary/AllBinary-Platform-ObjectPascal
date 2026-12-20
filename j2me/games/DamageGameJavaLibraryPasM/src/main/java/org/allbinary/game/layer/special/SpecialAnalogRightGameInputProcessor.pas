@@ -52,6 +52,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSpecialAnalogRightGameInputProcessor, 'org.allbinary.game.layer.special.SpecialAnalogRightGameInputProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

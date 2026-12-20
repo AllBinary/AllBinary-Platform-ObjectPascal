@@ -30,7 +30,11 @@ type
   THashtableUtil = class(TObject)
   public
     enumerationUtil: TEnumerationUtil;
-    class var instance: THashtableUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: THashtableUtil;
+    class function abRead_instance: THashtableUtil; static;
+    class property instance: THashtableUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: THashtableUtil; static;
@@ -50,6 +54,25 @@ procedure THashtableUtil.InitFields;
 begin
   Self.enumerationUtil := TEnumerationUtil.getInstance();
 end;
+class procedure THashtableUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := THashtableUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function THashtableUtil.abRead_instance: THashtableUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor THashtableUtil.Create;
 begin
@@ -113,10 +136,16 @@ begin
         Exit(list);
 end;
 
+function abConstructTHashtableUtil: TObject;
+begin
+  Result := THashtableUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THashtableUtil, 'org.allbinary.util.HashtableUtil', @abConstructTHashtableUtil);
   try
-  THashtableUtil.instance := THashtableUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}THashtableUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.util.HashtableUtil', JClinitException);
   end;

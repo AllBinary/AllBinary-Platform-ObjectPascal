@@ -83,6 +83,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOscillateVelocityMovement, 'org.allbinary.physics.movement.OscillateVelocityMovement', nil);
   TJava.ClinitRan;
   {AB:END}
 

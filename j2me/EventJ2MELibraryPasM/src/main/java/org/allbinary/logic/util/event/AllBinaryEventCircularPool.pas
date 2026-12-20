@@ -63,6 +63,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryEventCircularPool, 'org.allbinary.logic.util.event.AllBinaryEventCircularPool', nil);
   TJava.ClinitRan;
   {AB:END}
 

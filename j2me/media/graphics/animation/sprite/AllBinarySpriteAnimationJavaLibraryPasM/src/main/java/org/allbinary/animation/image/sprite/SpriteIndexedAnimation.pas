@@ -208,6 +208,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSpriteIndexedAnimation, 'org.allbinary.animation.image.sprite.SpriteIndexedAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

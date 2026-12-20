@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     inputToGameKeyMapping: TPersistentInputMapping;
-    class var instance: TPlatformInputMappingFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPlatformInputMappingFactory;
+    class function abRead_instance: TPlatformInputMappingFactory; static;
+    class property instance: TPlatformInputMappingFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TPlatformInputMappingFactory; static;
@@ -50,6 +54,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.inputToGameKeyMapping := TPersistentInputMapping.getNullInstance();
 end;
+class procedure TPlatformInputMappingFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPlatformInputMappingFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPlatformInputMappingFactory.abRead_instance: TPlatformInputMappingFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPlatformInputMappingFactory.Create;
 begin
@@ -81,10 +104,16 @@ begin
         Exit(Self.inputToGameKeyMapping);
 end;
 
+function abConstructTPlatformInputMappingFactory: TObject;
+begin
+  Result := TPlatformInputMappingFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlatformInputMappingFactory, 'org.allbinary.game.input.PlatformInputMappingFactory', @abConstructTPlatformInputMappingFactory);
   try
-  TPlatformInputMappingFactory.instance := TPlatformInputMappingFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPlatformInputMappingFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.PlatformInputMappingFactory', JClinitException);
   end;

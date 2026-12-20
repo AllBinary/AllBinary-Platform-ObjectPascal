@@ -42,8 +42,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTNullRecordStore: TObject;
+begin
+  Result := TNullRecordStore.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullRecordStore, 'org.allbinary.game.configuration.persistance.NullRecordStore', @abConstructTNullRecordStore);
   try
   TNullRecordStore.NULL_RECORD_STORE := TNullRecordStore.Create();
   except

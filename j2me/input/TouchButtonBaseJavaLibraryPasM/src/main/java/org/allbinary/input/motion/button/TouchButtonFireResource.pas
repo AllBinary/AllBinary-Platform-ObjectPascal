@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TTouchButtonFireResource = class(TTouchButtonResource)
   public
-    class var instance: TTouchButtonResource;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TTouchButtonResource;
+    class function abRead_instance: TTouchButtonResource; static;
+    class property instance: TTouchButtonResource read abRead_instance;
         class function getInstance: TTouchButtonResource; static;
         constructor Create;
   end;
@@ -37,6 +41,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TTouchButtonFireResource.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TTouchButtonFireResource.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTouchButtonFireResource.abRead_instance: TTouchButtonResource;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TTouchButtonFireResource.getInstance: TTouchButtonResource;
@@ -50,10 +73,16 @@ begin
         inherited Create('/touch_button_fire_64_by_64.png', '/touch_button_fire_hint_64_by_64.png');
 end;
 
+function abConstructTTouchButtonFireResource: TObject;
+begin
+  Result := TTouchButtonFireResource.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonFireResource, 'org.allbinary.input.motion.button.TouchButtonFireResource', @abConstructTTouchButtonFireResource);
   try
-  TTouchButtonFireResource.instance := TTouchButtonFireResource.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTouchButtonFireResource.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.TouchButtonFireResource', JClinitException);
   end;

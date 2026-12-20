@@ -33,7 +33,11 @@ type
     commonStrings: TCommonStrings;
     commonLabels: TCommonLabels;
     REMOVING_OLD: string;
-    class var instance: TBufferedWriterUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBufferedWriterUtil;
+    class function abRead_instance: TBufferedWriterUtil; static;
+    class property instance: TBufferedWriterUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TBufferedWriterUtil; static;
@@ -56,6 +60,25 @@ begin
   Self.commonLabels := TCommonLabels.getInstance();
   Self.REMOVING_OLD := 'Remove old for overwriting: ';
 end;
+class procedure TBufferedWriterUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBufferedWriterUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBufferedWriterUtil.abRead_instance: TBufferedWriterUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TBufferedWriterUtil.Create;
 begin
@@ -137,10 +160,16 @@ begin
         fileOut.flush();
 end;
 
+function abConstructTBufferedWriterUtil: TObject;
+begin
+  Result := TBufferedWriterUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBufferedWriterUtil, 'org.allbinary.logic.io.BufferedWriterUtil', @abConstructTBufferedWriterUtil);
   try
-  TBufferedWriterUtil.instance := TBufferedWriterUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBufferedWriterUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.BufferedWriterUtil', JClinitException);
   end;

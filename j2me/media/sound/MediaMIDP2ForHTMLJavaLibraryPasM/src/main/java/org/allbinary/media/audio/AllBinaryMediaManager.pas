@@ -123,8 +123,14 @@ begin
     end;
 end;
 
+function abConstructTAllBinaryMediaManager: TObject;
+begin
+  Result := TAllBinaryMediaManager.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryMediaManager, 'org.allbinary.media.audio.AllBinaryMediaManager', @abConstructTAllBinaryMediaManager);
   try
   TAllBinaryMediaManager.THIS := 'AllBinaryMediaManagerHTML5';
   except

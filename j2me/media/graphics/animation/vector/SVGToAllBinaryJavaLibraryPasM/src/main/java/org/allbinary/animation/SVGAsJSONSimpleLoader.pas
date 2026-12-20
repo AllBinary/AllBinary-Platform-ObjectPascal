@@ -48,7 +48,11 @@ type
     EMPTY_POINTS: TArray<TArray<Integer>>;
     SHAPE_SEPARATOR: TArray<Integer>;
     CIRCLE_SEGMENTS: Integer;
-    class var instance: TSVGAsJSONSimpleLoader;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TSVGAsJSONSimpleLoader;
+    class function abRead_instance: TSVGAsJSONSimpleLoader; static;
+    class property instance: TSVGAsJSONSimpleLoader read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TSVGAsJSONSimpleLoader; static;
@@ -97,6 +101,25 @@ begin
   Self.SHAPE_SEPARATOR := TArray<Integer>.Create(1000, 1000);
   Self.CIRCLE_SEGMENTS := 16;
 end;
+class procedure TSVGAsJSONSimpleLoader.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TSVGAsJSONSimpleLoader.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSVGAsJSONSimpleLoader.abRead_instance: TSVGAsJSONSimpleLoader;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TSVGAsJSONSimpleLoader.Create;
 begin
@@ -357,10 +380,16 @@ begin
         WriteLn(stringBuilder.toString());
 end;
 
+function abConstructTSVGAsJSONSimpleLoader: TObject;
+begin
+  Result := TSVGAsJSONSimpleLoader.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSVGAsJSONSimpleLoader, 'org.allbinary.animation.SVGAsJSONSimpleLoader', @abConstructTSVGAsJSONSimpleLoader);
   try
-  TSVGAsJSONSimpleLoader.instance := TSVGAsJSONSimpleLoader.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSVGAsJSONSimpleLoader.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.SVGAsJSONSimpleLoader', JClinitException);
   end;

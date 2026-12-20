@@ -176,6 +176,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButton, 'org.allbinary.input.motion.button.TouchButton', nil);
   TJava.ClinitRan;
   {AB:END}
 

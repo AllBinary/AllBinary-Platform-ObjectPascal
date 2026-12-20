@@ -35,7 +35,11 @@ type
   TAnimationFactoryImageScaleUtil = class(TObject)
   public
     imageScaleUtil: TImageJ2MEScaleUtil;
-    class var instance: TAnimationFactoryImageScaleUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAnimationFactoryImageScaleUtil;
+    class function abRead_instance: TAnimationFactoryImageScaleUtil; static;
+    class property instance: TAnimationFactoryImageScaleUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TAnimationFactoryImageScaleUtil; static;
@@ -62,7 +66,7 @@ type
         procedure setInitialScale(scaleProperties_: TScaleProperties); virtual;
         function getAnimationFactoryInitializationVisitorP: TAnimationFactoryInitializationVisitor; virtual;
         function getScalePropertiesP: TScaleProperties; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 
@@ -77,6 +81,25 @@ procedure TAnimationFactoryImageScaleUtil.InitFields;
 begin
   Self.imageScaleUtil := TImageJ2MEScaleUtil.getInstance();
 end;
+class procedure TAnimationFactoryImageScaleUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAnimationFactoryImageScaleUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAnimationFactoryImageScaleUtil.abRead_instance: TAnimationFactoryImageScaleUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TAnimationFactoryImageScaleUtil.Create;
 begin
@@ -138,6 +161,11 @@ begin
             end;
         end else begin
         end;
+end;
+
+function abConstructTAnimationFactoryImageScaleUtil: TObject;
+begin
+  Result := TAnimationFactoryImageScaleUtil.Create;
 end;
 
 
@@ -241,12 +269,14 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnimationFactoryImageScaleUtil, 'org.allbinary.image.AnimationFactoryImageScaleUtil', @abConstructTAnimationFactoryImageScaleUtil);
   try
-  TAnimationFactoryImageScaleUtil.instance := TAnimationFactoryImageScaleUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAnimationFactoryImageScaleUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.AnimationFactoryImageScaleUtil', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TBaseImageAnimationFactory, 'org.allbinary.animation.image.BaseImageAnimationFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -32,7 +32,11 @@ type
     damageableBaseBehavior: TDamageableBaseBehavior;
     destroyableBaseBehavior: TDestroyableBaseBehavior;
     readyForExplosion: Boolean;
-    class var NULL_COMBAT_BEHAVIOR: TCombatBaseBehavior;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_COMBAT_BEHAVIOR: TCombatBaseBehavior;
+    class function abRead_NULL_COMBAT_BEHAVIOR: TCombatBaseBehavior; static;
+    class property NULL_COMBAT_BEHAVIOR: TCombatBaseBehavior read abRead_NULL_COMBAT_BEHAVIOR;
     procedure InitFields;
         constructor Create(damageableBaseBehavior_: TDamageableBaseBehavior; destroyableBaseBehavior_: TDestroyableBaseBehavior);
         function getDamageableBaseBehavior: TDamageableBaseBehavior; virtual;
@@ -51,6 +55,25 @@ begin
   
   
 end;
+class procedure TCombatBaseBehavior.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_COMBAT_BEHAVIOR := TCombatBaseBehavior.Create(TDamageableBaseBehavior.getInstance(), TDestroyableBaseBehavior.getInstance());
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCombatBaseBehavior.abRead_NULL_COMBAT_BEHAVIOR: TCombatBaseBehavior;
+begin
+  abInitStatics();
+  Result := abValue_NULL_COMBAT_BEHAVIOR;
+end;
+
     
 
 constructor TCombatBaseBehavior.Create(damageableBaseBehavior_: TDamageableBaseBehavior; destroyableBaseBehavior_: TDestroyableBaseBehavior);
@@ -87,8 +110,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCombatBaseBehavior, 'org.allbinary.game.combat.CombatBaseBehavior', nil);
   try
-  TCombatBaseBehavior.NULL_COMBAT_BEHAVIOR := TCombatBaseBehavior.Create(TDamageableBaseBehavior.getInstance(), TDestroyableBaseBehavior.getInstance());
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCombatBaseBehavior.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.combat.CombatBaseBehavior', JClinitException);
   end;

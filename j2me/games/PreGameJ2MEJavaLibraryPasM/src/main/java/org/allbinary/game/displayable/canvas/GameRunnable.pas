@@ -78,8 +78,14 @@ begin
         SysUtils.Sleep(Self.waitInMillis);
 end;
 
+function abConstructTGameRunnable: TObject;
+begin
+  Result := TGameRunnable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameRunnable, 'org.allbinary.game.displayable.canvas.GameRunnable', @abConstructTGameRunnable);
   TJava.ClinitRan;
   {AB:END}
 

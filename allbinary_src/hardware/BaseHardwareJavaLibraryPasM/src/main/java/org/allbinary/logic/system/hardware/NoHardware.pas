@@ -29,12 +29,16 @@ type
   {AB:TYPES}
   TNoHardware = class(TInterfacedObject, IHardwareInterface)
   public
-    class var instance: IHardwareInterface;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: IHardwareInterface;
+    class function abRead_instance: IHardwareInterface; static;
+    class property instance: IHardwareInterface read abRead_instance;
     function JavaObject: TObject;
     constructor Create;
         class function getInstance: IHardwareInterface; static;
         function getComponent(index: Integer): IHardwareComponentInterface; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
         function compareTo(hardwareInterface_: IHardwareInterface): Boolean; virtual;
         function difference(hardwareInterface_: IHardwareInterface): TABHashtable<TObject, TObject>; virtual;
   end;
@@ -45,6 +49,25 @@ uses
 
 
 {AB:CODE}
+class procedure TNoHardware.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TNoHardware.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNoHardware.abRead_instance: IHardwareInterface;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TNoHardware.JavaObject: TObject;
 begin
@@ -86,10 +109,16 @@ begin
         Exit(TStdUtil.getInstance().NULL_TABLE);
 end;
 
+function abConstructTNoHardware: TObject;
+begin
+  Result := TNoHardware.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoHardware, 'org.allbinary.logic.system.hardware.NoHardware', @abConstructTNoHardware);
   try
-  TNoHardware.instance := TNoHardware.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoHardware.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.hardware.NoHardware', JClinitException);
   end;

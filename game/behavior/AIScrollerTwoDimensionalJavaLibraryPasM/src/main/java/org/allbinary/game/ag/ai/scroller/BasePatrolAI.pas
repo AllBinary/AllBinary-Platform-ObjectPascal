@@ -124,6 +124,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasePatrolAI, 'org.allbinary.game.ag.ai.scroller.BasePatrolAI', nil);
   try
   TBasePatrolAI.MAX_DISTANCE := TSmallIntegerSingletonFactory.getInstance().getAt(2);
   TBasePatrolAI.DIRECTION_ARRAY := TSmallIntegerSingletonFactory.getInstance().getAt(3);

@@ -89,6 +89,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLurchRotationAI, 'org.allbinary.game.ag.ai.LurchRotationAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

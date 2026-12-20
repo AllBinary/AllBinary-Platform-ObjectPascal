@@ -30,7 +30,11 @@ type
   TCommandUriAction = class(TObject)
   public
     logUtil: TLogUtil;
-    class var instance: TCommandUriAction;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCommandUriAction;
+    class function abRead_instance: TCommandUriAction; static;
+    class property instance: TCommandUriAction read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCommandUriAction; static;
@@ -46,6 +50,25 @@ procedure TCommandUriAction.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TCommandUriAction.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCommandUriAction.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCommandUriAction.abRead_instance: TCommandUriAction;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TCommandUriAction.Create;
 begin
@@ -69,10 +92,16 @@ procedure TCommandUriAction.process(command_: TCommand);
 begin
 end;
 
+function abConstructTCommandUriAction: TObject;
+begin
+  Result := TCommandUriAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommandUriAction, 'org.allbinary.content.CommandUriAction', @abConstructTCommandUriAction);
   try
-  TCommandUriAction.instance := TCommandUriAction.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCommandUriAction.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.content.CommandUriAction', JClinitException);
   end;

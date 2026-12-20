@@ -33,10 +33,11 @@ type
     SHOW_SCREEN_BUTTONS: TTouchFeature;
     AUTO_HIDE_SHOW_SCREEN_BUTTONS: TTouchFeature;
     HIDE_SCREEN_BUTTONS: TTouchFeature;
-    class var abSingletonValue: TTouchFeatureFactory;
     class var abSingletonState: LongInt;
-    class function abReadSingleton: TTouchFeatureFactory; static;
-    class property instance: TTouchFeatureFactory read abReadSingleton;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TTouchFeatureFactory;
+    class function abRead_instance: TTouchFeatureFactory; static;
+    class property instance: TTouchFeatureFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TTouchFeatureFactory; static;
         constructor Create;
@@ -53,18 +54,23 @@ begin
   Self.AUTO_HIDE_SHOW_SCREEN_BUTTONS := TTouchFeature.Create('Auto Hide (One Level)');
   Self.HIDE_SCREEN_BUTTONS := TTouchFeature.Create('Hide');
 end;
-class function TTouchFeatureFactory.abReadSingleton: TTouchFeatureFactory;
+class procedure TTouchFeatureFactory.abInitStatics;
 begin
   if TJava.BeginClassInit(abSingletonState) then begin
     try
-      abSingletonValue := TTouchFeatureFactory.Create();
+      abValue_instance := TTouchFeatureFactory.Create();
       InterlockedExchange(abSingletonState, -1);
     except
       InterlockedExchange(abSingletonState, -2);
       raise;
     end;
   end;
-  Result := abSingletonValue;
+end;
+
+class function TTouchFeatureFactory.abRead_instance: TTouchFeatureFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
 end;
 
     
@@ -90,7 +96,7 @@ initialization
   {AB:INITIALIZATION}
   TJava.RegisterJavaType(TTouchFeatureFactory, 'org.allbinary.game.configuration.feature.TouchFeatureFactory', @abConstructTTouchFeatureFactory);
   try
-  {$ifndef AB_DESKTOP_ACTIVE_USE}TTouchFeatureFactory.abReadSingleton();{$endif}
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTouchFeatureFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.TouchFeatureFactory', JClinitException);
   end;

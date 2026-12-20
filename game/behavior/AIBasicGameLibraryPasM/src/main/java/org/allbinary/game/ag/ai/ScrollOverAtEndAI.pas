@@ -79,6 +79,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScrollOverAtEndAI, 'org.allbinary.game.ag.ai.ScrollOverAtEndAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

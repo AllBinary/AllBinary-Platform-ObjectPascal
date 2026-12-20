@@ -32,7 +32,7 @@ type
         function isShowTitleBar: Boolean; virtual;
         procedure setProgressBarView(progressBarView: Boolean); virtual;
         function isProgressBarView: Boolean; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -165,8 +165,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTApplicationConfiguration: TObject;
+begin
+  Result := TApplicationConfiguration.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TApplicationConfiguration, 'org.allbinary.configuration.ApplicationConfiguration', @abConstructTApplicationConfiguration);
   try
   TApplicationConfiguration.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

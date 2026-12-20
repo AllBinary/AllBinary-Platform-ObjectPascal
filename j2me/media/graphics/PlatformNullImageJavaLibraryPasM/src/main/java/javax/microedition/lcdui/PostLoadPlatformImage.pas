@@ -30,7 +30,11 @@ type
   // PlatformNullImageJavaLibrary
   TPostLoadPlatformImage = class(TPlatformImage)
   public
-    class var instance: TPostLoadPlatformImage;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPostLoadPlatformImage;
+    class function abRead_instance: TPostLoadPlatformImage; static;
+    class property instance: TPostLoadPlatformImage read abRead_instance;
     constructor Create;
         class function getInstance: TPostLoadPlatformImage; static;
   end;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TPostLoadPlatformImage.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPostLoadPlatformImage.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPostLoadPlatformImage.abRead_instance: TPostLoadPlatformImage;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPostLoadPlatformImage.Create;
 begin
@@ -50,10 +73,16 @@ begin
         Exit(TPostLoadPlatformImage.instance);
 end;
 
+function abConstructTPostLoadPlatformImage: TObject;
+begin
+  Result := TPostLoadPlatformImage.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPostLoadPlatformImage, 'javax.microedition.lcdui.PostLoadPlatformImage', @abConstructTPostLoadPlatformImage);
   try
-  TPostLoadPlatformImage.instance := TPostLoadPlatformImage.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPostLoadPlatformImage.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('javax.microedition.lcdui.PostLoadPlatformImage', JClinitException);
   end;

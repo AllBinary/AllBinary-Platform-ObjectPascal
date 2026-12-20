@@ -82,6 +82,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPaintableForm, 'org.allbinary.graphics.form.PaintableForm', nil);
   try
   TPaintableForm.NULL_PAINTABLE_FORM := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

@@ -54,6 +54,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGPointCircularPool, 'org.allbinary.graphics.GPointCircularPool', nil);
   TJava.ClinitRan;
   {AB:END}
 

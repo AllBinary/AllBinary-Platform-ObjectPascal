@@ -43,8 +43,14 @@ begin
     inherited Create;
 end;
 
+function abConstructTMineVectorData: TObject;
+begin
+  Result := TMineVectorData.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMineVectorData, 'org.allbinary.game.ag.vector.MineVectorData', @abConstructTMineVectorData);
   try
   TMineVectorData.points := [[TArray<Integer>.Create(10, 5), TArray<Integer>.Create(2, 6), TArray<Integer>.Create(1000, 1000), TArray<Integer>.Create(2, 2), TArray<Integer>.Create(10, 9), TArray<Integer>.Create(1000, 1000), TArray<Integer>.Create(10, 2), TArray<Integer>.Create(2, 9), TArray<Integer>.Create(1000, 1000), TArray<Integer>.Create(2, 5), TArray<Integer>.Create(10, 6), TArray<Integer>.Create(1000, 1000), TArray<Integer>.Create(7, 9), TArray<Integer>.Create(5, 2), TArray<Integer>.Create(1000, 1000), TArray<Integer>.Create(7, 2), TArray<Integer>.Create(5, 9), TArray<Integer>.Create(1000, 1000)]];
   except

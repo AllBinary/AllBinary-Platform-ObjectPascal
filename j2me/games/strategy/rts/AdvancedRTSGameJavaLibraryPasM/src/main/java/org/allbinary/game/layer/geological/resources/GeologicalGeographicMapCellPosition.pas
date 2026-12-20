@@ -60,6 +60,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeologicalGeographicMapCellPosition, 'org.allbinary.game.layer.geological.resources.GeologicalGeographicMapCellPosition', nil);
   TJava.ClinitRan;
   {AB:END}
 

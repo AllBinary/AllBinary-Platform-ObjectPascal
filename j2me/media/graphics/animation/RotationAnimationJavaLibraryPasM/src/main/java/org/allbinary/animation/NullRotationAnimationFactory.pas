@@ -31,7 +31,11 @@ type
   public
     NULL_ROTATION_ANIMATION_ARRAY: TArray<TRotationAnimation>;
     NULL_ANIMATION: TAnimation;
-    class var NULL_ROTATION_ANIMATION_FACTORY: TNullRotationAnimationFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_ROTATION_ANIMATION_FACTORY: TNullRotationAnimationFactory;
+    class function abRead_NULL_ROTATION_ANIMATION_FACTORY: TNullRotationAnimationFactory; static;
+    class property NULL_ROTATION_ANIMATION_FACTORY: TNullRotationAnimationFactory read abRead_NULL_ROTATION_ANIMATION_FACTORY write abValue_NULL_ROTATION_ANIMATION_FACTORY;
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create;
@@ -53,6 +57,25 @@ begin
   Self.NULL_ROTATION_ANIMATION_ARRAY := nil;
   Self.NULL_ANIMATION := TNullRotationAnimation2.Create();
 end;
+class procedure TNullRotationAnimationFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_ROTATION_ANIMATION_FACTORY := TNullRotationAnimationFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullRotationAnimationFactory.abRead_NULL_ROTATION_ANIMATION_FACTORY: TNullRotationAnimationFactory;
+begin
+  abInitStatics();
+  Result := abValue_NULL_ROTATION_ANIMATION_FACTORY;
+end;
+
 
 function TNullRotationAnimationFactory.JavaObject: TObject;
 begin
@@ -90,10 +113,16 @@ procedure TNullRotationAnimationFactory.setInitialScale(scaleProperties_: TScale
 begin
 end;
 
+function abConstructTNullRotationAnimationFactory: TObject;
+begin
+  Result := TNullRotationAnimationFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullRotationAnimationFactory, 'org.allbinary.animation.NullRotationAnimationFactory', @abConstructTNullRotationAnimationFactory);
   try
-  TNullRotationAnimationFactory.NULL_ROTATION_ANIMATION_FACTORY := TNullRotationAnimationFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullRotationAnimationFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.NullRotationAnimationFactory', JClinitException);
   end;

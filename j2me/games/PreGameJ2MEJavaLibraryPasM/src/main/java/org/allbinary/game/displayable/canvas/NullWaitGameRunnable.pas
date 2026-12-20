@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullWaitGameRunnable = class(TGameRunnable)
   public
-    class var instance: TGameRunnable;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameRunnable;
+    class function abRead_instance: TGameRunnable; static;
+    class property instance: TGameRunnable read abRead_instance;
     constructor Create;
         class function getInstance: TGameRunnable; static;
   end;
@@ -37,6 +41,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNullWaitGameRunnable.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TNullWaitGameRunnable.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullWaitGameRunnable.abRead_instance: TGameRunnable;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TNullWaitGameRunnable.Create;
 begin
@@ -49,10 +72,16 @@ begin
         Exit(TNullWaitGameRunnable.instance);
 end;
 
+function abConstructTNullWaitGameRunnable: TObject;
+begin
+  Result := TNullWaitGameRunnable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullWaitGameRunnable, 'org.allbinary.game.displayable.canvas.NullWaitGameRunnable', @abConstructTNullWaitGameRunnable);
   try
-  TNullWaitGameRunnable.instance := TNullWaitGameRunnable.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullWaitGameRunnable.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.NullWaitGameRunnable', JClinitException);
   end;

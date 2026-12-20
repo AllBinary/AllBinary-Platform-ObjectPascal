@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     COLLIDE: string;
-    class var instance: TDamageUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDamageUtil;
+    class function abRead_instance: TDamageUtil; static;
+    class property instance: TDamageUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TDamageUtil; static;
         constructor Create;
@@ -51,6 +55,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.COLLIDE := 'collide';
 end;
+class procedure TDamageUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDamageUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDamageUtil.abRead_instance: TDamageUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TDamageUtil.getInstance: TDamageUtil;
@@ -94,10 +117,16 @@ begin
         end;
 end;
 
+function abConstructTDamageUtil: TObject;
+begin
+  Result := TDamageUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDamageUtil, 'org.allbinary.game.combat.damage.DamageUtil', @abConstructTDamageUtil);
   try
-  TDamageUtil.instance := TDamageUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDamageUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.combat.damage.DamageUtil', JClinitException);
   end;

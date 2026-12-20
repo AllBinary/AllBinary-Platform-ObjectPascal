@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     FILE_NAME: string;
-    class var instance: TPartnerIdentifierFileUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPartnerIdentifierFileUtil;
+    class function abRead_instance: TPartnerIdentifierFileUtil; static;
+    class property instance: TPartnerIdentifierFileUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TPartnerIdentifierFileUtil; static;
@@ -50,6 +54,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.FILE_NAME := 'partner.txt';
 end;
+class procedure TPartnerIdentifierFileUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPartnerIdentifierFileUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPartnerIdentifierFileUtil.abRead_instance: TPartnerIdentifierFileUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPartnerIdentifierFileUtil.Create;
 begin
@@ -95,10 +118,16 @@ begin
         end;
 end;
 
+function abConstructTPartnerIdentifierFileUtil: TObject;
+begin
+  Result := TPartnerIdentifierFileUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPartnerIdentifierFileUtil, 'org.allbinary.logic.system.security.licensing.PartnerIdentifierFileUtil', @abConstructTPartnerIdentifierFileUtil);
   try
-  TPartnerIdentifierFileUtil.instance := TPartnerIdentifierFileUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPartnerIdentifierFileUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.PartnerIdentifierFileUtil', JClinitException);
   end;

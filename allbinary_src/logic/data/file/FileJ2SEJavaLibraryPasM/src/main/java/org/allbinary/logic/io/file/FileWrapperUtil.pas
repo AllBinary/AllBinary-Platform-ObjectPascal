@@ -79,8 +79,14 @@ begin
         end;
 end;
 
+function abConstructTFileWrapperUtil: TObject;
+begin
+  Result := TFileWrapperUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFileWrapperUtil, 'org.allbinary.logic.io.file.FileWrapperUtil', @abConstructTFileWrapperUtil);
   TJava.ClinitRan;
   {AB:END}
 

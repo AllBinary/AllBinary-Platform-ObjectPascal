@@ -78,8 +78,14 @@ begin
         Exit(TJava.Box(Self.TRUE_));
 end;
 
+function abConstructTLastKeyAIVisitor: TObject;
+begin
+  Result := TLastKeyAIVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLastKeyAIVisitor, 'org.allbinary.game.ag.ai.LastKeyAIVisitor', @abConstructTLastKeyAIVisitor);
   TJava.ClinitRan;
   {AB:END}
 

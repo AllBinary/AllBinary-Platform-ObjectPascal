@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNotificationUtil = class(TObject)
   public
-    class var SINGLETON: TNotificationUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TNotificationUtil;
+    class function abRead_SINGLETON: TNotificationUtil; static;
+    class property SINGLETON: TNotificationUtil read abRead_SINGLETON;
     constructor Create;
         class function getInstance: TNotificationUtil; static;
         procedure notify(command_: TCommand; resource: string; message: string); virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNotificationUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TNotificationUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNotificationUtil.abRead_SINGLETON: TNotificationUtil;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 constructor TNotificationUtil.Create;
 begin
@@ -55,10 +78,16 @@ procedure TNotificationUtil.notify(command_: TCommand; resource: string; message
 begin
 end;
 
+function abConstructTNotificationUtil: TObject;
+begin
+  Result := TNotificationUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNotificationUtil, 'org.allbinary.content.NotificationUtil', @abConstructTNotificationUtil);
   try
-  TNotificationUtil.SINGLETON := TNotificationUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNotificationUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.content.NotificationUtil', JClinitException);
   end;

@@ -43,7 +43,7 @@ type
         procedure setCostFromStart(cost: Int64); virtual;
         procedure addCostFromStart(cost: Int64); virtual;
         function compareTo(pathFindingNodeCostInfo_: TPathFindingNodeCostInfo): Integer; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -127,7 +127,7 @@ var
   stringBuffer: TStringMaker;
 begin
         stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.ClassType.ClassName);
+        stringBuffer.append(TJava.BinaryName(Self.ClassType));
         stringBuffer.append(TCommonLabels.getInstance().COLON_SEP);
         stringBuffer.append('CostFromStart: ');
         stringBuffer.appendlong(Self.costFromStartP);
@@ -140,6 +140,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathFindingNodeCostInfo, 'org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfo', nil);
   TJava.ClinitRan;
   {AB:END}
 

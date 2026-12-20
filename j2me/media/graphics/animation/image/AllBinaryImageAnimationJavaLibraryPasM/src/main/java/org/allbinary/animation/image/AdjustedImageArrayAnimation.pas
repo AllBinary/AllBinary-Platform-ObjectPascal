@@ -99,6 +99,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAdjustedImageArrayAnimation, 'org.allbinary.animation.image.AdjustedImageArrayAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

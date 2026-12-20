@@ -45,6 +45,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCustomTextBox2, 'org.allbinary.animation.text.CustomTextBox2', nil);
   TJava.ClinitRan;
   {AB:END}
 

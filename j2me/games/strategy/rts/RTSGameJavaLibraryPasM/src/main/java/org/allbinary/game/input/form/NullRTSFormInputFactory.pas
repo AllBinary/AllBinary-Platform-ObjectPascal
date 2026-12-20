@@ -52,8 +52,14 @@ begin
         Exit(TNullRTSFormInputFactory.SINGLETON);
 end;
 
+function abConstructTNullRTSFormInputFactory: TObject;
+begin
+  Result := TNullRTSFormInputFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullRTSFormInputFactory, 'org.allbinary.game.input.form.NullRTSFormInputFactory', @abConstructTNullRTSFormInputFactory);
   try
   TNullRTSFormInputFactory.SINGLETON := TRTSFormInput.Create(TBasicGroupFactory.getInstance().NONE_ARRAY);
   except

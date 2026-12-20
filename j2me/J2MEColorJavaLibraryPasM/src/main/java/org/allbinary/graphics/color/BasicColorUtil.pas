@@ -33,7 +33,11 @@ type
     ALPHA: Integer;
     isAlpha: Boolean;
     ffOpaque: Boolean;
-    class var instance: TBasicColorUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBasicColorUtil;
+    class function abRead_instance: TBasicColorUtil; static;
+    class property instance: TBasicColorUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TBasicColorUtil; static;
@@ -54,6 +58,25 @@ begin
   Self.isAlpha := True;
   Self.ffOpaque := True;
 end;
+class procedure TBasicColorUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBasicColorUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBasicColorUtil.abRead_instance: TBasicColorUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TBasicColorUtil.Create;
 begin
@@ -102,10 +125,16 @@ begin
         Exit(((($FFFFFF) - (color))) or (Self.ALPHA));
 end;
 
+function abConstructTBasicColorUtil: TObject;
+begin
+  Result := TBasicColorUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicColorUtil, 'org.allbinary.graphics.color.BasicColorUtil', @abConstructTBasicColorUtil);
   try
-  TBasicColorUtil.instance := TBasicColorUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBasicColorUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.color.BasicColorUtil', JClinitException);
   end;

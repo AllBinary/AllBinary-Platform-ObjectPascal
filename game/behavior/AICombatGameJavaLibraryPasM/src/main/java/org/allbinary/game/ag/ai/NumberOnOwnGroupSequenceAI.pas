@@ -76,6 +76,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNumberOnOwnGroupSequenceAI, 'org.allbinary.game.ag.ai.NumberOnOwnGroupSequenceAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

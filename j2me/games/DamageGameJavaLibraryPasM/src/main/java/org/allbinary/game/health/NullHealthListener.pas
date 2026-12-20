@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullHealthListener = class(TInterfacedObject, IHealthListenerInterface)
   public
-    class var NULL_HEALTH_LISTENER: TNullHealthListener;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_HEALTH_LISTENER: TNullHealthListener;
+    class function abRead_NULL_HEALTH_LISTENER: TNullHealthListener; static;
+    class property NULL_HEALTH_LISTENER: TNullHealthListener read abRead_NULL_HEALTH_LISTENER;
     function JavaObject: TObject;
     constructor Create;
         procedure onHealthChange; virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNullHealthListener.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_HEALTH_LISTENER := TNullHealthListener.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullHealthListener.abRead_NULL_HEALTH_LISTENER: TNullHealthListener;
+begin
+  abInitStatics();
+  Result := abValue_NULL_HEALTH_LISTENER;
+end;
+
 
 function TNullHealthListener.JavaObject: TObject;
 begin
@@ -54,10 +77,16 @@ procedure TNullHealthListener.onHealthChange;
 begin
 end;
 
+function abConstructTNullHealthListener: TObject;
+begin
+  Result := TNullHealthListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullHealthListener, 'org.allbinary.game.health.NullHealthListener', @abConstructTNullHealthListener);
   try
-  TNullHealthListener.NULL_HEALTH_LISTENER := TNullHealthListener.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullHealthListener.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.health.NullHealthListener', JClinitException);
   end;

@@ -30,7 +30,11 @@ type
   TTrackingEventCircularStaticPool = class(TObject)
   public
     EVENT_POOL: TAllBinaryEventCircularPool;
-    class var instance: TTrackingEventCircularStaticPool;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TTrackingEventCircularStaticPool;
+    class function abRead_instance: TTrackingEventCircularStaticPool; static;
+    class property instance: TTrackingEventCircularStaticPool read abRead_instance write abValue_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TTrackingEventCircularStaticPool; static;
@@ -49,6 +53,25 @@ procedure TTrackingEventCircularStaticPool.InitFields;
 begin
   Self.EVENT_POOL := TAllBinaryEventCircularPool.Create(20);
 end;
+class procedure TTrackingEventCircularStaticPool.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TTrackingEventCircularStaticPool.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTrackingEventCircularStaticPool.abRead_instance: TTrackingEventCircularStaticPool;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TTrackingEventCircularStaticPool.Create;
 begin
@@ -84,10 +107,16 @@ begin
     end;
 end;
 
+function abConstructTTrackingEventCircularStaticPool: TObject;
+begin
+  Result := TTrackingEventCircularStaticPool.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTrackingEventCircularStaticPool, 'org.allbinary.game.tracking.TrackingEventCircularStaticPool', @abConstructTTrackingEventCircularStaticPool);
   try
-  TTrackingEventCircularStaticPool.instance := TTrackingEventCircularStaticPool.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTrackingEventCircularStaticPool.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.tracking.TrackingEventCircularStaticPool', JClinitException);
   end;

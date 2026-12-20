@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TLicenseUtil = class(TObject)
   public
-    class var instance: TLicenseUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLicenseUtil;
+    class function abRead_instance: TLicenseUtil; static;
+    class property instance: TLicenseUtil read abRead_instance;
     constructor Create;
         class function getInstance: TLicenseUtil; static;
         procedure init; virtual;
@@ -41,6 +45,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TLicenseUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLicenseUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLicenseUtil.abRead_instance: TLicenseUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TLicenseUtil.Create;
 begin
@@ -85,10 +108,16 @@ begin
         Exit(Self.isRunning());
 end;
 
+function abConstructTLicenseUtil: TObject;
+begin
+  Result := TLicenseUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLicenseUtil, 'org.allbinary.logic.system.security.licensing.LicenseUtil', @abConstructTLicenseUtil);
   try
-  TLicenseUtil.instance := TLicenseUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLicenseUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.LicenseUtil', JClinitException);
   end;

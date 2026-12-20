@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TScrollMapEventHandler = class(TBasicEventHandler)
   public
-    class var SINGLETON: TScrollMapEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TScrollMapEventHandler;
+    class function abRead_SINGLETON: TScrollMapEventHandler; static;
+    class property SINGLETON: TScrollMapEventHandler read abRead_SINGLETON write abValue_SINGLETON;
         constructor Create;
         class function getInstance: TScrollMapEventHandler; static;
         procedure process(eventObject: TAllBinaryEventObject; eventListenerInterface_: IEventListenerInterface); override;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TScrollMapEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TScrollMapEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TScrollMapEventHandler.abRead_SINGLETON: TScrollMapEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 constructor TScrollMapEventHandler.Create;
@@ -64,10 +87,16 @@ begin
         scrollMapEventListenerInterface_.onMoveEvent(TScrollMapEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTScrollMapEventHandler: TObject;
+begin
+  Result := TScrollMapEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScrollMapEventHandler, 'org.allbinary.layer.event.ScrollMapEventHandler', @abConstructTScrollMapEventHandler);
   try
-  TScrollMapEventHandler.SINGLETON := TScrollMapEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TScrollMapEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.layer.event.ScrollMapEventHandler', JClinitException);
   end;

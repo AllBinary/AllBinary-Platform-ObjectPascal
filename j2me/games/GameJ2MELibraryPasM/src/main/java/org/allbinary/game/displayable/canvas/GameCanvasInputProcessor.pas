@@ -132,6 +132,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameCanvasInputProcessor, 'org.allbinary.game.displayable.canvas.GameCanvasInputProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

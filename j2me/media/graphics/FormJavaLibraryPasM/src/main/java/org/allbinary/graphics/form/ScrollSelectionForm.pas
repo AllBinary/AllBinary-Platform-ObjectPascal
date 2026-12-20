@@ -429,6 +429,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScrollSelectionForm, 'org.allbinary.graphics.form.ScrollSelectionForm', nil);
   try
   TScrollSelectionForm.NULL_SCROLL_SELECTION_FORM := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   TScrollSelectionForm.NULL_SCROLL_SELECTION_HORIZONTAL_FORM := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);

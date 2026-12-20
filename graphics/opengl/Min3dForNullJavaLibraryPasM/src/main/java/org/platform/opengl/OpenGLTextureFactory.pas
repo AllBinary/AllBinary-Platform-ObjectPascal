@@ -16,7 +16,11 @@ type
   TOpenGLTextureFactory = class(TPlatformTextureBaseFactory)
   public
     gluUtils: TOpenGLGLUUtils;
-    class var instance: TOpenGLTextureFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOpenGLTextureFactory;
+    class function abRead_instance: TOpenGLTextureFactory; static;
+    class property instance: TOpenGLTextureFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TOpenGLTextureFactory; static;
         constructor Create;
@@ -31,6 +35,25 @@ procedure TOpenGLTextureFactory.InitFields;
 begin
   Self.gluUtils := TOpenGLGLUUtils.getInstance();
 end;
+class procedure TOpenGLTextureFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOpenGLTextureFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOpenGLTextureFactory.abRead_instance: TOpenGLTextureFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TOpenGLTextureFactory.getInstance: TOpenGLTextureFactory;
@@ -51,10 +74,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTOpenGLTextureFactory: TObject;
+begin
+  Result := TOpenGLTextureFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLTextureFactory, 'org.platform.opengl.OpenGLTextureFactory', @abConstructTOpenGLTextureFactory);
   try
-  TOpenGLTextureFactory.instance := TOpenGLTextureFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOpenGLTextureFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.platform.opengl.OpenGLTextureFactory', JClinitException);
   end;

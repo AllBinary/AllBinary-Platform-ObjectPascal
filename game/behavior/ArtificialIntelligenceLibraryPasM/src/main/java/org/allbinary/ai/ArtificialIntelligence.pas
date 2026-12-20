@@ -71,8 +71,14 @@ begin
         Exit(1);
 end;
 
+function abConstructTArtificialIntelligence: TObject;
+begin
+  Result := TArtificialIntelligence.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TArtificialIntelligence, 'org.allbinary.ai.ArtificialIntelligence', @abConstructTArtificialIntelligence);
   try
   TArtificialIntelligence.AI_ID := 2;
   TArtificialIntelligence.instance := TArtificialIntelligence.Create();

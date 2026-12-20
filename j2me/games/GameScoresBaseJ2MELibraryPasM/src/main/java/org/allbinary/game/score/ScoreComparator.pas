@@ -141,6 +141,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScoreComparator, 'org.allbinary.game.score.ScoreComparator', nil);
   TJava.ClinitRan;
   {AB:END}
 

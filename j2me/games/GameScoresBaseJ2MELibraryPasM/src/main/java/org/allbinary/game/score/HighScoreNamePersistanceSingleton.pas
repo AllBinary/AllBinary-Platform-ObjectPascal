@@ -36,7 +36,11 @@ type
     RECORD_ID: string;
     name: string;
     nameBasicArrayList: TBasicArrayList;
-    class var SINGLETON: THighScoreNamePersistanceSingleton;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: THighScoreNamePersistanceSingleton;
+    class function abRead_SINGLETON: THighScoreNamePersistanceSingleton; static;
+    class property SINGLETON: THighScoreNamePersistanceSingleton read abRead_SINGLETON write abValue_SINGLETON;
     procedure InitFields;
     constructor Create;
         class function getInstance: THighScoreNamePersistanceSingleton; static;
@@ -66,6 +70,25 @@ begin
   Self.name := TStringUtil.getInstance().EMPTY_STRING;
   Self.nameBasicArrayList := TBasicArrayListD.Create();
 end;
+class procedure THighScoreNamePersistanceSingleton.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := THighScoreNamePersistanceSingleton.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function THighScoreNamePersistanceSingleton.abRead_SINGLETON: THighScoreNamePersistanceSingleton;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 constructor THighScoreNamePersistanceSingleton.Create;
 begin
@@ -121,7 +144,7 @@ begin
             recordStore_.deleteRecord(deleteId);
         except
             on e: SysUtils.Exception do begin
-            raise e;
+            raise;
             end;
         end;
         finally
@@ -232,10 +255,16 @@ begin
         end;
 end;
 
+function abConstructTHighScoreNamePersistanceSingleton: TObject;
+begin
+  Result := THighScoreNamePersistanceSingleton.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScoreNamePersistanceSingleton, 'org.allbinary.game.score.HighScoreNamePersistanceSingleton', @abConstructTHighScoreNamePersistanceSingleton);
   try
-  THighScoreNamePersistanceSingleton.SINGLETON := THighScoreNamePersistanceSingleton.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}THighScoreNamePersistanceSingleton.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.HighScoreNamePersistanceSingleton', JClinitException);
   end;

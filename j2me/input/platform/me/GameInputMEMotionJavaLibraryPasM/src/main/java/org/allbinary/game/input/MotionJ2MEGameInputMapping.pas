@@ -51,8 +51,14 @@ begin
         Exit(TMotionJ2MEDefaultGameInputMapping.Create().getInputMapping());
 end;
 
+function abConstructTMotionJ2MEGameInputMapping: TObject;
+begin
+  Result := TMotionJ2MEGameInputMapping.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionJ2MEGameInputMapping, 'org.allbinary.game.input.MotionJ2MEGameInputMapping', @abConstructTMotionJ2MEGameInputMapping);
   TJava.ClinitRan;
   {AB:END}
 

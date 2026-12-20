@@ -30,7 +30,11 @@ type
   THardwareFactory = class(TObject)
   public
     SINGLETON: IHardwareInterface;
-    class var instance: THardwareFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: THardwareFactory;
+    class function abRead_instance: THardwareFactory; static;
+    class property instance: THardwareFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: THardwareFactory; overload; static;
         constructor Create;
@@ -48,6 +52,25 @@ procedure THardwareFactory.InitFields;
 begin
   Self.SINGLETON := TNoHardware.getInstance();
 end;
+class procedure THardwareFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := THardwareFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function THardwareFactory.abRead_instance: THardwareFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function THardwareFactory.getInstance: THardwareFactory;
@@ -70,15 +93,21 @@ begin
             Exit(Self.SINGLETON);
         except
             on e: SysUtils.Exception do begin
-            raise e;
+            raise;
             end;
         end;
 end;
 
+function abConstructTHardwareFactory: TObject;
+begin
+  Result := THardwareFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THardwareFactory, 'org.allbinary.logic.system.hardware.HardwareFactory', @abConstructTHardwareFactory);
   try
-  THardwareFactory.instance := THardwareFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}THardwareFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.hardware.HardwareFactory', JClinitException);
   end;

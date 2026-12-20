@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TAnimationEventHandler = class(TBasicEventHandler)
   public
-    class var eventHandler: TAnimationEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_eventHandler: TAnimationEventHandler;
+    class function abRead_eventHandler: TAnimationEventHandler; static;
+    class property eventHandler: TAnimationEventHandler read abRead_eventHandler;
         constructor Create;
         class function getInstance: TAnimationEventHandler; static;
   end;
@@ -37,6 +41,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TAnimationEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_eventHandler := TAnimationEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAnimationEventHandler.abRead_eventHandler: TAnimationEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_eventHandler;
+end;
+
     
 
 constructor TAnimationEventHandler.Create;
@@ -55,10 +78,16 @@ begin
     end;
 end;
 
+function abConstructTAnimationEventHandler: TObject;
+begin
+  Result := TAnimationEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnimationEventHandler, 'org.allbinary.animation.AnimationEventHandler', @abConstructTAnimationEventHandler);
   try
-  TAnimationEventHandler.eventHandler := TAnimationEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAnimationEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.AnimationEventHandler', JClinitException);
   end;

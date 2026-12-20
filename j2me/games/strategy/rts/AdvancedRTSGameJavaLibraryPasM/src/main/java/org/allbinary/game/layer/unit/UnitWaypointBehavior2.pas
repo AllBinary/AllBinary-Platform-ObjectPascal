@@ -171,7 +171,7 @@ end;
 constructor TUnitWaypointBehavior2.Create(ownerAdvancedRTSGameLayer: TUnitLayer; fakeWaypoint: TAdvancedRTSGameLayer);
 var
   features_: TFeatures;
-function JIf_N67250: TWaypointPathRunnableBase;
+function JIf_N67252: TWaypointPathRunnableBase;
 begin
   if TJ2MEUtil.isHTML() then
     Result := TMultipassWaypointPathRunnable.Create()
@@ -184,7 +184,7 @@ begin
         Self.progressTimeDelayHelper := TTimeDelayHelper.Create(5000);
         Self.wanderPathsList := TBasicArrayListD.Create();
         features_ := TFeatures.getInstance();
-        Self.waypointPathRunnable := JIf_N67250();
+        Self.waypointPathRunnable := JIf_N67252();
 end;
     
 
@@ -678,6 +678,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUnitWaypointBehavior2, 'org.allbinary.game.layer.unit.UnitWaypointBehavior2', nil);
   try
   TUnitWaypointBehavior2.runningWaypointPathList := TBasicArrayListD.Create();
   TUnitWaypointBehavior2.TARGET_DISTANCE := 'Target Distance';

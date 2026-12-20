@@ -30,7 +30,11 @@ type
   TGameNotificationEventHandler = class(TBasicEventHandler)
   public
     enabled: Boolean;
-    class var instance: TGameNotificationEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameNotificationEventHandler;
+    class function abRead_instance: TGameNotificationEventHandler; static;
+    class property instance: TGameNotificationEventHandler read abRead_instance;
     procedure InitFields;
         constructor Create;
         procedure removeAllListeners; override;
@@ -49,6 +53,25 @@ procedure TGameNotificationEventHandler.InitFields;
 begin
   Self.enabled := True;
 end;
+class procedure TGameNotificationEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameNotificationEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameNotificationEventHandler.abRead_instance: TGameNotificationEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 constructor TGameNotificationEventHandler.Create;
@@ -98,10 +121,16 @@ begin
         gameNotificationListenerInterface_.onGameNotificationEvent(TGameNotificationEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTGameNotificationEventHandler: TObject;
+begin
+  Result := TGameNotificationEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameNotificationEventHandler, 'org.allbinary.game.layer.hud.event.GameNotificationEventHandler', @abConstructTGameNotificationEventHandler);
   try
-  TGameNotificationEventHandler.instance := TGameNotificationEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameNotificationEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.hud.event.GameNotificationEventHandler', JClinitException);
   end;

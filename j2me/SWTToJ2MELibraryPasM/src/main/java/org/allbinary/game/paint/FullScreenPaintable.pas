@@ -102,8 +102,14 @@ begin
         graphics_.drawString(Self.FULLSCREEN_TEXT, (halfWidth) - (Self.beginWidth), (height) - (Self.Y), Self.anchor);
 end;
 
+function abConstructTFullScreenPaintable: TObject;
+begin
+  Result := TFullScreenPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFullScreenPaintable, 'org.allbinary.game.paint.FullScreenPaintable', @abConstructTFullScreenPaintable);
   TJava.ClinitRan;
   {AB:END}
 

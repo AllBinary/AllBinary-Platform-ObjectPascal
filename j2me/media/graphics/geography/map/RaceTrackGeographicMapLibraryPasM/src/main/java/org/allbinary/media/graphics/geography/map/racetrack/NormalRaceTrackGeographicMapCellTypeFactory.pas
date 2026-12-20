@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNormalRaceTrackGeographicMapCellTypeFactory = class(TRaceTrackGeographicMapCellTypeFactory)
   public
-    class var instanceC: TNormalRaceTrackGeographicMapCellTypeFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TNormalRaceTrackGeographicMapCellTypeFactory;
+    class function abRead_instanceC: TNormalRaceTrackGeographicMapCellTypeFactory; static;
+    class property instanceC: TNormalRaceTrackGeographicMapCellTypeFactory read abRead_instanceC;
         class function getInstance: TNormalRaceTrackGeographicMapCellTypeFactory; static;
         constructor Create;
   end;
@@ -40,6 +44,25 @@ uses
 
 
 {AB:CODE}
+class procedure TNormalRaceTrackGeographicMapCellTypeFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TNormalRaceTrackGeographicMapCellTypeFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNormalRaceTrackGeographicMapCellTypeFactory.abRead_instanceC: TNormalRaceTrackGeographicMapCellTypeFactory;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
     
 
 class function TNormalRaceTrackGeographicMapCellTypeFactory.getInstance: TNormalRaceTrackGeographicMapCellTypeFactory;
@@ -56,10 +79,16 @@ begin
         Self.FINISH_LINE_ROAD_CELL_TYPE := Self.DEFAULT_FINISH_LINE_ROAD_CELL_TYPE;
 end;
 
+function abConstructTNormalRaceTrackGeographicMapCellTypeFactory: TObject;
+begin
+  Result := TNormalRaceTrackGeographicMapCellTypeFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNormalRaceTrackGeographicMapCellTypeFactory, 'org.allbinary.media.graphics.geography.map.racetrack.NormalRaceTrackGeographicMapCellTypeFactory', @abConstructTNormalRaceTrackGeographicMapCellTypeFactory);
   try
-  TNormalRaceTrackGeographicMapCellTypeFactory.instanceC := TNormalRaceTrackGeographicMapCellTypeFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNormalRaceTrackGeographicMapCellTypeFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.racetrack.NormalRaceTrackGeographicMapCellTypeFactory', JClinitException);
   end;

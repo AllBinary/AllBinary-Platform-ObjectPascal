@@ -31,8 +31,14 @@ type
   TExceptionUtil = class(TObject)
   public
     NONE: string;
-    class var instance: TExceptionUtil;
-    class var PRETEND_EXCEPTION: SysUtils.Exception;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TExceptionUtil;
+    class function abRead_instance: TExceptionUtil; static;
+    class property instance: TExceptionUtil read abRead_instance;
+    class var abValue_PRETEND_EXCEPTION: SysUtils.Exception;
+    class function abRead_PRETEND_EXCEPTION: SysUtils.Exception; static;
+    class property PRETEND_EXCEPTION: SysUtils.Exception read abRead_PRETEND_EXCEPTION;
     procedure InitFields;
         class function getInstance: TExceptionUtil; static;
         constructor Create;
@@ -50,6 +56,32 @@ procedure TExceptionUtil.InitFields;
 begin
   Self.NONE := 'No Stack Trace';
 end;
+class procedure TExceptionUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TExceptionUtil.Create();
+      abValue_PRETEND_EXCEPTION := SysUtils.Exception.Create('Not Really An Exception');
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TExceptionUtil.abRead_instance: TExceptionUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
+class function TExceptionUtil.abRead_PRETEND_EXCEPTION: SysUtils.Exception;
+begin
+  abInitStatics();
+  Result := abValue_PRETEND_EXCEPTION;
+end;
+
     
 
 class function TExceptionUtil.getInstance: TExceptionUtil;
@@ -71,11 +103,16 @@ begin
         Exit(Self.NONE);
 end;
 
+function abConstructTExceptionUtil: TObject;
+begin
+  Result := TExceptionUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TExceptionUtil, 'org.allbinary.logic.java.exception.ExceptionUtil', @abConstructTExceptionUtil);
   try
-  TExceptionUtil.instance := TExceptionUtil.Create();
-  TExceptionUtil.PRETEND_EXCEPTION := SysUtils.Exception.Create('Not Really An Exception');
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TExceptionUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.java.exception.ExceptionUtil', JClinitException);
   end;

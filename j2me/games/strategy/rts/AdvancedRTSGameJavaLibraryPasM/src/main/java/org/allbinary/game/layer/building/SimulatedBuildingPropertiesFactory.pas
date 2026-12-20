@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TSimulatedBuildingPropertiesFactory = class(TBuildingPropertiesFactory)
   public
-    class var instanceC: TSimulatedBuildingPropertiesFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TSimulatedBuildingPropertiesFactory;
+    class function abRead_instanceC: TSimulatedBuildingPropertiesFactory; static;
+    class property instanceC: TSimulatedBuildingPropertiesFactory read abRead_instanceC;
     constructor Create;
         class function getInstance: TSimulatedBuildingPropertiesFactory; static;
         function getEfficiencyPerLevel(buildingLayer_: TBuildingLayer): Integer; override;
@@ -45,6 +49,25 @@ uses
 
 
 {AB:CODE}
+class procedure TSimulatedBuildingPropertiesFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TSimulatedBuildingPropertiesFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSimulatedBuildingPropertiesFactory.abRead_instanceC: TSimulatedBuildingPropertiesFactory;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TSimulatedBuildingPropertiesFactory.Create;
 begin
@@ -92,10 +115,16 @@ begin
         Exit(TTrackingEvent.Create(TJava.Box(TTrackingEventHandler.getInstance())));
 end;
 
+function abConstructTSimulatedBuildingPropertiesFactory: TObject;
+begin
+  Result := TSimulatedBuildingPropertiesFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSimulatedBuildingPropertiesFactory, 'org.allbinary.game.layer.building.SimulatedBuildingPropertiesFactory', @abConstructTSimulatedBuildingPropertiesFactory);
   try
-  TSimulatedBuildingPropertiesFactory.instanceC := TSimulatedBuildingPropertiesFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSimulatedBuildingPropertiesFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.building.SimulatedBuildingPropertiesFactory', JClinitException);
   end;

@@ -65,8 +65,14 @@ begin
         Exit(TMultipleScrollSelectionHorizontalForm.createForm(formLabel, items, menuRectangle, TFormTypeFactory.getInstance().HORIZONTAL_FORM, 0, basicColorFactory_.BLACK, basicColorFactory_.WHITE));
 end;
 
+function abConstructTRTSScrollSelectionFormFactory: TObject;
+begin
+  Result := TRTSScrollSelectionFormFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSScrollSelectionFormFactory, 'org.allbinary.game.layer.RTSScrollSelectionFormFactory', @abConstructTRTSScrollSelectionFormFactory);
   TJava.ClinitRan;
   {AB:END}
 

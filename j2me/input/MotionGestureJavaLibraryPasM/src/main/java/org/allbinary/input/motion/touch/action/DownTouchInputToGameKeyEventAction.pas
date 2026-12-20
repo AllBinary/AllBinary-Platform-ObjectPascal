@@ -56,8 +56,14 @@ begin
         inherited Create('Down Action', TTouchMotionGestureFactory.getInstance().DOWN, TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping());
 end;
 
+function abConstructTDownTouchInputToGameKeyEventAction: TObject;
+begin
+  Result := TDownTouchInputToGameKeyEventAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDownTouchInputToGameKeyEventAction, 'org.allbinary.input.motion.touch.action.DownTouchInputToGameKeyEventAction', @abConstructTDownTouchInputToGameKeyEventAction);
   try
   TDownTouchInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

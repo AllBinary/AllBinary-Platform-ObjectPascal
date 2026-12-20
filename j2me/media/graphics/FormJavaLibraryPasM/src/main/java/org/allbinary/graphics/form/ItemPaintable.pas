@@ -47,8 +47,14 @@ procedure TItemPaintable.paint(graphics_: TGraphics; currentIndex: Integer; x: I
 begin
 end;
 
+function abConstructTItemPaintable: TObject;
+begin
+  Result := TItemPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TItemPaintable, 'org.allbinary.graphics.form.ItemPaintable', @abConstructTItemPaintable);
   TJava.ClinitRan;
   {AB:END}
 

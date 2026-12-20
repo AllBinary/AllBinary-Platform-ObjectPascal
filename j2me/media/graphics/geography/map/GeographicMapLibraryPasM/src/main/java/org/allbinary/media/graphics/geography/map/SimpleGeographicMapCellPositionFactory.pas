@@ -55,8 +55,14 @@ begin
         Exit(TGeographicMapCellPosition.Create(i_column, i_row, columns, rows, width, height));
 end;
 
+function abConstructTSimpleGeographicMapCellPositionFactory: TObject;
+begin
+  Result := TSimpleGeographicMapCellPositionFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSimpleGeographicMapCellPositionFactory, 'org.allbinary.media.graphics.geography.map.SimpleGeographicMapCellPositionFactory', @abConstructTSimpleGeographicMapCellPositionFactory);
   try
   TSimpleGeographicMapCellPositionFactory.NULL_GEOGRAPHIC_MAP_CELL_POSITION := TGeographicMapCellPosition.Create(-1, -1, -1, -1, -1, -1);
   except

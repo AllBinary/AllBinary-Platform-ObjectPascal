@@ -143,6 +143,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommandForm, 'org.allbinary.graphics.displayable.screen.CommandForm', nil);
   try
   TCommandForm.NULL_COMMAND_FORM := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

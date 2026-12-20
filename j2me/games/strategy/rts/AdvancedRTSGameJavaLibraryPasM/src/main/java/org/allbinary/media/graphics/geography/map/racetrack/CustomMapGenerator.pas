@@ -125,6 +125,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCustomMapGenerator, 'org.allbinary.media.graphics.geography.map.racetrack.CustomMapGenerator', nil);
   TJava.ClinitRan;
   {AB:END}
 

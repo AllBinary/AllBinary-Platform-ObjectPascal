@@ -31,7 +31,11 @@ type
   public
     commonStrings: TCommonStrings;
     rendererStrings: TRendererStrings;
-    class var instance: TShaderUpdater;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TShaderUpdater;
+    class function abRead_instance: TShaderUpdater; static;
+    class property instance: TShaderUpdater read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TShaderUpdater; static;
@@ -47,6 +51,25 @@ begin
   Self.commonStrings := TCommonStrings.getInstance();
   Self.rendererStrings := TRendererStrings.getInstance();
 end;
+class procedure TShaderUpdater.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TShaderUpdater.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TShaderUpdater.abRead_instance: TShaderUpdater;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TShaderUpdater.Create;
 begin
@@ -65,10 +88,16 @@ procedure TShaderUpdater.onSurfaceCreated(gl: IGL10; eglConfig_: TEGLConfig);
 begin
 end;
 
+function abConstructTShaderUpdater: TObject;
+begin
+  Result := TShaderUpdater.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TShaderUpdater, 'org.allbinary.graphics.opengles.shader.ShaderUpdater', @abConstructTShaderUpdater);
   try
-  TShaderUpdater.instance := TShaderUpdater.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TShaderUpdater.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.shader.ShaderUpdater', JClinitException);
   end;

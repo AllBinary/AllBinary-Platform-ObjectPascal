@@ -316,6 +316,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeographicMapTopViewGameLayerBehavior2, 'org.allbinary.game.behavior.topview.GeographicMapTopViewGameLayerBehavior2', nil);
   TJava.ClinitRan;
   {AB:END}
 

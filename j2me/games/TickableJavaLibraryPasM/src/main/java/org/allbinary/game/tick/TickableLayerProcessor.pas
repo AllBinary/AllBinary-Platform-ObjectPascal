@@ -67,8 +67,14 @@ begin
         end;
 end;
 
+function abConstructTTickableLayerProcessor: TObject;
+begin
+  Result := TTickableLayerProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTickableLayerProcessor, 'org.allbinary.game.tick.TickableLayerProcessor', @abConstructTTickableLayerProcessor);
   TJava.ClinitRan;
   {AB:END}
 

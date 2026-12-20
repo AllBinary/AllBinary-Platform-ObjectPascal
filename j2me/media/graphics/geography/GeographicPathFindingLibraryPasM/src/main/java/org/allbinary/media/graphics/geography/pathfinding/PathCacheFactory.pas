@@ -31,7 +31,11 @@ type
   public
     basicArrayListUtil: TBasicArrayListUtil;
     hashtable: TABHashtable<TObject, TObject>;
-    class var pathFactory: TPathCacheFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_pathFactory: TPathCacheFactory;
+    class function abRead_pathFactory: TPathCacheFactory; static;
+    class property pathFactory: TPathCacheFactory read abRead_pathFactory write abValue_pathFactory;
     procedure InitFields;
         constructor Create;
         class function getInstance: TPathCacheFactory; static;
@@ -54,6 +58,25 @@ begin
   Self.basicArrayListUtil := TBasicArrayListUtil.getInstance();
   Self.hashtable := TStdUtil.getInstance().createHashtable();
 end;
+class procedure TPathCacheFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_pathFactory := TPathCacheFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPathCacheFactory.abRead_pathFactory: TPathCacheFactory;
+begin
+  abInitStatics();
+  Result := abValue_pathFactory;
+end;
+
     
 
 constructor TPathCacheFactory.Create;
@@ -109,10 +132,16 @@ begin
         Exit(TBasicArrayList(TJava.ToObject(listCanBeNull)));
 end;
 
+function abConstructTPathCacheFactory: TObject;
+begin
+  Result := TPathCacheFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathCacheFactory, 'org.allbinary.media.graphics.geography.pathfinding.PathCacheFactory', @abConstructTPathCacheFactory);
   try
-  TPathCacheFactory.pathFactory := TPathCacheFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPathCacheFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.pathfinding.PathCacheFactory', JClinitException);
   end;

@@ -34,7 +34,11 @@ type
     lastHeight: Integer;
     lastHalfWidth: Integer;
     lastHalfHeight: Integer;
-    class var instance: TGameTickDisplayInfoSingleton;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameTickDisplayInfoSingleton;
+    class function abRead_instance: TGameTickDisplayInfoSingleton; static;
+    class property instance: TGameTickDisplayInfoSingleton read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGameTickDisplayInfoSingleton; static;
@@ -57,6 +61,25 @@ begin
   Self.lastHalfWidth := Self.displayInfoSingleton.getLastHalfWidth();
   Self.lastHalfHeight := Self.displayInfoSingleton.getLastHalfHeight();
 end;
+class procedure TGameTickDisplayInfoSingleton.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameTickDisplayInfoSingleton.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameTickDisplayInfoSingleton.abRead_instance: TGameTickDisplayInfoSingleton;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGameTickDisplayInfoSingleton.Create;
 begin
@@ -103,10 +126,16 @@ begin
         Exit(Self.lastHalfHeight);
 end;
 
+function abConstructTGameTickDisplayInfoSingleton: TObject;
+begin
+  Result := TGameTickDisplayInfoSingleton.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameTickDisplayInfoSingleton, 'org.allbinary.graphics.displayable.GameTickDisplayInfoSingleton', @abConstructTGameTickDisplayInfoSingleton);
   try
-  TGameTickDisplayInfoSingleton.instance := TGameTickDisplayInfoSingleton.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameTickDisplayInfoSingleton.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.GameTickDisplayInfoSingleton', JClinitException);
   end;

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TValidatorBase = class(TInterfacedObject, IValidatorBaseInterface)
   public
-    class var instance: TValidatorBase;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TValidatorBase;
+    class function abRead_instance: TValidatorBase; static;
+    class property instance: TValidatorBase read abRead_instance;
     function JavaObject: TObject;
         class function getInstance: TValidatorBase; static;
         constructor Create;
@@ -45,6 +49,25 @@ uses
 
 
 {AB:CODE}
+class procedure TValidatorBase.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TValidatorBase.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TValidatorBase.abRead_instance: TValidatorBase;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TValidatorBase.JavaObject: TObject;
 begin
@@ -87,10 +110,16 @@ begin
         Exit(TBasicArrayListUtil.getInstance().getImmutableInstance());
 end;
 
+function abConstructTValidatorBase: TObject;
+begin
+  Result := TValidatorBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TValidatorBase, 'org.allbinary.logic.control.validate.ValidatorBase', @abConstructTValidatorBase);
   try
-  TValidatorBase.instance := TValidatorBase.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TValidatorBase.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.control.validate.ValidatorBase', JClinitException);
   end;

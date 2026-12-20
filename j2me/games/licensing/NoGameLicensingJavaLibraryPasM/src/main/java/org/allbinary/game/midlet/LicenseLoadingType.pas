@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLicenseLoadingType, 'org.allbinary.game.midlet.LicenseLoadingType', nil);
   TJava.ClinitRan;
   {AB:END}
 

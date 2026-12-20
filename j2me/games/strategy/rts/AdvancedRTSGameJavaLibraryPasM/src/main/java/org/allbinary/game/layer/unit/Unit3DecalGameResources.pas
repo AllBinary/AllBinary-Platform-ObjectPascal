@@ -92,8 +92,14 @@ begin
         end;
 end;
 
+function abConstructTUnit3DecalGameResources: TObject;
+begin
+  Result := TUnit3DecalGameResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUnit3DecalGameResources, 'org.allbinary.game.layer.unit.Unit3DecalGameResources', @abConstructTUnit3DecalGameResources);
   try
   TUnit3DecalGameResources.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

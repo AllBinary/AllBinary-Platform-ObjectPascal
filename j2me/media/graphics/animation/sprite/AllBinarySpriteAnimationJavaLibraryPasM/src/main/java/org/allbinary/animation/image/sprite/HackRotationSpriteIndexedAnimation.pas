@@ -138,6 +138,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THackRotationSpriteIndexedAnimation, 'org.allbinary.animation.image.sprite.HackRotationSpriteIndexedAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -31,7 +31,11 @@ type
   public
     resourceStringArray: TArray<string>;
     currentLayoutRequiredTotal: Integer;
-    class var instance: TGDResources;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGDResources;
+    class function abRead_instance: TGDResources; static;
+    class property instance: TGDResources read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGDResources; static;
@@ -46,6 +50,25 @@ begin
   Self.resourceStringArray := nil;
   
 end;
+class procedure TGDResources.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGDResources.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGDResources.abRead_instance: TGDResources;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGDResources.Create;
 begin
@@ -59,10 +82,16 @@ begin
         Exit(TGDResources.instance);
 end;
 
+function abConstructTGDResources: TObject;
+begin
+  Result := TGDResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGDResources, 'org.allbinary.game.gd.resource.GDResources', @abConstructTGDResources);
   try
-  TGDResources.instance := TGDResources.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGDResources.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.gd.resource.GDResources', JClinitException);
   end;

@@ -79,6 +79,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAdvancedRTSLayerFormFactory, 'org.allbinary.game.layer.AdvancedRTSLayerFormFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

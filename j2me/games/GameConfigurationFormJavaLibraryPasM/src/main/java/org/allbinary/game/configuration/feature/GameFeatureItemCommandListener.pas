@@ -85,6 +85,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameFeatureItemCommandListener, 'org.allbinary.game.configuration.feature.GameFeatureItemCommandListener', nil);
   TJava.ClinitRan;
   {AB:END}
 

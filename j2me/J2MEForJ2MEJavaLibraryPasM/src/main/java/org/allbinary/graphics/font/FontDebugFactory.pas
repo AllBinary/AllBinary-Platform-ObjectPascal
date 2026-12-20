@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TFontDebugFactory = class(TObject)
   public
-    class var instance: TFontDebugFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TFontDebugFactory;
+    class function abRead_instance: TFontDebugFactory; static;
+    class property instance: TFontDebugFactory read abRead_instance;
     constructor Create;
         class function getInstance: TFontDebugFactory; static;
         procedure setFont(font_: TFont; graphics_: TGraphics); virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TFontDebugFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TFontDebugFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TFontDebugFactory.abRead_instance: TFontDebugFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TFontDebugFactory.Create;
 begin
@@ -56,10 +79,16 @@ begin
         graphics_.setFont(font_);
 end;
 
+function abConstructTFontDebugFactory: TObject;
+begin
+  Result := TFontDebugFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFontDebugFactory, 'org.allbinary.graphics.font.FontDebugFactory', @abConstructTFontDebugFactory);
   try
-  TFontDebugFactory.instance := TFontDebugFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TFontDebugFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.font.FontDebugFactory', JClinitException);
   end;

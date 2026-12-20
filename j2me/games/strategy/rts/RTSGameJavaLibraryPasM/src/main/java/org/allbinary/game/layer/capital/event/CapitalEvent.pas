@@ -80,6 +80,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCapitalEvent, 'org.allbinary.game.layer.capital.event.CapitalEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

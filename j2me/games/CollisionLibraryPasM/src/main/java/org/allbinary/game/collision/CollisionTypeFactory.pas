@@ -33,7 +33,11 @@ type
     DAMAGE: TCollisionType;
     PICKUP: TCollisionType;
     COLLISION: TCollisionType;
-    class var SINGLETON: TCollisionTypeFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TCollisionTypeFactory;
+    class function abRead_SINGLETON: TCollisionTypeFactory; static;
+    class property SINGLETON: TCollisionTypeFactory read abRead_SINGLETON write abValue_SINGLETON;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCollisionTypeFactory; static;
@@ -50,6 +54,25 @@ begin
   Self.PICKUP := TCollisionType.Create('Pickup');
   Self.COLLISION := TCollisionType.Create('Collision');
 end;
+class procedure TCollisionTypeFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TCollisionTypeFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCollisionTypeFactory.abRead_SINGLETON: TCollisionTypeFactory;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 constructor TCollisionTypeFactory.Create;
 begin
@@ -63,10 +86,16 @@ begin
         Exit(TCollisionTypeFactory.SINGLETON);
 end;
 
+function abConstructTCollisionTypeFactory: TObject;
+begin
+  Result := TCollisionTypeFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollisionTypeFactory, 'org.allbinary.game.collision.CollisionTypeFactory', @abConstructTCollisionTypeFactory);
   try
-  TCollisionTypeFactory.SINGLETON := TCollisionTypeFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCollisionTypeFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.collision.CollisionTypeFactory', JClinitException);
   end;

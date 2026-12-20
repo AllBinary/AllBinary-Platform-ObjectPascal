@@ -87,6 +87,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUpDownVectorAI, 'org.allbinary.game.ag.ai.UpDownVectorAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

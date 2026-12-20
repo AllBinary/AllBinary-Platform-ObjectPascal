@@ -131,6 +131,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLurchAI, 'org.allbinary.game.ag.ai.tactical.LurchAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

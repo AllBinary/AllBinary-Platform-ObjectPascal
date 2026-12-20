@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TAnalogInputBuilder = class(TObject)
   public
-    class var instance: TAnalogInputBuilder;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAnalogInputBuilder;
+    class function abRead_instance: TAnalogInputBuilder; static;
+    class property instance: TAnalogInputBuilder read abRead_instance;
     constructor Create;
         class function getInstance: TAnalogInputBuilder; static;
         procedure disable(inputProcessorArray: TArray<TGameInputProcessor>; collidableDestroyableDamageableLayer_: TCollidableDestroyableDamageableLayer); virtual;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TAnalogInputBuilder.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAnalogInputBuilder.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAnalogInputBuilder.abRead_instance: TAnalogInputBuilder;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TAnalogInputBuilder.Create;
 begin
@@ -76,10 +99,16 @@ begin
         inputProcessorArray[TCanvas.KEY_NUM5] := TSpecialAnalogRightTriggerGameInputProcessor.Create(collidableDestroyableDamageableLayer_);
 end;
 
+function abConstructTAnalogInputBuilder: TObject;
+begin
+  Result := TAnalogInputBuilder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnalogInputBuilder, 'org.allbinary.game.layer.special.AnalogInputBuilder', @abConstructTAnalogInputBuilder);
   try
-  TAnalogInputBuilder.instance := TAnalogInputBuilder.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAnalogInputBuilder.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.special.AnalogInputBuilder', JClinitException);
   end;

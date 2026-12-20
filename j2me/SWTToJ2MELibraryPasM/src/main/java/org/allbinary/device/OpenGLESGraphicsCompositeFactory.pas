@@ -30,7 +30,11 @@ type
   TOpenGLESGraphicsCompositeFactory = class(TObject)
   public
     openGLESGraphicsFactory: TOpenGLESGraphicsFactory;
-    class var instance: TOpenGLESGraphicsCompositeFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOpenGLESGraphicsCompositeFactory;
+    class function abRead_instance: TOpenGLESGraphicsCompositeFactory; static;
+    class property instance: TOpenGLESGraphicsCompositeFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TOpenGLESGraphicsCompositeFactory; static;
@@ -46,6 +50,25 @@ procedure TOpenGLESGraphicsCompositeFactory.InitFields;
 begin
   Self.openGLESGraphicsFactory := TOpenGLESGraphicsFactory.Create();
 end;
+class procedure TOpenGLESGraphicsCompositeFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOpenGLESGraphicsCompositeFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOpenGLESGraphicsCompositeFactory.abRead_instance: TOpenGLESGraphicsCompositeFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TOpenGLESGraphicsCompositeFactory.Create;
 begin
@@ -71,10 +94,16 @@ begin
         Exit(Self.openGLESGraphicsFactory);
 end;
 
+function abConstructTOpenGLESGraphicsCompositeFactory: TObject;
+begin
+  Result := TOpenGLESGraphicsCompositeFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLESGraphicsCompositeFactory, 'org.allbinary.device.OpenGLESGraphicsCompositeFactory', @abConstructTOpenGLESGraphicsCompositeFactory);
   try
-  TOpenGLESGraphicsCompositeFactory.instance := TOpenGLESGraphicsCompositeFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOpenGLESGraphicsCompositeFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.device.OpenGLESGraphicsCompositeFactory', JClinitException);
   end;

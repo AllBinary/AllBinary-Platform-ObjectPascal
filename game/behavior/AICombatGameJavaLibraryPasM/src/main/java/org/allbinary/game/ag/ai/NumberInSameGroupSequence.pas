@@ -94,8 +94,14 @@ begin
         Self.NUMBER_ON_SAME_TEAM_SEQUENCE := TArray<Integer>.Create(Self.NUMBER_ON_SAME_TEAM_SEQUENCE_ZERO, Self.NUMBER_ON_SAME_TEAM_SEQUENCE_ONE, Self.NUMBER_ON_SAME_TEAM_SEQUENCE_THREE, Self.NUMBER_ON_SAME_TEAM_SEQUENCE_FOUR, Self.NUMBER_ON_SAME_TEAM_SEQUENCE_FIVE, Self.NUMBER_ON_SAME_TEAM_SEQUENCE_SIX, Self.NUMBER_ON_SAME_TEAM_SEQUENCE_SEVEN, Self.NUMBER_ON_SAME_TEAM_SEQUENCE_EIGHT, Self.NUMBER_ON_SAME_TEAM_SEQUENCE_NINE);
 end;
 
+function abConstructTNumberInSameGroupSequence: TObject;
+begin
+  Result := TNumberInSameGroupSequence.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNumberInSameGroupSequence, 'org.allbinary.game.ag.ai.NumberInSameGroupSequence', @abConstructTNumberInSameGroupSequence);
   TJava.ClinitRan;
   {AB:END}
 

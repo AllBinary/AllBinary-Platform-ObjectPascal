@@ -115,6 +115,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSound, 'org.allbinary.media.audio.Sound', nil);
   TJava.ClinitRan;
   {AB:END}
 

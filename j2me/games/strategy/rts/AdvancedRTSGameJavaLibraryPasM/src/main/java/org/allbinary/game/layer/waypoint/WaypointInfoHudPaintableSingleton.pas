@@ -49,8 +49,14 @@ begin
         Exit(TWaypointInfoHudPaintableSingleton.instance);
 end;
 
+function abConstructTWaypointInfoHudPaintableSingleton: TObject;
+begin
+  Result := TWaypointInfoHudPaintableSingleton.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWaypointInfoHudPaintableSingleton, 'org.allbinary.game.layer.waypoint.WaypointInfoHudPaintableSingleton', @abConstructTWaypointInfoHudPaintableSingleton);
   try
   TWaypointInfoHudPaintableSingleton.instance := TWaypointInfoHudPaintable.Create();
   except

@@ -220,6 +220,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPersistentInputMapping, 'org.allbinary.game.input.mapping.PersistentInputMapping', nil);
   try
   TPersistentInputMapping.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

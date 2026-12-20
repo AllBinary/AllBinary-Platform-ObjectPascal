@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TOpenGLFeatureUtil = class(TObject)
   public
-    class var instance: TOpenGLFeatureUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOpenGLFeatureUtil;
+    class function abRead_instance: TOpenGLFeatureUtil; static;
+    class property instance: TOpenGLFeatureUtil read abRead_instance;
         class function getInstance: TOpenGLFeatureUtil; static;
         constructor Create;
         function isAnyThreed: Boolean; virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TOpenGLFeatureUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOpenGLFeatureUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOpenGLFeatureUtil.abRead_instance: TOpenGLFeatureUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TOpenGLFeatureUtil.getInstance: TOpenGLFeatureUtil;
@@ -57,10 +80,16 @@ begin
         Exit(False);
 end;
 
+function abConstructTOpenGLFeatureUtil: TObject;
+begin
+  Result := TOpenGLFeatureUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLFeatureUtil, 'org.allbinary.graphics.opengles.OpenGLFeatureUtil', @abConstructTOpenGLFeatureUtil);
   try
-  TOpenGLFeatureUtil.instance := TOpenGLFeatureUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOpenGLFeatureUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.OpenGLFeatureUtil', JClinitException);
   end;

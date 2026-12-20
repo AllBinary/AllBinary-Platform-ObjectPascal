@@ -59,8 +59,14 @@ begin
         Exit(TPacePatrolAI.Create(hashtable, ownerLayerInterface, gameInput_));
 end;
 
+function abConstructTPacePatrolAIFactory: TObject;
+begin
+  Result := TPacePatrolAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPacePatrolAIFactory, 'org.allbinary.game.ag.ai.scroller.PacePatrolAIFactory', @abConstructTPacePatrolAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

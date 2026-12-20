@@ -223,6 +223,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPickupBehavior, 'org.allbinary.game.layer.pickup.PickupBehavior', nil);
   try
   TPickupBehavior.NULL_PICKUP_BEHAVIOR := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

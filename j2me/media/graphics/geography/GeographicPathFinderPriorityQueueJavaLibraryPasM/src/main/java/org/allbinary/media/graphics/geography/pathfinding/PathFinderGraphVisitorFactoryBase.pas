@@ -48,8 +48,14 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTPathFinderGraphVisitorFactoryBase: TObject;
+begin
+  Result := TPathFinderGraphVisitorFactoryBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathFinderGraphVisitorFactoryBase, 'org.allbinary.media.graphics.geography.pathfinding.PathFinderGraphVisitorFactoryBase', @abConstructTPathFinderGraphVisitorFactoryBase);
   TJava.ClinitRan;
   {AB:END}
 

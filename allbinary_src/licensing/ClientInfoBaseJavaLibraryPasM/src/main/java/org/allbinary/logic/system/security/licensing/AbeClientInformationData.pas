@@ -45,7 +45,11 @@ type
     NEWLICENSE: string;
     ISNEW: string;
     SPECIAL: string;
-    class var instance: TAbeClientInformationData;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAbeClientInformationData;
+    class function abRead_instance: TAbeClientInformationData; static;
+    class property instance: TAbeClientInformationData read abRead_instance;
     procedure InitFields;
         class function getInstance: TAbeClientInformationData; static;
         constructor Create;
@@ -74,6 +78,25 @@ begin
   Self.ISNEW := 'ISNEW';
   Self.SPECIAL := 'SPECIAL';
 end;
+class procedure TAbeClientInformationData.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAbeClientInformationData.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAbeClientInformationData.abRead_instance: TAbeClientInformationData;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TAbeClientInformationData.getInstance: TAbeClientInformationData;
@@ -88,10 +111,16 @@ begin
     InitFields;
 end;
 
+function abConstructTAbeClientInformationData: TObject;
+begin
+  Result := TAbeClientInformationData.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAbeClientInformationData, 'org.allbinary.logic.system.security.licensing.AbeClientInformationData', @abConstructTAbeClientInformationData);
   try
-  TAbeClientInformationData.instance := TAbeClientInformationData.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAbeClientInformationData.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.AbeClientInformationData', JClinitException);
   end;

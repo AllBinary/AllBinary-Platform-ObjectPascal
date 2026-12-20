@@ -63,8 +63,14 @@ begin
         end;
 end;
 
+function abConstructTWaypointEventHandlerFactory: TObject;
+begin
+  Result := TWaypointEventHandlerFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWaypointEventHandlerFactory, 'org.allbinary.game.layer.waypoint.event.WaypointEventHandlerFactory', @abConstructTWaypointEventHandlerFactory);
   try
   TWaypointEventHandlerFactory.eventHandlerArray := TArray<TWaypointEventHandler>.Create(TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create(), TWaypointEventHandler.Create());
   except

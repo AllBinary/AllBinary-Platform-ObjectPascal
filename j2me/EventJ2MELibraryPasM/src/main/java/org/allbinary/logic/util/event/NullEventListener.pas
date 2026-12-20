@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullEventListener = class(TInterfacedObject, IEventListenerInterface)
   public
-    class var NULL_EVENT_LISTENER: TNullEventListener;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_EVENT_LISTENER: TNullEventListener;
+    class function abRead_NULL_EVENT_LISTENER: TNullEventListener; static;
+    class property NULL_EVENT_LISTENER: TNullEventListener read abRead_NULL_EVENT_LISTENER;
     function JavaObject: TObject;
     constructor Create;
         procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNullEventListener.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_EVENT_LISTENER := TNullEventListener.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullEventListener.abRead_NULL_EVENT_LISTENER: TNullEventListener;
+begin
+  abInitStatics();
+  Result := abValue_NULL_EVENT_LISTENER;
+end;
+
 
 function TNullEventListener.JavaObject: TObject;
 begin
@@ -54,10 +77,16 @@ procedure TNullEventListener.onEvent(eventObject: TAllBinaryEventObject);
 begin
 end;
 
+function abConstructTNullEventListener: TObject;
+begin
+  Result := TNullEventListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullEventListener, 'org.allbinary.logic.util.event.NullEventListener', @abConstructTNullEventListener);
   try
-  TNullEventListener.NULL_EVENT_LISTENER := TNullEventListener.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullEventListener.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.util.event.NullEventListener', JClinitException);
   end;

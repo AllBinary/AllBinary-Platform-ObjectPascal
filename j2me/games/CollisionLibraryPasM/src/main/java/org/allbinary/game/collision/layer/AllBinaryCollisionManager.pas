@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TAllBinaryCollisionManager = class(TObject)
   public
-    class var allBinaryCollisionManager: TAllBinaryCollisionManager;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_allBinaryCollisionManager: TAllBinaryCollisionManager;
+    class function abRead_allBinaryCollisionManager: TAllBinaryCollisionManager; static;
+    class property allBinaryCollisionManager: TAllBinaryCollisionManager read abRead_allBinaryCollisionManager write abValue_allBinaryCollisionManager;
         constructor Create;
         class function getInstance: TAllBinaryCollisionManager; static;
         procedure process(layerManager: TABLayerManager; collidableInterfaceCompositeInterface_: ICollidableInterfaceCompositeInterface; startIndex: Integer); virtual;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TAllBinaryCollisionManager.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_allBinaryCollisionManager := TAllBinaryCollisionManager.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAllBinaryCollisionManager.abRead_allBinaryCollisionManager: TAllBinaryCollisionManager;
+begin
+  abInitStatics();
+  Result := abValue_allBinaryCollisionManager;
+end;
+
     
 
 constructor TAllBinaryCollisionManager.Create;
@@ -87,10 +110,16 @@ begin
         end;
 end;
 
+function abConstructTAllBinaryCollisionManager: TObject;
+begin
+  Result := TAllBinaryCollisionManager.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryCollisionManager, 'org.allbinary.game.collision.layer.AllBinaryCollisionManager', @abConstructTAllBinaryCollisionManager);
   try
-  TAllBinaryCollisionManager.allBinaryCollisionManager := TAllBinaryCollisionManager.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAllBinaryCollisionManager.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.collision.layer.AllBinaryCollisionManager', JClinitException);
   end;

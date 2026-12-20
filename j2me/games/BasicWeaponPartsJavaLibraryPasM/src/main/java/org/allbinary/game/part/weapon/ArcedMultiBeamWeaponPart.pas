@@ -83,6 +83,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TArcedMultiBeamWeaponPart, 'org.allbinary.game.part.weapon.ArcedMultiBeamWeaponPart', nil);
   TJava.ClinitRan;
   {AB:END}
 

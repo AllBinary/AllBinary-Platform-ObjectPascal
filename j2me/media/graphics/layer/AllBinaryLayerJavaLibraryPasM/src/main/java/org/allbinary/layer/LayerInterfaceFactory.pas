@@ -32,7 +32,11 @@ type
     logUtil: TLogUtil;
     list: TBasicArrayList;
     HASHTABLE_LABEL: string;
-    class var SINGLETON: TLayerInterfaceFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TLayerInterfaceFactory;
+    class function abRead_SINGLETON: TLayerInterfaceFactory; static;
+    class property SINGLETON: TLayerInterfaceFactory read abRead_SINGLETON;
     procedure InitFields;
     constructor Create;
         class function getInstance: TLayerInterfaceFactory; static;
@@ -54,6 +58,25 @@ begin
   Self.list := TBasicArrayListUtil.getInstance().getImmutableInstance();
   Self.HASHTABLE_LABEL := 'Hashtable: ';
 end;
+class procedure TLayerInterfaceFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TLayerInterfaceFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLayerInterfaceFactory.abRead_SINGLETON: TLayerInterfaceFactory;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 constructor TLayerInterfaceFactory.Create;
 begin
@@ -94,10 +117,16 @@ begin
         Self.list.add(TJava.ToObject(layerInterfaceFactoryInterface_));
 end;
 
+function abConstructTLayerInterfaceFactory: TObject;
+begin
+  Result := TLayerInterfaceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerInterfaceFactory, 'org.allbinary.layer.LayerInterfaceFactory', @abConstructTLayerInterfaceFactory);
   try
-  TLayerInterfaceFactory.SINGLETON := TLayerInterfaceFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLayerInterfaceFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.layer.LayerInterfaceFactory', JClinitException);
   end;

@@ -52,8 +52,14 @@ procedure TNoBasicConstantVelocityMovement.process(layer: TAllBinaryGameLayer);
 begin
 end;
 
+function abConstructTNoBasicConstantVelocityMovement: TObject;
+begin
+  Result := TNoBasicConstantVelocityMovement.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoBasicConstantVelocityMovement, 'org.allbinary.physics.movement.NoBasicConstantVelocityMovement', @abConstructTNoBasicConstantVelocityMovement);
   TJava.ClinitRan;
   {AB:END}
 

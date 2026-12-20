@@ -30,7 +30,11 @@ type
   TPlatformRecordIdUtil = class(TObject)
   public
     PLATFORM_SHORT_NAME: string;
-    class var instance: TPlatformRecordIdUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPlatformRecordIdUtil;
+    class function abRead_instance: TPlatformRecordIdUtil; static;
+    class property instance: TPlatformRecordIdUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TPlatformRecordIdUtil; static;
@@ -48,6 +52,25 @@ procedure TPlatformRecordIdUtil.InitFields;
 begin
   Self.PLATFORM_SHORT_NAME := 'AVN';
 end;
+class procedure TPlatformRecordIdUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPlatformRecordIdUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPlatformRecordIdUtil.abRead_instance: TPlatformRecordIdUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPlatformRecordIdUtil.Create;
 begin
@@ -67,10 +90,16 @@ begin
         Exit(TStringMaker.Create().append(abeClientInformation.toShortString()).append(TCommonSeps.getInstance().UNDERSCORE).append(Self.PLATFORM_SHORT_NAME).append(baseRecordId).toString());
 end;
 
+function abConstructTPlatformRecordIdUtil: TObject;
+begin
+  Result := TPlatformRecordIdUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlatformRecordIdUtil, 'org.allbinary.persistance.PlatformRecordIdUtil', @abConstructTPlatformRecordIdUtil);
   try
-  TPlatformRecordIdUtil.instance := TPlatformRecordIdUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPlatformRecordIdUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.persistance.PlatformRecordIdUtil', JClinitException);
   end;

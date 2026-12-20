@@ -126,6 +126,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOneRowSpriteIndexedAnimationFactory, 'org.allbinary.animation.image.sprite.OneRowSpriteIndexedAnimationFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

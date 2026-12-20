@@ -56,8 +56,14 @@ begin
         raise SysUtils.Exception.Create('This Factory Does Not');
 end;
 
+function abConstructTNoCacheableFactory: TObject;
+begin
+  Result := TNoCacheableFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoCacheableFactory, 'org.allbinary.logic.util.cache.NoCacheableFactory', @abConstructTNoCacheableFactory);
   TJava.ClinitRan;
   {AB:END}
 

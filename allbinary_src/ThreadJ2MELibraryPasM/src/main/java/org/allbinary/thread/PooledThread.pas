@@ -103,6 +103,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPooledThread, 'org.allbinary.thread.PooledThread', nil);
   TJava.ClinitRan;
   {AB:END}
 

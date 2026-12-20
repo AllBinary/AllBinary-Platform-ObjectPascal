@@ -73,6 +73,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableCharacterNoDamageBehavior, 'org.allbinary.game.layer.special.CollidableCharacterNoDamageBehavior', nil);
   TJava.ClinitRan;
   {AB:END}
 

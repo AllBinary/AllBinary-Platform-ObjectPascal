@@ -86,8 +86,14 @@ begin
         end;
 end;
 
+function abConstructTOnlyTouchButtonRecognizer: TObject;
+begin
+  Result := TOnlyTouchButtonRecognizer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOnlyTouchButtonRecognizer, 'org.allbinary.input.motion.OnlyTouchButtonRecognizer', @abConstructTOnlyTouchButtonRecognizer);
   TJava.ClinitRan;
   {AB:END}
 

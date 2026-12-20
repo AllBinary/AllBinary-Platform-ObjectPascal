@@ -32,7 +32,11 @@ type
     logUtil: TLogUtil;
     TRACK_TO_FIRE_OR_MOVE: string;
     BUILDING_CHASE: string;
-    class var instanceC: TRTSLayer2SelectedLogHelper;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TRTSLayer2SelectedLogHelper;
+    class function abRead_instanceC: TRTSLayer2SelectedLogHelper; static;
+    class property instanceC: TRTSLayer2SelectedLogHelper read abRead_instanceC;
     procedure InitFields;
     constructor Create;
         class function getInstance: TRTSLayer2SelectedLogHelper; static;
@@ -61,6 +65,25 @@ begin
   Self.TRACK_TO_FIRE_OR_MOVE := 'trackTo:fireOrMove';
   Self.BUILDING_CHASE := 'buildingChase';
 end;
+class procedure TRTSLayer2SelectedLogHelper.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TRTSLayer2SelectedLogHelper.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRTSLayer2SelectedLogHelper.abRead_instanceC: TRTSLayer2SelectedLogHelper;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TRTSLayer2SelectedLogHelper.Create;
 begin
@@ -134,10 +157,16 @@ begin
         Self.logUtil.putF(TStringMaker.Create().append(pathFindingLayerInterface_.getName()).append(' Building Right').toString(), TJava.Box(Self), Self.BUILDING_CHASE);
 end;
 
+function abConstructTRTSLayer2SelectedLogHelper: TObject;
+begin
+  Result := TRTSLayer2SelectedLogHelper.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSLayer2SelectedLogHelper, 'org.allbinary.game.layer.RTSLayer2SelectedLogHelper', @abConstructTRTSLayer2SelectedLogHelper);
   try
-  TRTSLayer2SelectedLogHelper.instanceC := TRTSLayer2SelectedLogHelper.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRTSLayer2SelectedLogHelper.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.RTSLayer2SelectedLogHelper', JClinitException);
   end;

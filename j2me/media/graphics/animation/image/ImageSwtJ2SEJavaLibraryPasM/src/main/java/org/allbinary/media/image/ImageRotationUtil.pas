@@ -31,7 +31,11 @@ type
   public
     imageSwtRotationUtil: TImageSwtRotationUtil;
     features: TFeatures;
-    class var instance: TImageRotationUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TImageRotationUtil;
+    class function abRead_instance: TImageRotationUtil; static;
+    class property instance: TImageRotationUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TImageRotationUtil; static;
         constructor Create;
@@ -51,6 +55,25 @@ begin
   Self.imageSwtRotationUtil := TImageSwtRotationUtil.getInstance();
   Self.features := TFeatures.getInstance();
 end;
+class procedure TImageRotationUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TImageRotationUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TImageRotationUtil.abRead_instance: TImageRotationUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TImageRotationUtil.getInstance: TImageRotationUtil;
@@ -105,10 +128,16 @@ begin
         Exit(originalImage);
 end;
 
+function abConstructTImageRotationUtil: TObject;
+begin
+  Result := TImageRotationUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageRotationUtil, 'org.allbinary.media.image.ImageRotationUtil', @abConstructTImageRotationUtil);
   try
-  TImageRotationUtil.instance := TImageRotationUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TImageRotationUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.image.ImageRotationUtil', JClinitException);
   end;

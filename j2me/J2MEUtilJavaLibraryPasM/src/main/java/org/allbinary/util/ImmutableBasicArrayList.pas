@@ -78,6 +78,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImmutableBasicArrayList, 'org.allbinary.util.ImmutableBasicArrayList', nil);
   TJava.ClinitRan;
   {AB:END}
 

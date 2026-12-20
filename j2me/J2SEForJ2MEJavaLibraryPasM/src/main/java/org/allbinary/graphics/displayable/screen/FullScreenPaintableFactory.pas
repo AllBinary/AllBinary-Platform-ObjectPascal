@@ -30,7 +30,11 @@ type
   TFullScreenPaintableFactory = class(TObject)
   public
     paintable: TPaintable;
-    class var instance: TFullScreenPaintableFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TFullScreenPaintableFactory;
+    class function abRead_instance: TFullScreenPaintableFactory; static;
+    class property instance: TFullScreenPaintableFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TFullScreenPaintableFactory; static;
@@ -47,6 +51,25 @@ procedure TFullScreenPaintableFactory.InitFields;
 begin
   Self.paintable := TNullPaintable.getInstance();
 end;
+class procedure TFullScreenPaintableFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TFullScreenPaintableFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TFullScreenPaintableFactory.abRead_instance: TFullScreenPaintableFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TFullScreenPaintableFactory.Create;
 begin
@@ -60,10 +83,16 @@ begin
         Exit(TFullScreenPaintableFactory.instance);
 end;
 
+function abConstructTFullScreenPaintableFactory: TObject;
+begin
+  Result := TFullScreenPaintableFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFullScreenPaintableFactory, 'org.allbinary.graphics.displayable.screen.FullScreenPaintableFactory', @abConstructTFullScreenPaintableFactory);
   try
-  TFullScreenPaintableFactory.instance := TFullScreenPaintableFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TFullScreenPaintableFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.screen.FullScreenPaintableFactory', JClinitException);
   end;

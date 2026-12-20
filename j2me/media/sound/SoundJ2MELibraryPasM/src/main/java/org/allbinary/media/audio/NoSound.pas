@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNoSound = class(TSound)
   public
-    class var instance: TNoSound;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TNoSound;
+    class function abRead_instance: TNoSound; static;
+    class property instance: TNoSound read abRead_instance;
         class function getInstance: TNoSound; static;
         constructor Create;
   end;
@@ -40,6 +44,25 @@ uses
 
 
 {AB:CODE}
+class procedure TNoSound.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TNoSound.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNoSound.abRead_instance: TNoSound;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TNoSound.getInstance: TNoSound;
@@ -54,10 +77,16 @@ begin
         Self.setPlayerP(TNoPlayer.NO_PLAYER);
 end;
 
+function abConstructTNoSound: TObject;
+begin
+  Result := TNoSound.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoSound, 'org.allbinary.media.audio.NoSound', @abConstructTNoSound);
   try
-  TNoSound.instance := TNoSound.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoSound.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.NoSound', JClinitException);
   end;

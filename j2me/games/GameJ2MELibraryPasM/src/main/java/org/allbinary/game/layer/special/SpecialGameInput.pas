@@ -143,8 +143,14 @@ procedure TSpecialGameInput.paintThreed(graphics_: TGraphics);
 begin
 end;
 
+function abConstructTSpecialGameInput: TObject;
+begin
+  Result := TSpecialGameInput.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSpecialGameInput, 'org.allbinary.game.layer.special.SpecialGameInput', @abConstructTSpecialGameInput);
   TJava.ClinitRan;
   {AB:END}
 

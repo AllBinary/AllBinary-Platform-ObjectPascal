@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     WAYPOINT_EVENT: TRTSLayerEvent;
-    class var instance: TAssignWaypointsUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAssignWaypointsUtil;
+    class function abRead_instance: TAssignWaypointsUtil; static;
+    class property instance: TAssignWaypointsUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TAssignWaypointsUtil; static;
@@ -50,6 +54,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.WAYPOINT_EVENT := TRTSLayerEvent.Create(TNullPathFindingLayer.NULL_PATH_FINDING_LAYER);
 end;
+class procedure TAssignWaypointsUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAssignWaypointsUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAssignWaypointsUtil.abRead_instance: TAssignWaypointsUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TAssignWaypointsUtil.Create;
 begin
@@ -94,10 +117,16 @@ begin
         end;
 end;
 
+function abConstructTAssignWaypointsUtil: TObject;
+begin
+  Result := TAssignWaypointsUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAssignWaypointsUtil, 'org.allbinary.game.input.form.AssignWaypointsUtil', @abConstructTAssignWaypointsUtil);
   try
-  TAssignWaypointsUtil.instance := TAssignWaypointsUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAssignWaypointsUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.form.AssignWaypointsUtil', JClinitException);
   end;

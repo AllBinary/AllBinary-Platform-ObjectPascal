@@ -51,8 +51,14 @@ procedure TNullRotationAnimation2.paintXY(graphics_: TGraphics; x: Integer; y: I
 begin
 end;
 
+function abConstructTNullRotationAnimation2: TObject;
+begin
+  Result := TNullRotationAnimation2.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullRotationAnimation2, 'org.allbinary.animation.NullRotationAnimation2', @abConstructTNullRotationAnimation2);
   TJava.ClinitRan;
   {AB:END}
 

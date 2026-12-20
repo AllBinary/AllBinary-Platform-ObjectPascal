@@ -71,6 +71,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDelayedConstantVelocityMovement, 'org.allbinary.physics.movement.DelayedConstantVelocityMovement', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -58,8 +58,14 @@ begin
         Exit(TBasicArrayListCacheable.Create());
 end;
 
+function abConstructTBasicArrayListCacheableInterfaceFactory: TObject;
+begin
+  Result := TBasicArrayListCacheableInterfaceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicArrayListCacheableInterfaceFactory, 'org.allbinary.logic.util.cache.BasicArrayListCacheableInterfaceFactory', @abConstructTBasicArrayListCacheableInterfaceFactory);
   TJava.ClinitRan;
   {AB:END}
 

@@ -49,8 +49,14 @@ begin
         Exit(nil);
 end;
 
+function abConstructTPrimitiveFloatUtil: TObject;
+begin
+  Result := TPrimitiveFloatUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPrimitiveFloatUtil, 'org.allbinary.logic.math.PrimitiveFloatUtil', @abConstructTPrimitiveFloatUtil);
   TJava.ClinitRan;
   {AB:END}
 

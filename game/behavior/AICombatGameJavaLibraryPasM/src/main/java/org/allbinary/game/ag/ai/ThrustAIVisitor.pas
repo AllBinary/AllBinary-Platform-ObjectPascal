@@ -74,8 +74,14 @@ begin
         Exit(TJava.Box(Self.TRUE_));
 end;
 
+function abConstructTThrustAIVisitor: TObject;
+begin
+  Result := TThrustAIVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TThrustAIVisitor, 'org.allbinary.game.ag.ai.ThrustAIVisitor', @abConstructTThrustAIVisitor);
   TJava.ClinitRan;
   {AB:END}
 

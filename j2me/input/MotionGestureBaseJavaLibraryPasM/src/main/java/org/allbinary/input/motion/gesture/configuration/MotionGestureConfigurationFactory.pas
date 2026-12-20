@@ -50,8 +50,14 @@ begin
         Exit(TMotionGestureConfigurationFactory.config);
 end;
 
+function abConstructTMotionGestureConfigurationFactory: TObject;
+begin
+  Result := TMotionGestureConfigurationFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionGestureConfigurationFactory, 'org.allbinary.input.motion.gesture.configuration.MotionGestureConfigurationFactory', @abConstructTMotionGestureConfigurationFactory);
   try
   TMotionGestureConfigurationFactory.config := TMotionGestureConfiguration.Create();
   except

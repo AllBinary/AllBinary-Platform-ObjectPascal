@@ -82,9 +82,9 @@ type
         function getFreeSpace: Int64; virtual;
         function getUsableSpace: Int64; virtual;
         function compareTo(pathname: TFile): Integer; virtual;
-        function equals(obj: TObject): Boolean; virtual;
+        function equals(obj: TObject): Boolean; override;
         function hashCode: Integer; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -427,6 +427,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAbFile, 'org.allbinary.logic.io.file.AbFile', nil);
   try
   TAbFile.NULL_FILE := TAbFile.createAbFileFromRawPath(TStringUtil.getInstance().EMPTY_STRING);
   except

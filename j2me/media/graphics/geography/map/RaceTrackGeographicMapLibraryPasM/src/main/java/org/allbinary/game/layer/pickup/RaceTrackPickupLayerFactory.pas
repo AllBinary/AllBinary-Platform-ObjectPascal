@@ -58,8 +58,14 @@ begin
         Exit(TRaceTrackPickupLayer.Create());
 end;
 
+function abConstructTRaceTrackPickupLayerFactory: TObject;
+begin
+  Result := TRaceTrackPickupLayerFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRaceTrackPickupLayerFactory, 'org.allbinary.game.layer.pickup.RaceTrackPickupLayerFactory', @abConstructTRaceTrackPickupLayerFactory);
   TJava.ClinitRan;
   {AB:END}
 

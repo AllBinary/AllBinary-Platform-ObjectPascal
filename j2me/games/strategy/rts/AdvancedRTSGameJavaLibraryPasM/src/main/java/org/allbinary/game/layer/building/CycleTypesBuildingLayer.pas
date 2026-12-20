@@ -87,7 +87,11 @@ type
   TBuildingPropertiesFactory = class(TObject)
   public
     damageFloatersPaintableInterface: TPaintable;
-    class var instance: TBuildingPropertiesFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBuildingPropertiesFactory;
+    class function abRead_instance: TBuildingPropertiesFactory; static;
+    class property instance: TBuildingPropertiesFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TBuildingPropertiesFactory; static;
@@ -515,6 +519,25 @@ procedure TBuildingPropertiesFactory.InitFields;
 begin
   Self.damageFloatersPaintableInterface := TNullPaintable.getInstance();
 end;
+class procedure TBuildingPropertiesFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBuildingPropertiesFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBuildingPropertiesFactory.abRead_instance: TBuildingPropertiesFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TBuildingPropertiesFactory.Create;
 begin
@@ -574,12 +597,19 @@ begin
         Exit(TTrackingEvent.Create(TJava.Box(buildingLayer_)));
 end;
 
+function abConstructTBuildingPropertiesFactory: TObject;
+begin
+  Result := TBuildingPropertiesFactory.Create;
+end;
+
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBuildingLayer, 'org.allbinary.game.layer.building.BuildingLayer', nil);
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TBuildingPropertiesFactory, 'org.allbinary.game.layer.building.BuildingPropertiesFactory', @abConstructTBuildingPropertiesFactory);
   try
-  TBuildingPropertiesFactory.instance := TBuildingPropertiesFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBuildingPropertiesFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.building.BuildingPropertiesFactory', JClinitException);
   end;

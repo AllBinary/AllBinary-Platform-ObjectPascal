@@ -16,7 +16,11 @@ type
   TOpenGLBitmapFactory = class(TPlatformBitmapBaseFactory)
   public
     ARGB_8888: TOpenGLBitmapConfig;
-    class var instance: TOpenGLBitmapFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOpenGLBitmapFactory;
+    class function abRead_instance: TOpenGLBitmapFactory; static;
+    class property instance: TOpenGLBitmapFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TOpenGLBitmapFactory; static;
@@ -36,6 +40,25 @@ procedure TOpenGLBitmapFactory.InitFields;
 begin
   Self.ARGB_8888 := TOpenGLBitmapConfig.Create(TJava.Box(TNullUtil.getInstance().NULL_OBJECT));
 end;
+class procedure TOpenGLBitmapFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOpenGLBitmapFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOpenGLBitmapFactory.abRead_instance: TOpenGLBitmapFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TOpenGLBitmapFactory.Create;
 begin
@@ -68,10 +91,16 @@ begin
         Exit(TOpenGLBitmap.Create(TJava.Box(TNullUtil.getInstance().NULL_OBJECT)));
 end;
 
+function abConstructTOpenGLBitmapFactory: TObject;
+begin
+  Result := TOpenGLBitmapFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLBitmapFactory, 'org.allbinary.graphics.OpenGLBitmapFactory', @abConstructTOpenGLBitmapFactory);
   try
-  TOpenGLBitmapFactory.instance := TOpenGLBitmapFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOpenGLBitmapFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.OpenGLBitmapFactory', JClinitException);
   end;

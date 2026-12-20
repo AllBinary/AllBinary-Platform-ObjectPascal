@@ -35,7 +35,11 @@ type
     ONE_EMPTY_STRING_ARRAY: TArray<string>;
     ONE_EMPTY_STRING_ARRAY_OF_ARRAYS: TArray<TArray<string>>;
     stringArray: TArray<string>;
-    class var instance: TStringUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TStringUtil;
+    class function abRead_instance: TStringUtil; static;
+    class property instance: TStringUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TStringUtil; static;
         constructor Create;
@@ -61,6 +65,25 @@ begin
   Self.ONE_EMPTY_STRING_ARRAY_OF_ARRAYS := TJava.NewArray2<string>(0, 0);
   Self.stringArray := nil;
 end;
+class procedure TStringUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TStringUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TStringUtil.abRead_instance: TStringUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TStringUtil.getInstance: TStringUtil;
@@ -114,10 +137,16 @@ begin
         end;
 end;
 
+function abConstructTStringUtil: TObject;
+begin
+  Result := TStringUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStringUtil, 'org.allbinary.logic.string.StringUtil', @abConstructTStringUtil);
   try
-  TStringUtil.instance := TStringUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TStringUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.string.StringUtil', JClinitException);
   end;

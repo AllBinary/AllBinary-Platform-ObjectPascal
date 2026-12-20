@@ -60,6 +60,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPopupCommandFormInputProcessor, 'org.allbinary.game.displayable.canvas.PopupCommandFormInputProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

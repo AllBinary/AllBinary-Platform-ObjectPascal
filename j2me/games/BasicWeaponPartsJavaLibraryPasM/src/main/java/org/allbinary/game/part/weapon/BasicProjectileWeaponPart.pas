@@ -74,6 +74,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicProjectileWeaponPart, 'org.allbinary.game.part.weapon.BasicProjectileWeaponPart', nil);
   TJava.ClinitRan;
   {AB:END}
 

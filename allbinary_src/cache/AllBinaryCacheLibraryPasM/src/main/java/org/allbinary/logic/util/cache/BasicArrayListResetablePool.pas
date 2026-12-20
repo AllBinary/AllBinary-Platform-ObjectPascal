@@ -65,6 +65,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicArrayListResetablePool, 'org.allbinary.logic.util.cache.BasicArrayListResetablePool', nil);
   TJava.ClinitRan;
   {AB:END}
 

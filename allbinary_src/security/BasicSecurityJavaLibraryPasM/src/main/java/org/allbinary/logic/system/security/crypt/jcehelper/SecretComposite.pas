@@ -96,6 +96,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSecretComposite, 'org.allbinary.logic.system.security.crypt.jcehelper.SecretComposite', nil);
   TJava.ClinitRan;
   {AB:END}
 

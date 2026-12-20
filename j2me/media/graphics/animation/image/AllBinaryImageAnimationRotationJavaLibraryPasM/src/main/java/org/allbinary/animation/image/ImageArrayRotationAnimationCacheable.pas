@@ -67,6 +67,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageArrayRotationAnimationCacheable, 'org.allbinary.animation.image.ImageArrayRotationAnimationCacheable', nil);
   TJava.ClinitRan;
   {AB:END}
 

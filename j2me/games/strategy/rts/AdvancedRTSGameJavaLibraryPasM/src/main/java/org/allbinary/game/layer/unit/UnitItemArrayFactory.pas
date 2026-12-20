@@ -127,6 +127,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUnitItemArrayFactory, 'org.allbinary.game.layer.unit.UnitItemArrayFactory', nil);
   try
   TUnitItemArrayFactory.ITEMS := TCustomItemUtil.getInstance().CUSTOM_ITEM_ARRAY;
   except

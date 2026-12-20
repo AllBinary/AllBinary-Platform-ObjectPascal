@@ -30,7 +30,11 @@ type
   TBooleanUtil = class(TObject)
   public
     tsUtil: TTsUtil;
-    class var instance: TBooleanUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBooleanUtil;
+    class function abRead_instance: TBooleanUtil; static;
+    class property instance: TBooleanUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TBooleanUtil; static;
         constructor Create;
@@ -50,6 +54,25 @@ procedure TBooleanUtil.InitFields;
 begin
   Self.tsUtil := TTsUtil.getInstance();
 end;
+class procedure TBooleanUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBooleanUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBooleanUtil.abRead_instance: TBooleanUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TBooleanUtil.getInstance: TBooleanUtil;
@@ -117,10 +140,16 @@ begin
         Exit(stringMaker_.toString());
 end;
 
+function abConstructTBooleanUtil: TObject;
+begin
+  Result := TBooleanUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBooleanUtil, 'org.allbinary.logic.java.bool.BooleanUtil', @abConstructTBooleanUtil);
   try
-  TBooleanUtil.instance := TBooleanUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBooleanUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.java.bool.BooleanUtil', JClinitException);
   end;

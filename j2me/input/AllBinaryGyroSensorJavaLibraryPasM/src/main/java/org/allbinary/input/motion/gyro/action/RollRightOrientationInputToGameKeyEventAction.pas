@@ -56,8 +56,14 @@ begin
         inherited Create('Roll Right Action', TOrientationMotionGestureFactory.getInstance().ROLL_RIGHT, TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping());
 end;
 
+function abConstructTRollRightOrientationInputToGameKeyEventAction: TObject;
+begin
+  Result := TRollRightOrientationInputToGameKeyEventAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRollRightOrientationInputToGameKeyEventAction, 'org.allbinary.input.motion.gyro.action.RollRightOrientationInputToGameKeyEventAction', @abConstructTRollRightOrientationInputToGameKeyEventAction);
   try
   TRollRightOrientationInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

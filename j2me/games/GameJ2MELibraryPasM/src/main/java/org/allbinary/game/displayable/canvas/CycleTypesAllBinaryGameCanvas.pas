@@ -195,7 +195,7 @@ type
         procedure draw(graphics_: TGraphics); override;
         procedure clear(graphics_: TGraphics); virtual;
         procedure paint(graphics_: TGraphics); override;
-        procedure paintThreed(graphics_: TGraphics); override;
+        procedure paintThreed(graphics_: TGraphics); virtual;
         procedure processEndLevelIntermissionGameState; virtual;
         procedure nonBotPaint(graphics_: TGraphics); virtual;
         procedure paintIntermission(graphics_: TGraphics); virtual;

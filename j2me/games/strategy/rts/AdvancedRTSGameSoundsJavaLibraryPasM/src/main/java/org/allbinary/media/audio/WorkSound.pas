@@ -28,7 +28,11 @@ type
   {AB:TYPES}
   TWorkSound = class(TCompositeSound)
   public
-    class var soundInterface: TSound;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_soundInterface: TSound;
+    class function abRead_soundInterface: TSound; static;
+    class property soundInterface: TSound read abRead_soundInterface write abValue_soundInterface;
         constructor Create;
         class function getInstance: TSound; static;
   end;
@@ -36,6 +40,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TWorkSound.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_soundInterface := TWorkSound.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TWorkSound.abRead_soundInterface: TSound;
+begin
+  abInitStatics();
+  Result := abValue_soundInterface;
+end;
+
     
 
 constructor TWorkSound.Create;
@@ -49,10 +72,16 @@ begin
         Exit(TWorkSound.soundInterface);
 end;
 
+function abConstructTWorkSound: TObject;
+begin
+  Result := TWorkSound.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWorkSound, 'org.allbinary.media.audio.WorkSound', @abConstructTWorkSound);
   try
-  TWorkSound.soundInterface := TWorkSound.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TWorkSound.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.WorkSound', JClinitException);
   end;

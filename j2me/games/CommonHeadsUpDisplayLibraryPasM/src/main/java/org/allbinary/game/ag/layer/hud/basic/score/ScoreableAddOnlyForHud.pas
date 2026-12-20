@@ -75,6 +75,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScoreableAddOnlyForHud, 'org.allbinary.game.ag.layer.hud.basic.score.ScoreableAddOnlyForHud', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -81,8 +81,14 @@ procedure TReleaseTouchInputToGameKeyEventAction.update;
 begin
 end;
 
+function abConstructTReleaseTouchInputToGameKeyEventAction: TObject;
+begin
+  Result := TReleaseTouchInputToGameKeyEventAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TReleaseTouchInputToGameKeyEventAction, 'org.allbinary.input.motion.touch.action.ReleaseTouchInputToGameKeyEventAction', @abConstructTReleaseTouchInputToGameKeyEventAction);
   try
   TReleaseTouchInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

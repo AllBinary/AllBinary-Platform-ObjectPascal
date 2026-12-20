@@ -56,8 +56,14 @@ begin
         inherited Create('Up Action', TTrackballMotionGestureFactory.getInstance().UP, TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping());
 end;
 
+function abConstructTUpTrackballInputToGameKeyEventAction: TObject;
+begin
+  Result := TUpTrackballInputToGameKeyEventAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUpTrackballInputToGameKeyEventAction, 'org.allbinary.input.motion.trackball.action.UpTrackballInputToGameKeyEventAction', @abConstructTUpTrackballInputToGameKeyEventAction);
   try
   TUpTrackballInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

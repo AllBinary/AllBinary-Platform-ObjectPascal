@@ -147,6 +147,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTrueTypeFontUtilBase, 'org.allbinary.emulator.device.TrueTypeFontUtilBase', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -48,8 +48,14 @@ begin
         Exit(TVisitor.getInstance());
 end;
 
+function abConstructTDiveAndDirectionalTrackingAICompositeVisitorFactory: TObject;
+begin
+  Result := TDiveAndDirectionalTrackingAICompositeVisitorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDiveAndDirectionalTrackingAICompositeVisitorFactory, 'org.allbinary.game.ag.ai.DiveAndDirectionalTrackingAICompositeVisitorFactory', @abConstructTDiveAndDirectionalTrackingAICompositeVisitorFactory);
   TJava.ClinitRan;
   {AB:END}
 

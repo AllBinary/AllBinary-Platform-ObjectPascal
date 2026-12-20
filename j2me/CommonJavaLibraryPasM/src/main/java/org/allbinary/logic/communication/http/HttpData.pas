@@ -33,7 +33,11 @@ type
     PARAM_SEP: string;
     URL_PARAM_SEP: string;
     URL_LABEL: string;
-    class var instance: THttpData;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: THttpData;
+    class function abRead_instance: THttpData; static;
+    class property instance: THttpData read abRead_instance;
     procedure InitFields;
         class function getInstance: THttpData; static;
         constructor Create;
@@ -53,6 +57,25 @@ begin
   
   Self.URL_LABEL := 'Url: ';
 end;
+class procedure THttpData.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := THttpData.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function THttpData.abRead_instance: THttpData;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function THttpData.getInstance: THttpData;
@@ -73,10 +96,16 @@ begin
         Self.URL_PARAM_SEP := commonSeps_.QUESTION;
 end;
 
+function abConstructTHttpData: TObject;
+begin
+  Result := THttpData.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THttpData, 'org.allbinary.logic.communication.http.HttpData', @abConstructTHttpData);
   try
-  THttpData.instance := THttpData.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}THttpData.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.communication.http.HttpData', JClinitException);
   end;

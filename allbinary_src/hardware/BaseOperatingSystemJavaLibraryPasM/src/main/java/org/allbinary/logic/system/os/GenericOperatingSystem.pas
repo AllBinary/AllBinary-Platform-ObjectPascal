@@ -46,7 +46,7 @@ type
         function getOverScanYPercent: Integer; virtual;
         function isScalable: Boolean; virtual;
         function isAutoHide: Boolean; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -173,8 +173,14 @@ begin
         Exit(osBuffer.toString());
 end;
 
+function abConstructTGenericOperatingSystem: TObject;
+begin
+  Result := TGenericOperatingSystem.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGenericOperatingSystem, 'org.allbinary.logic.system.os.GenericOperatingSystem', @abConstructTGenericOperatingSystem);
   TJava.ClinitRan;
   {AB:END}
 

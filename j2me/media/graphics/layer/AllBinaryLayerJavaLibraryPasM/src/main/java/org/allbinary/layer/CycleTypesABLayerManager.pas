@@ -242,10 +242,17 @@ procedure TLayerManagerLoggingBase.clear;
 begin
 end;
 
+function abConstructTLayerManagerLoggingBase: TObject;
+begin
+  Result := TLayerManagerLoggingBase.Create;
+end;
+
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TABLayerManager, 'org.allbinary.layer.LayerManager', nil);
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TLayerManagerLoggingBase, 'org.allbinary.layer.LayerManagerLoggingBase', @abConstructTLayerManagerLoggingBase);
   TJava.ClinitRan;
   {AB:END}
 

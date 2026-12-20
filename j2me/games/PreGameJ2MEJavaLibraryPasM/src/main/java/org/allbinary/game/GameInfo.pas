@@ -39,7 +39,11 @@ type
     NEW_LEVEL: string;
     SET_CURRENT_LEVEL: string;
     NEXT_GAME_LEVEL: string;
-    class var NONE: TGameInfo;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NONE: TGameInfo;
+    class function abRead_NONE: TGameInfo; static;
+    class property NONE: TGameInfo read abRead_NONE;
     class var LEVEL_NAME: string;
     procedure InitFields;
         constructor Create(gameType_: TGameType; gameMode_: TGameMode; playerType_: TPlayerType; highestLevel: Integer; currentLevel: Integer);
@@ -54,7 +58,7 @@ type
         procedure previousGameLevel; virtual;
         function isLastLevel: Boolean; virtual;
         function toHashtable: TABHashtable<TObject, TObject>; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -77,6 +81,25 @@ begin
   Self.SET_CURRENT_LEVEL := 'setCurrentLevel';
   Self.NEXT_GAME_LEVEL := 'nextGameLevel';
 end;
+class procedure TGameInfo.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NONE := TGameInfo.Create(TGameTypeFactory.getInstance().NONE, TGameMode.NONE, TPlayerTypesFactory.getInstance().PLAYER_TYPE_ONE, -1, -1);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameInfo.abRead_NONE: TGameInfo;
+begin
+  abInitStatics();
+  Result := abValue_NONE;
+end;
+
     
 
 constructor TGameInfo.Create(gameType_: TGameType; gameMode_: TGameMode; playerType_: TPlayerType; highestLevel: Integer; currentLevel: Integer);
@@ -206,8 +229,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameInfo, 'org.allbinary.game.GameInfo', nil);
   try
-  TGameInfo.NONE := TGameInfo.Create(TGameTypeFactory.getInstance().NONE, TGameMode.NONE, TPlayerTypesFactory.getInstance().PLAYER_TYPE_ONE, -1, -1);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameInfo.abInitStatics();{$endif}
   TGameInfo.LEVEL_NAME := 'LEVEL';
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.GameInfo', JClinitException);

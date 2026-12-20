@@ -87,8 +87,14 @@ begin
         end;
 end;
 
+function abConstructTOptimizedAllBinaryCollisionLayerProcessorForCollidableLayer: TObject;
+begin
+  Result := TOptimizedAllBinaryCollisionLayerProcessorForCollidableLayer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOptimizedAllBinaryCollisionLayerProcessorForCollidableLayer, 'org.allbinary.game.collision.OptimizedAllBinaryCollisionLayerProcessorForCollidableLayer', @abConstructTOptimizedAllBinaryCollisionLayerProcessorForCollidableLayer);
   TJava.ClinitRan;
   {AB:END}
 

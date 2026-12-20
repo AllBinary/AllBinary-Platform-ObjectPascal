@@ -61,8 +61,14 @@ begin
         Exit(TPointFactory.getInstance().createXY(point.getX(), (point.getY()) + (geographicMapInterface.getAllBinaryTiledLayer().getHalfCellHeight())));
 end;
 
+function abConstructTRaceTrackStartPointUtil: TObject;
+begin
+  Result := TRaceTrackStartPointUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRaceTrackStartPointUtil, 'org.allbinary.media.graphics.geography.map.racetrack.RaceTrackStartPointUtil', @abConstructTRaceTrackStartPointUtil);
   TJava.ClinitRan;
   {AB:END}
 

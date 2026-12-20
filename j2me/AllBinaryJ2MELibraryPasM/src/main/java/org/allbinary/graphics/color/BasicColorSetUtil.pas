@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TBasicColorSetUtil = class(TObject)
   public
-    class var instance: TBasicColorSetUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBasicColorSetUtil;
+    class function abRead_instance: TBasicColorSetUtil; static;
+    class property instance: TBasicColorSetUtil read abRead_instance;
         class function getInstance: TBasicColorSetUtil; static;
         constructor Create;
         procedure setBasicColorP(graphics_: TGraphics; basicColor_: TBasicColor); virtual;
@@ -39,6 +43,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TBasicColorSetUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBasicColorSetUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBasicColorSetUtil.abRead_instance: TBasicColorSetUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TBasicColorSetUtil.getInstance: TBasicColorSetUtil;
@@ -64,10 +87,16 @@ begin
         graphics_.setColor(value);
 end;
 
+function abConstructTBasicColorSetUtil: TObject;
+begin
+  Result := TBasicColorSetUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicColorSetUtil, 'org.allbinary.graphics.color.BasicColorSetUtil', @abConstructTBasicColorSetUtil);
   try
-  TBasicColorSetUtil.instance := TBasicColorSetUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBasicColorSetUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.color.BasicColorSetUtil', JClinitException);
   end;

@@ -81,8 +81,14 @@ begin
         Exit(TLog.Create(specialMessage, TJava.Box(anyType), functionName, TJava.Box(nullUtil_.NULL_OBJECT)));
 end;
 
+function abConstructTLogFactory: TObject;
+begin
+  Result := TLogFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLogFactory, 'org.allbinary.logic.communication.log.LogFactory', @abConstructTLogFactory);
   TJava.ClinitRan;
   {AB:END}
 

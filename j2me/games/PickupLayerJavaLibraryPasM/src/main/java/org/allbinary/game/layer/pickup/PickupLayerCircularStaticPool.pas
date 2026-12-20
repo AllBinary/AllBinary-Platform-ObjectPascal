@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TPickupLayerCircularStaticPool = class(TAllBinaryLayerCircularPool)
   public
-    class var SINGLETON: TPickupLayerCircularStaticPool;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TPickupLayerCircularStaticPool;
+    class function abRead_SINGLETON: TPickupLayerCircularStaticPool; static;
+    class property SINGLETON: TPickupLayerCircularStaticPool read abRead_SINGLETON write abValue_SINGLETON;
         constructor Create;
         class function getInstance: TPickupLayerCircularStaticPool; overload; static;
         function getInstanceXYZ(pickedUpLayerInterfaceFactoryInterface_: IPickedUpLayerInterfaceFactoryInterface; x: Integer; y: Integer; z: Integer): IPickedUpLayerInterface; virtual;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TPickupLayerCircularStaticPool.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TPickupLayerCircularStaticPool.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPickupLayerCircularStaticPool.abRead_SINGLETON: TPickupLayerCircularStaticPool;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 constructor TPickupLayerCircularStaticPool.Create;
@@ -66,10 +89,16 @@ begin
         Exit(pickupLayer_);
 end;
 
+function abConstructTPickupLayerCircularStaticPool: TObject;
+begin
+  Result := TPickupLayerCircularStaticPool.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPickupLayerCircularStaticPool, 'org.allbinary.game.layer.pickup.PickupLayerCircularStaticPool', @abConstructTPickupLayerCircularStaticPool);
   try
-  TPickupLayerCircularStaticPool.SINGLETON := TPickupLayerCircularStaticPool.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPickupLayerCircularStaticPool.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.pickup.PickupLayerCircularStaticPool', JClinitException);
   end;

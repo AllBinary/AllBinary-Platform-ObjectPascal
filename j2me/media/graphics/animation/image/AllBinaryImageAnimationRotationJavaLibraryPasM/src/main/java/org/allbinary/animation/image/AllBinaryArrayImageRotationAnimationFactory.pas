@@ -139,6 +139,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryArrayImageRotationAnimationFactory, 'org.allbinary.animation.image.AllBinaryArrayImageRotationAnimationFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

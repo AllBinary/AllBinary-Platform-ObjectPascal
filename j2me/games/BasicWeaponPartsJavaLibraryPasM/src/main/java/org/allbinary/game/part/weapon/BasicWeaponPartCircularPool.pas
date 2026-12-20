@@ -30,7 +30,11 @@ type
   TBasicWeaponPartCircularPool = class(TObject)
   public
     basicWeaponPart: TBasicWeaponPart;
-    class var NULL_BASIC_WEAPON_PART_CIRCULAR_POOL: TBasicWeaponPartCircularPool;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_BASIC_WEAPON_PART_CIRCULAR_POOL: TBasicWeaponPartCircularPool;
+    class function abRead_NULL_BASIC_WEAPON_PART_CIRCULAR_POOL: TBasicWeaponPartCircularPool; static;
+    class property NULL_BASIC_WEAPON_PART_CIRCULAR_POOL: TBasicWeaponPartCircularPool read abRead_NULL_BASIC_WEAPON_PART_CIRCULAR_POOL;
     procedure InitFields;
     constructor Create;
         procedure init(basicWeaponPartFactoryInterface_: IBasicWeaponPartFactoryInterface); virtual;
@@ -45,6 +49,25 @@ procedure TBasicWeaponPartCircularPool.InitFields;
 begin
   Self.basicWeaponPart := TBasicWeaponPart.NULL_BASIC_WEAPON_PART;
 end;
+class procedure TBasicWeaponPartCircularPool.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_BASIC_WEAPON_PART_CIRCULAR_POOL := TBasicWeaponPartCircularPool.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBasicWeaponPartCircularPool.abRead_NULL_BASIC_WEAPON_PART_CIRCULAR_POOL: TBasicWeaponPartCircularPool;
+begin
+  abInitStatics();
+  Result := abValue_NULL_BASIC_WEAPON_PART_CIRCULAR_POOL;
+end;
+
 
 constructor TBasicWeaponPartCircularPool.Create;
 begin
@@ -72,10 +95,16 @@ begin
     end;
 end;
 
+function abConstructTBasicWeaponPartCircularPool: TObject;
+begin
+  Result := TBasicWeaponPartCircularPool.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicWeaponPartCircularPool, 'org.allbinary.game.part.weapon.BasicWeaponPartCircularPool', @abConstructTBasicWeaponPartCircularPool);
   try
-  TBasicWeaponPartCircularPool.NULL_BASIC_WEAPON_PART_CIRCULAR_POOL := TBasicWeaponPartCircularPool.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBasicWeaponPartCircularPool.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.part.weapon.BasicWeaponPartCircularPool', JClinitException);
   end;

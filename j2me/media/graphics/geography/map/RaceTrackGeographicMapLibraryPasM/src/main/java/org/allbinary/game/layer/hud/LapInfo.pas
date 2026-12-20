@@ -38,7 +38,7 @@ type
         function getCurrentLap: Integer; virtual;
         function getTotalLaps: Integer; virtual;
         function isDone: Boolean; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -107,6 +107,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLapInfo, 'org.allbinary.game.layer.hud.LapInfo', nil);
   try
   TLapInfo.NULL_LAP_INFO := TLapInfo.Create(-1);
   except

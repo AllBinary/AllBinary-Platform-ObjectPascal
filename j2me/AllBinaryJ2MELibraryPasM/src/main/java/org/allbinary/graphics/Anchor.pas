@@ -45,8 +45,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTAnchor: TObject;
+begin
+  Result := TAnchor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnchor, 'org.allbinary.graphics.Anchor', @abConstructTAnchor);
   try
   TAnchor.TOP_LEFT := (TGraphics.TOP) and (TGraphics.LEFT);
   except

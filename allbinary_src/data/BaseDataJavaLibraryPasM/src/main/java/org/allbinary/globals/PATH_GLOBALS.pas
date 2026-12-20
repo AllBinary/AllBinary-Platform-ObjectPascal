@@ -34,7 +34,11 @@ type
     VIEWS_PATH: string;
     LOG_PATH: string;
     BACKUP_PATH: string;
-    class var instance: TPATH_GLOBALS;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPATH_GLOBALS;
+    class function abRead_instance: TPATH_GLOBALS; static;
+    class property instance: TPATH_GLOBALS read abRead_instance;
     procedure InitFields;
         class function getInstance: TPATH_GLOBALS; static;
         constructor Create;
@@ -55,6 +59,25 @@ begin
   
   
 end;
+class procedure TPATH_GLOBALS.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPATH_GLOBALS.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPATH_GLOBALS.abRead_instance: TPATH_GLOBALS;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TPATH_GLOBALS.getInstance: TPATH_GLOBALS;
@@ -97,10 +120,16 @@ begin
         Self.VIEWS_PATH := stringBuffer.toString();
 end;
 
+function abConstructTPATH_GLOBALS: TObject;
+begin
+  Result := TPATH_GLOBALS.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPATH_GLOBALS, 'org.allbinary.globals.PATH_GLOBALS', @abConstructTPATH_GLOBALS);
   try
-  TPATH_GLOBALS.instance := TPATH_GLOBALS.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPATH_GLOBALS.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.globals.PATH_GLOBALS', JClinitException);
   end;

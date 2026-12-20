@@ -34,7 +34,11 @@ type
   { CustomMapGeneratorBaseFactory }
   TCustomMapGeneratorBaseFactory = class(TObject)
   public
-    class var instance: TCustomMapGeneratorBaseFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCustomMapGeneratorBaseFactory;
+    class function abRead_instance: TCustomMapGeneratorBaseFactory; static;
+    class property instance: TCustomMapGeneratorBaseFactory read abRead_instance;
         class function getInstance: TCustomMapGeneratorBaseFactory; static;
         constructor Create;
         function create_(raceTrackGeographicMap_: TRaceTrackGeographicMap): TCustomMapGeneratorBase; virtual;
@@ -57,6 +61,25 @@ uses
 
 
 {AB:CODE}
+class procedure TCustomMapGeneratorBaseFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCustomMapGeneratorBaseFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCustomMapGeneratorBaseFactory.abRead_instance: TCustomMapGeneratorBaseFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TCustomMapGeneratorBaseFactory.getInstance: TCustomMapGeneratorBaseFactory;
@@ -75,6 +98,11 @@ end;
 function TCustomMapGeneratorBaseFactory.create_(raceTrackGeographicMap_: TRaceTrackGeographicMap): TCustomMapGeneratorBase;
 begin
         Exit(TCustomMapGeneratorBase.Create());
+end;
+
+function abConstructTCustomMapGeneratorBaseFactory: TObject;
+begin
+  Result := TCustomMapGeneratorBaseFactory.Create;
 end;
 
 
@@ -136,12 +164,14 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCustomMapGeneratorBaseFactory, 'org.allbinary.media.graphics.geography.map.racetrack.CustomMapGeneratorBaseFactory', @abConstructTCustomMapGeneratorBaseFactory);
   try
-  TCustomMapGeneratorBaseFactory.instance := TCustomMapGeneratorBaseFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCustomMapGeneratorBaseFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.racetrack.CustomMapGeneratorBaseFactory', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TRaceTrackGeographicMap, 'org.allbinary.media.graphics.geography.map.racetrack.RaceTrackGeographicMap', nil);
   TJava.ClinitRan;
   {AB:END}
 

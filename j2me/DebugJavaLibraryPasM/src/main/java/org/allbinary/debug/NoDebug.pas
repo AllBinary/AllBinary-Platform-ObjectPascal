@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNoDebug = class(TInterfacedObject, IDebugInterface)
   public
-    class var SINGLETON: IDebugInterface;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: IDebugInterface;
+    class function abRead_SINGLETON: IDebugInterface; static;
+    class property SINGLETON: IDebugInterface read abRead_SINGLETON write abValue_SINGLETON;
     function JavaObject: TObject;
     constructor Create;
         class function getInstance: IDebugInterface; static;
@@ -43,6 +47,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNoDebug.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TNoDebug.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNoDebug.abRead_SINGLETON: IDebugInterface;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 function TNoDebug.JavaObject: TObject;
 begin
@@ -88,10 +111,16 @@ begin
         Exit(False);
 end;
 
+function abConstructTNoDebug: TObject;
+begin
+  Result := TNoDebug.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoDebug, 'org.allbinary.debug.NoDebug', @abConstructTNoDebug);
   try
-  TNoDebug.SINGLETON := TNoDebug.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoDebug.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.debug.NoDebug', JClinitException);
   end;

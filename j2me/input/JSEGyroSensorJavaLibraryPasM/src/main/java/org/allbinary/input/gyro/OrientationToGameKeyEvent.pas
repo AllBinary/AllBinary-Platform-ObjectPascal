@@ -88,8 +88,14 @@ procedure TOrientationToGameKeyEvent.updateGameKeyEvents(orientation_: TOrientat
 begin
 end;
 
+function abConstructTOrientationToGameKeyEvent: TObject;
+begin
+  Result := TOrientationToGameKeyEvent.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOrientationToGameKeyEvent, 'org.allbinary.input.gyro.OrientationToGameKeyEvent', @abConstructTOrientationToGameKeyEvent);
   TJava.ClinitRan;
   {AB:END}
 

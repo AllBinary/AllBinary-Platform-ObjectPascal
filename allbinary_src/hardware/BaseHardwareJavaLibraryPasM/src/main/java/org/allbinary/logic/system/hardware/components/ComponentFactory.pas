@@ -42,7 +42,11 @@ type
     PIC: TComponent;
     Class_: TComponent;
     UNKNOWN: TComponent;
-    class var instance: TComponentFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TComponentFactory;
+    class function abRead_instance: TComponentFactory; static;
+    class property instance: TComponentFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TComponentFactory; static;
@@ -71,6 +75,25 @@ begin
   Self.Class_ := TComponent.Create('Class');
   Self.UNKNOWN := TComponent.Create(TCommonStrings.getInstance().UNKNOWN);
 end;
+class procedure TComponentFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TComponentFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TComponentFactory.abRead_instance: TComponentFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TComponentFactory.Create;
 begin
@@ -84,10 +107,16 @@ begin
         Exit(TComponentFactory.instance);
 end;
 
+function abConstructTComponentFactory: TObject;
+begin
+  Result := TComponentFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TComponentFactory, 'org.allbinary.logic.system.hardware.components.ComponentFactory', @abConstructTComponentFactory);
   try
-  TComponentFactory.instance := TComponentFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TComponentFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.hardware.components.ComponentFactory', JClinitException);
   end;

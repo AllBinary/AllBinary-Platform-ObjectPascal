@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullWriter = class(TWriter)
   public
-    class var NULL_WRITER: TNullWriter;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_WRITER: TNullWriter;
+    class function abRead_NULL_WRITER: TNullWriter; static;
+    class property NULL_WRITER: TNullWriter read abRead_NULL_WRITER;
     constructor Create;
         procedure write(c: Integer); overload; override;
         procedure write(cbuf: TArray<WideChar>; off: Integer; len: Integer); overload; override;
@@ -42,6 +46,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNullWriter.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_WRITER := TNullWriter.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullWriter.abRead_NULL_WRITER: TNullWriter;
+begin
+  abInitStatics();
+  Result := abValue_NULL_WRITER;
+end;
+
 
 constructor TNullWriter.Create;
 begin
@@ -84,10 +107,16 @@ procedure TNullWriter.close;
 begin
 end;
 
+function abConstructTNullWriter: TObject;
+begin
+  Result := TNullWriter.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullWriter, 'org.allbinary.logic.io.NullWriter', @abConstructTNullWriter);
   try
-  TNullWriter.NULL_WRITER := TNullWriter.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullWriter.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.NullWriter', JClinitException);
   end;

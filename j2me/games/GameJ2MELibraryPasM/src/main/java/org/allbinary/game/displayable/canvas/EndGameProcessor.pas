@@ -87,6 +87,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TEndGameProcessor, 'org.allbinary.game.displayable.canvas.EndGameProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -28,7 +28,11 @@ type
   {AB:TYPES}
   TTechEventHandler = class(TBasicEventHandler)
   public
-    class var eventHandler: TTechEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_eventHandler: TTechEventHandler;
+    class function abRead_eventHandler: TTechEventHandler; static;
+    class property eventHandler: TTechEventHandler read abRead_eventHandler;
         constructor Create;
         class function getInstance: TTechEventHandler; static;
         procedure process(eventObject: TAllBinaryEventObject; eventListenerInterface_: IEventListenerInterface); override;
@@ -40,6 +44,25 @@ uses
 
 
 {AB:CODE}
+class procedure TTechEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_eventHandler := TTechEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTechEventHandler.abRead_eventHandler: TTechEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_eventHandler;
+end;
+
     
 
 constructor TTechEventHandler.Create;
@@ -63,10 +86,16 @@ begin
         techEventListenerInterface_.onTechEvent(eventObject);
 end;
 
+function abConstructTTechEventHandler: TObject;
+begin
+  Result := TTechEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTechEventHandler, 'org.allbinary.game.rts.technology.event.TechEventHandler', @abConstructTTechEventHandler);
   try
-  TTechEventHandler.eventHandler := TTechEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTechEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.rts.technology.event.TechEventHandler', JClinitException);
   end;

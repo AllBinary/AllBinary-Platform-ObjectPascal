@@ -196,6 +196,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameMotionGestureListener, 'org.allbinary.input.motion.gesture.observer.GameMotionGestureListener', nil);
   TJava.ClinitRan;
   {AB:END}
 

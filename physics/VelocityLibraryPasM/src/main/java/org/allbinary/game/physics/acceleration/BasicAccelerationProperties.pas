@@ -84,6 +84,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicAccelerationProperties, 'org.allbinary.game.physics.acceleration.BasicAccelerationProperties', nil);
   TJava.ClinitRan;
   {AB:END}
 

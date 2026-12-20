@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullJ2SEControl, 'org.allbinary.media.audio.NullJ2SEControl', nil);
   TJava.ClinitRan;
   {AB:END}
 

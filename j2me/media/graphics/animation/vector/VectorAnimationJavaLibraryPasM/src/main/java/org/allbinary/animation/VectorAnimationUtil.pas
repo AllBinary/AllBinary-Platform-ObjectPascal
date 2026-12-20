@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TVectorAnimationUtil = class(TObject)
   public
-    class var instance: TVectorAnimationUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TVectorAnimationUtil;
+    class function abRead_instance: TVectorAnimationUtil; static;
+    class property instance: TVectorAnimationUtil read abRead_instance;
         class function getInstance: TVectorAnimationUtil; static;
         constructor Create;
         function toAnimationArrayFromListOfPointListWithPointsPerFrame(vector: TBasicArrayList; pointsPerFrame: Integer): TArray<TArray<TArray<Integer>>>; virtual;
@@ -43,6 +47,25 @@ uses
 
 
 {AB:CODE}
+class procedure TVectorAnimationUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TVectorAnimationUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TVectorAnimationUtil.abRead_instance: TVectorAnimationUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TVectorAnimationUtil.getInstance: TVectorAnimationUtil;
@@ -125,10 +148,16 @@ begin
         Exit(points);
 end;
 
+function abConstructTVectorAnimationUtil: TObject;
+begin
+  Result := TVectorAnimationUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVectorAnimationUtil, 'org.allbinary.animation.VectorAnimationUtil', @abConstructTVectorAnimationUtil);
   try
-  TVectorAnimationUtil.instance := TVectorAnimationUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TVectorAnimationUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.VectorAnimationUtil', JClinitException);
   end;

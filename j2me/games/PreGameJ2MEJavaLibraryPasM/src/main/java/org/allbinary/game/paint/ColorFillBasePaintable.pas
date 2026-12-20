@@ -99,6 +99,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TColorFillBasePaintable, 'org.allbinary.game.paint.ColorFillBasePaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

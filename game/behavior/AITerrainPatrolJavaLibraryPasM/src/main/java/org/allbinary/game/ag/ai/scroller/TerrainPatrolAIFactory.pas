@@ -59,8 +59,14 @@ begin
         Exit(TTerrainPatrolAI.Create(hashtable, ownerLayerInterface, gameInput_));
 end;
 
+function abConstructTTerrainPatrolAIFactory: TObject;
+begin
+  Result := TTerrainPatrolAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTerrainPatrolAIFactory, 'org.allbinary.game.ag.ai.scroller.TerrainPatrolAIFactory', @abConstructTTerrainPatrolAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

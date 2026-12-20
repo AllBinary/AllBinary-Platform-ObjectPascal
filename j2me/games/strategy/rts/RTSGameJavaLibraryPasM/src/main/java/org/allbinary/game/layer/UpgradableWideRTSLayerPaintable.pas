@@ -84,6 +84,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUpgradableWideRTSLayerPaintable, 'org.allbinary.game.layer.UpgradableWideRTSLayerPaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

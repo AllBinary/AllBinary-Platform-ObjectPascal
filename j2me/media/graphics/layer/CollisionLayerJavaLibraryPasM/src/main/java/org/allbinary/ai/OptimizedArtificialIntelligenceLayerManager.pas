@@ -45,8 +45,14 @@ begin
         inherited Create(TLayerManagerNoDebug.getInstance());
 end;
 
+function abConstructTOptimizedArtificialIntelligenceLayerManager: TObject;
+begin
+  Result := TOptimizedArtificialIntelligenceLayerManager.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOptimizedArtificialIntelligenceLayerManager, 'org.allbinary.ai.OptimizedArtificialIntelligenceLayerManager', @abConstructTOptimizedArtificialIntelligenceLayerManager);
   TJava.ClinitRan;
   {AB:END}
 

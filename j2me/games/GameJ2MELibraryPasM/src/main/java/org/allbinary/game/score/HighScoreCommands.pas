@@ -32,10 +32,11 @@ type
     DISPLAY: TCommand;
     PERSONAL: TCommand;
     WORLD: TCommand;
-    class var abSingletonValue: THighScoreCommands;
     class var abSingletonState: LongInt;
-    class function abReadSingleton: THighScoreCommands; static;
-    class property instance: THighScoreCommands read abReadSingleton;
+    class procedure abInitStatics; static;
+    class var abValue_instance: THighScoreCommands;
+    class function abRead_instance: THighScoreCommands; static;
+    class property instance: THighScoreCommands read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: THighScoreCommands; static;
@@ -54,18 +55,23 @@ begin
   Self.PERSONAL := TCommand.Create('Personal', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
   Self.WORLD := TCommand.Create('World', TStringUtil.getInstance().EMPTY_STRING, TCommand.SCREEN, 1);
 end;
-class function THighScoreCommands.abReadSingleton: THighScoreCommands;
+class procedure THighScoreCommands.abInitStatics;
 begin
   if TJava.BeginClassInit(abSingletonState) then begin
     try
-      abSingletonValue := THighScoreCommands.Create();
+      abValue_instance := THighScoreCommands.Create();
       InterlockedExchange(abSingletonState, -1);
     except
       InterlockedExchange(abSingletonState, -2);
       raise;
     end;
   end;
-  Result := abSingletonValue;
+end;
+
+class function THighScoreCommands.abRead_instance: THighScoreCommands;
+begin
+  abInitStatics();
+  Result := abValue_instance;
 end;
 
 
@@ -90,7 +96,7 @@ initialization
   {AB:INITIALIZATION}
   TJava.RegisterJavaType(THighScoreCommands, 'org.allbinary.game.score.HighScoreCommands', @abConstructTHighScoreCommands);
   try
-  {$ifndef AB_DESKTOP_ACTIVE_USE}THighScoreCommands.abReadSingleton();{$endif}
+  {$ifndef AB_DESKTOP_ACTIVE_USE}THighScoreCommands.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.HighScoreCommands', JClinitException);
   end;

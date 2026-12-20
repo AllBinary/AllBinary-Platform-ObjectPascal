@@ -31,7 +31,11 @@ type
   public
     positionList: TBasicArrayList;
     layerList: TBasicArrayList;
-    class var SINGLETON: TWaypointCellPositionHistory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TWaypointCellPositionHistory;
+    class function abRead_SINGLETON: TWaypointCellPositionHistory; static;
+    class property SINGLETON: TWaypointCellPositionHistory read abRead_SINGLETON;
     procedure InitFields;
     constructor Create;
         class function getInstance: TWaypointCellPositionHistory; static;
@@ -57,6 +61,25 @@ begin
   Self.positionList := TBasicArrayListD.Create();
   Self.layerList := TBasicArrayListD.Create();
 end;
+class procedure TWaypointCellPositionHistory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TWaypointCellPositionHistory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TWaypointCellPositionHistory.abRead_SINGLETON: TWaypointCellPositionHistory;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 constructor TWaypointCellPositionHistory.Create;
 begin
@@ -153,10 +176,16 @@ begin
         end;
 end;
 
+function abConstructTWaypointCellPositionHistory: TObject;
+begin
+  Result := TWaypointCellPositionHistory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWaypointCellPositionHistory, 'org.allbinary.game.layer.waypoint.WaypointCellPositionHistory', @abConstructTWaypointCellPositionHistory);
   try
-  TWaypointCellPositionHistory.SINGLETON := TWaypointCellPositionHistory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TWaypointCellPositionHistory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.WaypointCellPositionHistory', JClinitException);
   end;

@@ -47,8 +47,14 @@ procedure TTouchButtonAndroidResources.init;
 begin
 end;
 
+function abConstructTTouchButtonAndroidResources: TObject;
+begin
+  Result := TTouchButtonAndroidResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonAndroidResources, 'org.allbinary.android.input.motion.button.TouchButtonAndroidResources', @abConstructTTouchButtonAndroidResources);
   TJava.ClinitRan;
   {AB:END}
 

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TMovedMotionGesturesHandler = class(TBasicEventHandler)
   public
-    class var SINGLETON: TMovedMotionGesturesHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TMovedMotionGesturesHandler;
+    class function abRead_SINGLETON: TMovedMotionGesturesHandler; static;
+    class property SINGLETON: TMovedMotionGesturesHandler read abRead_SINGLETON;
         class function getInstance: TMovedMotionGesturesHandler; static;
         constructor Create;
         procedure process(eventObject: TAllBinaryEventObject; eventListenerInterface_: IEventListenerInterface); override;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TMovedMotionGesturesHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TMovedMotionGesturesHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TMovedMotionGesturesHandler.abRead_SINGLETON: TMovedMotionGesturesHandler;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 class function TMovedMotionGesturesHandler.getInstance: TMovedMotionGesturesHandler;
@@ -64,10 +87,16 @@ begin
         baseMotionGestureEventListener_.onMotionGestureEvent(TMotionGestureEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTMovedMotionGesturesHandler: TObject;
+begin
+  Result := TMovedMotionGesturesHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMovedMotionGesturesHandler, 'org.allbinary.input.motion.gesture.observer.MovedMotionGesturesHandler', @abConstructTMovedMotionGesturesHandler);
   try
-  TMovedMotionGesturesHandler.SINGLETON := TMovedMotionGesturesHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TMovedMotionGesturesHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.gesture.observer.MovedMotionGesturesHandler', JClinitException);
   end;

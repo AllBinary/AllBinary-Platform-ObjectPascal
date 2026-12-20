@@ -57,8 +57,14 @@ begin
         Exit(TViewPosition.getInstanceD());
 end;
 
+function abConstructTViewPositionFactory: TObject;
+begin
+  Result := TViewPositionFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TViewPositionFactory, 'org.allbinary.view.ViewPositionFactory', @abConstructTViewPositionFactory);
   TJava.ClinitRan;
   {AB:END}
 

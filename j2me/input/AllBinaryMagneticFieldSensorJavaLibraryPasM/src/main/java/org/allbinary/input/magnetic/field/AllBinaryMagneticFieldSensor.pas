@@ -42,8 +42,14 @@ begin
     inherited Create;
 end;
 
+function abConstructTAllBinaryMagneticFieldSensor: TObject;
+begin
+  Result := TAllBinaryMagneticFieldSensor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryMagneticFieldSensor, 'org.allbinary.input.magnetic.field.AllBinaryMagneticFieldSensor', @abConstructTAllBinaryMagneticFieldSensor);
   TJava.ClinitRan;
   {AB:END}
 

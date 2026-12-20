@@ -93,8 +93,14 @@ begin
         Exit(Self.inputToGameKeyMapping);
 end;
 
+function abConstructTPlatformFormInputMappingFactory: TObject;
+begin
+  Result := TPlatformFormInputMappingFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlatformFormInputMappingFactory, 'org.allbinary.game.input.PlatformFormInputMappingFactory', @abConstructTPlatformFormInputMappingFactory);
   try
   TPlatformFormInputMappingFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

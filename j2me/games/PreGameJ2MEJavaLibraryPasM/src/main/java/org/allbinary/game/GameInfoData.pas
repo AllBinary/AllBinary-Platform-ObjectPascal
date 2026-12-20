@@ -35,7 +35,11 @@ type
     HIGHEST_LEVEL: string;
     CURRENT_LEVEL: string;
     SOFTWARE_INFORMATION: string;
-    class var instance: TGameInfoData;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameInfoData;
+    class function abRead_instance: TGameInfoData; static;
+    class property instance: TGameInfoData read abRead_instance;
     procedure InitFields;
         class function getInstance: TGameInfoData; static;
         constructor Create;
@@ -54,6 +58,25 @@ begin
   Self.CURRENT_LEVEL := 'CURRENT_LEVEL';
   Self.SOFTWARE_INFORMATION := 'SOFTWARE_INFORMATION';
 end;
+class procedure TGameInfoData.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameInfoData.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameInfoData.abRead_instance: TGameInfoData;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TGameInfoData.getInstance: TGameInfoData;
@@ -68,10 +91,16 @@ begin
     InitFields;
 end;
 
+function abConstructTGameInfoData: TObject;
+begin
+  Result := TGameInfoData.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameInfoData, 'org.allbinary.game.GameInfoData', @abConstructTGameInfoData);
   try
-  TGameInfoData.instance := TGameInfoData.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameInfoData.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.GameInfoData', JClinitException);
   end;

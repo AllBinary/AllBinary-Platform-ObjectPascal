@@ -45,7 +45,11 @@ type
     SELECT_BUILD_SPOT: string;
     BUILD_ON_PATH: string;
     DRAGGABLE: string;
-    class var instance: TRTSGameStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TRTSGameStrings;
+    class function abRead_instance: TRTSGameStrings; static;
+    class property instance: TRTSGameStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TRTSGameStrings; static;
@@ -74,6 +78,25 @@ begin
   Self.BUILD_ON_PATH := 'Not On Path';
   Self.DRAGGABLE := 'Draggable';
 end;
+class procedure TRTSGameStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TRTSGameStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRTSGameStrings.abRead_instance: TRTSGameStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TRTSGameStrings.Create;
 begin
@@ -87,10 +110,16 @@ begin
         Exit(TRTSGameStrings.instance);
 end;
 
+function abConstructTRTSGameStrings: TObject;
+begin
+  Result := TRTSGameStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSGameStrings, 'org.allbinary.game.layer.RTSGameStrings', @abConstructTRTSGameStrings);
   try
-  TRTSGameStrings.instance := TRTSGameStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRTSGameStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.RTSGameStrings', JClinitException);
   end;

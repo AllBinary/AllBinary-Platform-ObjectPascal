@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TDragVelocityBehavior = class(TVelocityBehaviorBase)
   public
-    class var instance: TDragVelocityBehavior;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDragVelocityBehavior;
+    class function abRead_instance: TDragVelocityBehavior; static;
+    class property instance: TDragVelocityBehavior read abRead_instance;
     constructor Create;
         procedure reduce(velocityProperties: TBasicVelocityProperties; nominator: Integer; denominator: Integer); override;
         procedure reduceX(velocityProperties: TBasicVelocityProperties; nominator: Integer; denominator: Integer); override;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TDragVelocityBehavior.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDragVelocityBehavior.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDragVelocityBehavior.abRead_instance: TDragVelocityBehavior;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TDragVelocityBehavior.Create;
 begin
@@ -89,10 +112,16 @@ begin
         end;
 end;
 
+function abConstructTDragVelocityBehavior: TObject;
+begin
+  Result := TDragVelocityBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDragVelocityBehavior, 'org.allbinary.game.physics.velocity.DragVelocityBehavior', @abConstructTDragVelocityBehavior);
   try
-  TDragVelocityBehavior.instance := TDragVelocityBehavior.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDragVelocityBehavior.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.physics.velocity.DragVelocityBehavior', JClinitException);
   end;

@@ -83,6 +83,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCharacterFrictionProperties, 'org.allbinary.game.behavior.topview.CharacterFrictionProperties', nil);
   TJava.ClinitRan;
   {AB:END}
 

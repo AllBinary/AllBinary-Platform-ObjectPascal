@@ -147,6 +147,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THealthHudWidget, 'org.allbinary.game.ag.layer.hud.basic.health.HealthHudWidget', nil);
   TJava.ClinitRan;
   {AB:END}
 

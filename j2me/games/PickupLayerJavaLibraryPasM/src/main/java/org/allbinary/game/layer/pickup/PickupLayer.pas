@@ -168,6 +168,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPickupLayer, 'org.allbinary.game.layer.pickup.PickupLayer', nil);
   TJava.ClinitRan;
   {AB:END}
 

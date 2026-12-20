@@ -51,8 +51,14 @@ begin
         Exit(TOpenGLESGL10Image.Create(image_, bitmapFactory, textureFactory));
 end;
 
+function abConstructTOpenGLESGL10ImageFactory: TObject;
+begin
+  Result := TOpenGLESGL10ImageFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLESGL10ImageFactory, 'org.allbinary.image.opengles.OpenGLESGL10ImageFactory', @abConstructTOpenGLESGL10ImageFactory);
   TJava.ClinitRan;
   {AB:END}
 

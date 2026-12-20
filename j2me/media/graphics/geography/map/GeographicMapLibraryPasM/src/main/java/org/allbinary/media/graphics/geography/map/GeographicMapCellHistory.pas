@@ -402,8 +402,14 @@ begin
         Self.totalVisited := 0;
 end;
 
+function abConstructTGeographicMapCellHistory: TObject;
+begin
+  Result := TGeographicMapCellHistory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeographicMapCellHistory, 'org.allbinary.media.graphics.geography.map.GeographicMapCellHistory', @abConstructTGeographicMapCellHistory);
   try
   TGeographicMapCellHistory.NULL_GEOGRPAHIC_MAP_HISTORY_ARRAY := nil;
   except

@@ -193,6 +193,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMiniMapLayer, 'org.allbinary.game.layer.geographic.map.MiniMapLayer', nil);
   TJava.ClinitRan;
   {AB:END}
 

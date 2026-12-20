@@ -184,6 +184,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTextAnimation, 'org.allbinary.animation.text.TextAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

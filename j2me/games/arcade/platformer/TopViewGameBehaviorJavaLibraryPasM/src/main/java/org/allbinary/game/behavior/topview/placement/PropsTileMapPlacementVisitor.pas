@@ -161,8 +161,14 @@ begin
         end;
 end;
 
+function abConstructTPropsTileMapPlacementVisitor: TObject;
+begin
+  Result := TPropsTileMapPlacementVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPropsTileMapPlacementVisitor, 'org.allbinary.game.behavior.topview.placement.PropsTileMapPlacementVisitor', @abConstructTPropsTileMapPlacementVisitor);
   TJava.ClinitRan;
   {AB:END}
 

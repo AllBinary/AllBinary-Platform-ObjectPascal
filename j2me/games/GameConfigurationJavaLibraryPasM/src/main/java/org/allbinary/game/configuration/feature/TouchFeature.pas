@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchFeature, 'org.allbinary.game.configuration.feature.TouchFeature', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -61,8 +61,14 @@ begin
         Exit(TMineLayerCircularStaticPool.WEAPON_LAYER_CIRCULAR_STATIC_POOL);
 end;
 
+function abConstructTMineLayerCircularStaticPool: TObject;
+begin
+  Result := TMineLayerCircularStaticPool.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMineLayerCircularStaticPool, 'org.allbinary.game.ag.layer.weapon.mine.MineLayerCircularStaticPool', @abConstructTMineLayerCircularStaticPool);
   try
   TMineLayerCircularStaticPool.WEAPON_LAYER_CIRCULAR_STATIC_POOL := TWeaponLayerCircularPool.Create();
   except

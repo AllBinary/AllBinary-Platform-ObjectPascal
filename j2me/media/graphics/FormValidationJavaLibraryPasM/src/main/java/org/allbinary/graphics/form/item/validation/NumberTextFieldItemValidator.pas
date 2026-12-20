@@ -156,6 +156,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNumberTextFieldItemValidator, 'org.allbinary.graphics.form.item.validation.NumberTextFieldItemValidator', nil);
   TJava.ClinitRan;
   {AB:END}
 

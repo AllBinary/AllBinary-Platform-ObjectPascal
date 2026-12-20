@@ -114,6 +114,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameFeatureItemStateListener, 'org.allbinary.game.configuration.feature.GameFeatureItemStateListener', nil);
   try
   TGameFeatureItemStateListener.toggleList := TBasicArrayListD.Create();
   except

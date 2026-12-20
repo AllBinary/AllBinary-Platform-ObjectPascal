@@ -56,7 +56,7 @@ type
         function getVersionSelector: TOpenGLFeature; virtual;
         procedure setType(type_: TOpenGLFeature); virtual;
         function getType: TOpenGLFeature; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -200,7 +200,7 @@ begin
             dataOutputStream.flush();
         except
             on e: SysUtils.Exception do begin
-            raise e;
+            raise;
             end;
         end;
         finally
@@ -395,8 +395,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTOpenGLConfiguration: TObject;
+begin
+  Result := TOpenGLConfiguration.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLConfiguration, 'org.allbinary.graphics.opengles.OpenGLConfiguration', @abConstructTOpenGLConfiguration);
   try
   TOpenGLConfiguration.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

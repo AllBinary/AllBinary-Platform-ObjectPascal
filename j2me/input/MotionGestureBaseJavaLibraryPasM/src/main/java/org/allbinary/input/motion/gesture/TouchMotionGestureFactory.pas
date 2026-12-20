@@ -107,8 +107,14 @@ begin
         Self.LAST_MOTION := TMotionGestureInput.Create((MAX) - (19), 'Last Motion');
 end;
 
+function abConstructTTouchMotionGestureFactory: TObject;
+begin
+  Result := TTouchMotionGestureFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchMotionGestureFactory, 'org.allbinary.input.motion.gesture.TouchMotionGestureFactory', @abConstructTTouchMotionGestureFactory);
   try
   TTouchMotionGestureFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

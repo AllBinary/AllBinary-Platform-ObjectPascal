@@ -49,8 +49,14 @@ begin
         Exit(TPrimaryPlayerQueueFactory.SINGLETON);
 end;
 
+function abConstructTPrimaryPlayerQueueFactory: TObject;
+begin
+  Result := TPrimaryPlayerQueueFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPrimaryPlayerQueueFactory, 'org.allbinary.media.audio.PrimaryPlayerQueueFactory', @abConstructTPrimaryPlayerQueueFactory);
   try
   TPrimaryPlayerQueueFactory.SINGLETON := TPlayerQueue.Create(4);
   except

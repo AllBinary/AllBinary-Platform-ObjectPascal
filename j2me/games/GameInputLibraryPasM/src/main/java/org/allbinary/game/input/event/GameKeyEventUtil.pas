@@ -55,8 +55,14 @@ begin
         Exit(gameKeyEvent_.getKey());
 end;
 
+function abConstructTGameKeyEventUtil: TObject;
+begin
+  Result := TGameKeyEventUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameKeyEventUtil, 'org.allbinary.game.input.event.GameKeyEventUtil', @abConstructTGameKeyEventUtil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -55,8 +55,14 @@ begin
         capitalEventListenerInterface_.onCapitalChangeEvent(TCapitalEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTCapitalEventHandler: TObject;
+begin
+  Result := TCapitalEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCapitalEventHandler, 'org.allbinary.game.layer.capital.event.CapitalEventHandler', @abConstructTCapitalEventHandler);
   TJava.ClinitRan;
   {AB:END}
 

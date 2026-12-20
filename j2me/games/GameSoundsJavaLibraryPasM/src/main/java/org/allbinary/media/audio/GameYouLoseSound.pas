@@ -30,7 +30,11 @@ type
   // Use 8hz16bitmono for most J2ME
   TGameYouLoseSound = class(TCompositeSound)
   public
-    class var soundInterface: TSound;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_soundInterface: TSound;
+    class function abRead_soundInterface: TSound; static;
+    class property soundInterface: TSound read abRead_soundInterface write abValue_soundInterface;
         constructor Create;
         class function getInstance: TSound; static;
   end;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TGameYouLoseSound.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_soundInterface := TGameYouLoseSound.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameYouLoseSound.abRead_soundInterface: TSound;
+begin
+  abInitStatics();
+  Result := abValue_soundInterface;
+end;
+
     
 
 constructor TGameYouLoseSound.Create;
@@ -51,10 +74,16 @@ begin
         Exit(TGameYouLoseSound.soundInterface);
 end;
 
+function abConstructTGameYouLoseSound: TObject;
+begin
+  Result := TGameYouLoseSound.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameYouLoseSound, 'org.allbinary.media.audio.GameYouLoseSound', @abConstructTGameYouLoseSound);
   try
-  TGameYouLoseSound.soundInterface := TGameYouLoseSound.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameYouLoseSound.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.GameYouLoseSound', JClinitException);
   end;

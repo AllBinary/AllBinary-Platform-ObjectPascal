@@ -115,7 +115,7 @@ begin
             end;
         except
             on e: SysUtils.Exception do begin
-            raise e;
+            raise;
             end;
         end;
         finally
@@ -166,7 +166,7 @@ begin
             recordStore_.addRecord(savedGameBytes, 0, System.Length(savedGameBytes));
         except
             on e: SysUtils.Exception do begin
-            raise e;
+            raise;
             end;
         end;
         finally
@@ -188,6 +188,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TKeyValuePersistance, 'org.allbinary.game.configuration.persistance.KeyValuePersistance', nil);
   TJava.ClinitRan;
   {AB:END}
 

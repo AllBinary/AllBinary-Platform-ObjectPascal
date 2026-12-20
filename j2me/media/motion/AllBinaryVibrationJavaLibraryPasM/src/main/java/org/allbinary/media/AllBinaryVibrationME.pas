@@ -47,8 +47,14 @@ procedure TAllBinaryVibrationME.vibrate(duration: Integer; type_: Integer; volum
 begin
 end;
 
+function abConstructTAllBinaryVibrationME: TObject;
+begin
+  Result := TAllBinaryVibrationME.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryVibrationME, 'org.allbinary.media.AllBinaryVibrationME', @abConstructTAllBinaryVibrationME);
   TJava.ClinitRan;
   {AB:END}
 

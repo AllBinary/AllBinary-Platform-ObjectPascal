@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TDisposalUtil = class(TObject)
   public
-    class var instance: TDisposalUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDisposalUtil;
+    class function abRead_instance: TDisposalUtil; static;
+    class property instance: TDisposalUtil read abRead_instance;
     constructor Create;
         class function getInstance: TDisposalUtil; static;
         procedure disposeImage(image_: TImage); virtual;
@@ -39,6 +43,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TDisposalUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDisposalUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDisposalUtil.abRead_instance: TDisposalUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TDisposalUtil.Create;
 begin
@@ -64,10 +87,16 @@ begin
         end;
 end;
 
+function abConstructTDisposalUtil: TObject;
+begin
+  Result := TDisposalUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDisposalUtil, 'org.allbinary.DisposalUtil', @abConstructTDisposalUtil);
   try
-  TDisposalUtil.instance := TDisposalUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDisposalUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.DisposalUtil', JClinitException);
   end;

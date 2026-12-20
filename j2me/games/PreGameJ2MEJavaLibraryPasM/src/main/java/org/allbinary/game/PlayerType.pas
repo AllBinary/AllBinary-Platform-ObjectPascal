@@ -35,7 +35,7 @@ type
         constructor Create(name: string; value: Integer);
         function getId: Integer; virtual;
         function getName: string; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -80,6 +80,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlayerType, 'org.allbinary.game.PlayerType', nil);
   TJava.ClinitRan;
   {AB:END}
 

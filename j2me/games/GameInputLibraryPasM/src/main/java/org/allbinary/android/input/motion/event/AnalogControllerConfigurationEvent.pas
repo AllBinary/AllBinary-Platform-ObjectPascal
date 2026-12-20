@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnalogControllerConfigurationEvent, 'org.allbinary.android.input.motion.event.AnalogControllerConfigurationEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

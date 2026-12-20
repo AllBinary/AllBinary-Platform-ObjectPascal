@@ -45,8 +45,14 @@ begin
         inherited Create(TLayerManagerNoDebug.getInstance());
 end;
 
+function abConstructTOptimizedGameInputLayerManager: TObject;
+begin
+  Result := TOptimizedGameInputLayerManager.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOptimizedGameInputLayerManager, 'org.allbinary.game.input.OptimizedGameInputLayerManager', @abConstructTOptimizedGameInputLayerManager);
   TJava.ClinitRan;
   {AB:END}
 

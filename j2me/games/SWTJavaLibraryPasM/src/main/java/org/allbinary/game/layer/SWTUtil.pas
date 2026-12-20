@@ -43,8 +43,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTSWTUtil: TObject;
+begin
+  Result := TSWTUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSWTUtil, 'org.allbinary.game.layer.SWTUtil', @abConstructTSWTUtil);
   try
   TSWTUtil.isSWT := True;
   TSWTUtil.SWT := 'SWT';

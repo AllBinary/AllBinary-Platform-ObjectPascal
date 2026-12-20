@@ -67,6 +67,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFormPaintable, 'org.allbinary.graphics.form.FormPaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

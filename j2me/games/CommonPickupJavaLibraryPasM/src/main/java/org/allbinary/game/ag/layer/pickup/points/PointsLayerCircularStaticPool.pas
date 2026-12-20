@@ -61,6 +61,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPointsLayerCircularStaticPool, 'org.allbinary.game.ag.layer.pickup.points.PointsLayerCircularStaticPool', nil);
   TJava.ClinitRan;
   {AB:END}
 

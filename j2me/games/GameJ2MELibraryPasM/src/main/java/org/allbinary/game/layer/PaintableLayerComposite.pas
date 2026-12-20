@@ -83,6 +83,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPaintableLayerComposite, 'org.allbinary.game.layer.PaintableLayerComposite', nil);
   TJava.ClinitRan;
   {AB:END}
 

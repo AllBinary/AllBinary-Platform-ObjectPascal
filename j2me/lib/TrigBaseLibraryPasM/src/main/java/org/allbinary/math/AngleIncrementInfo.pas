@@ -40,7 +40,7 @@ type
         constructor Create(angleIncrement: SmallInt);
         function getFrameAngle(frame: Integer): Integer; virtual;
         function getAngleIncrement: SmallInt; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
         function getClosestGeneralDirection(angle: SmallInt): Integer; virtual;
   end;
 
@@ -119,6 +119,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAngleIncrementInfo, 'org.allbinary.math.AngleIncrementInfo', nil);
   try
   TAngleIncrementInfo.INCREMENT := 'Inc: ';
   except

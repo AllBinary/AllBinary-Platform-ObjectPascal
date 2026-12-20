@@ -54,8 +54,14 @@ begin
         inherited paintXY(graphics_, Self.x, Self.y);
 end;
 
+function abConstructTARectangleFilledAnimation: TObject;
+begin
+  Result := TARectangleFilledAnimation.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TARectangleFilledAnimation, 'org.allbinary.animation.vector.ARectangleFilledAnimation', @abConstructTARectangleFilledAnimation);
   TJava.ClinitRan;
   {AB:END}
 

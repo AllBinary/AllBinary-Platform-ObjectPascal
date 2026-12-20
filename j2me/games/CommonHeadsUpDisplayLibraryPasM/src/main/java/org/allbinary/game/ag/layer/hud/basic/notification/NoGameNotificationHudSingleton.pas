@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     gameNotificationHud: TGameNotificationHud;
-    class var instance: TNoGameNotificationHudSingleton;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TNoGameNotificationHudSingleton;
+    class function abRead_instance: TNoGameNotificationHudSingleton; static;
+    class property instance: TNoGameNotificationHudSingleton read abRead_instance;
     procedure InitFields;
         class function getInstance: TNoGameNotificationHudSingleton; static;
         constructor Create;
@@ -50,6 +54,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.gameNotificationHud := TGameNotificationHud.NULL_GAME_NOTIFICATION;
 end;
+class procedure TNoGameNotificationHudSingleton.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TNoGameNotificationHudSingleton.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNoGameNotificationHudSingleton.abRead_instance: TNoGameNotificationHudSingleton;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TNoGameNotificationHudSingleton.getInstance: TNoGameNotificationHudSingleton;
@@ -82,10 +105,16 @@ begin
         Exit(Self.gameNotificationHud);
 end;
 
+function abConstructTNoGameNotificationHudSingleton: TObject;
+begin
+  Result := TNoGameNotificationHudSingleton.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoGameNotificationHudSingleton, 'org.allbinary.game.ag.layer.hud.basic.notification.NoGameNotificationHudSingleton', @abConstructTNoGameNotificationHudSingleton);
   try
-  TNoGameNotificationHudSingleton.instance := TNoGameNotificationHudSingleton.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoGameNotificationHudSingleton.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ag.layer.hud.basic.notification.NoGameNotificationHudSingleton', JClinitException);
   end;

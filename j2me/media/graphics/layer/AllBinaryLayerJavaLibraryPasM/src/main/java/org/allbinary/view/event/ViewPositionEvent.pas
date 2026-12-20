@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TViewPositionEvent, 'org.allbinary.view.event.ViewPositionEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -126,6 +126,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWaypointLayer, 'org.allbinary.game.layer.waypoint.WaypointLayer', nil);
   TJava.ClinitRan;
   {AB:END}
 

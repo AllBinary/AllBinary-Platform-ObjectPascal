@@ -41,7 +41,7 @@ type
         function getFrameFactor: Integer; virtual;
         function getOtherName: string; virtual;
         function getName: string; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -118,6 +118,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDirection, 'org.allbinary.direction.Direction', nil);
   try
   TDirection.directionArray := TJava.NewArray<TDirection>(13);
   except

@@ -81,6 +81,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSLayerEvent, 'org.allbinary.game.layer.RTSLayerEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

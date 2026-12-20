@@ -33,7 +33,11 @@ type
     SMALL: TShakeEvent;
     MEDIUM: TShakeEvent;
     LARGE: TShakeEvent;
-    class var instance: TShakeEventFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TShakeEventFactory;
+    class function abRead_instance: TShakeEventFactory; static;
+    class property instance: TShakeEventFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TShakeEventFactory; static;
@@ -51,6 +55,25 @@ begin
   Self.MEDIUM := TShakeEvent.Create();
   Self.LARGE := TShakeEvent.Create();
 end;
+class procedure TShakeEventFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TShakeEventFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TShakeEventFactory.abRead_instance: TShakeEventFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TShakeEventFactory.Create;
 begin
@@ -69,10 +92,16 @@ procedure TShakeEventFactory.init;
 begin
 end;
 
+function abConstructTShakeEventFactory: TObject;
+begin
+  Result := TShakeEventFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TShakeEventFactory, 'org.allbinary.animation.transition.shake.ShakeEventFactory', @abConstructTShakeEventFactory);
   try
-  TShakeEventFactory.instance := TShakeEventFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TShakeEventFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.transition.shake.ShakeEventFactory', JClinitException);
   end;

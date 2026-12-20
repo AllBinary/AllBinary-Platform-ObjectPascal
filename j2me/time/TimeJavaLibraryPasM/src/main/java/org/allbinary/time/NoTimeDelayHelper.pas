@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNoTimeDelayHelper = class(TTimeDelayHelper)
   public
-    class var SINGLETON: TNoTimeDelayHelper;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TNoTimeDelayHelper;
+    class function abRead_SINGLETON: TNoTimeDelayHelper; static;
+    class property SINGLETON: TNoTimeDelayHelper read abRead_SINGLETON;
         constructor Create;
         function isTimeTNT: Boolean; override;
         function isTimeSinceTNT(delay: Integer): Boolean; override;
@@ -40,6 +44,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNoTimeDelayHelper.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TNoTimeDelayHelper.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNoTimeDelayHelper.abRead_SINGLETON: TNoTimeDelayHelper;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 constructor TNoTimeDelayHelper.Create;
@@ -71,10 +94,16 @@ begin
         Exit(True);
 end;
 
+function abConstructTNoTimeDelayHelper: TObject;
+begin
+  Result := TNoTimeDelayHelper.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoTimeDelayHelper, 'org.allbinary.time.NoTimeDelayHelper', @abConstructTNoTimeDelayHelper);
   try
-  TNoTimeDelayHelper.SINGLETON := TNoTimeDelayHelper.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoTimeDelayHelper.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.time.NoTimeDelayHelper', JClinitException);
   end;

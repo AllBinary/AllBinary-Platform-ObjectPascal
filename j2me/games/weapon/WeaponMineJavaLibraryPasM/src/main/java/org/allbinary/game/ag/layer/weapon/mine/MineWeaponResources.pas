@@ -84,8 +84,14 @@ begin
         inherited init(ROOT, SIZE);
 end;
 
+function abConstructTMineWeaponResources: TObject;
+begin
+  Result := TMineWeaponResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMineWeaponResources, 'org.allbinary.game.ag.layer.weapon.mine.MineWeaponResources', @abConstructTMineWeaponResources);
   try
   TMineWeaponResources.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

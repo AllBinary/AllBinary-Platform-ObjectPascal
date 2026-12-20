@@ -50,7 +50,11 @@ type
     WORKFLOWEDITOR: TBasicUserRole;
     WIZARD: TBasicUserRole;
     VIEWEDITOR: TBasicUserRole;
-    class var instance: TBasicUserRoleFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBasicUserRoleFactory;
+    class function abRead_instance: TBasicUserRoleFactory; static;
+    class property instance: TBasicUserRoleFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TBasicUserRoleFactory; static;
@@ -84,6 +88,25 @@ begin
   Self.WIZARD := TBasicUserRole.Create('WizardUser', 'Wizard User', 14, Self.MAXSESSIONTIME, Self.INACTIVITYTIMEOUT);
   Self.VIEWEDITOR := TBasicUserRole.Create('ViewEditor', 'View Editor', 15, Self.MAXSESSIONTIME, Self.INACTIVITYTIMEOUT);
 end;
+class procedure TBasicUserRoleFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBasicUserRoleFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBasicUserRoleFactory.abRead_instance: TBasicUserRoleFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TBasicUserRoleFactory.Create;
 begin
@@ -97,10 +120,16 @@ begin
         Exit(TBasicUserRoleFactory.instance);
 end;
 
+function abConstructTBasicUserRoleFactory: TObject;
+begin
+  Result := TBasicUserRoleFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicUserRoleFactory, 'org.allbinary.business.user.role.BasicUserRoleFactory', @abConstructTBasicUserRoleFactory);
   try
-  TBasicUserRoleFactory.instance := TBasicUserRoleFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBasicUserRoleFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.user.role.BasicUserRoleFactory', JClinitException);
   end;

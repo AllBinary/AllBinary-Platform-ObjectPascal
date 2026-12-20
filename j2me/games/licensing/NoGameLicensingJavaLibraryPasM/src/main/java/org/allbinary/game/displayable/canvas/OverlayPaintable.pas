@@ -74,8 +74,14 @@ procedure TOverlayPaintable.paint(graphics_: TGraphics);
 begin
 end;
 
+function abConstructTOverlayPaintable: TObject;
+begin
+  Result := TOverlayPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOverlayPaintable, 'org.allbinary.game.displayable.canvas.OverlayPaintable', @abConstructTOverlayPaintable);
   TJava.ClinitRan;
   {AB:END}
 

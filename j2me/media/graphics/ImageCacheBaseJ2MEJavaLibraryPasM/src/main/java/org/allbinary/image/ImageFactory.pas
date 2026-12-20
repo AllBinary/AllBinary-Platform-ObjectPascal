@@ -30,7 +30,11 @@ type
   // ImageCacheBaseJavaLibrary - J2ME
   TImageFactory = class(TObject)
   public
-    class var instance: TImageFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TImageFactory;
+    class function abRead_instance: TImageFactory; static;
+    class property instance: TImageFactory read abRead_instance;
     constructor Create;
         class function getInstance: TImageFactory; static;
         function createImageUrl(url: string): TImage; virtual;
@@ -45,6 +49,25 @@ uses
 
 
 {AB:CODE}
+class procedure TImageFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TImageFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TImageFactory.abRead_instance: TImageFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TImageFactory.Create;
 begin
@@ -88,10 +111,16 @@ begin
         Exit(TMIDPUtil.getInstance().createImageFromInputStream(inputStream));
 end;
 
+function abConstructTImageFactory: TObject;
+begin
+  Result := TImageFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageFactory, 'org.allbinary.image.ImageFactory', @abConstructTImageFactory);
   try
-  TImageFactory.instance := TImageFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TImageFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.ImageFactory', JClinitException);
   end;

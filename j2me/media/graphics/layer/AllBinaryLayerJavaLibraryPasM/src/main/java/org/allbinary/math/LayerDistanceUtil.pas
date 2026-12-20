@@ -30,7 +30,11 @@ type
   TLayerDistanceUtil = class(TObject)
   public
     mathUtil: TMathUtil;
-    class var instance: TLayerDistanceUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLayerDistanceUtil;
+    class function abRead_instance: TLayerDistanceUtil; static;
+    class property instance: TLayerDistanceUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TLayerDistanceUtil; static;
@@ -47,6 +51,25 @@ procedure TLayerDistanceUtil.InitFields;
 begin
   Self.mathUtil := TMathUtil.getInstance();
 end;
+class procedure TLayerDistanceUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLayerDistanceUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLayerDistanceUtil.abRead_instance: TLayerDistanceUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TLayerDistanceUtil.Create;
 begin
@@ -95,10 +118,16 @@ begin
         Exit(Integer(TJava.ToIntegral(Self.mathUtil.sqrt((((dx) * (dx))) + (((dy) * (dy)))))));
 end;
 
+function abConstructTLayerDistanceUtil: TObject;
+begin
+  Result := TLayerDistanceUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerDistanceUtil, 'org.allbinary.math.LayerDistanceUtil', @abConstructTLayerDistanceUtil);
   try
-  TLayerDistanceUtil.instance := TLayerDistanceUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLayerDistanceUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.LayerDistanceUtil', JClinitException);
   end;

@@ -69,8 +69,14 @@ begin
         end;
 end;
 
+function abConstructTOpenGLOptions: TObject;
+begin
+  Result := TOpenGLOptions.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLOptions, 'org.allbinary.graphics.opengles.OpenGLOptions', @abConstructTOpenGLOptions);
   TJava.ClinitRan;
   {AB:END}
 

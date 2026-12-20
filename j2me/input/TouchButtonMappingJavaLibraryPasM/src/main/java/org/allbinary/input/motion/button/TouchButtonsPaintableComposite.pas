@@ -134,6 +134,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonsPaintableComposite, 'org.allbinary.input.motion.button.TouchButtonsPaintableComposite', nil);
   TJava.ClinitRan;
   {AB:END}
 

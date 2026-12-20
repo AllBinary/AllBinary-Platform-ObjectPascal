@@ -128,6 +128,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFlockingAI, 'org.allbinary.game.ag.ai.scroller.FlockingAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

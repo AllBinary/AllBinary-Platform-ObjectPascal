@@ -40,8 +40,14 @@ begin
         Exit(False);
 end;
 
+function abConstructTResource: TObject;
+begin
+  Result := TResource.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TResource, 'org.eclipse.swt.graphics.Resource', @abConstructTResource);
   TJava.ClinitRan;
   {AB:END}
 

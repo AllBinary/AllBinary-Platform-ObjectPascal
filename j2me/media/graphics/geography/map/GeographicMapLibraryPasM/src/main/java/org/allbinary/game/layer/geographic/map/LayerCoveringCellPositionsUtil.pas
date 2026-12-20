@@ -30,7 +30,11 @@ type
   TLayerCoveringCellPositionsUtil = class(TObject)
   public
     cellPositionsUtil: TCellPositionsUtil;
-    class var instance: TLayerCoveringCellPositionsUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLayerCoveringCellPositionsUtil;
+    class function abRead_instance: TLayerCoveringCellPositionsUtil; static;
+    class property instance: TLayerCoveringCellPositionsUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TLayerCoveringCellPositionsUtil; static;
@@ -46,6 +50,25 @@ procedure TLayerCoveringCellPositionsUtil.InitFields;
 begin
   Self.cellPositionsUtil := TCellPositionsUtil.getInstance();
 end;
+class procedure TLayerCoveringCellPositionsUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLayerCoveringCellPositionsUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLayerCoveringCellPositionsUtil.abRead_instance: TLayerCoveringCellPositionsUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TLayerCoveringCellPositionsUtil.Create;
 begin
@@ -88,10 +111,16 @@ begin
         Exit(Self.cellPositionsUtil.getAll(geographicMapInterface, topLeftGeographicMapCellPosition, columns, rows, reusableList));
 end;
 
+function abConstructTLayerCoveringCellPositionsUtil: TObject;
+begin
+  Result := TLayerCoveringCellPositionsUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerCoveringCellPositionsUtil, 'org.allbinary.game.layer.geographic.map.LayerCoveringCellPositionsUtil', @abConstructTLayerCoveringCellPositionsUtil);
   try
-  TLayerCoveringCellPositionsUtil.instance := TLayerCoveringCellPositionsUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLayerCoveringCellPositionsUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.geographic.map.LayerCoveringCellPositionsUtil', JClinitException);
   end;

@@ -74,6 +74,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollisionHelper, 'org.allbinary.game.collision.CollisionHelper', nil);
   TJava.ClinitRan;
   {AB:END}
 

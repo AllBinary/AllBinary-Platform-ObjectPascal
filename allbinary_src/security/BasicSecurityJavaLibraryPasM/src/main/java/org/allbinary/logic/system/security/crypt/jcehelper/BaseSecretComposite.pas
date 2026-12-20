@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TBaseSecretComposite = class(TObject)
   public
-    class var NULL_SECRET_COMPOSITE: TBaseSecretComposite;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_SECRET_COMPOSITE: TBaseSecretComposite;
+    class function abRead_NULL_SECRET_COMPOSITE: TBaseSecretComposite; static;
+    class property NULL_SECRET_COMPOSITE: TBaseSecretComposite read abRead_NULL_SECRET_COMPOSITE;
     constructor Create;
         function encrypt(array_: TArray<ShortInt>): TArray<ShortInt>; virtual;
         function decrypt(array_: TArray<ShortInt>): TArray<ShortInt>; virtual;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TBaseSecretComposite.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_SECRET_COMPOSITE := TBaseSecretComposite.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBaseSecretComposite.abRead_NULL_SECRET_COMPOSITE: TBaseSecretComposite;
+begin
+  abInitStatics();
+  Result := abValue_NULL_SECRET_COMPOSITE;
+end;
+
 
 constructor TBaseSecretComposite.Create;
 begin
@@ -61,10 +84,16 @@ begin
         Exit(TNullUtil.getInstance().NULL_BYTE_ARRAY);
 end;
 
+function abConstructTBaseSecretComposite: TObject;
+begin
+  Result := TBaseSecretComposite.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBaseSecretComposite, 'org.allbinary.logic.system.security.crypt.jcehelper.BaseSecretComposite', @abConstructTBaseSecretComposite);
   try
-  TBaseSecretComposite.NULL_SECRET_COMPOSITE := TBaseSecretComposite.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBaseSecretComposite.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.crypt.jcehelper.BaseSecretComposite', JClinitException);
   end;

@@ -166,6 +166,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicPopupMenuPaintable, 'org.allbinary.game.displayable.canvas.BasicPopupMenuPaintable', nil);
   try
   TBasicPopupMenuPaintable.NAME := 'MENU';
   except

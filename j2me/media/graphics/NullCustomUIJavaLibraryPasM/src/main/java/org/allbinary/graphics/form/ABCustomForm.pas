@@ -128,6 +128,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TABCustomForm, 'org.allbinary.graphics.form.ABCustomForm', nil);
   TJava.ClinitRan;
   {AB:END}
 

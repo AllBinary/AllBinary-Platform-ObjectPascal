@@ -47,8 +47,14 @@ procedure TOpenGLObject3dProcessor.process(gl: IGL10; object3d: TObject; index: 
 begin
 end;
 
+function abConstructTOpenGLObject3dProcessor: TObject;
+begin
+  Result := TOpenGLObject3dProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLObject3dProcessor, 'org.allbinary.graphics.opengles.shader.OpenGLObject3dProcessor', @abConstructTOpenGLObject3dProcessor);
   TJava.ClinitRan;
   {AB:END}
 

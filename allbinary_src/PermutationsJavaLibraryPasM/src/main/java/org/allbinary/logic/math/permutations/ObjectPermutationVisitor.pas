@@ -80,6 +80,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TObjectPermutationVisitor, 'org.allbinary.logic.math.permutations.ObjectPermutationVisitor', nil);
   TJava.ClinitRan;
   {AB:END}
 

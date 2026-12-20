@@ -49,8 +49,14 @@ begin
         Exit(False);
 end;
 
+function abConstructTAppletUtil: TObject;
+begin
+  Result := TAppletUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAppletUtil, 'org.allbinary.AppletUtil', @abConstructTAppletUtil);
   TJava.ClinitRan;
   {AB:END}
 

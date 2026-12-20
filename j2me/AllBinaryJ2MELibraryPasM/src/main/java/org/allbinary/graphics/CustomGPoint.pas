@@ -32,7 +32,11 @@ type
     cx: Integer;
     cy: Integer;
     cz: Integer;
-    class var NULL_CUSTOM_POINT: TCustomGPoint;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_CUSTOM_POINT: TCustomGPoint;
+    class function abRead_NULL_CUSTOM_POINT: TCustomGPoint; static;
+    class property NULL_CUSTOM_POINT: TCustomGPoint read abRead_NULL_CUSTOM_POINT;
     procedure InitFields;
         class function getInstance(point: TGPoint): TCustomGPoint; static;
         class function getInstance3(x: Integer; y: Integer): TCustomGPoint; static;
@@ -55,6 +59,25 @@ begin
   
   
 end;
+class procedure TCustomGPoint.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_CUSTOM_POINT := TCustomGPoint.Create(0, 0, 0);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCustomGPoint.abRead_NULL_CUSTOM_POINT: TCustomGPoint;
+begin
+  abInitStatics();
+  Result := abValue_NULL_CUSTOM_POINT;
+end;
+
     
 
 class function TCustomGPoint.getInstance(point: TGPoint): TCustomGPoint;
@@ -113,8 +136,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCustomGPoint, 'org.allbinary.graphics.CustomGPoint', nil);
   try
-  TCustomGPoint.NULL_CUSTOM_POINT := TCustomGPoint.Create(0, 0, 0);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCustomGPoint.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.CustomGPoint', JClinitException);
   end;

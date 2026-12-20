@@ -49,8 +49,14 @@ begin
         Exit(TLastKeyAIVisitorFactory.instance);
 end;
 
+function abConstructTLastKeyAIVisitorFactory: TObject;
+begin
+  Result := TLastKeyAIVisitorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLastKeyAIVisitorFactory, 'org.allbinary.game.ag.ai.LastKeyAIVisitorFactory', @abConstructTLastKeyAIVisitorFactory);
   try
   TLastKeyAIVisitorFactory.instance := TLastKeyAIVisitor.Create();
   except

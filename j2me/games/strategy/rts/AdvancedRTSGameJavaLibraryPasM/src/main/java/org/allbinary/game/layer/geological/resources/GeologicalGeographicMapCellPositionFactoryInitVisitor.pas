@@ -61,8 +61,14 @@ begin
         geologicalGeographicMapCellPosition_.getGeologicalResource().init();
 end;
 
+function abConstructTGeologicalGeographicMapCellPositionFactoryInitVisitor: TObject;
+begin
+  Result := TGeologicalGeographicMapCellPositionFactoryInitVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeologicalGeographicMapCellPositionFactoryInitVisitor, 'org.allbinary.game.layer.geological.resources.GeologicalGeographicMapCellPositionFactoryInitVisitor', @abConstructTGeologicalGeographicMapCellPositionFactoryInitVisitor);
   TJava.ClinitRan;
   {AB:END}
 

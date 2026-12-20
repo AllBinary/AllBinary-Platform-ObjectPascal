@@ -249,8 +249,14 @@ begin
         Exit(Self.buildingList);
 end;
 
+function abConstructTAdvancedPlayerOwnedRTSLayers: TObject;
+begin
+  Result := TAdvancedPlayerOwnedRTSLayers.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAdvancedPlayerOwnedRTSLayers, 'org.allbinary.game.layer.AdvancedPlayerOwnedRTSLayers', @abConstructTAdvancedPlayerOwnedRTSLayers);
   TJava.ClinitRan;
   {AB:END}
 

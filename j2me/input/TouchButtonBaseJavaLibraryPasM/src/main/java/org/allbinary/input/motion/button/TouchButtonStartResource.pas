@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TTouchButtonStartResource = class(TTouchButtonResource)
   public
-    class var instance: TTouchButtonResource;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TTouchButtonResource;
+    class function abRead_instance: TTouchButtonResource; static;
+    class property instance: TTouchButtonResource read abRead_instance;
         class function getInstance: TTouchButtonResource; static;
         constructor Create;
   end;
@@ -37,6 +41,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TTouchButtonStartResource.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TTouchButtonStartResource.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTouchButtonStartResource.abRead_instance: TTouchButtonResource;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TTouchButtonStartResource.getInstance: TTouchButtonResource;
@@ -50,10 +73,16 @@ begin
         inherited Create('/touch_button_start_64_by_64.png', '/touch_button_start_hint_64_by_64.png');
 end;
 
+function abConstructTTouchButtonStartResource: TObject;
+begin
+  Result := TTouchButtonStartResource.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonStartResource, 'org.allbinary.input.motion.button.TouchButtonStartResource', @abConstructTTouchButtonStartResource);
   try
-  TTouchButtonStartResource.instance := TTouchButtonStartResource.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTouchButtonStartResource.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.TouchButtonStartResource', JClinitException);
   end;

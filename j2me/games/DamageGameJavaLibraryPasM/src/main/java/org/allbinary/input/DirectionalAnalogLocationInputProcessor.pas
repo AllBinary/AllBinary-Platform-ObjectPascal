@@ -142,6 +142,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDirectionalAnalogLocationInputProcessor, 'org.allbinary.input.DirectionalAnalogLocationInputProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

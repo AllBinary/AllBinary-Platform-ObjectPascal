@@ -105,8 +105,14 @@ begin
         end;
 end;
 
+function abConstructTStupidTimer: TObject;
+begin
+  Result := TStupidTimer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStupidTimer, 'org.allbinary.time.StupidTimer', @abConstructTStupidTimer);
   TJava.ClinitRan;
   {AB:END}
 

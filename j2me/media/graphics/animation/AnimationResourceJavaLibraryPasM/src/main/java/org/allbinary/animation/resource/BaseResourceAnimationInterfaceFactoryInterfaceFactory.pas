@@ -50,7 +50,7 @@ type
         procedure addRectangleArrayOfArrays(resource: string; rectangleArrayOfArrays: TArray<TArray<TRectangle>>); virtual;
         function isFeature: Boolean; virtual;
         function isLoadingLevel(level: Integer): Boolean; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
         function getHashtable: TABHashtable<TObject, TObject>; virtual;
         function getRectangleHashtable: TABHashtable<TObject, TObject>; virtual;
         function getRectangleArrayOfArraysHashtable: TABHashtable<TObject, TObject>; virtual;
@@ -203,7 +203,7 @@ end;
 
 function TBaseResourceAnimationInterfaceFactoryInterfaceFactory.toString: string;
 begin
-        Exit(TStringMaker.Create().append(Self.ClassType.ClassName).append(TCommonSeps.getInstance().SEMICOLON).append(TCommonSeps.getInstance().SPACE).append(Self.name).toString());
+        Exit(TStringMaker.Create().append(TJava.BinaryName(Self.ClassType)).append(TCommonSeps.getInstance().SEMICOLON).append(TCommonSeps.getInstance().SPACE).append(Self.name).toString());
 end;
     
 
@@ -238,6 +238,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBaseResourceAnimationInterfaceFactoryInterfaceFactory, 'org.allbinary.animation.resource.BaseResourceAnimationInterfaceFactoryInterfaceFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

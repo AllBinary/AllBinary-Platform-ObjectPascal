@@ -32,7 +32,7 @@ type
     name: string;
     procedure InitFields;
         constructor Create(name: string);
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -60,6 +60,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameType, 'org.allbinary.game.GameType', nil);
   TJava.ClinitRan;
   {AB:END}
 

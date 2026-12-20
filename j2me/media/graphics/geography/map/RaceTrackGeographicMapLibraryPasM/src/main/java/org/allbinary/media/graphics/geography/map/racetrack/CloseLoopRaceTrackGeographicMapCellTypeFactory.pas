@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TCloseLoopRaceTrackGeographicMapCellTypeFactory = class(TRaceTrackGeographicMapCellTypeFactory)
   public
-    class var instanceC: TCloseLoopRaceTrackGeographicMapCellTypeFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TCloseLoopRaceTrackGeographicMapCellTypeFactory;
+    class function abRead_instanceC: TCloseLoopRaceTrackGeographicMapCellTypeFactory; static;
+    class property instanceC: TCloseLoopRaceTrackGeographicMapCellTypeFactory read abRead_instanceC;
         class function getInstance: TCloseLoopRaceTrackGeographicMapCellTypeFactory; static;
         constructor Create;
   end;
@@ -40,6 +44,25 @@ uses
 
 
 {AB:CODE}
+class procedure TCloseLoopRaceTrackGeographicMapCellTypeFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TCloseLoopRaceTrackGeographicMapCellTypeFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCloseLoopRaceTrackGeographicMapCellTypeFactory.abRead_instanceC: TCloseLoopRaceTrackGeographicMapCellTypeFactory;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
     
 
 class function TCloseLoopRaceTrackGeographicMapCellTypeFactory.getInstance: TCloseLoopRaceTrackGeographicMapCellTypeFactory;
@@ -56,10 +79,16 @@ begin
         Self.FINISH_LINE_ROAD_CELL_TYPE := Self.START_LINE_ROAD_CELL_TYPE;
 end;
 
+function abConstructTCloseLoopRaceTrackGeographicMapCellTypeFactory: TObject;
+begin
+  Result := TCloseLoopRaceTrackGeographicMapCellTypeFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCloseLoopRaceTrackGeographicMapCellTypeFactory, 'org.allbinary.media.graphics.geography.map.racetrack.CloseLoopRaceTrackGeographicMapCellTypeFactory', @abConstructTCloseLoopRaceTrackGeographicMapCellTypeFactory);
   try
-  TCloseLoopRaceTrackGeographicMapCellTypeFactory.instanceC := TCloseLoopRaceTrackGeographicMapCellTypeFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCloseLoopRaceTrackGeographicMapCellTypeFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.racetrack.CloseLoopRaceTrackGeographicMapCellTypeFactory', JClinitException);
   end;

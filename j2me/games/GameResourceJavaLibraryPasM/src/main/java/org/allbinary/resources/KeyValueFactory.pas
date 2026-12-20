@@ -30,7 +30,11 @@ type
   TKeyValueFactory = class(TObject)
   public
     MAP: TABHashtable<TObject, TObject>;
-    class var instance: TKeyValueFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TKeyValueFactory;
+    class function abRead_instance: TKeyValueFactory; static;
+    class property instance: TKeyValueFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TKeyValueFactory; static;
@@ -48,6 +52,25 @@ procedure TKeyValueFactory.InitFields;
 begin
   Self.MAP := TStdUtil.getInstance().createHashtable();
 end;
+class procedure TKeyValueFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TKeyValueFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TKeyValueFactory.abRead_instance: TKeyValueFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TKeyValueFactory.Create;
 begin
@@ -70,10 +93,16 @@ begin
         Exit(TJava.UnboxString(TJava.ToObject(Self.MAP.get(TJava.Box(TJava.Box(key))))));
 end;
 
+function abConstructTKeyValueFactory: TObject;
+begin
+  Result := TKeyValueFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TKeyValueFactory, 'org.allbinary.resources.KeyValueFactory', @abConstructTKeyValueFactory);
   try
-  TKeyValueFactory.instance := TKeyValueFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TKeyValueFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.resources.KeyValueFactory', JClinitException);
   end;

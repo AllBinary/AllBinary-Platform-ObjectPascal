@@ -67,6 +67,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommandTextItem, 'org.allbinary.graphics.form.item.CommandTextItem', nil);
   TJava.ClinitRan;
   {AB:END}
 

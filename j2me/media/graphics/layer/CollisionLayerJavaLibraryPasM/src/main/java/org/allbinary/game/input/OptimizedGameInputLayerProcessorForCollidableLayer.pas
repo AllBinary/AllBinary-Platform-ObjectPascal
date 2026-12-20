@@ -67,8 +67,14 @@ begin
         end;
 end;
 
+function abConstructTOptimizedGameInputLayerProcessorForCollidableLayer: TObject;
+begin
+  Result := TOptimizedGameInputLayerProcessorForCollidableLayer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOptimizedGameInputLayerProcessorForCollidableLayer, 'org.allbinary.game.input.OptimizedGameInputLayerProcessorForCollidableLayer', @abConstructTOptimizedGameInputLayerProcessorForCollidableLayer);
   TJava.ClinitRan;
   {AB:END}
 

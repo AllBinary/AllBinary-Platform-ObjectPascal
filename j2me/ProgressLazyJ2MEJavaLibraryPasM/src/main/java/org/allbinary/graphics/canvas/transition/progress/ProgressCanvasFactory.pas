@@ -62,8 +62,14 @@ begin
         Exit(TProgressCanvasFactory.getInstance());
 end;
 
+function abConstructTProgressCanvasFactory: TObject;
+begin
+  Result := TProgressCanvasFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TProgressCanvasFactory, 'org.allbinary.graphics.canvas.transition.progress.ProgressCanvasFactory', @abConstructTProgressCanvasFactory);
   try
   TProgressCanvasFactory.PROGRESS_FORM_SCREEN := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

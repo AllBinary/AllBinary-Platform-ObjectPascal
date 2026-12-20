@@ -41,8 +41,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTSynchObject: TObject;
+begin
+  Result := TSynchObject.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSynchObject, 'org.allbinary.thread.SynchObject', @abConstructTSynchObject);
   TJava.ClinitRan;
   {AB:END}
 

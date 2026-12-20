@@ -33,7 +33,11 @@ type
     GAME_START: TLicenseLoadingType;
     LOGIN: TLicenseLoadingType;
     OTHER: TLicenseLoadingType;
-    class var instance: TLicenseLoadingTypeFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLicenseLoadingTypeFactory;
+    class function abRead_instance: TLicenseLoadingTypeFactory; static;
+    class property instance: TLicenseLoadingTypeFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getIntance: TLicenseLoadingTypeFactory; static;
@@ -50,6 +54,25 @@ begin
   Self.LOGIN := TLicenseLoadingType.Create('Login');
   Self.OTHER := TLicenseLoadingType.Create('Other/Usually The First Non Demo Level');
 end;
+class procedure TLicenseLoadingTypeFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLicenseLoadingTypeFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLicenseLoadingTypeFactory.abRead_instance: TLicenseLoadingTypeFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TLicenseLoadingTypeFactory.Create;
 begin
@@ -63,10 +86,16 @@ begin
         Exit(TLicenseLoadingTypeFactory.instance);
 end;
 
+function abConstructTLicenseLoadingTypeFactory: TObject;
+begin
+  Result := TLicenseLoadingTypeFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLicenseLoadingTypeFactory, 'org.allbinary.game.midlet.LicenseLoadingTypeFactory', @abConstructTLicenseLoadingTypeFactory);
   try
-  TLicenseLoadingTypeFactory.instance := TLicenseLoadingTypeFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLicenseLoadingTypeFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.midlet.LicenseLoadingTypeFactory', JClinitException);
   end;

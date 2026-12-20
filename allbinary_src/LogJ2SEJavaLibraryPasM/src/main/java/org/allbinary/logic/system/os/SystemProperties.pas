@@ -34,7 +34,11 @@ type
     OS_ARCH: string;
     OS_VERSION: string;
     USER_HOME: string;
-    class var instance: TSystemProperties;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TSystemProperties;
+    class function abRead_instance: TSystemProperties; static;
+    class property instance: TSystemProperties read abRead_instance;
     procedure InitFields;
         class function getInstance: TSystemProperties; static;
         constructor Create;
@@ -55,6 +59,25 @@ begin
   Self.OS_VERSION := 'os.version';
   Self.USER_HOME := 'user.home';
 end;
+class procedure TSystemProperties.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TSystemProperties.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSystemProperties.abRead_instance: TSystemProperties;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TSystemProperties.getInstance: TSystemProperties;
@@ -93,10 +116,16 @@ begin
         Exit(TJava.GetProperty(Self.USER_HOME));
 end;
 
+function abConstructTSystemProperties: TObject;
+begin
+  Result := TSystemProperties.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSystemProperties, 'org.allbinary.logic.system.os.SystemProperties', @abConstructTSystemProperties);
   try
-  TSystemProperties.instance := TSystemProperties.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSystemProperties.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.os.SystemProperties', JClinitException);
   end;

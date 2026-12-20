@@ -38,7 +38,7 @@ type
     procedure InitFields;
     constructor Create;
         procedure visit; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -89,8 +89,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTAnimationFactoryInitializationVisitor: TObject;
+begin
+  Result := TAnimationFactoryInitializationVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnimationFactoryInitializationVisitor, 'org.allbinary.animation.image.AnimationFactoryInitializationVisitor', @abConstructTAnimationFactoryInitializationVisitor);
   TJava.ClinitRan;
   {AB:END}
 

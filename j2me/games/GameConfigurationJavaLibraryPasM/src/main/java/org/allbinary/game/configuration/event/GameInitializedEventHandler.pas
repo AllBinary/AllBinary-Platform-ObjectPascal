@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TGameInitializedEventHandler = class(TBasicEventHandler)
   public
-    class var gameKeyEventHandler: TGameInitializedEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_gameKeyEventHandler: TGameInitializedEventHandler;
+    class function abRead_gameKeyEventHandler: TGameInitializedEventHandler; static;
+    class property gameKeyEventHandler: TGameInitializedEventHandler read abRead_gameKeyEventHandler;
         constructor Create;
         class function getInstance: TGameInitializedEventHandler; static;
         procedure process(eventObject: TAllBinaryEventObject; eventListenerInterface_: IEventListenerInterface); override;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TGameInitializedEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_gameKeyEventHandler := TGameInitializedEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameInitializedEventHandler.abRead_gameKeyEventHandler: TGameInitializedEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_gameKeyEventHandler;
+end;
+
     
 
 constructor TGameInitializedEventHandler.Create;
@@ -64,10 +87,16 @@ begin
         gameInitializedListenerInterface_.onGameInitialized(TGameInitializedEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTGameInitializedEventHandler: TObject;
+begin
+  Result := TGameInitializedEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameInitializedEventHandler, 'org.allbinary.game.configuration.event.GameInitializedEventHandler', @abConstructTGameInitializedEventHandler);
   try
-  TGameInitializedEventHandler.gameKeyEventHandler := TGameInitializedEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameInitializedEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.event.GameInitializedEventHandler', JClinitException);
   end;

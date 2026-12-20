@@ -50,8 +50,14 @@ begin
         Exit(TFrictionData.FRICTION_DENOMINATOR);
 end;
 
+function abConstructTFrictionData: TObject;
+begin
+  Result := TFrictionData.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFrictionData, 'org.allbinary.game.physics.friction.FrictionData', @abConstructTFrictionData);
   try
   TFrictionData.FRICTION_DENOMINATOR := 100;
   except

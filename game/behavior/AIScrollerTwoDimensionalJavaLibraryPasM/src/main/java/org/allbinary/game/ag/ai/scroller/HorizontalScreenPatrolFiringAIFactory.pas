@@ -58,8 +58,14 @@ begin
         Exit(THorizontalScreenPatrolAI.Create(hashtable, ownerLayerInterface, gameInput_));
 end;
 
+function abConstructTHorizontalScreenPatrolFiringAIFactory: TObject;
+begin
+  Result := THorizontalScreenPatrolFiringAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THorizontalScreenPatrolFiringAIFactory, 'org.allbinary.game.ag.ai.scroller.HorizontalScreenPatrolFiringAIFactory', @abConstructTHorizontalScreenPatrolFiringAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

@@ -30,7 +30,11 @@ type
   TMirrorMotionGestureEventUtil = class(TObject)
   public
     motionEventCircularPool: TMotionEventCircularPool;
-    class var instance: TMirrorMotionGestureEventUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TMirrorMotionGestureEventUtil;
+    class function abRead_instance: TMirrorMotionGestureEventUtil; static;
+    class property instance: TMirrorMotionGestureEventUtil read abRead_instance;
     procedure InitFields;
         constructor Create;
         function mirrorVerticle(motionGestureEvent_: TMotionGestureEvent; halfWidth: Integer): TMotionGestureEvent; virtual;
@@ -49,6 +53,25 @@ procedure TMirrorMotionGestureEventUtil.InitFields;
 begin
   
 end;
+class procedure TMirrorMotionGestureEventUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TMirrorMotionGestureEventUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TMirrorMotionGestureEventUtil.abRead_instance: TMirrorMotionGestureEventUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 constructor TMirrorMotionGestureEventUtil.Create;
@@ -100,10 +123,16 @@ begin
         Exit(TMirrorMotionGestureEventUtil.instance);
 end;
 
+function abConstructTMirrorMotionGestureEventUtil: TObject;
+begin
+  Result := TMirrorMotionGestureEventUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMirrorMotionGestureEventUtil, 'org.allbinary.input.motion.gesture.MirrorMotionGestureEventUtil', @abConstructTMirrorMotionGestureEventUtil);
   try
-  TMirrorMotionGestureEventUtil.instance := TMirrorMotionGestureEventUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TMirrorMotionGestureEventUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.gesture.MirrorMotionGestureEventUtil', JClinitException);
   end;

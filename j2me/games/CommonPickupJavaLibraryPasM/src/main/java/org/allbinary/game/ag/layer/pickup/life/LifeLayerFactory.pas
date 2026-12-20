@@ -58,8 +58,14 @@ begin
         Exit(TLifeLayer.Create());
 end;
 
+function abConstructTLifeLayerFactory: TObject;
+begin
+  Result := TLifeLayerFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLifeLayerFactory, 'org.allbinary.game.ag.layer.pickup.life.LifeLayerFactory', @abConstructTLifeLayerFactory);
   TJava.ClinitRan;
   {AB:END}
 

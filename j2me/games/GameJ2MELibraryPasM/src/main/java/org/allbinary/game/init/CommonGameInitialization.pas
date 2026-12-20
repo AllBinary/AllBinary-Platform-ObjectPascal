@@ -88,6 +88,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommonGameInitialization, 'org.allbinary.game.init.CommonGameInitialization', nil);
   TJava.ClinitRan;
   {AB:END}
 

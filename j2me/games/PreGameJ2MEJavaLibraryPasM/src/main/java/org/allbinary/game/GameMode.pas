@@ -37,7 +37,7 @@ type
         constructor Create(name: string);
         procedure setName(name: string);
         function getName: string; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -80,6 +80,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameMode, 'org.allbinary.game.GameMode', nil);
   try
   TGameMode.NONE := TGameMode.Create(TStringUtil.getInstance().NULL_STRING);
   TGameMode.SERVER := TGameMode.Create('Server');

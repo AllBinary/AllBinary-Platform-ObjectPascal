@@ -73,8 +73,14 @@ begin
         end;
 end;
 
+function abConstructTEndLevelNoBuildingSelectedTouchButtonsBuilder: TObject;
+begin
+  Result := TEndLevelNoBuildingSelectedTouchButtonsBuilder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TEndLevelNoBuildingSelectedTouchButtonsBuilder, 'org.allbinary.input.motion.button.EndLevelNoBuildingSelectedTouchButtonsBuilder', @abConstructTEndLevelNoBuildingSelectedTouchButtonsBuilder);
   TJava.ClinitRan;
   {AB:END}
 

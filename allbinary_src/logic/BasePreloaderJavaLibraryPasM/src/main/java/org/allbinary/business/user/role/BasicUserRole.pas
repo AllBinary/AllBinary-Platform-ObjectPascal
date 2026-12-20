@@ -42,7 +42,7 @@ type
         function getSessionTimeout: Int64; virtual;
         function getSessionInactivityTimeout: Int64; virtual;
         function equals(basicUserRole_: TBasicUserRole): Boolean; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -121,6 +121,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicUserRole, 'org.allbinary.business.user.role.BasicUserRole', nil);
   TJava.ClinitRan;
   {AB:END}
 

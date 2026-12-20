@@ -32,7 +32,11 @@ type
     EXTENSION_SEP: string;
     SEPARATORCHAR: WideChar;
     SEPARATOR: string;
-    class var instance: TAbPathData;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAbPathData;
+    class function abRead_instance: TAbPathData; static;
+    class property instance: TAbPathData read abRead_instance;
     procedure InitFields;
         class function getInstance: TAbPathData; static;
         constructor Create;
@@ -51,6 +55,25 @@ begin
   Self.SEPARATORCHAR := '/';
   Self.SEPARATOR := TCommonSeps.getInstance().FORWARD_SLASH;
 end;
+class procedure TAbPathData.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAbPathData.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAbPathData.abRead_instance: TAbPathData;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TAbPathData.getInstance: TAbPathData;
@@ -65,10 +88,16 @@ begin
     InitFields;
 end;
 
+function abConstructTAbPathData: TObject;
+begin
+  Result := TAbPathData.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAbPathData, 'org.allbinary.logic.io.path.AbPathData', @abConstructTAbPathData);
   try
-  TAbPathData.instance := TAbPathData.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAbPathData.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.path.AbPathData', JClinitException);
   end;

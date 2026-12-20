@@ -90,6 +90,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScrollMapEvent, 'org.allbinary.layer.event.ScrollMapEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

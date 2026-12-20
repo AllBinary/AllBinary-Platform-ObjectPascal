@@ -139,6 +139,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THudTimer, 'org.allbinary.game.ag.layer.hud.basic.time.HudTimer', nil);
   TJava.ClinitRan;
   {AB:END}
 

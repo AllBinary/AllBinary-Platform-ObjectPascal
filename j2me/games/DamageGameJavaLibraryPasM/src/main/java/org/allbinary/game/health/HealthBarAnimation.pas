@@ -116,6 +116,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THealthBarAnimation, 'org.allbinary.game.health.HealthBarAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

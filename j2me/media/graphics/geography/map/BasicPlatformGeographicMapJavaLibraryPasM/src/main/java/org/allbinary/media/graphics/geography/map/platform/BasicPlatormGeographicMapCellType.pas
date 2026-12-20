@@ -108,6 +108,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicPlatormGeographicMapCellType, 'org.allbinary.media.graphics.geography.map.platform.BasicPlatormGeographicMapCellType', nil);
   TJava.ClinitRan;
   {AB:END}
 

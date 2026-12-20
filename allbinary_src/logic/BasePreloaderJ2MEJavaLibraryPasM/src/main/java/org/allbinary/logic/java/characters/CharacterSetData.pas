@@ -35,7 +35,11 @@ type
     UTF_16: string;
     UTF_16BE: string;
     UTF_16LE: string;
-    class var instance: TCharacterSetData;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCharacterSetData;
+    class function abRead_instance: TCharacterSetData; static;
+    class property instance: TCharacterSetData read abRead_instance;
     procedure InitFields;
         class function getInstance: TCharacterSetData; static;
         constructor Create;
@@ -54,6 +58,25 @@ begin
   Self.UTF_16BE := 'UTF-16BE';
   Self.UTF_16LE := 'UTF-16LE';
 end;
+class procedure TCharacterSetData.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCharacterSetData.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCharacterSetData.abRead_instance: TCharacterSetData;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TCharacterSetData.getInstance: TCharacterSetData;
@@ -68,10 +91,16 @@ begin
     InitFields;
 end;
 
+function abConstructTCharacterSetData: TObject;
+begin
+  Result := TCharacterSetData.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCharacterSetData, 'org.allbinary.logic.java.characters.CharacterSetData', @abConstructTCharacterSetData);
   try
-  TCharacterSetData.instance := TCharacterSetData.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCharacterSetData.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.java.characters.CharacterSetData', JClinitException);
   end;

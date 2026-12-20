@@ -203,6 +203,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMapSelectionGameInputProcessor, 'org.allbinary.game.input.MapSelectionGameInputProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

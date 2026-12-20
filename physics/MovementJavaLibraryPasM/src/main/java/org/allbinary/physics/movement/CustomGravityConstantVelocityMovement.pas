@@ -71,6 +71,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCustomGravityConstantVelocityMovement, 'org.allbinary.physics.movement.CustomGravityConstantVelocityMovement', nil);
   TJava.ClinitRan;
   {AB:END}
 

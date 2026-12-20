@@ -58,7 +58,11 @@ type
     TRANSPARENT_RED: TBasicColor;
     CLEAR_COLOR: TBasicColor;
     BORDER_COLOR: TBasicColor;
-    class var instance: TBasicColorFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBasicColorFactory;
+    class function abRead_instance: TBasicColorFactory; static;
+    class property instance: TBasicColorFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TBasicColorFactory; static;
@@ -107,6 +111,25 @@ begin
   Self.CLEAR_COLOR := Self.BLACK;
   Self.BORDER_COLOR := Self.WHITE;
 end;
+class procedure TBasicColorFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBasicColorFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBasicColorFactory.abRead_instance: TBasicColorFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TBasicColorFactory.Create;
 begin
@@ -147,10 +170,16 @@ begin
         Exit(TBasicColor.Create(alphaValue, (((((((alphaValue) shl (24))) and (ALPHA_MASK))) + (((((r) shl (16))) and ($00FF0000)))) + (((((g) shl (8))) and ($0000FF00)))) + (((b) and ($000000FF))), TStringUtil.getInstance().EMPTY_STRING));
 end;
 
+function abConstructTBasicColorFactory: TObject;
+begin
+  Result := TBasicColorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicColorFactory, 'org.allbinary.graphics.color.BasicColorFactory', @abConstructTBasicColorFactory);
   try
-  TBasicColorFactory.instance := TBasicColorFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBasicColorFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.color.BasicColorFactory', JClinitException);
   end;

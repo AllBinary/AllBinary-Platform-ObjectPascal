@@ -76,6 +76,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMultiPlayerGameLayer, 'org.allbinary.game.multiplayer.layer.MultiPlayerGameLayer', nil);
   TJava.ClinitRan;
   {AB:END}
 

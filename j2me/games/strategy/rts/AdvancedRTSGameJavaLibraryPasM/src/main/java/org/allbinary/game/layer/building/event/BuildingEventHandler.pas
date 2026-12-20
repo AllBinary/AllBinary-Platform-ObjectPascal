@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TBuildingEventHandler = class(TBasicEventHandler)
   public
-    class var eventHandler: TBuildingEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_eventHandler: TBuildingEventHandler;
+    class function abRead_eventHandler: TBuildingEventHandler; static;
+    class property eventHandler: TBuildingEventHandler read abRead_eventHandler write abValue_eventHandler;
         constructor Create;
         class function getInstance: TBuildingEventHandler; static;
         procedure process(eventObject: TAllBinaryEventObject; eventListenerInterface_: IEventListenerInterface); override;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TBuildingEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_eventHandler := TBuildingEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBuildingEventHandler.abRead_eventHandler: TBuildingEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_eventHandler;
+end;
+
     
 
 constructor TBuildingEventHandler.Create;
@@ -64,10 +87,16 @@ begin
         buildingEventListenerInterface_.onBuildingEvent(TRTSLayerEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTBuildingEventHandler: TObject;
+begin
+  Result := TBuildingEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBuildingEventHandler, 'org.allbinary.game.layer.building.event.BuildingEventHandler', @abConstructTBuildingEventHandler);
   try
-  TBuildingEventHandler.eventHandler := TBuildingEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBuildingEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.building.event.BuildingEventHandler', JClinitException);
   end;

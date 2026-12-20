@@ -55,8 +55,14 @@ begin
         Exit(weaponLayer_);
 end;
 
+function abConstructTWeaponLayerCircularPool: TObject;
+begin
+  Result := TWeaponLayerCircularPool.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWeaponLayerCircularPool, 'org.allbinary.game.layer.weapon.WeaponLayerCircularPool', @abConstructTWeaponLayerCircularPool);
   TJava.ClinitRan;
   {AB:END}
 

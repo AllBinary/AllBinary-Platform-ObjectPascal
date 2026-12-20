@@ -90,8 +90,14 @@ begin
         Self.pool.visit(sourceLayerInterface);
 end;
 
+function abConstructTHealPickedUpLayerInterfaceFactory: TObject;
+begin
+  Result := THealPickedUpLayerInterfaceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THealPickedUpLayerInterfaceFactory, 'org.allbinary.game.ag.layer.pickup.health.HealPickedUpLayerInterfaceFactory', @abConstructTHealPickedUpLayerInterfaceFactory);
   try
   THealPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface := TCountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY;
   except

@@ -69,8 +69,14 @@ begin
         end;
 end;
 
+function abConstructTCollidableInterfaceLayerProcessor: TObject;
+begin
+  Result := TCollidableInterfaceLayerProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableInterfaceLayerProcessor, 'org.allbinary.game.collision.layer.CollidableInterfaceLayerProcessor', @abConstructTCollidableInterfaceLayerProcessor);
   TJava.ClinitRan;
   {AB:END}
 

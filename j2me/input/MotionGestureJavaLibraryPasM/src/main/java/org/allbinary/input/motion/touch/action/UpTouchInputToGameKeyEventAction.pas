@@ -56,8 +56,14 @@ begin
         inherited Create('Up Action', TTouchMotionGestureFactory.getInstance().UP, TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping());
 end;
 
+function abConstructTUpTouchInputToGameKeyEventAction: TObject;
+begin
+  Result := TUpTouchInputToGameKeyEventAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUpTouchInputToGameKeyEventAction, 'org.allbinary.input.motion.touch.action.UpTouchInputToGameKeyEventAction', @abConstructTUpTouchInputToGameKeyEventAction);
   try
   TUpTouchInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

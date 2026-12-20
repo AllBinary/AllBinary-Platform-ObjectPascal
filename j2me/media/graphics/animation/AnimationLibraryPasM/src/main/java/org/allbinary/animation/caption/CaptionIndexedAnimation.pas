@@ -168,6 +168,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCaptionIndexedAnimation, 'org.allbinary.animation.caption.CaptionIndexedAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

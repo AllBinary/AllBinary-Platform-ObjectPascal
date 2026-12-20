@@ -30,7 +30,11 @@ type
   // J2SEForJ2ME
   TJ2SEUtil = class(TObject)
   public
-    class var instance: TJ2SEUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TJ2SEUtil;
+    class function abRead_instance: TJ2SEUtil; static;
+    class property instance: TJ2SEUtil read abRead_instance;
     constructor Create;
         class function getInstance: TJ2SEUtil; static;
         function getHashMapAsArray(hashMap_: TJavaHashMap<TObject, TObject>): TArray<TObject>; virtual;
@@ -41,6 +45,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TJ2SEUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TJ2SEUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TJ2SEUtil.abRead_instance: TJ2SEUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TJ2SEUtil.Create;
 begin
@@ -80,10 +103,16 @@ begin
         Exit(objectArray);
 end;
 
+function abConstructTJ2SEUtil: TObject;
+begin
+  Result := TJ2SEUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TJ2SEUtil, 'org.allbinary.J2SEUtil', @abConstructTJ2SEUtil);
   try
-  TJ2SEUtil.instance := TJ2SEUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TJ2SEUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.J2SEUtil', JClinitException);
   end;

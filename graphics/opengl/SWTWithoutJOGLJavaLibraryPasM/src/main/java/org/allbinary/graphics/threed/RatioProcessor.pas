@@ -47,8 +47,14 @@ procedure TRatioProcessor.setCustom(width: Integer; height: Integer; ratio: Sing
 begin
 end;
 
+function abConstructTRatioProcessor: TObject;
+begin
+  Result := TRatioProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRatioProcessor, 'org.allbinary.graphics.threed.RatioProcessor', @abConstructTRatioProcessor);
   TJava.ClinitRan;
   {AB:END}
 

@@ -67,8 +67,14 @@ begin
         end;
 end;
 
+function abConstructTAllAnimationsEverywhereTileMapPlacementVisitor: TObject;
+begin
+  Result := TAllAnimationsEverywhereTileMapPlacementVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllAnimationsEverywhereTileMapPlacementVisitor, 'org.allbinary.game.behavior.topview.placement.AllAnimationsEverywhereTileMapPlacementVisitor', @abConstructTAllAnimationsEverywhereTileMapPlacementVisitor);
   TJava.ClinitRan;
   {AB:END}
 

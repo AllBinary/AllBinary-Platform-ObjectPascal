@@ -32,7 +32,11 @@ type
     DES: string;
     DESEDE: string;
     BLOWFISH: string;
-    class var instance: TKeySpecFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TKeySpecFactory;
+    class function abRead_instance: TKeySpecFactory; static;
+    class property instance: TKeySpecFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TKeySpecFactory; overload; static;
         constructor Create;
@@ -52,6 +56,25 @@ begin
   Self.DESEDE := 'DESede';
   Self.BLOWFISH := 'Blowfish';
 end;
+class procedure TKeySpecFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TKeySpecFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TKeySpecFactory.abRead_instance: TKeySpecFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TKeySpecFactory.getInstance: TKeySpecFactory;
@@ -90,10 +113,16 @@ begin
         end;
 end;
 
+function abConstructTKeySpecFactory: TObject;
+begin
+  Result := TKeySpecFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TKeySpecFactory, 'org.allbinary.logic.system.security.crypt.jcehelper.KeySpecFactory', @abConstructTKeySpecFactory);
   try
-  TKeySpecFactory.instance := TKeySpecFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TKeySpecFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.crypt.jcehelper.KeySpecFactory', JClinitException);
   end;

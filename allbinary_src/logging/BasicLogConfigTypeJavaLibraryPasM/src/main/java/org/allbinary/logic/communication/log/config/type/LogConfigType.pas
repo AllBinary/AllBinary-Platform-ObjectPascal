@@ -84,6 +84,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLogConfigType, 'org.allbinary.logic.communication.log.config.type.LogConfigType', nil);
   TJava.ClinitRan;
   {AB:END}
 

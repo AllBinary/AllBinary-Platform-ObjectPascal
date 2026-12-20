@@ -60,6 +60,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TProgressPaintable, 'org.allbinary.graphics.canvas.transition.progress.ProgressPaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

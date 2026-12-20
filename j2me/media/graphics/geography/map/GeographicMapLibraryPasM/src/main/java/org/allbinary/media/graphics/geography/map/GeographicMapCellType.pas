@@ -36,7 +36,7 @@ type
     procedure InitFields;
         constructor Create(type_: Integer; reset: Integer);
         function getType: Integer; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -88,6 +88,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeographicMapCellType, 'org.allbinary.media.graphics.geography.map.GeographicMapCellType', nil);
   try
   TGeographicMapCellType.NULL_GEOGRAPHIC_MAP_CELL_TYPE_ARRAY := nil;
   TGeographicMapCellType.NULL_GEOGRAPHIC_MAP_CELL_TYPE := TGeographicMapCellType.Create(Low(Integer), 0);

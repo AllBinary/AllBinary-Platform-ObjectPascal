@@ -68,8 +68,14 @@ procedure TGLHolder.run(renderer: TObject);
 begin
 end;
 
+function abConstructTGLHolder: TObject;
+begin
+  Result := TGLHolder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGLHolder, 'org.allbinary.graphics.threed.GLHolder', @abConstructTGLHolder);
   TJava.ClinitRan;
   {AB:END}
 

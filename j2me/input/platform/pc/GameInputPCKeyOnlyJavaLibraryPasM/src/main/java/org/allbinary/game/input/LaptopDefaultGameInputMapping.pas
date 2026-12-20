@@ -99,8 +99,14 @@ begin
         inputToGameKeyMapping_.add(gameKeyFactory_.LEVEL_UP, pcKeyFactory_.PERIOD);
 end;
 
+function abConstructTLaptopDefaultGameInputMapping: TObject;
+begin
+  Result := TLaptopDefaultGameInputMapping.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLaptopDefaultGameInputMapping, 'org.allbinary.game.input.LaptopDefaultGameInputMapping', @abConstructTLaptopDefaultGameInputMapping);
   TJava.ClinitRan;
   {AB:END}
 

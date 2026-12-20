@@ -92,6 +92,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBufferedLineReader, 'org.allbinary.logic.io.BufferedLineReader', nil);
   TJava.ClinitRan;
   {AB:END}
 

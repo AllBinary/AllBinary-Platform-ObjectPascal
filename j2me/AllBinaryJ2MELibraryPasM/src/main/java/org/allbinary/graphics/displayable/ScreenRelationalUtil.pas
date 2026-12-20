@@ -15,7 +15,11 @@ type
   {AB:TYPES}
   TScreenRelationalUtil = class(TObject)
   public
-    class var instance: TScreenRelationalUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TScreenRelationalUtil;
+    class function abRead_instance: TScreenRelationalUtil; static;
+    class property instance: TScreenRelationalUtil read abRead_instance;
     constructor Create;
         class function getInstance: TScreenRelationalUtil; static;
         function getScaleImage(image_: TImage): Single; virtual;
@@ -31,6 +35,25 @@ uses
 
 
 {AB:CODE}
+class procedure TScreenRelationalUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TScreenRelationalUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TScreenRelationalUtil.abRead_instance: TScreenRelationalUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TScreenRelationalUtil.Create;
 begin
@@ -89,10 +112,16 @@ begin
         Exit(Integer(Trunc(((Self.getScaleWHA(aWidth, aHeight, add)) * (aHeight)))));
 end;
 
+function abConstructTScreenRelationalUtil: TObject;
+begin
+  Result := TScreenRelationalUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScreenRelationalUtil, 'org.allbinary.graphics.displayable.ScreenRelationalUtil', @abConstructTScreenRelationalUtil);
   try
-  TScreenRelationalUtil.instance := TScreenRelationalUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TScreenRelationalUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.ScreenRelationalUtil', JClinitException);
   end;

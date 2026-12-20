@@ -54,6 +54,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSourceCollisionHelper, 'org.allbinary.game.collision.SourceCollisionHelper', nil);
   TJava.ClinitRan;
   {AB:END}
 

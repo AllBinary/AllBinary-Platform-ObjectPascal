@@ -65,6 +65,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStaticViewPosition, 'org.allbinary.view.StaticViewPosition', nil);
   TJava.ClinitRan;
   {AB:END}
 

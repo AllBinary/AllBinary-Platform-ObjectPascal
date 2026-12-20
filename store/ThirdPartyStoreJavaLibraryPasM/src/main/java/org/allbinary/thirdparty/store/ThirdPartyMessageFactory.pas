@@ -32,7 +32,11 @@ type
     AUTHORIZED: string;
     NOT_AUTHORIZED: string;
     LINKAGE_ERROR: string;
-    class var instance: TThirdPartyMessageFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TThirdPartyMessageFactory;
+    class function abRead_instance: TThirdPartyMessageFactory; static;
+    class property instance: TThirdPartyMessageFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TThirdPartyMessageFactory; static;
@@ -48,6 +52,25 @@ begin
   Self.NOT_AUTHORIZED := 'Not Authorized';
   Self.LINKAGE_ERROR := 'Linkage Error';
 end;
+class procedure TThirdPartyMessageFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TThirdPartyMessageFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TThirdPartyMessageFactory.abRead_instance: TThirdPartyMessageFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TThirdPartyMessageFactory.Create;
 begin
@@ -61,10 +84,16 @@ begin
         Exit(TThirdPartyMessageFactory.instance);
 end;
 
+function abConstructTThirdPartyMessageFactory: TObject;
+begin
+  Result := TThirdPartyMessageFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TThirdPartyMessageFactory, 'org.allbinary.thirdparty.store.ThirdPartyMessageFactory', @abConstructTThirdPartyMessageFactory);
   try
-  TThirdPartyMessageFactory.instance := TThirdPartyMessageFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TThirdPartyMessageFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thirdparty.store.ThirdPartyMessageFactory', JClinitException);
   end;

@@ -51,6 +51,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicArrayListS, 'org.allbinary.util.BasicArrayListS', nil);
   TJava.ClinitRan;
   {AB:END}
 

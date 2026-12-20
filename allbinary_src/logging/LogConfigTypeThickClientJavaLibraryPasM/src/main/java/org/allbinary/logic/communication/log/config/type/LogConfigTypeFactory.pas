@@ -38,7 +38,11 @@ type
     REPLACE: TLogConfigType;
     REPLACE_INFO: TLogConfigType;
     REPLACEERROR: TLogConfigType;
-    class var instance: TLogConfigTypeFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLogConfigTypeFactory;
+    class function abRead_instance: TLogConfigTypeFactory; static;
+    class property instance: TLogConfigTypeFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TLogConfigTypeFactory; static;
         constructor Create;
@@ -63,6 +67,25 @@ begin
   Self.REPLACE_INFO := TLogConfigType.Create('Replace Info', Self.NO_DESCRIPTION);
   Self.REPLACEERROR := TLogConfigType.Create('Replace Error', Self.NO_DESCRIPTION);
 end;
+class procedure TLogConfigTypeFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLogConfigTypeFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLogConfigTypeFactory.abRead_instance: TLogConfigTypeFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TLogConfigTypeFactory.getInstance: TLogConfigTypeFactory;
@@ -79,10 +102,16 @@ begin
         TLogConfigTypes.LOGGING.add(Self.FACTORYERROR);
 end;
 
+function abConstructTLogConfigTypeFactory: TObject;
+begin
+  Result := TLogConfigTypeFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLogConfigTypeFactory, 'org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory', @abConstructTLogConfigTypeFactory);
   try
-  TLogConfigTypeFactory.instance := TLogConfigTypeFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLogConfigTypeFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.communication.log.config.type.LogConfigTypeFactory', JClinitException);
   end;

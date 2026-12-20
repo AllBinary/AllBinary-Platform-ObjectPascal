@@ -71,8 +71,14 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTOpenGLImageUtilBase: TObject;
+begin
+  Result := TOpenGLImageUtilBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLImageUtilBase, 'org.allbinary.image.opengles.OpenGLImageUtilBase', @abConstructTOpenGLImageUtilBase);
   TJava.ClinitRan;
   {AB:END}
 

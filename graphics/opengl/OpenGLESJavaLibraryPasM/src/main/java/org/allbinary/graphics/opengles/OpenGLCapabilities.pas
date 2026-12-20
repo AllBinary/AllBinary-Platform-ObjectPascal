@@ -59,7 +59,11 @@ type
     glExtensionGPUShader4: Boolean;
     glExtensionGPUShader100: Boolean;
     vertexBufferObjectSupport: Boolean;
-    class var instance: TOpenGLCapabilities;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOpenGLCapabilities;
+    class function abRead_instance: TOpenGLCapabilities; static;
+    class property instance: TOpenGLCapabilities read abRead_instance;
     procedure InitFields;
         class function getInstance: TOpenGLCapabilities; static;
         constructor Create;
@@ -77,7 +81,7 @@ type
         function getGlRenderer: string; virtual;
         function isVertexBufferObjectSupport: Boolean; virtual;
         function isTextureSizeValid(widthAndHeight: Integer): Boolean; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -120,6 +124,25 @@ begin
   
   
 end;
+class procedure TOpenGLCapabilities.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOpenGLCapabilities.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOpenGLCapabilities.abRead_instance: TOpenGLCapabilities;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TOpenGLCapabilities.getInstance: TOpenGLCapabilities;
@@ -403,10 +426,16 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTOpenGLCapabilities: TObject;
+begin
+  Result := TOpenGLCapabilities.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLCapabilities, 'org.allbinary.graphics.opengles.OpenGLCapabilities', @abConstructTOpenGLCapabilities);
   try
-  TOpenGLCapabilities.instance := TOpenGLCapabilities.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOpenGLCapabilities.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.OpenGLCapabilities', JClinitException);
   end;

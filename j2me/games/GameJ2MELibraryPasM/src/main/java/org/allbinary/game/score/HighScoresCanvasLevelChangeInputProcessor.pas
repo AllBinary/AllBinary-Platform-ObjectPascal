@@ -137,6 +137,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScoresCanvasLevelChangeInputProcessor, 'org.allbinary.game.score.HighScoresCanvasLevelChangeInputProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

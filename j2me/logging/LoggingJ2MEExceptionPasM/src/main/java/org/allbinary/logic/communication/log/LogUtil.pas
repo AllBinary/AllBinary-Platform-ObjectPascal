@@ -32,7 +32,11 @@ type
   public
     logFormatUtil: TLogFormatUtil;
     LOG_SUCCESS: string;
-    class var instance: TLogUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLogUtil;
+    class function abRead_instance: TLogUtil; static;
+    class property instance: TLogUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TLogUtil; static;
         constructor Create;
@@ -54,6 +58,25 @@ begin
   Self.logFormatUtil := TLogFormatUtil.getInstance();
   Self.LOG_SUCCESS := 'org.allbinary: ';
 end;
+class procedure TLogUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLogUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLogUtil.abRead_instance: TLogUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TLogUtil.getInstance: TLogUtil;
@@ -106,18 +129,24 @@ var
   message: string;
 begin
         className := TCommonStrings.getInstance().EMPTY;
-        if (TJava.ToObject(anyType).ClassType.ClassName) <> ('') then begin
-            className := TJava.NewString(TJava.ToObject(anyType).ClassType.ClassName);
+        if (TJava.BinaryName(TJava.ToObject(anyType).ClassType)) <> ('') then begin
+            className := TJava.NewString(TJava.BinaryName(TJava.ToObject(anyType).ClassType));
         end;
         message := Self.logFormatUtil.get(className, functionName, specialMessage, TJava.Box(exception));
         Write(Self.LOG_SUCCESS);
         WriteLn(message);
 end;
 
+function abConstructTLogUtil: TObject;
+begin
+  Result := TLogUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLogUtil, 'org.allbinary.logic.communication.log.LogUtil', @abConstructTLogUtil);
   try
-  TLogUtil.instance := TLogUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLogUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.communication.log.LogUtil', JClinitException);
   end;

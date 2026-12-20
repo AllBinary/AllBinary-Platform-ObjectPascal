@@ -32,7 +32,11 @@ type
     logUtil: TLogUtil;
     commonSeps: TCommonSeps;
     stringUtil: TStringUtil;
-    class var instanceC: TWaypointSelectedLogHelper;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TWaypointSelectedLogHelper;
+    class function abRead_instanceC: TWaypointSelectedLogHelper; static;
+    class property instanceC: TWaypointSelectedLogHelper read abRead_instanceC;
     procedure InitFields;
     constructor Create;
         class function getInstance: TWaypointSelectedLogHelper; static;
@@ -62,6 +66,25 @@ begin
   Self.commonSeps := TCommonSeps.getInstance();
   Self.stringUtil := TStringUtil.getInstance();
 end;
+class procedure TWaypointSelectedLogHelper.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TWaypointSelectedLogHelper.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TWaypointSelectedLogHelper.abRead_instanceC: TWaypointSelectedLogHelper;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TWaypointSelectedLogHelper.Create;
 begin
@@ -201,10 +224,16 @@ begin
         end;
 end;
 
+function abConstructTWaypointSelectedLogHelper: TObject;
+begin
+  Result := TWaypointSelectedLogHelper.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWaypointSelectedLogHelper, 'org.allbinary.game.layer.waypoint.WaypointSelectedLogHelper', @abConstructTWaypointSelectedLogHelper);
   try
-  TWaypointSelectedLogHelper.instanceC := TWaypointSelectedLogHelper.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TWaypointSelectedLogHelper.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.WaypointSelectedLogHelper', JClinitException);
   end;

@@ -64,8 +64,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTBaseBasicArrayListCache: TObject;
+begin
+  Result := TBaseBasicArrayListCache.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBaseBasicArrayListCache, 'org.allbinary.logic.util.cache.BaseBasicArrayListCache', @abConstructTBaseBasicArrayListCache);
   TJava.ClinitRan;
   {AB:END}
 

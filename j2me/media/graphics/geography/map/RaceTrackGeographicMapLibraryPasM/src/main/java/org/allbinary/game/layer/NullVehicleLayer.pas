@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullVehicleLayer = class(TInterfacedObject, IVehicleLayerInterface, IGroupInterfaceCompositeInterface, ILayerInterface, INamedInterface, IPaintableInterface, IPositionInterface, IVehiclePropertiesCompositeInterface)
   public
-    class var NULL_VEHICLE_LAYER: TNullVehicleLayer;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_VEHICLE_LAYER: TNullVehicleLayer;
+    class function abRead_NULL_VEHICLE_LAYER: TNullVehicleLayer; static;
+    class property NULL_VEHICLE_LAYER: TNullVehicleLayer read abRead_NULL_VEHICLE_LAYER;
     function JavaObject: TObject;
     constructor Create;
         function getName: string; virtual;
@@ -73,6 +77,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNullVehicleLayer.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_VEHICLE_LAYER := TNullVehicleLayer.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullVehicleLayer.abRead_NULL_VEHICLE_LAYER: TNullVehicleLayer;
+begin
+  abInitStatics();
+  Result := abValue_NULL_VEHICLE_LAYER;
+end;
+
 
 function TNullVehicleLayer.JavaObject: TObject;
 begin
@@ -299,10 +322,16 @@ procedure TNullVehicleLayer.paintThreed(graphics_: TGraphics);
 begin
 end;
 
+function abConstructTNullVehicleLayer: TObject;
+begin
+  Result := TNullVehicleLayer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullVehicleLayer, 'org.allbinary.game.layer.NullVehicleLayer', @abConstructTNullVehicleLayer);
   try
-  TNullVehicleLayer.NULL_VEHICLE_LAYER := TNullVehicleLayer.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullVehicleLayer.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.NullVehicleLayer', JClinitException);
   end;

@@ -50,8 +50,14 @@ begin
         Exit(True);
 end;
 
+function abConstructTSolarisOS: TObject;
+begin
+  Result := TSolarisOS.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSolarisOS, 'org.allbinary.logic.system.os.solaris.SolarisOS', @abConstructTSolarisOS);
   TJava.ClinitRan;
   {AB:END}
 

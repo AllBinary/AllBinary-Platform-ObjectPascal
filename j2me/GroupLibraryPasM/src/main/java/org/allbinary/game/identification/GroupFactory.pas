@@ -33,7 +33,11 @@ type
     NULL_GROUP_ARRAY: TArray<TGroup>;
     list: TBasicArrayList;
     index: Integer;
-    class var instance: TGroupFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGroupFactory;
+    class function abRead_instance: TGroupFactory; static;
+    class property instance: TGroupFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGroupFactory; static;
@@ -56,6 +60,25 @@ begin
   Self.list := TBasicArrayListD.Create();
   Self.index := 0;
 end;
+class procedure TGroupFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGroupFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGroupFactory.abRead_instance: TGroupFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGroupFactory.Create;
 begin
@@ -118,10 +141,16 @@ begin
         end;
 end;
 
+function abConstructTGroupFactory: TObject;
+begin
+  Result := TGroupFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGroupFactory, 'org.allbinary.game.identification.GroupFactory', @abConstructTGroupFactory);
   try
-  TGroupFactory.instance := TGroupFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGroupFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.identification.GroupFactory', JClinitException);
   end;

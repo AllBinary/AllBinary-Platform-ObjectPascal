@@ -71,6 +71,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathFindingNodeCostInfoFactory, 'org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfoFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

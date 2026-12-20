@@ -105,8 +105,14 @@ begin
         Self.intKeyToGameKey[gameKey_.getId()] := gameKey_;
 end;
 
+function abConstructTGameKeyMappingFactory: TObject;
+begin
+  Result := TGameKeyMappingFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameKeyMappingFactory, 'org.allbinary.game.input.GameKeyMappingFactory', @abConstructTGameKeyMappingFactory);
   try
   TGameKeyMappingFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

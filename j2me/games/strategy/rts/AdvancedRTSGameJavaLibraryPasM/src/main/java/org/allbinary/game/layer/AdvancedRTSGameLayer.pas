@@ -344,6 +344,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAdvancedRTSGameLayer, 'org.allbinary.game.layer.AdvancedRTSGameLayer', nil);
   TJava.ClinitRan;
   {AB:END}
 

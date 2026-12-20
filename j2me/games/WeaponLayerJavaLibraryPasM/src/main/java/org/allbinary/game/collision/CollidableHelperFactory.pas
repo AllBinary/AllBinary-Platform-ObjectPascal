@@ -55,8 +55,14 @@ begin
         end;
 end;
 
+function abConstructTCollidableHelperFactory: TObject;
+begin
+  Result := TCollidableHelperFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableHelperFactory, 'org.allbinary.game.collision.CollidableHelperFactory', @abConstructTCollidableHelperFactory);
   TJava.ClinitRan;
   {AB:END}
 

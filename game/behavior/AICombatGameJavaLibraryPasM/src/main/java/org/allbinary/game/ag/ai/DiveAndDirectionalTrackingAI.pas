@@ -410,6 +410,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDiveAndDirectionalTrackingAI, 'org.allbinary.game.ag.ai.DiveAndDirectionalTrackingAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

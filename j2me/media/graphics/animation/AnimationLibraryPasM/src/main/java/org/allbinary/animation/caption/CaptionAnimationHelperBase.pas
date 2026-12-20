@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TCaptionAnimationHelperBase = class(TAnimation)
   public
-    class var INSTANCE: TCaptionAnimationHelperBase;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_INSTANCE: TCaptionAnimationHelperBase;
+    class function abRead_INSTANCE: TCaptionAnimationHelperBase; static;
+    class property INSTANCE: TCaptionAnimationHelperBase read abRead_INSTANCE;
     constructor Create;
         function isShowing: Boolean; virtual;
         procedure tick; virtual;
@@ -40,6 +44,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TCaptionAnimationHelperBase.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_INSTANCE := TCaptionAnimationHelperBase.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCaptionAnimationHelperBase.abRead_INSTANCE: TCaptionAnimationHelperBase;
+begin
+  abInitStatics();
+  Result := abValue_INSTANCE;
+end;
+
 
 constructor TCaptionAnimationHelperBase.Create;
 begin
@@ -67,10 +90,16 @@ procedure TCaptionAnimationHelperBase.paintXY(graphics_: TGraphics; x: Integer; 
 begin
 end;
 
+function abConstructTCaptionAnimationHelperBase: TObject;
+begin
+  Result := TCaptionAnimationHelperBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCaptionAnimationHelperBase, 'org.allbinary.animation.caption.CaptionAnimationHelperBase', @abConstructTCaptionAnimationHelperBase);
   try
-  TCaptionAnimationHelperBase.INSTANCE := TCaptionAnimationHelperBase.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCaptionAnimationHelperBase.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.caption.CaptionAnimationHelperBase', JClinitException);
   end;

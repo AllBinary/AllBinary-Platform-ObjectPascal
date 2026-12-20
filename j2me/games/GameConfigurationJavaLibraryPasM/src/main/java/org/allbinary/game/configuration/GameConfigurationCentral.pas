@@ -53,7 +53,7 @@ type
         procedure load(abeClientInformation: IAbeClientInformationInterface); virtual;
         procedure setGameControlFidelity(gameControlFidelity: Integer); virtual;
         function getGameControlFidelity: Integer; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -226,8 +226,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTGameConfigurationCentral: TObject;
+begin
+  Result := TGameConfigurationCentral.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameConfigurationCentral, 'org.allbinary.game.configuration.GameConfigurationCentral', @abConstructTGameConfigurationCentral);
   try
   TGameConfigurationCentral.SINGLETON := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

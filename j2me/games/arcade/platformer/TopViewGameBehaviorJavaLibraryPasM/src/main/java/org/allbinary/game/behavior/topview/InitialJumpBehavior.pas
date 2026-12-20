@@ -47,8 +47,14 @@ procedure TInitialJumpBehavior.process;
 begin
 end;
 
+function abConstructTInitialJumpBehavior: TObject;
+begin
+  Result := TInitialJumpBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInitialJumpBehavior, 'org.allbinary.game.behavior.topview.InitialJumpBehavior', @abConstructTInitialJumpBehavior);
   TJava.ClinitRan;
   {AB:END}
 

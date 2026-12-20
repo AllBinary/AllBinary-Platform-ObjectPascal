@@ -32,7 +32,11 @@ type
     logUtil: TLogUtil;
     commonStrings: TCommonStrings;
     popupMenuRectangle: TRectangle;
-    class var instance: TMyFormUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TMyFormUtil;
+    class function abRead_instance: TMyFormUtil; static;
+    class property instance: TMyFormUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TMyFormUtil; static;
@@ -53,6 +57,25 @@ begin
   Self.commonStrings := TCommonStrings.getInstance();
   Self.popupMenuRectangle := TRectangleFactory.SINGLETON;
 end;
+class procedure TMyFormUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TMyFormUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TMyFormUtil.abRead_instance: TMyFormUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TMyFormUtil.Create;
 begin
@@ -97,10 +120,16 @@ begin
         Exit(Self.popupMenuRectangle);
 end;
 
+function abConstructTMyFormUtil: TObject;
+begin
+  Result := TMyFormUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMyFormUtil, 'org.allbinary.game.displayable.canvas.MyFormUtil', @abConstructTMyFormUtil);
   try
-  TMyFormUtil.instance := TMyFormUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TMyFormUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.MyFormUtil', JClinitException);
   end;

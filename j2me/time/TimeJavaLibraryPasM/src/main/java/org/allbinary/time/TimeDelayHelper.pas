@@ -49,7 +49,7 @@ type
         procedure pause; virtual;
         function resume: Boolean; virtual;
         function toStringAt(currentTime: Int64): string; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation

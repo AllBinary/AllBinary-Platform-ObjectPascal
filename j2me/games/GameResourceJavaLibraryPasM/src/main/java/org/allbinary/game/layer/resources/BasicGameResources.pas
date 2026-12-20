@@ -111,8 +111,14 @@ begin
         Exit(TGameGraphicsResourceUtil.getInstance().getName());
 end;
 
+function abConstructTBasicGameResources: TObject;
+begin
+  Result := TBasicGameResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicGameResources, 'org.allbinary.game.layer.resources.BasicGameResources', @abConstructTBasicGameResources);
   try
   TBasicGameResources.stringBuffer := TStringMaker.Create();
   except

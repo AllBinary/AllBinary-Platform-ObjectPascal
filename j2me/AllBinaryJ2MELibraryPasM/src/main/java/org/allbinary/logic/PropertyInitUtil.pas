@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TPropertyInitUtil = class(TObject)
   public
-    class var instance: TPropertyInitUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPropertyInitUtil;
+    class function abRead_instance: TPropertyInitUtil; static;
+    class property instance: TPropertyInitUtil read abRead_instance;
     constructor Create;
         class function getInstance(value: Integer): TPropertyInitUtil; static;
   end;
@@ -40,6 +44,25 @@ uses
 
 
 {AB:CODE}
+class procedure TPropertyInitUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPropertyInitUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPropertyInitUtil.abRead_instance: TPropertyInitUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPropertyInitUtil.Create;
 begin
@@ -58,10 +81,16 @@ begin
         Exit(TPropertyInitUtil.instance);
 end;
 
+function abConstructTPropertyInitUtil: TObject;
+begin
+  Result := TPropertyInitUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPropertyInitUtil, 'org.allbinary.logic.PropertyInitUtil', @abConstructTPropertyInitUtil);
   try
-  TPropertyInitUtil.instance := TPropertyInitUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPropertyInitUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.PropertyInitUtil', JClinitException);
   end;

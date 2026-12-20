@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TFeaturedAnimationInterfaceFactoryInterfaceFactory = class(TFeaturedResourceFactory)
   public
-    class var INSTANCE: TFeaturedAnimationInterfaceFactoryInterfaceFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_INSTANCE: TFeaturedAnimationInterfaceFactoryInterfaceFactory;
+    class function abRead_INSTANCE: TFeaturedAnimationInterfaceFactoryInterfaceFactory; static;
+    class property INSTANCE: TFeaturedAnimationInterfaceFactoryInterfaceFactory read abRead_INSTANCE write abValue_INSTANCE;
         constructor Create;
         class function getInstance: TFeaturedAnimationInterfaceFactoryInterfaceFactory; static;
         function getRectangle(resource: string): TRectangle; virtual;
@@ -45,6 +49,25 @@ uses
 
 
 {AB:CODE}
+class procedure TFeaturedAnimationInterfaceFactoryInterfaceFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_INSTANCE := TFeaturedAnimationInterfaceFactoryInterfaceFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TFeaturedAnimationInterfaceFactoryInterfaceFactory.abRead_INSTANCE: TFeaturedAnimationInterfaceFactoryInterfaceFactory;
+begin
+  abInitStatics();
+  Result := abValue_INSTANCE;
+end;
+
     
 
 constructor TFeaturedAnimationInterfaceFactoryInterfaceFactory.Create;
@@ -184,10 +207,16 @@ begin
         end;
 end;
 
+function abConstructTFeaturedAnimationInterfaceFactoryInterfaceFactory: TObject;
+begin
+  Result := TFeaturedAnimationInterfaceFactoryInterfaceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFeaturedAnimationInterfaceFactoryInterfaceFactory, 'org.allbinary.animation.FeaturedAnimationInterfaceFactoryInterfaceFactory', @abConstructTFeaturedAnimationInterfaceFactoryInterfaceFactory);
   try
-  TFeaturedAnimationInterfaceFactoryInterfaceFactory.INSTANCE := TFeaturedAnimationInterfaceFactoryInterfaceFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TFeaturedAnimationInterfaceFactoryInterfaceFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.FeaturedAnimationInterfaceFactoryInterfaceFactory', JClinitException);
   end;

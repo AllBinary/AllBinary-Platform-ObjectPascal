@@ -35,7 +35,11 @@ type
     gameFeatureFactory: TGameFeatureFactory;
     features: TFeatures;
     NO_COPY: string;
-    class var instance: TImageSwtRotationUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TImageSwtRotationUtil;
+    class function abRead_instance: TImageSwtRotationUtil; static;
+    class property instance: TImageSwtRotationUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TImageSwtRotationUtil; static;
         constructor Create;
@@ -63,6 +67,25 @@ begin
   Self.features := TFeatures.getInstance();
   Self.NO_COPY := 'SWT should not copy images after initial loading as the alpha is not honored';
 end;
+class procedure TImageSwtRotationUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TImageSwtRotationUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TImageSwtRotationUtil.abRead_instance: TImageSwtRotationUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TImageSwtRotationUtil.getInstance: TImageSwtRotationUtil;
@@ -155,7 +178,7 @@ begin
         firstBufferedImage := bufferedImageArray[0];
         imageData_ := firstBufferedImage.getImageData();
         bufferedImage := Self.imageUtil.create_((imageData_.width) * (columns), (imageData_.height) * (rows));
-        gc_ := TGC.Create(bufferedImage);
+        gc_ := TGC.Create(bufferedImage, 0);
         gc_.setAntialias(TSWT.ON_);
         gc_.setInterpolation(TSWT.HIGH);
         columnIndex := 0;
@@ -175,10 +198,16 @@ begin
         Exit(bufferedImage);
 end;
 
+function abConstructTImageSwtRotationUtil: TObject;
+begin
+  Result := TImageSwtRotationUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageSwtRotationUtil, 'org.allbinary.media.image.ImageSwtRotationUtil', @abConstructTImageSwtRotationUtil);
   try
-  TImageSwtRotationUtil.instance := TImageSwtRotationUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TImageSwtRotationUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.image.ImageSwtRotationUtil', JClinitException);
   end;

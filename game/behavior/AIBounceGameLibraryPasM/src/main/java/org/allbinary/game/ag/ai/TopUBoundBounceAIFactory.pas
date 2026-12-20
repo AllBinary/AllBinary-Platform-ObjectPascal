@@ -75,8 +75,14 @@ begin
         Exit(TBoundBounceAI.Create(ownerLayerInterface, gameInput_, TTopULayerBounds.Create(rectangle_), TReverseVelocityBoundsVisitor.Create(ownerLayerInterface)));
 end;
 
+function abConstructTTopUBoundBounceAIFactory: TObject;
+begin
+  Result := TTopUBoundBounceAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTopUBoundBounceAIFactory, 'org.allbinary.game.ag.ai.TopUBoundBounceAIFactory', @abConstructTTopUBoundBounceAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

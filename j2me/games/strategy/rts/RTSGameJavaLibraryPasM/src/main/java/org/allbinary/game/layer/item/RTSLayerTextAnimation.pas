@@ -37,7 +37,7 @@ type
     function JavaObject: TObject;
         constructor Create(text: string; image_: TImage);
         procedure updateMeasurement(graphics_: TGraphics); virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
   end;
 
 implementation
@@ -92,6 +92,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSLayerTextAnimation, 'org.allbinary.game.layer.item.RTSLayerTextAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

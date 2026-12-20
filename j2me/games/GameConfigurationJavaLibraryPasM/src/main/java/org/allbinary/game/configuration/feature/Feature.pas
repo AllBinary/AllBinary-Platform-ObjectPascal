@@ -35,7 +35,7 @@ type
         constructor Create(name: string);
         class function getInstance(name: string): TFeature; static;
         class procedure add(name: string; gameFeature: TFeature); static;
-        function toString: string; virtual;
+        function toString: string; override;
         function getName: string; virtual;
   end;
 
@@ -87,6 +87,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFeature, 'org.allbinary.game.configuration.feature.Feature', nil);
   try
   TFeature.hashtable := TStdUtil.getInstance().createHashtable();
   except

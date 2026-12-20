@@ -123,6 +123,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonsMappingPaintable, 'org.allbinary.input.motion.button.TouchButtonsMappingPaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     NAME: string;
-    class var instance: TRepaintBehavior;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TRepaintBehavior;
+    class function abRead_instance: TRepaintBehavior; static;
+    class property instance: TRepaintBehavior read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TRepaintBehavior; static;
@@ -51,6 +55,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.NAME := 'RepaintBehavior';
 end;
+class procedure TRepaintBehavior.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TRepaintBehavior.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRepaintBehavior.abRead_instance: TRepaintBehavior;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TRepaintBehavior.Create;
 begin
@@ -86,10 +109,16 @@ begin
         end;
 end;
 
+function abConstructTRepaintBehavior: TObject;
+begin
+  Result := TRepaintBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRepaintBehavior, 'org.allbinary.game.displayable.RepaintBehavior', @abConstructTRepaintBehavior);
   try
-  TRepaintBehavior.instance := TRepaintBehavior.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRepaintBehavior.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.RepaintBehavior', JClinitException);
   end;

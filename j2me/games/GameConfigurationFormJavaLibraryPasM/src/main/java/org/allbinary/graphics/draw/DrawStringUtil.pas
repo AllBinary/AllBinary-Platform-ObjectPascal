@@ -31,7 +31,11 @@ type
   public
     EMPTY_STRING: string;
     anchor: Integer;
-    class var instance: TDrawStringUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDrawStringUtil;
+    class function abRead_instance: TDrawStringUtil; static;
+    class property instance: TDrawStringUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TDrawStringUtil; static;
@@ -51,6 +55,25 @@ begin
   Self.EMPTY_STRING := TStringUtil.getInstance().EMPTY_STRING;
   Self.anchor := TAnchor.TOP_LEFT;
 end;
+class procedure TDrawStringUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDrawStringUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDrawStringUtil.abRead_instance: TDrawStringUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TDrawStringUtil.Create;
 begin
@@ -126,10 +149,16 @@ begin
         end;
 end;
 
+function abConstructTDrawStringUtil: TObject;
+begin
+  Result := TDrawStringUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDrawStringUtil, 'org.allbinary.graphics.draw.DrawStringUtil', @abConstructTDrawStringUtil);
   try
-  TDrawStringUtil.instance := TDrawStringUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDrawStringUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.draw.DrawStringUtil', JClinitException);
   end;

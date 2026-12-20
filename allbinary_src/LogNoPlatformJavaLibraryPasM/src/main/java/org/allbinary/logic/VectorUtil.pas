@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TVectorUtil = class(TObject)
   public
-    class var instance: TVectorUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TVectorUtil;
+    class function abRead_instance: TVectorUtil; static;
+    class property instance: TVectorUtil read abRead_instance;
     constructor Create;
         class function getInstance: TVectorUtil; static;
         function getSize(anyType: TObject): Integer; virtual;
@@ -39,6 +43,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TVectorUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TVectorUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TVectorUtil.abRead_instance: TVectorUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TVectorUtil.Create;
 begin
@@ -69,10 +92,16 @@ begin
         Exit(TJava.Box(vector.elementAt(index)));
 end;
 
+function abConstructTVectorUtil: TObject;
+begin
+  Result := TVectorUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVectorUtil, 'org.allbinary.logic.VectorUtil', @abConstructTVectorUtil);
   try
-  TVectorUtil.instance := TVectorUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TVectorUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.VectorUtil', JClinitException);
   end;

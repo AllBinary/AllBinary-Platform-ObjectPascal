@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TItemIndexPaintable = class(TObject)
   public
-    class var instance: TItemIndexPaintable;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TItemIndexPaintable;
+    class function abRead_instance: TItemIndexPaintable; static;
+    class property instance: TItemIndexPaintable read abRead_instance;
     constructor Create;
         class function getInstance: TItemIndexPaintable; static;
         function paint(graphics_: TGraphics; index: Integer; item: TABCustomItem; dx: Integer; dy: Integer): Integer; virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TItemIndexPaintable.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TItemIndexPaintable.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TItemIndexPaintable.abRead_instance: TItemIndexPaintable;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TItemIndexPaintable.Create;
 begin
@@ -57,10 +80,16 @@ begin
         Exit(0);
 end;
 
+function abConstructTItemIndexPaintable: TObject;
+begin
+  Result := TItemIndexPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TItemIndexPaintable, 'org.allbinary.graphics.form.ItemIndexPaintable', @abConstructTItemIndexPaintable);
   try
-  TItemIndexPaintable.instance := TItemIndexPaintable.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TItemIndexPaintable.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.form.ItemIndexPaintable', JClinitException);
   end;

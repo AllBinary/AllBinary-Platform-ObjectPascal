@@ -81,8 +81,14 @@ begin
         Exit(TURLGLOBALS.urlGlobalsInterface.getMainPath());
 end;
 
+function abConstructTURLGLOBALS: TObject;
+begin
+  Result := TURLGLOBALS.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TURLGLOBALS, 'org.allbinary.globals.URLGLOBALS', @abConstructTURLGLOBALS);
   try
   TURLGLOBALS.urlGlobalsInterface := TAppUrlGlobals.NULL_APP_URL_GLOBALS;
   except

@@ -172,6 +172,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSimultaneousCompoundIndexedAnimation, 'org.allbinary.animation.compound.SimultaneousCompoundIndexedAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

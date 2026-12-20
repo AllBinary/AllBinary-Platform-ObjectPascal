@@ -48,8 +48,14 @@ begin
         Exit(TDemoSetup.Create());
 end;
 
+function abConstructTLicensedDemoSetupFactory: TObject;
+begin
+  Result := TLicensedDemoSetupFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLicensedDemoSetupFactory, 'org.allbinary.game.midlet.LicensedDemoSetupFactory', @abConstructTLicensedDemoSetupFactory);
   TJava.ClinitRan;
   {AB:END}
 

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNoPlayer = class(TBasicPlayer)
   public
-    class var NO_PLAYER: TNoPlayer;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NO_PLAYER: TNoPlayer;
+    class function abRead_NO_PLAYER: TNoPlayer; static;
+    class property NO_PLAYER: TNoPlayer read abRead_NO_PLAYER;
         constructor Create;
         procedure close; override;
         function getContentType: string; override;
@@ -43,6 +47,25 @@ uses
 
 
 {AB:CODE}
+class procedure TNoPlayer.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NO_PLAYER := TNoPlayer.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNoPlayer.abRead_NO_PLAYER: TNoPlayer;
+begin
+  abInitStatics();
+  Result := abValue_NO_PLAYER;
+end;
+
     
 
 constructor TNoPlayer.Create;
@@ -73,10 +96,16 @@ begin
         Exit(nil);
 end;
 
+function abConstructTNoPlayer: TObject;
+begin
+  Result := TNoPlayer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoPlayer, 'org.allbinary.media.audio.NoPlayer', @abConstructTNoPlayer);
   try
-  TNoPlayer.NO_PLAYER := TNoPlayer.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoPlayer.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.NoPlayer', JClinitException);
   end;

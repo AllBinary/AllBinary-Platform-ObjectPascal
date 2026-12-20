@@ -155,6 +155,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRepairTechnology, 'org.allbinary.game.rts.technology.RepairTechnology', nil);
   TJava.ClinitRan;
   {AB:END}
 

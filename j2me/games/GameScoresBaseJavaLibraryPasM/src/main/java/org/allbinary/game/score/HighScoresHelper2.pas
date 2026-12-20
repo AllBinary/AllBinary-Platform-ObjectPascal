@@ -98,8 +98,14 @@ begin
         Self.setSelectedHighScores(highScores_);
 end;
 
+function abConstructTHighScoresHelper2: TObject;
+begin
+  Result := THighScoresHelper2.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScoresHelper2, 'org.allbinary.game.score.HighScoresHelper2', @abConstructTHighScoresHelper2);
   TJava.ClinitRan;
   {AB:END}
 

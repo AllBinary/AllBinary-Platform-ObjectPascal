@@ -82,8 +82,14 @@ begin
         end;
 end;
 
+function abConstructTTextItemNumberVisitor: TObject;
+begin
+  Result := TTextItemNumberVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTextItemNumberVisitor, 'org.allbinary.graphics.form.item.validation.TextItemNumberVisitor', @abConstructTTextItemNumberVisitor);
   TJava.ClinitRan;
   {AB:END}
 

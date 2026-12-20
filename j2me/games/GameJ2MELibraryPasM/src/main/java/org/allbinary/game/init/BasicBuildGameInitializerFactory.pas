@@ -58,8 +58,14 @@ begin
         Exit(TBaseGameInitialization.NULL_BASE_GAME_INITIALIZATION);
 end;
 
+function abConstructTBasicBuildGameInitializerFactory: TObject;
+begin
+  Result := TBasicBuildGameInitializerFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicBuildGameInitializerFactory, 'org.allbinary.game.init.BasicBuildGameInitializerFactory', @abConstructTBasicBuildGameInitializerFactory);
   try
   TBasicBuildGameInitializerFactory.NULL_BASE_BUILD_GMAE_INITIALIZER_FACTORY := TBasicBuildGameInitializerFactory.Create();
   except

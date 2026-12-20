@@ -49,8 +49,14 @@ begin
         Exit(TGeologicalResourceInfoHudPaintableSingleton.instance);
 end;
 
+function abConstructTGeologicalResourceInfoHudPaintableSingleton: TObject;
+begin
+  Result := TGeologicalResourceInfoHudPaintableSingleton.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeologicalResourceInfoHudPaintableSingleton, 'org.allbinary.game.layer.geological.resources.GeologicalResourceInfoHudPaintableSingleton', @abConstructTGeologicalResourceInfoHudPaintableSingleton);
   try
   TGeologicalResourceInfoHudPaintableSingleton.instance := TGeologicalResourceInfoHudPaintable.Create();
   except

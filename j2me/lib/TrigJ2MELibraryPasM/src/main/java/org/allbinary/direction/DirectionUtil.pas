@@ -31,7 +31,11 @@ type
   public
     directionArray: TArray<TAngle>;
     directionArray2: TArray<TAngle>;
-    class var instance: TDirectionUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDirectionUtil;
+    class function abRead_instance: TDirectionUtil; static;
+    class property instance: TDirectionUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TDirectionUtil; static;
         constructor Create;
@@ -51,6 +55,25 @@ begin
   Self.directionArray := TJava.NewArray<TAngle>(10);
   Self.directionArray2 := TJava.NewArray<TAngle>(10);
 end;
+class procedure TDirectionUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDirectionUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDirectionUtil.abRead_instance: TDirectionUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TDirectionUtil.getInstance: TDirectionUtil;
@@ -90,10 +113,16 @@ begin
         Exit(Self.directionArray[direction_.getValue()]);
 end;
 
+function abConstructTDirectionUtil: TObject;
+begin
+  Result := TDirectionUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDirectionUtil, 'org.allbinary.direction.DirectionUtil', @abConstructTDirectionUtil);
   try
-  TDirectionUtil.instance := TDirectionUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDirectionUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.direction.DirectionUtil', JClinitException);
   end;

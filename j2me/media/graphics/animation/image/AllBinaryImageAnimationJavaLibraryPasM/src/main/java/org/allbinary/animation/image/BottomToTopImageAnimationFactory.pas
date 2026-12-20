@@ -58,6 +58,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBottomToTopImageAnimationFactory, 'org.allbinary.animation.image.BottomToTopImageAnimationFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -64,8 +64,14 @@ begin
         tmpOut.flush();
 end;
 
+function abConstructTBufferedIOUtil: TObject;
+begin
+  Result := TBufferedIOUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBufferedIOUtil, 'org.allbinary.logic.io.BufferedIOUtil', @abConstructTBufferedIOUtil);
   TJava.ClinitRan;
   {AB:END}
 

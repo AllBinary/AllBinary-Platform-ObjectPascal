@@ -61,8 +61,14 @@ procedure TInitUpdatePaintable.update;
 begin
 end;
 
+function abConstructTInitUpdatePaintable: TObject;
+begin
+  Result := TInitUpdatePaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInitUpdatePaintable, 'org.allbinary.graphics.paint.InitUpdatePaintable', @abConstructTInitUpdatePaintable);
   TJava.ClinitRan;
   {AB:END}
 

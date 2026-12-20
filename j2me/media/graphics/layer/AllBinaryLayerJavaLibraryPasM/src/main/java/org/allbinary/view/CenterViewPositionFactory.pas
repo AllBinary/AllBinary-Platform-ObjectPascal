@@ -41,8 +41,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTCenterViewPositionFactory: TObject;
+begin
+  Result := TCenterViewPositionFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCenterViewPositionFactory, 'org.allbinary.view.CenterViewPositionFactory', @abConstructTCenterViewPositionFactory);
   TJava.ClinitRan;
   {AB:END}
 

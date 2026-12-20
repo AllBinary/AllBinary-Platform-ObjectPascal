@@ -97,8 +97,14 @@ begin
         end;
 end;
 
+function abConstructTAllBinaryVisualDebugVibration: TObject;
+begin
+  Result := TAllBinaryVisualDebugVibration.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryVisualDebugVibration, 'org.allbinary.media.AllBinaryVisualDebugVibration', @abConstructTAllBinaryVisualDebugVibration);
   TJava.ClinitRan;
   {AB:END}
 

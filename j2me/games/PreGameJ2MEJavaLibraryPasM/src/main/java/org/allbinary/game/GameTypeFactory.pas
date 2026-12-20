@@ -34,7 +34,11 @@ type
     SINGLE_PLAYER: TGameType;
     MULTI_PLAYER: TGameType;
     BOT: TGameType;
-    class var instance: TGameTypeFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameTypeFactory;
+    class function abRead_instance: TGameTypeFactory; static;
+    class property instance: TGameTypeFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGameTypeFactory; static;
@@ -55,6 +59,25 @@ begin
   Self.MULTI_PLAYER := TGameType.Create('Multi Player');
   Self.BOT := TGameType.Create('Artificial Player');
 end;
+class procedure TGameTypeFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameTypeFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameTypeFactory.abRead_instance: TGameTypeFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGameTypeFactory.Create;
 begin
@@ -68,10 +91,16 @@ begin
         Exit(TGameTypeFactory.instance);
 end;
 
+function abConstructTGameTypeFactory: TObject;
+begin
+  Result := TGameTypeFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameTypeFactory, 'org.allbinary.game.GameTypeFactory', @abConstructTGameTypeFactory);
   try
-  TGameTypeFactory.instance := TGameTypeFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameTypeFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.GameTypeFactory', JClinitException);
   end;

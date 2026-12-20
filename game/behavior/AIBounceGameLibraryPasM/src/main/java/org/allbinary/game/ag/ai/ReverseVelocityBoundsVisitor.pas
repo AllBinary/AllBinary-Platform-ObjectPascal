@@ -120,6 +120,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TReverseVelocityBoundsVisitor, 'org.allbinary.game.ag.ai.ReverseVelocityBoundsVisitor', nil);
   TJava.ClinitRan;
   {AB:END}
 

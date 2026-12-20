@@ -61,8 +61,14 @@ begin
         Self.basicSetColorUtil.setBasicColorP(graphics_, Self.BLACK);
 end;
 
+function abConstructTSWTBlackPaintable: TObject;
+begin
+  Result := TSWTBlackPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSWTBlackPaintable, 'org.allbinary.game.layer.SWTBlackPaintable', @abConstructTSWTBlackPaintable);
   TJava.ClinitRan;
   {AB:END}
 

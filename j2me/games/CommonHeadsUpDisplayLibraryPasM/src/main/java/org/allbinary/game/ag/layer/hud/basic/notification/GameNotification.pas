@@ -84,8 +84,14 @@ begin
         Exit(Self.stringList.size());
 end;
 
+function abConstructTGameNotification: TObject;
+begin
+  Result := TGameNotification.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameNotification, 'org.allbinary.game.ag.layer.hud.basic.notification.GameNotification', @abConstructTGameNotification);
   try
   TGameNotification.NULL_GAME_NOTIFICATION_EVENT := TGameNotificationEvent.Create(TJava.Box(TNullUtil.getInstance().NULL_OBJECT), TStringUtil.getInstance().EMPTY_STRING, 0, TBasicColorFactory.getInstance().RED, TBooleanFactory.getInstance().FALSE_);
   except

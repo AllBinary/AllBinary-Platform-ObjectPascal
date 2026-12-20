@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TRectangleCollisionUtil = class(TObject)
   public
-    class var instance: TRectangleCollisionUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TRectangleCollisionUtil;
+    class function abRead_instance: TRectangleCollisionUtil; static;
+    class property instance: TRectangleCollisionUtil read abRead_instance;
         class function getInstance: TRectangleCollisionUtil; static;
         constructor Create;
         function isCollision(rectX1: Integer; rectY1: Integer; rectX2: Integer; rectY2: Integer; rect2X1: Integer; rect2Y1: Integer; rect2X2: Integer; rect2Y2: Integer): Boolean; virtual;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TRectangleCollisionUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TRectangleCollisionUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRectangleCollisionUtil.abRead_instance: TRectangleCollisionUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TRectangleCollisionUtil.getInstance: TRectangleCollisionUtil;
@@ -75,10 +98,16 @@ begin
         end;
 end;
 
+function abConstructTRectangleCollisionUtil: TObject;
+begin
+  Result := TRectangleCollisionUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRectangleCollisionUtil, 'org.allbinary.math.RectangleCollisionUtil', @abConstructTRectangleCollisionUtil);
   try
-  TRectangleCollisionUtil.instance := TRectangleCollisionUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRectangleCollisionUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.RectangleCollisionUtil', JClinitException);
   end;

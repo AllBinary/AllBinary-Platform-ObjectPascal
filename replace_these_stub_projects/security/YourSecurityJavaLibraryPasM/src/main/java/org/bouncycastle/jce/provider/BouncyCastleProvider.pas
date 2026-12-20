@@ -36,8 +36,14 @@ procedure TBouncyCastleProvider.setParameter(parameterName: string; parameter: T
 begin
 end;
 
+function abConstructTBouncyCastleProvider: TObject;
+begin
+  Result := TBouncyCastleProvider.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBouncyCastleProvider, 'org.bouncycastle.jce.provider.BouncyCastleProvider', @abConstructTBouncyCastleProvider);
   try
   TBouncyCastleProvider.info := 'BouncyCastle Security Provider v1.41';
   TBouncyCastleProvider.PROVIDER_NAME := 'BC';

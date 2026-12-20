@@ -68,6 +68,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameAdState, 'org.allbinary.game.GameAdState', nil);
   TJava.ClinitRan;
   {AB:END}
 

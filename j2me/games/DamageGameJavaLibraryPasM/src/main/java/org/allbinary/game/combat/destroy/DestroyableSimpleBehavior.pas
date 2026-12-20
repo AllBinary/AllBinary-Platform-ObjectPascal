@@ -75,6 +75,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDestroyableSimpleBehavior, 'org.allbinary.game.combat.destroy.DestroyableSimpleBehavior', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -118,6 +118,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TConcurrentImageLoadingProcessor, 'org.allbinary.thread.ConcurrentImageLoadingProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

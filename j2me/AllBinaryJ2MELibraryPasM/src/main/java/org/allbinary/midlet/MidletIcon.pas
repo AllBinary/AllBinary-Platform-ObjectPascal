@@ -42,8 +42,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTMidletIcon: TObject;
+begin
+  Result := TMidletIcon.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMidletIcon, 'org.allbinary.midlet.MidletIcon', @abConstructTMidletIcon);
   try
   TMidletIcon.RESOURCE := 'icon';
   except

@@ -52,7 +52,7 @@ type
         procedure addVelocity(magnitude: Int64; angle_: TAngle; otherAngle: TAngle); virtual;
         procedure setVelocityi(magnitude: Int64; angle_: Integer; otherAngle: Integer); virtual;
         procedure addVelocityi(magnitude: Int64; angle_: Integer; otherAngle: Integer); virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -241,8 +241,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTBasicVelocityProperties: TObject;
+begin
+  Result := TBasicVelocityProperties.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicVelocityProperties, 'org.allbinary.game.physics.velocity.BasicVelocityProperties', @abConstructTBasicVelocityProperties);
   TJava.ClinitRan;
   {AB:END}
 

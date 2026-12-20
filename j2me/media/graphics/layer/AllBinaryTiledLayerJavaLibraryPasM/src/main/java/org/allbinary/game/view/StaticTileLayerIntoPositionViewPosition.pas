@@ -75,8 +75,14 @@ begin
         TStaticTileLayerIntoPositionViewPosition.tiledLayer := tiledLayer;
 end;
 
+function abConstructTStaticTileLayerIntoPositionViewPosition: TObject;
+begin
+  Result := TStaticTileLayerIntoPositionViewPosition.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStaticTileLayerIntoPositionViewPosition, 'org.allbinary.game.view.StaticTileLayerIntoPositionViewPosition', @abConstructTStaticTileLayerIntoPositionViewPosition);
   try
   TStaticTileLayerIntoPositionViewPosition.tiledLayer := TNullLayer.getInstance();
   TStaticTileLayerIntoPositionViewPosition.layer := TAllBinaryLayer.NULL_ALLBINARY_LAYER;

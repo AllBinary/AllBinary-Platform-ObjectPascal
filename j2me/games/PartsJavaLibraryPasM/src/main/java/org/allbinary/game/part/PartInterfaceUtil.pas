@@ -49,8 +49,14 @@ begin
         Exit(TPartInterfaceUtil.SINGLETON);
 end;
 
+function abConstructTPartInterfaceUtil: TObject;
+begin
+  Result := TPartInterfaceUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPartInterfaceUtil, 'org.allbinary.game.part.PartInterfaceUtil', @abConstructTPartInterfaceUtil);
   try
   TPartInterfaceUtil.SINGLETON := nil;
   except

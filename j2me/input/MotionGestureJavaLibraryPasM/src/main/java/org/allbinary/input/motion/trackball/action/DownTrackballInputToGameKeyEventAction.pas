@@ -56,8 +56,14 @@ begin
         inherited Create('Down Action', TTrackballMotionGestureFactory.getInstance().DOWN, TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping());
 end;
 
+function abConstructTDownTrackballInputToGameKeyEventAction: TObject;
+begin
+  Result := TDownTrackballInputToGameKeyEventAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDownTrackballInputToGameKeyEventAction, 'org.allbinary.input.motion.trackball.action.DownTrackballInputToGameKeyEventAction', @abConstructTDownTrackballInputToGameKeyEventAction);
   try
   TDownTrackballInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

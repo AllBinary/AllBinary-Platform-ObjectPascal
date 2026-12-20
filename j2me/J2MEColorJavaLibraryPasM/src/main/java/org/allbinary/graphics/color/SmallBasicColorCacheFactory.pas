@@ -33,7 +33,11 @@ type
     INDEX_TO_COLOR: TArray<Integer>;
     BASIC_COLOR_ARRAY: TArray<TBasicColor>;
     colorIndex: Integer;
-    class var instance: TSmallBasicColorCacheFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TSmallBasicColorCacheFactory;
+    class function abRead_instance: TSmallBasicColorCacheFactory; static;
+    class property instance: TSmallBasicColorCacheFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TSmallBasicColorCacheFactory; static;
         constructor Create;
@@ -55,6 +59,25 @@ begin
   Self.BASIC_COLOR_ARRAY := TJava.NewArray<TBasicColor>(Self.SIZE);
   Self.colorIndex := 0;
 end;
+class procedure TSmallBasicColorCacheFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TSmallBasicColorCacheFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSmallBasicColorCacheFactory.abRead_instance: TSmallBasicColorCacheFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TSmallBasicColorCacheFactory.getInstance: TSmallBasicColorCacheFactory;
@@ -96,10 +119,16 @@ begin
         Exit(basicColor_);
 end;
 
+function abConstructTSmallBasicColorCacheFactory: TObject;
+begin
+  Result := TSmallBasicColorCacheFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSmallBasicColorCacheFactory, 'org.allbinary.graphics.color.SmallBasicColorCacheFactory', @abConstructTSmallBasicColorCacheFactory);
   try
-  TSmallBasicColorCacheFactory.instance := TSmallBasicColorCacheFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSmallBasicColorCacheFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.color.SmallBasicColorCacheFactory', JClinitException);
   end;

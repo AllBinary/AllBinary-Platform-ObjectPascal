@@ -122,8 +122,14 @@ begin
         end;
 end;
 
+function abConstructTGamePerformanceInitUpdatePaintable: TObject;
+begin
+  Result := TGamePerformanceInitUpdatePaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGamePerformanceInitUpdatePaintable, 'org.allbinary.game.displayable.canvas.GamePerformanceInitUpdatePaintable', @abConstructTGamePerformanceInitUpdatePaintable);
   TJava.ClinitRan;
   {AB:END}
 

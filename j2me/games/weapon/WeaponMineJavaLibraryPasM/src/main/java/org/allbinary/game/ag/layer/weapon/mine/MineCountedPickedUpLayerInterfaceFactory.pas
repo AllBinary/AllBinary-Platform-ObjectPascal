@@ -95,8 +95,14 @@ begin
         Exit(Self.weaponLayerCircularStaticPool.getInstanceWeaponLayer(sourceLayerInterface, x, y, z, (angle), 0, Self.weaponProperties, scoreableInterface_));
 end;
 
+function abConstructTMineCountedPickedUpLayerInterfaceFactory: TObject;
+begin
+  Result := TMineCountedPickedUpLayerInterfaceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMineCountedPickedUpLayerInterfaceFactory, 'org.allbinary.game.ag.layer.weapon.mine.MineCountedPickedUpLayerInterfaceFactory', @abConstructTMineCountedPickedUpLayerInterfaceFactory);
   try
   TMineCountedPickedUpLayerInterfaceFactory.pickedUpLayerInterfaceFactoryInterface := TCountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY;
   except

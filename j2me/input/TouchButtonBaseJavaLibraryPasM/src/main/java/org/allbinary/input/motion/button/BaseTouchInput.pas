@@ -34,7 +34,7 @@ type
     procedure InitFields;
         constructor Create;
         function getList: TBasicArrayList; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -63,11 +63,17 @@ end;
 
 function TBaseTouchInput.toString: string;
 begin
-        Exit(Self.ClassType.ClassName);
+        Exit(TJava.BinaryName(Self.ClassType));
+end;
+
+function abConstructTBaseTouchInput: TObject;
+begin
+  Result := TBaseTouchInput.Create;
 end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBaseTouchInput, 'org.allbinary.input.motion.button.BaseTouchInput', @abConstructTBaseTouchInput);
   TJava.ClinitRan;
   {AB:END}
 

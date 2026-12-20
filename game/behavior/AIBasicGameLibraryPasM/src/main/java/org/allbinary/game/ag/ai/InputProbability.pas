@@ -105,6 +105,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInputProbability, 'org.allbinary.game.ag.ai.InputProbability', nil);
   try
   TInputProbability.INPUT_PROBABILITY := TSmallIntegerSingletonFactory.getInstance().getAt(0);
   except

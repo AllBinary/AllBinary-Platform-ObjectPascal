@@ -27,8 +27,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTCustomScreen: TObject;
+begin
+  Result := TCustomScreen.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCustomScreen, 'org.allbinary.graphics.form.CustomScreen', @abConstructTCustomScreen);
   TJava.ClinitRan;
   {AB:END}
 

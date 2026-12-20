@@ -31,7 +31,11 @@ type
   public
     SHOW_EVENT: TVirtualKeyboardEvent;
     HIDE_EVENT: TVirtualKeyboardEvent;
-    class var gameKeyEventHandler: TVirtualKeyboardEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_gameKeyEventHandler: TVirtualKeyboardEventHandler;
+    class function abRead_gameKeyEventHandler: TVirtualKeyboardEventHandler; static;
+    class property gameKeyEventHandler: TVirtualKeyboardEventHandler read abRead_gameKeyEventHandler;
     procedure InitFields;
         constructor Create;
         class function getInstance: TVirtualKeyboardEventHandler; static;
@@ -52,6 +56,25 @@ begin
   Self.SHOW_EVENT := TVirtualKeyboardEvent.Create(TJava.Box(TBooleanFactory.getInstance().TRUE_));
   Self.HIDE_EVENT := TVirtualKeyboardEvent.Create(TJava.Box(TBooleanFactory.getInstance().FALSE_));
 end;
+class procedure TVirtualKeyboardEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_gameKeyEventHandler := TVirtualKeyboardEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TVirtualKeyboardEventHandler.abRead_gameKeyEventHandler: TVirtualKeyboardEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_gameKeyEventHandler;
+end;
+
     
 
 constructor TVirtualKeyboardEventHandler.Create;
@@ -103,10 +126,16 @@ begin
         end;
 end;
 
+function abConstructTVirtualKeyboardEventHandler: TObject;
+begin
+  Result := TVirtualKeyboardEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVirtualKeyboardEventHandler, 'org.allbinary.input.event.VirtualKeyboardEventHandler', @abConstructTVirtualKeyboardEventHandler);
   try
-  TVirtualKeyboardEventHandler.gameKeyEventHandler := TVirtualKeyboardEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TVirtualKeyboardEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.event.VirtualKeyboardEventHandler', JClinitException);
   end;

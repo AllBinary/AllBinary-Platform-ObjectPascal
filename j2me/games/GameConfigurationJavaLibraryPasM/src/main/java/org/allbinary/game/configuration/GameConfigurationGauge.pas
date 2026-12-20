@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameConfigurationGauge, 'org.allbinary.game.configuration.GameConfigurationGauge', nil);
   TJava.ClinitRan;
   {AB:END}
 

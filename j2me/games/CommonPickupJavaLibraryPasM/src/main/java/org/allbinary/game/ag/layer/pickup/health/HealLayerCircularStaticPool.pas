@@ -63,6 +63,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THealLayerCircularStaticPool, 'org.allbinary.game.ag.layer.pickup.health.HealLayerCircularStaticPool', nil);
   TJava.ClinitRan;
   {AB:END}
 

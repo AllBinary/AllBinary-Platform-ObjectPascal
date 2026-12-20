@@ -34,7 +34,11 @@ type
     openGLUtil: TOpenGLUtil;
     j2seMath: TJ2SEMath;
     openGLESImageExclusionUtil: TOpenGLESImageExclusionUtil;
-    class var instance: TAnimationFactorySpriteScaleUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAnimationFactorySpriteScaleUtil;
+    class function abRead_instance: TAnimationFactorySpriteScaleUtil; static;
+    class property instance: TAnimationFactorySpriteScaleUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TAnimationFactorySpriteScaleUtil; static;
@@ -56,6 +60,25 @@ begin
   Self.j2seMath := TJ2SEMath.getInstance();
   Self.openGLESImageExclusionUtil := TOpenGLESImageExclusionUtil.getInstance();
 end;
+class procedure TAnimationFactorySpriteScaleUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAnimationFactorySpriteScaleUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAnimationFactorySpriteScaleUtil.abRead_instance: TAnimationFactorySpriteScaleUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TAnimationFactorySpriteScaleUtil.Create;
 begin
@@ -121,10 +144,16 @@ begin
         Exit(sprite_);
 end;
 
+function abConstructTAnimationFactorySpriteScaleUtil: TObject;
+begin
+  Result := TAnimationFactorySpriteScaleUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnimationFactorySpriteScaleUtil, 'org.allbinary.image.sprite.AnimationFactorySpriteScaleUtil', @abConstructTAnimationFactorySpriteScaleUtil);
   try
-  TAnimationFactorySpriteScaleUtil.instance := TAnimationFactorySpriteScaleUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAnimationFactorySpriteScaleUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.sprite.AnimationFactorySpriteScaleUtil', JClinitException);
   end;

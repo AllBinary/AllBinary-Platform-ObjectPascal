@@ -50,6 +50,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUniformLightPositionOpenGLProcessor, 'org.allbinary.graphics.opengles.shader.UniformLightPositionOpenGLProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

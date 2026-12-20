@@ -146,6 +146,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerPlacer, 'org.allbinary.game.layer.LayerPlacer', nil);
   TJava.ClinitRan;
   {AB:END}
 

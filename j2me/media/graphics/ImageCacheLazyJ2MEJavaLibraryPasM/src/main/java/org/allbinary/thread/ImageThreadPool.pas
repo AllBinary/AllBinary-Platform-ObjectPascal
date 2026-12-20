@@ -31,7 +31,11 @@ type
   TImageThreadPool = class(TThreadPool)
   public
     logUtil: TLogUtil;
-    class var instance: TThreadPool;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TThreadPool;
+    class function abRead_instance: TThreadPool; static;
+    class property instance: TThreadPool read abRead_instance;
     procedure InitFields;
         class function getInstance: TThreadPool; static;
         constructor Create(poolName: string; numThreads: Integer; priority: Integer);
@@ -51,6 +55,25 @@ procedure TImageThreadPool.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TImageThreadPool.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TImageThreadPool.Create('ImageLoader', 1, TThreadPool.NORMAL_PRIORITY);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TImageThreadPool.abRead_instance: TThreadPool;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TImageThreadPool.getInstance: TThreadPool;
@@ -88,8 +111,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageThreadPool, 'org.allbinary.thread.ImageThreadPool', nil);
   try
-  TImageThreadPool.instance := TImageThreadPool.Create('ImageLoader', 1, TThreadPool.NORMAL_PRIORITY);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TImageThreadPool.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.ImageThreadPool', JClinitException);
   end;

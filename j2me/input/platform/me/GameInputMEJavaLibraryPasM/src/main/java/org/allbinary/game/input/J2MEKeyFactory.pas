@@ -30,7 +30,11 @@ type
   TJ2MEKeyFactory = class(TObject)
   public
     gameKeyFactory: TGameKeyFactory;
-    class var instance: TJ2MEKeyFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TJ2MEKeyFactory;
+    class function abRead_instance: TJ2MEKeyFactory; static;
+    class property instance: TJ2MEKeyFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TJ2MEKeyFactory; static;
         constructor Create;
@@ -56,6 +60,25 @@ procedure TJ2MEKeyFactory.InitFields;
 begin
   Self.gameKeyFactory := TGameKeyFactory.getInstance();
 end;
+class procedure TJ2MEKeyFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TJ2MEKeyFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TJ2MEKeyFactory.abRead_instance: TJ2MEKeyFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TJ2MEKeyFactory.getInstance: TJ2MEKeyFactory;
@@ -154,10 +177,16 @@ begin
         Exit(False);
 end;
 
+function abConstructTJ2MEKeyFactory: TObject;
+begin
+  Result := TJ2MEKeyFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TJ2MEKeyFactory, 'org.allbinary.game.input.J2MEKeyFactory', @abConstructTJ2MEKeyFactory);
   try
-  TJ2MEKeyFactory.instance := TJ2MEKeyFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TJ2MEKeyFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.J2MEKeyFactory', JClinitException);
   end;

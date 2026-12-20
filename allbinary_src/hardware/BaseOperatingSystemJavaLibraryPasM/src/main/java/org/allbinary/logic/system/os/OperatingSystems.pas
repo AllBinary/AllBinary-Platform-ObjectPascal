@@ -41,7 +41,11 @@ type
     ANDROID: string;
     HARMONY: string;
     unknownSpecificOSAllowed: Boolean;
-    class var instance: TOperatingSystems;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOperatingSystems;
+    class function abRead_instance: TOperatingSystems; static;
+    class property instance: TOperatingSystems read abRead_instance;
     procedure InitFields;
         constructor Create;
         function isUnknownSpecificOSAllowed: Boolean; virtual;
@@ -68,6 +72,25 @@ begin
   Self.HARMONY := 'HarmonyOS';
   Self.unknownSpecificOSAllowed := True;
 end;
+class procedure TOperatingSystems.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOperatingSystems.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOperatingSystems.abRead_instance: TOperatingSystems;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 constructor TOperatingSystems.Create;
@@ -94,10 +117,16 @@ begin
         Exit(TOperatingSystems.instance);
 end;
 
+function abConstructTOperatingSystems: TObject;
+begin
+  Result := TOperatingSystems.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOperatingSystems, 'org.allbinary.logic.system.os.OperatingSystems', @abConstructTOperatingSystems);
   try
-  TOperatingSystems.instance := TOperatingSystems.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOperatingSystems.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.os.OperatingSystems', JClinitException);
   end;

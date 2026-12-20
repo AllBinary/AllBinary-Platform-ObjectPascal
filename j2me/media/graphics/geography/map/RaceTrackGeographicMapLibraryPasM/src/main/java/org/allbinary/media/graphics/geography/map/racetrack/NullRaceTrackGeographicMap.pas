@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullRaceTrackGeographicMap = class(TInterfacedObject, IRaceTrackGeographicMapInterface, IGeographicMapInterface)
   public
-    class var NULL_RACE_TRACK_GEOGRAPHIC_MAP: TNullRaceTrackGeographicMap;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_RACE_TRACK_GEOGRAPHIC_MAP: TNullRaceTrackGeographicMap;
+    class function abRead_NULL_RACE_TRACK_GEOGRAPHIC_MAP: TNullRaceTrackGeographicMap; static;
+    class property NULL_RACE_TRACK_GEOGRAPHIC_MAP: TNullRaceTrackGeographicMap read abRead_NULL_RACE_TRACK_GEOGRAPHIC_MAP;
     function JavaObject: TObject;
     constructor Create;
         function getId: Integer; virtual;
@@ -55,6 +59,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNullRaceTrackGeographicMap.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_RACE_TRACK_GEOGRAPHIC_MAP := TNullRaceTrackGeographicMap.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullRaceTrackGeographicMap.abRead_NULL_RACE_TRACK_GEOGRAPHIC_MAP: TNullRaceTrackGeographicMap;
+begin
+  abInitStatics();
+  Result := abValue_NULL_RACE_TRACK_GEOGRAPHIC_MAP;
+end;
+
 
 function TNullRaceTrackGeographicMap.JavaObject: TObject;
 begin
@@ -179,10 +202,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTNullRaceTrackGeographicMap: TObject;
+begin
+  Result := TNullRaceTrackGeographicMap.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullRaceTrackGeographicMap, 'org.allbinary.media.graphics.geography.map.racetrack.NullRaceTrackGeographicMap', @abConstructTNullRaceTrackGeographicMap);
   try
-  TNullRaceTrackGeographicMap.NULL_RACE_TRACK_GEOGRAPHIC_MAP := TNullRaceTrackGeographicMap.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullRaceTrackGeographicMap.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.racetrack.NullRaceTrackGeographicMap', JClinitException);
   end;

@@ -91,6 +91,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeographicMapCellHistoryProgress, 'org.allbinary.media.graphics.geography.map.GeographicMapCellHistoryProgress', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TGeographicMapCellHistoryProgressBase = class(TObject)
   public
-    class var instance: TGeographicMapCellHistoryProgressBase;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGeographicMapCellHistoryProgressBase;
+    class function abRead_instance: TGeographicMapCellHistoryProgressBase; static;
+    class property instance: TGeographicMapCellHistoryProgressBase read abRead_instance;
         class function getInstance: TGeographicMapCellHistoryProgressBase; static;
         constructor Create;
         procedure init; virtual;
@@ -39,6 +43,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TGeographicMapCellHistoryProgressBase.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGeographicMapCellHistoryProgressBase.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGeographicMapCellHistoryProgressBase.abRead_instance: TGeographicMapCellHistoryProgressBase;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TGeographicMapCellHistoryProgressBase.getInstance: TGeographicMapCellHistoryProgressBase;
@@ -64,10 +87,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTGeographicMapCellHistoryProgressBase: TObject;
+begin
+  Result := TGeographicMapCellHistoryProgressBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeographicMapCellHistoryProgressBase, 'org.allbinary.media.graphics.geography.map.GeographicMapCellHistoryProgressBase', @abConstructTGeographicMapCellHistoryProgressBase);
   try
-  TGeographicMapCellHistoryProgressBase.instance := TGeographicMapCellHistoryProgressBase.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGeographicMapCellHistoryProgressBase.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.GeographicMapCellHistoryProgressBase', JClinitException);
   end;

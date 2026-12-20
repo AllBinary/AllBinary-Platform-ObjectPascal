@@ -59,8 +59,14 @@ class procedure TOpenGLImageCacheFactory.init;
 begin
 end;
 
+function abConstructTOpenGLImageCacheFactory: TObject;
+begin
+  Result := TOpenGLImageCacheFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLImageCacheFactory, 'org.allbinary.image.opengles.OpenGLImageCacheFactory', @abConstructTOpenGLImageCacheFactory);
   try
   TOpenGLImageCacheFactory.IMAGE_CACHE := TOpenGLImageCache.Create();
   except

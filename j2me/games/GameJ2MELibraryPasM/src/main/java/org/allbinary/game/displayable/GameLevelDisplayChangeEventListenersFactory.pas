@@ -30,7 +30,11 @@ type
   TGameLevelDisplayChangeEventListenersFactory = class(TObject)
   public
     list: TBasicArrayList;
-    class var instance: TGameLevelDisplayChangeEventListenersFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameLevelDisplayChangeEventListenersFactory;
+    class function abRead_instance: TGameLevelDisplayChangeEventListenersFactory; static;
+    class property instance: TGameLevelDisplayChangeEventListenersFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGameLevelDisplayChangeEventListenersFactory; static;
@@ -49,6 +53,25 @@ procedure TGameLevelDisplayChangeEventListenersFactory.InitFields;
 begin
   Self.list := TBasicArrayListD.Create();
 end;
+class procedure TGameLevelDisplayChangeEventListenersFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameLevelDisplayChangeEventListenersFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameLevelDisplayChangeEventListenersFactory.abRead_instance: TGameLevelDisplayChangeEventListenersFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGameLevelDisplayChangeEventListenersFactory.Create;
 begin
@@ -86,10 +109,16 @@ begin
         Self.list.clear();
 end;
 
+function abConstructTGameLevelDisplayChangeEventListenersFactory: TObject;
+begin
+  Result := TGameLevelDisplayChangeEventListenersFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameLevelDisplayChangeEventListenersFactory, 'org.allbinary.game.displayable.GameLevelDisplayChangeEventListenersFactory', @abConstructTGameLevelDisplayChangeEventListenersFactory);
   try
-  TGameLevelDisplayChangeEventListenersFactory.instance := TGameLevelDisplayChangeEventListenersFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameLevelDisplayChangeEventListenersFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.GameLevelDisplayChangeEventListenersFactory', JClinitException);
   end;

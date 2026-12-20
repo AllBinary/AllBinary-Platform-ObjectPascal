@@ -30,7 +30,11 @@ type
   TGameDifficultyFactory = class(TObject)
   public
     level: Integer;
-    class var instance: TGameDifficultyFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameDifficultyFactory;
+    class function abRead_instance: TGameDifficultyFactory; static;
+    class property instance: TGameDifficultyFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGameDifficultyFactory; static;
@@ -46,6 +50,25 @@ procedure TGameDifficultyFactory.InitFields;
 begin
   Self.level := 0;
 end;
+class procedure TGameDifficultyFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameDifficultyFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameDifficultyFactory.abRead_instance: TGameDifficultyFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGameDifficultyFactory.Create;
 begin
@@ -71,10 +94,16 @@ begin
         Exit(Self.level);
 end;
 
+function abConstructTGameDifficultyFactory: TObject;
+begin
+  Result := TGameDifficultyFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameDifficultyFactory, 'org.allbinary.game.configuration.persistance.GameDifficultyFactory', @abConstructTGameDifficultyFactory);
   try
-  TGameDifficultyFactory.instance := TGameDifficultyFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameDifficultyFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.persistance.GameDifficultyFactory', JClinitException);
   end;

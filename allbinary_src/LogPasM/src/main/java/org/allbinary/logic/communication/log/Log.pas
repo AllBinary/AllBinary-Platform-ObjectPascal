@@ -40,7 +40,7 @@ type
         function getObject: TObject; virtual;
         function getFunctionName: string; virtual;
         function getThrowable: TObject; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -102,14 +102,15 @@ var
 begin
         className := TCommonStrings.getInstance().EMPTY;
         clazz := TJava.ToObject(Self.anyType).ClassType;
-        if (clazz.ClassName) <> ('') then begin
-            className := clazz.ClassName;
+        if (TJava.BinaryName(clazz)) <> ('') then begin
+            className := TJava.BinaryName(clazz);
         end;
         Exit(Self.logFormatUtil.get(className, Self.functionName, Self.specialMessage, TJava.Box(Self.exception)));
 end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLog, 'org.allbinary.logic.communication.log.Log', nil);
   TJava.ClinitRan;
   {AB:END}
 

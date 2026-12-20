@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TDataOutputStreamFactory = class(TObject)
   public
-    class var instance: TDataOutputStreamFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDataOutputStreamFactory;
+    class function abRead_instance: TDataOutputStreamFactory; static;
+    class property instance: TDataOutputStreamFactory read abRead_instance;
     constructor Create;
         class function getInstance: TDataOutputStreamFactory; overload; static;
         function getInstanceForAbFile(file_: TAbFile): TAbDataOutputStream; virtual;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TDataOutputStreamFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDataOutputStreamFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDataOutputStreamFactory.abRead_instance: TDataOutputStreamFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TDataOutputStreamFactory.Create;
 begin
@@ -80,10 +103,16 @@ begin
         Exit(idOutData);
 end;
 
+function abConstructTDataOutputStreamFactory: TObject;
+begin
+  Result := TDataOutputStreamFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDataOutputStreamFactory, 'org.allbinary.logic.io.DataOutputStreamFactory', @abConstructTDataOutputStreamFactory);
   try
-  TDataOutputStreamFactory.instance := TDataOutputStreamFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDataOutputStreamFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.DataOutputStreamFactory', JClinitException);
   end;

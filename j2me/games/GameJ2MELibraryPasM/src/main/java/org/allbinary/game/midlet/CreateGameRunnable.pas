@@ -95,6 +95,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCreateGameRunnable, 'org.allbinary.game.midlet.CreateGameRunnable', nil);
   TJava.ClinitRan;
   {AB:END}
 

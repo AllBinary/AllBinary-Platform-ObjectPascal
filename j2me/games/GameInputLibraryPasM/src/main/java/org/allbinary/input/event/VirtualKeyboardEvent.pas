@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVirtualKeyboardEvent, 'org.allbinary.input.event.VirtualKeyboardEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

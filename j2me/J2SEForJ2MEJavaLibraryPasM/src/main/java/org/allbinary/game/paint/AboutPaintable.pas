@@ -145,6 +145,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAboutPaintable, 'org.allbinary.game.paint.AboutPaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

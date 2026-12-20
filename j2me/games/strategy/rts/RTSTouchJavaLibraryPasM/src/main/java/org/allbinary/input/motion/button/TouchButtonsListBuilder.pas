@@ -75,8 +75,14 @@ begin
         Self.baseTouchInputList.add(TJava.Box(baseTouchInput_));
 end;
 
+function abConstructTTouchButtonsListBuilder: TObject;
+begin
+  Result := TTouchButtonsListBuilder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonsListBuilder, 'org.allbinary.input.motion.button.TouchButtonsListBuilder', @abConstructTTouchButtonsListBuilder);
   TJava.ClinitRan;
   {AB:END}
 

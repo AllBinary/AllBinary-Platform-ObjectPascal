@@ -34,7 +34,11 @@ type
     cellPositionArray: TArray<TArray<TCellPosition>>;
     columns: Integer;
     rows: Integer;
-    class var SINGLETON: TCellPositionFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TCellPositionFactory;
+    class function abRead_SINGLETON: TCellPositionFactory; static;
+    class property SINGLETON: TCellPositionFactory read abRead_SINGLETON write abValue_SINGLETON;
     procedure InitFields;
         class function getInstance: TCellPositionFactory; static;
         constructor Create;
@@ -60,6 +64,25 @@ begin
   
   
 end;
+class procedure TCellPositionFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TCellPositionFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCellPositionFactory.abRead_SINGLETON: TCellPositionFactory;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 class function TCellPositionFactory.getInstance: TCellPositionFactory;
@@ -140,10 +163,16 @@ begin
         Exit(Self.rows);
 end;
 
+function abConstructTCellPositionFactory: TObject;
+begin
+  Result := TCellPositionFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCellPositionFactory, 'org.allbinary.graphics.CellPositionFactory', @abConstructTCellPositionFactory);
   try
-  TCellPositionFactory.SINGLETON := TCellPositionFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCellPositionFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.CellPositionFactory', JClinitException);
   end;

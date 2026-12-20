@@ -84,6 +84,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFakeLayerManager, 'org.allbinary.game.layer.FakeLayerManager', nil);
   TJava.ClinitRan;
   {AB:END}
 

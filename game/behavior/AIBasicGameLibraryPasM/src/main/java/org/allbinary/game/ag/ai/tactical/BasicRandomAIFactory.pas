@@ -66,8 +66,14 @@ begin
         Exit(TBasicRandomAI.Create(ownerLayerInterface, gameInput_, inputProbability_, visitor_));
 end;
 
+function abConstructTBasicRandomAIFactory: TObject;
+begin
+  Result := TBasicRandomAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicRandomAIFactory, 'org.allbinary.game.ag.ai.tactical.BasicRandomAIFactory', @abConstructTBasicRandomAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

@@ -30,7 +30,11 @@ type
   TSpriteFactory = class(TInterfacedObject, ISpriteFactoryInterface)
   public
     logUtil: TLogUtil;
-    class var instance: TSpriteFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TSpriteFactory;
+    class function abRead_instance: TSpriteFactory; static;
+    class property instance: TSpriteFactory read abRead_instance;
     procedure InitFields;
     function JavaObject: TObject;
     constructor Create;
@@ -46,6 +50,25 @@ procedure TSpriteFactory.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TSpriteFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TSpriteFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSpriteFactory.abRead_instance: TSpriteFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TSpriteFactory.JavaObject: TObject;
 begin
@@ -70,10 +93,16 @@ begin
         Exit(TSprite.Create(image_, frameWidth, frameHeight));
 end;
 
+function abConstructTSpriteFactory: TObject;
+begin
+  Result := TSpriteFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSpriteFactory, 'org.allbinary.game.layer.SpriteFactory', @abConstructTSpriteFactory);
   try
-  TSpriteFactory.instance := TSpriteFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSpriteFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.SpriteFactory', JClinitException);
   end;

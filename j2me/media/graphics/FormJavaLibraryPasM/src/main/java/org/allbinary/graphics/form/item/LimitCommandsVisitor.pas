@@ -73,8 +73,14 @@ begin
         end;
 end;
 
+function abConstructTLimitCommandsVisitor: TObject;
+begin
+  Result := TLimitCommandsVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLimitCommandsVisitor, 'org.allbinary.graphics.form.item.LimitCommandsVisitor', @abConstructTLimitCommandsVisitor);
   TJava.ClinitRan;
   {AB:END}
 

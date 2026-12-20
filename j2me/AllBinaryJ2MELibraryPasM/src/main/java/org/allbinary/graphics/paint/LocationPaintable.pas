@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TLocationPaintable = class(TInterfacedObject, ILocationPaintableInterface)
   public
-    class var instance: TLocationPaintable;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLocationPaintable;
+    class function abRead_instance: TLocationPaintable; static;
+    class property instance: TLocationPaintable read abRead_instance;
     function JavaObject: TObject;
     constructor Create;
         class function getInstance: TLocationPaintable; static;
@@ -39,6 +43,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TLocationPaintable.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLocationPaintable.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLocationPaintable.abRead_instance: TLocationPaintable;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TLocationPaintable.JavaObject: TObject;
 begin
@@ -61,10 +84,16 @@ procedure TLocationPaintable.paintXY(graphics_: TGraphics; x: Integer; y: Intege
 begin
 end;
 
+function abConstructTLocationPaintable: TObject;
+begin
+  Result := TLocationPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLocationPaintable, 'org.allbinary.graphics.paint.LocationPaintable', @abConstructTLocationPaintable);
   try
-  TLocationPaintable.instance := TLocationPaintable.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLocationPaintable.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.paint.LocationPaintable', JClinitException);
   end;

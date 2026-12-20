@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TLayerManagerNoDebug = class(TLayerManagerLoggingBase)
   public
-    class var instance: TLayerManagerNoDebug;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLayerManagerNoDebug;
+    class function abRead_instance: TLayerManagerNoDebug; static;
+    class property instance: TLayerManagerNoDebug read abRead_instance;
     constructor Create;
         class function getInstance: TLayerManagerNoDebug; static;
   end;
@@ -37,6 +41,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TLayerManagerNoDebug.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLayerManagerNoDebug.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLayerManagerNoDebug.abRead_instance: TLayerManagerNoDebug;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TLayerManagerNoDebug.Create;
 begin
@@ -49,10 +72,16 @@ begin
         Exit(TLayerManagerNoDebug.instance);
 end;
 
+function abConstructTLayerManagerNoDebug: TObject;
+begin
+  Result := TLayerManagerNoDebug.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerManagerNoDebug, 'org.allbinary.layer.LayerManagerNoDebug', @abConstructTLayerManagerNoDebug);
   try
-  TLayerManagerNoDebug.instance := TLayerManagerNoDebug.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLayerManagerNoDebug.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.layer.LayerManagerNoDebug', JClinitException);
   end;

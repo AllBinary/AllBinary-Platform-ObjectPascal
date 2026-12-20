@@ -51,8 +51,14 @@ begin
         Exit(TNullPaintable.getInstance());
 end;
 
+function abConstructTPaintableFactory: TObject;
+begin
+  Result := TPaintableFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPaintableFactory, 'org.allbinary.graphics.paint.PaintableFactory', @abConstructTPaintableFactory);
   TJava.ClinitRan;
   {AB:END}
 

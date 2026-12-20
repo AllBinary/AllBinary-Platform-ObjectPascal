@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TImageSwtUtil = class(TObject)
   public
-    class var instance: TImageSwtUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TImageSwtUtil;
+    class function abRead_instance: TImageSwtUtil; static;
+    class property instance: TImageSwtUtil read abRead_instance;
     constructor Create;
         class function getInstance: TImageSwtUtil; static;
   end;
@@ -40,6 +44,25 @@ uses
 
 
 {AB:CODE}
+class procedure TImageSwtUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TImageSwtUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TImageSwtUtil.abRead_instance: TImageSwtUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TImageSwtUtil.Create;
 begin
@@ -52,10 +75,16 @@ begin
         Exit(TImageSwtUtil.instance);
 end;
 
+function abConstructTImageSwtUtil: TObject;
+begin
+  Result := TImageSwtUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageSwtUtil, 'org.allbinary.media.image.ImageSwtUtil', @abConstructTImageSwtUtil);
   try
-  TImageSwtUtil.instance := TImageSwtUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TImageSwtUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.image.ImageSwtUtil', JClinitException);
   end;

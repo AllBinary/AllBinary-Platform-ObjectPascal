@@ -67,8 +67,14 @@ begin
   InitFields;
 end;
 
+function abConstructTOpenGLESImageProperties: TObject;
+begin
+  Result := TOpenGLESImageProperties.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLESImageProperties, 'org.allbinary.image.opengles.OpenGLESImageProperties', @abConstructTOpenGLESImageProperties);
   TJava.ClinitRan;
   {AB:END}
 

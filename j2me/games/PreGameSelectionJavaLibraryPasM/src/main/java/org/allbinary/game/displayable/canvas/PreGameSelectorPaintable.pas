@@ -91,6 +91,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPreGameSelectorPaintable, 'org.allbinary.game.displayable.canvas.PreGameSelectorPaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

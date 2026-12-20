@@ -111,6 +111,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPooledImageArrayRotationAnimationFactory, 'org.allbinary.animation.image.PooledImageArrayRotationAnimationFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

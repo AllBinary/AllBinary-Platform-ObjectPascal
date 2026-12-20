@@ -37,7 +37,7 @@ type
     procedure InitFields;
         class function getInstance(yaw: Integer; pitch: Integer; roll: Integer): TOrientation; static;
         constructor Create(yaw: Integer; pitch: Integer; roll: Integer);
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -90,6 +90,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOrientation, 'org.allbinary.logic.math.Orientation', nil);
   try
   TOrientation.NONE := TOrientation.Create(0, 0, 0);
   TOrientation.SINGLETON := TOrientation.Create(0, 0, 0);

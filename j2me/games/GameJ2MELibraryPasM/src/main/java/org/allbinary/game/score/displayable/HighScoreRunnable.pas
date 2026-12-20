@@ -97,6 +97,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScoreRunnable, 'org.allbinary.game.score.displayable.HighScoreRunnable', nil);
   TJava.ClinitRan;
   {AB:END}
 

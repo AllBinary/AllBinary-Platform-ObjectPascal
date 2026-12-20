@@ -77,8 +77,14 @@ begin
         Self.DOWN := TMotionGestureInput.Create((MAX) - (29), 'D Trackball');
 end;
 
+function abConstructTTrackballMotionGestureFactory: TObject;
+begin
+  Result := TTrackballMotionGestureFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTrackballMotionGestureFactory, 'org.allbinary.input.motion.gesture.TrackballMotionGestureFactory', @abConstructTTrackballMotionGestureFactory);
   try
   TTrackballMotionGestureFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

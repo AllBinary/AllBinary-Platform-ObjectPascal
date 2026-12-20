@@ -42,8 +42,14 @@ begin
     inherited Create;
 end;
 
+function abConstructTDemoGameMidletState: TObject;
+begin
+  Result := TDemoGameMidletState.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDemoGameMidletState, 'org.allbinary.game.midlet.DemoGameMidletState', @abConstructTDemoGameMidletState);
   TJava.ClinitRan;
   {AB:END}
 

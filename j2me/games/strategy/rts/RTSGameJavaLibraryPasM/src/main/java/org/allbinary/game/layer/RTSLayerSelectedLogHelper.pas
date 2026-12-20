@@ -33,7 +33,11 @@ type
     commonSeps: TCommonSeps;
     positionStrings: TPositionStrings;
     TRACKTO_TURNTO: string;
-    class var instanceC: TRTSLayerSelectedLogHelper;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TRTSLayerSelectedLogHelper;
+    class function abRead_instanceC: TRTSLayerSelectedLogHelper; static;
+    class property instanceC: TRTSLayerSelectedLogHelper read abRead_instanceC;
     procedure InitFields;
     constructor Create;
         class function getInstance: TRTSLayerSelectedLogHelper; static;
@@ -69,6 +73,25 @@ begin
   Self.positionStrings := TPositionStrings.getInstance();
   Self.TRACKTO_TURNTO := 'trackTo:turnTo';
 end;
+class procedure TRTSLayerSelectedLogHelper.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TRTSLayerSelectedLogHelper.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRTSLayerSelectedLogHelper.abRead_instanceC: TRTSLayerSelectedLogHelper;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TRTSLayerSelectedLogHelper.Create;
 begin
@@ -227,10 +250,16 @@ begin
         Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(TCommonSeps.getInstance().SPACE).appendint(Integer(TJava.ToIntegral(geographicMapCellHistory_.getTotalVisited()))).append(TCommonSeps.getInstance().SPACE).append(stringUtil_.toString(currentGeographicMapCellPosition)).append(' - trying to move but not on path: ').append(stringUtil_.toString(pathList)).toString(), TJava.Box(Self), 'turnTo');
 end;
 
+function abConstructTRTSLayerSelectedLogHelper: TObject;
+begin
+  Result := TRTSLayerSelectedLogHelper.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSLayerSelectedLogHelper, 'org.allbinary.game.layer.RTSLayerSelectedLogHelper', @abConstructTRTSLayerSelectedLogHelper);
   try
-  TRTSLayerSelectedLogHelper.instanceC := TRTSLayerSelectedLogHelper.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRTSLayerSelectedLogHelper.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.RTSLayerSelectedLogHelper', JClinitException);
   end;

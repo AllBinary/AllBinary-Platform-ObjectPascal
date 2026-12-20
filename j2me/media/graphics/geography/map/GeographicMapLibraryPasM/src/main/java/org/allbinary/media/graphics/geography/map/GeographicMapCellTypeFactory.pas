@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     geographicMapCellTypeArray: TArray<TGeographicMapCellType>;
-    class var instance: TGeographicMapCellTypeFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGeographicMapCellTypeFactory;
+    class function abRead_instance: TGeographicMapCellTypeFactory; static;
+    class property instance: TGeographicMapCellTypeFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGeographicMapCellTypeFactory; static;
@@ -52,6 +56,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.geographicMapCellTypeArray := TJava.NewArray<TGeographicMapCellType>(512);
 end;
+class procedure TGeographicMapCellTypeFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGeographicMapCellTypeFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGeographicMapCellTypeFactory.abRead_instance: TGeographicMapCellTypeFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGeographicMapCellTypeFactory.Create;
 begin
@@ -101,10 +124,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTGeographicMapCellTypeFactory: TObject;
+begin
+  Result := TGeographicMapCellTypeFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeographicMapCellTypeFactory, 'org.allbinary.media.graphics.geography.map.GeographicMapCellTypeFactory', @abConstructTGeographicMapCellTypeFactory);
   try
-  TGeographicMapCellTypeFactory.instance := TGeographicMapCellTypeFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGeographicMapCellTypeFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.GeographicMapCellTypeFactory', JClinitException);
   end;

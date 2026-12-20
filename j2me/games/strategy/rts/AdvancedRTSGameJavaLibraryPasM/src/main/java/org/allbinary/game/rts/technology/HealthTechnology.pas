@@ -155,6 +155,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THealthTechnology, 'org.allbinary.game.rts.technology.HealthTechnology', nil);
   TJava.ClinitRan;
   {AB:END}
 

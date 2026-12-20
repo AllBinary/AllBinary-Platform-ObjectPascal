@@ -77,6 +77,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TXmlRpcClient, 'org.apache.xmlrpc.XmlRpcClient', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -111,6 +111,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWorkWaypoint, 'org.allbinary.game.layer.waypoint.WorkWaypoint', nil);
   try
   TWorkWaypoint.ID := TSmallIntegerSingletonFactory.getInstance().getAt(25);
   except

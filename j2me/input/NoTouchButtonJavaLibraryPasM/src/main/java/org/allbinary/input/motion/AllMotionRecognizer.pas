@@ -94,8 +94,14 @@ begin
         Exit(Self.id);
 end;
 
+function abConstructTAllMotionRecognizer: TObject;
+begin
+  Result := TAllMotionRecognizer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllMotionRecognizer, 'org.allbinary.input.motion.AllMotionRecognizer', @abConstructTAllMotionRecognizer);
   try
   TAllMotionRecognizer.index := 0;
   except

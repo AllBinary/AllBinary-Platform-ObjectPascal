@@ -91,6 +91,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAdjustCustomTextAnimation, 'org.allbinary.animation.text.AdjustCustomTextAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

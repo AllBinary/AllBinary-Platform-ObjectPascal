@@ -33,7 +33,11 @@ type
     list: TBasicArrayList;
     savedList: TBasicArrayList;
     saved: Boolean;
-    class var SINGLETON: TTouchButtonFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TTouchButtonFactory;
+    class function abRead_SINGLETON: TTouchButtonFactory; static;
+    class property SINGLETON: TTouchButtonFactory read abRead_SINGLETON;
     procedure InitFields;
         class function getInstance: TTouchButtonFactory; static;
         constructor Create;
@@ -57,6 +61,25 @@ begin
   Self.savedList := Self.LIST_;
   Self.saved := False;
 end;
+class procedure TTouchButtonFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TTouchButtonFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTouchButtonFactory.abRead_SINGLETON: TTouchButtonFactory;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 class function TTouchButtonFactory.getInstance: TTouchButtonFactory;
@@ -122,10 +145,16 @@ begin
         Exit(Self.list);
 end;
 
+function abConstructTTouchButtonFactory: TObject;
+begin
+  Result := TTouchButtonFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonFactory, 'org.allbinary.input.motion.button.TouchButtonFactory', @abConstructTTouchButtonFactory);
   try
-  TTouchButtonFactory.SINGLETON := TTouchButtonFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTouchButtonFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.TouchButtonFactory', JClinitException);
   end;

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TAllBinaryMediaManagerShutdown = class(TObject)
   public
-    class var instance: TAllBinaryMediaManagerShutdown;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAllBinaryMediaManagerShutdown;
+    class function abRead_instance: TAllBinaryMediaManagerShutdown; static;
+    class property instance: TAllBinaryMediaManagerShutdown read abRead_instance;
     constructor Create;
         class procedure shutdown(soundsFactoryInterface_: ISoundsFactoryInterface); static;
   end;
@@ -40,6 +44,25 @@ uses
 
 
 {AB:CODE}
+class procedure TAllBinaryMediaManagerShutdown.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAllBinaryMediaManagerShutdown.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAllBinaryMediaManagerShutdown.abRead_instance: TAllBinaryMediaManagerShutdown;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TAllBinaryMediaManagerShutdown.Create;
 begin
@@ -59,10 +82,16 @@ begin
         TAllBinaryMediaManager.shutdown(soundsFactoryInterface_);
 end;
 
+function abConstructTAllBinaryMediaManagerShutdown: TObject;
+begin
+  Result := TAllBinaryMediaManagerShutdown.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryMediaManagerShutdown, 'org.allbinary.media.audio.AllBinaryMediaManagerShutdown', @abConstructTAllBinaryMediaManagerShutdown);
   try
-  TAllBinaryMediaManagerShutdown.instance := TAllBinaryMediaManagerShutdown.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAllBinaryMediaManagerShutdown.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.AllBinaryMediaManagerShutdown', JClinitException);
   end;

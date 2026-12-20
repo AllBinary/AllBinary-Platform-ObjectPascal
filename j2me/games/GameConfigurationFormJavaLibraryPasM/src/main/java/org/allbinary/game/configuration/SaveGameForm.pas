@@ -91,6 +91,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSaveGameForm, 'org.allbinary.game.configuration.SaveGameForm', nil);
   try
   TSaveGameForm.FORM := TCommandForm.getNullCommandForm();
   except

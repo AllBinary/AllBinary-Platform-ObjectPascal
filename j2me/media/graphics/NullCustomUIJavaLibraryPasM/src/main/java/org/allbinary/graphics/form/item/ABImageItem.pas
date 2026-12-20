@@ -27,8 +27,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTABImageItem: TObject;
+begin
+  Result := TABImageItem.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TABImageItem, 'org.allbinary.graphics.form.item.ImageItem', @abConstructTABImageItem);
   TJava.ClinitRan;
   {AB:END}
 

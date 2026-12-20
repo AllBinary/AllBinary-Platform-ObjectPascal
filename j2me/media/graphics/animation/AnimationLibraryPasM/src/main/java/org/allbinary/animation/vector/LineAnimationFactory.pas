@@ -76,6 +76,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLineAnimationFactory, 'org.allbinary.animation.vector.LineAnimationFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

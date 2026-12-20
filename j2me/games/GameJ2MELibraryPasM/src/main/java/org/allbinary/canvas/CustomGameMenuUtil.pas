@@ -58,8 +58,14 @@ begin
         end;
 end;
 
+function abConstructTCustomGameMenuUtil: TObject;
+begin
+  Result := TCustomGameMenuUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCustomGameMenuUtil, 'org.allbinary.canvas.CustomGameMenuUtil', @abConstructTCustomGameMenuUtil);
   TJava.ClinitRan;
   {AB:END}
 

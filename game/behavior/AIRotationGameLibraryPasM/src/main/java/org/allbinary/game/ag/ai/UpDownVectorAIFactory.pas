@@ -58,8 +58,14 @@ begin
         Exit(TUpDownVectorAI.Create(ownerLayerInterface, gameInput_));
 end;
 
+function abConstructTUpDownVectorAIFactory: TObject;
+begin
+  Result := TUpDownVectorAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUpDownVectorAIFactory, 'org.allbinary.game.ag.ai.UpDownVectorAIFactory', @abConstructTUpDownVectorAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

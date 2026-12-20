@@ -47,7 +47,11 @@ type
     OBJ_MODEL: string;
     MD2_MODEL: string;
     _PNG: string;
-    class var instance: TCanvasStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCanvasStrings;
+    class function abRead_instance: TCanvasStrings; static;
+    class property instance: TCanvasStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCanvasStrings; static;
@@ -81,6 +85,25 @@ begin
   Self.MD2_MODEL := '_md2';
   Self._PNG := '.png';
 end;
+class procedure TCanvasStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCanvasStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCanvasStrings.abRead_instance: TCanvasStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TCanvasStrings.Create;
 begin
@@ -94,10 +117,16 @@ begin
         Exit(TCanvasStrings.instance);
 end;
 
+function abConstructTCanvasStrings: TObject;
+begin
+  Result := TCanvasStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCanvasStrings, 'org.allbinary.graphics.displayable.CanvasStrings', @abConstructTCanvasStrings);
   try
-  TCanvasStrings.instance := TCanvasStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCanvasStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.CanvasStrings', JClinitException);
   end;

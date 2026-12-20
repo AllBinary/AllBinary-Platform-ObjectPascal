@@ -47,8 +47,14 @@ procedure TTileMapPlacementVisitor.visit(lastMap: TTiledMap; mapData: TArray<TAr
 begin
 end;
 
+function abConstructTTileMapPlacementVisitor: TObject;
+begin
+  Result := TTileMapPlacementVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTileMapPlacementVisitor, 'org.allbinary.game.behavior.topview.placement.TileMapPlacementVisitor', @abConstructTTileMapPlacementVisitor);
   TJava.ClinitRan;
   {AB:END}
 

@@ -32,7 +32,11 @@ type
     logUtil: TLogUtil;
     aboutCommandProcessor: TAboutCommandProcessor;
     list: TBasicArrayList;
-    class var instance: TWebCommandProcessor;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TWebCommandProcessor;
+    class function abRead_instance: TWebCommandProcessor; static;
+    class property instance: TWebCommandProcessor read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TWebCommandProcessor; static;
@@ -52,6 +56,25 @@ begin
   Self.aboutCommandProcessor := TAboutCommandProcessor.getInstance();
   Self.list := TBasicArrayListD.Create();
 end;
+class procedure TWebCommandProcessor.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TWebCommandProcessor.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TWebCommandProcessor.abRead_instance: TWebCommandProcessor;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TWebCommandProcessor.Create;
 begin
@@ -82,10 +105,16 @@ begin
         end;
 end;
 
+function abConstructTWebCommandProcessor: TObject;
+begin
+  Result := TWebCommandProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWebCommandProcessor, 'org.allbinary.graphics.displayable.screen.WebCommandProcessor', @abConstructTWebCommandProcessor);
   try
-  TWebCommandProcessor.instance := TWebCommandProcessor.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TWebCommandProcessor.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.screen.WebCommandProcessor', JClinitException);
   end;

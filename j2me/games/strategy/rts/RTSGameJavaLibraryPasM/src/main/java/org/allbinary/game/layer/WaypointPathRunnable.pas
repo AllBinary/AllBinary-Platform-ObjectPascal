@@ -87,8 +87,14 @@ begin
         Exit(True);
 end;
 
+function abConstructTWaypointPathRunnable: TObject;
+begin
+  Result := TWaypointPathRunnable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWaypointPathRunnable, 'org.allbinary.game.layer.WaypointPathRunnable', @abConstructTWaypointPathRunnable);
   TJava.ClinitRan;
   {AB:END}
 

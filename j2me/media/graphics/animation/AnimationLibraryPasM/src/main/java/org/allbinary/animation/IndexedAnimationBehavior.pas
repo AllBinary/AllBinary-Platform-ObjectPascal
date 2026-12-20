@@ -67,6 +67,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TIndexedAnimationBehavior, 'org.allbinary.animation.IndexedAnimationBehavior', nil);
   TJava.ClinitRan;
   {AB:END}
 

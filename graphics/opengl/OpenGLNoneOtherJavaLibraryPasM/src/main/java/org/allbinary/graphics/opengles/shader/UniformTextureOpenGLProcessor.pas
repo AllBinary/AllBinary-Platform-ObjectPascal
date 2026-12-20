@@ -50,6 +50,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUniformTextureOpenGLProcessor, 'org.allbinary.graphics.opengles.shader.UniformTextureOpenGLProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

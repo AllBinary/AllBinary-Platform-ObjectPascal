@@ -30,7 +30,11 @@ type
   TGlobals = class(TObject)
   public
     logUtil: TLogUtil;
-    class var instance: TGlobals;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGlobals;
+    class function abRead_instance: TGlobals; static;
+    class property instance: TGlobals read abRead_instance;
     procedure InitFields;
         class function getInstance: TGlobals; static;
         constructor Create;
@@ -48,6 +52,25 @@ procedure TGlobals.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TGlobals.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGlobals.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGlobals.abRead_instance: TGlobals;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TGlobals.getInstance: TGlobals;
@@ -79,7 +102,7 @@ begin
         stringBuffer.append('Setting Up AllBinary System Configuration Args: ');
         stringBuffer.append(pathString);
         stringBuffer.append(' ClassLoader: ');
-        stringBuffer.append(TJava.ToObject(classLoader).ClassType.ClassName);
+        stringBuffer.append(TJava.BinaryName(TJava.ToObject(classLoader).ClassType));
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), commonStrings_.INIT);
         stringValidationUtil_ := nil;
         if (pathString = '') then begin
@@ -98,10 +121,16 @@ begin
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), commonStrings_.INIT);
 end;
 
+function abConstructTGlobals: TObject;
+begin
+  Result := TGlobals.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGlobals, 'org.allbinary.globals.Globals', @abConstructTGlobals);
   try
-  TGlobals.instance := TGlobals.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGlobals.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.globals.Globals', JClinitException);
   end;

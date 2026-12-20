@@ -30,7 +30,11 @@ type
   TCollidableAlwaysPickupNeverCollideBehaviorFactory = class(TCollidableBaseBehaviorFactory)
   public
     instance: TCollidableAlwaysPickupNeverCollideBehavior;
-    class var instanceC: TCollidableAlwaysPickupNeverCollideBehaviorFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TCollidableAlwaysPickupNeverCollideBehaviorFactory;
+    class function abRead_instanceC: TCollidableAlwaysPickupNeverCollideBehaviorFactory; static;
+    class property instanceC: TCollidableAlwaysPickupNeverCollideBehaviorFactory read abRead_instanceC;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCollidableAlwaysPickupNeverCollideBehaviorFactory; static;
@@ -45,6 +49,25 @@ procedure TCollidableAlwaysPickupNeverCollideBehaviorFactory.InitFields;
 begin
   Self.instance := TCollidableAlwaysPickupNeverCollideBehavior.Create();
 end;
+class procedure TCollidableAlwaysPickupNeverCollideBehaviorFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TCollidableAlwaysPickupNeverCollideBehaviorFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCollidableAlwaysPickupNeverCollideBehaviorFactory.abRead_instanceC: TCollidableAlwaysPickupNeverCollideBehaviorFactory;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TCollidableAlwaysPickupNeverCollideBehaviorFactory.Create;
 begin
@@ -64,10 +87,16 @@ begin
         Exit(Self.instance);
 end;
 
+function abConstructTCollidableAlwaysPickupNeverCollideBehaviorFactory: TObject;
+begin
+  Result := TCollidableAlwaysPickupNeverCollideBehaviorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableAlwaysPickupNeverCollideBehaviorFactory, 'org.allbinary.game.collision.CollidableAlwaysPickupNeverCollideBehaviorFactory', @abConstructTCollidableAlwaysPickupNeverCollideBehaviorFactory);
   try
-  TCollidableAlwaysPickupNeverCollideBehaviorFactory.instanceC := TCollidableAlwaysPickupNeverCollideBehaviorFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCollidableAlwaysPickupNeverCollideBehaviorFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.collision.CollidableAlwaysPickupNeverCollideBehaviorFactory', JClinitException);
   end;

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TDestroyableBaseBehavior = class(TInterfacedObject, IDestroyableInterface, INamedInterface)
   public
-    class var instance: TDestroyableBaseBehavior;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDestroyableBaseBehavior;
+    class function abRead_instance: TDestroyableBaseBehavior; static;
+    class property instance: TDestroyableBaseBehavior read abRead_instance;
     function JavaObject: TObject;
     constructor Create;
         class function getInstance: TDestroyableBaseBehavior; static;
@@ -44,6 +48,25 @@ uses
 
 
 {AB:CODE}
+class procedure TDestroyableBaseBehavior.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDestroyableBaseBehavior.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDestroyableBaseBehavior.abRead_instance: TDestroyableBaseBehavior;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TDestroyableBaseBehavior.JavaObject: TObject;
 begin
@@ -64,7 +87,7 @@ end;
 
 function TDestroyableBaseBehavior.getName: string;
 begin
-        Exit(Self.ClassType.ClassName);
+        Exit(TJava.BinaryName(Self.ClassType));
 end;
     
 
@@ -79,10 +102,16 @@ procedure TDestroyableBaseBehavior.setDestroyed(destroyed: Boolean);
 begin
 end;
 
+function abConstructTDestroyableBaseBehavior: TObject;
+begin
+  Result := TDestroyableBaseBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDestroyableBaseBehavior, 'org.allbinary.game.combat.destroy.DestroyableBaseBehavior', @abConstructTDestroyableBaseBehavior);
   try
-  TDestroyableBaseBehavior.instance := TDestroyableBaseBehavior.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDestroyableBaseBehavior.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.combat.destroy.DestroyableBaseBehavior', JClinitException);
   end;

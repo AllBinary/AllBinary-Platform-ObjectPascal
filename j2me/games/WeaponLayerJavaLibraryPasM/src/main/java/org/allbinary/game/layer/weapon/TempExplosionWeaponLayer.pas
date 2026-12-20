@@ -56,6 +56,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTempExplosionWeaponLayer, 'org.allbinary.game.layer.weapon.TempExplosionWeaponLayer', nil);
   TJava.ClinitRan;
   {AB:END}
 

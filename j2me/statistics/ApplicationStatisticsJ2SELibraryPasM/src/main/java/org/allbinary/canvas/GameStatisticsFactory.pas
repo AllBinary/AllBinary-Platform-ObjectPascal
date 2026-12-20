@@ -31,7 +31,11 @@ type
   TGameStatisticsFactory = class(TBaseGameStatistics)
   public
     stringBuffer: TStringMaker;
-    class var instance: TGameStatisticsFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameStatisticsFactory;
+    class function abRead_instance: TGameStatisticsFactory; static;
+    class property instance: TGameStatisticsFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGameStatisticsFactory; static;
@@ -47,6 +51,25 @@ procedure TGameStatisticsFactory.InitFields;
 begin
   Self.stringBuffer := TStringMaker.Create();
 end;
+class procedure TGameStatisticsFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameStatisticsFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameStatisticsFactory.abRead_instance: TGameStatisticsFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGameStatisticsFactory.Create;
 begin
@@ -76,10 +99,16 @@ begin
         Exit(TStringMaker.Create().append(inherited toString()).append(Self.stringBuffer.toString()).toString());
 end;
 
+function abConstructTGameStatisticsFactory: TObject;
+begin
+  Result := TGameStatisticsFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameStatisticsFactory, 'org.allbinary.canvas.GameStatisticsFactory', @abConstructTGameStatisticsFactory);
   try
-  TGameStatisticsFactory.instance := TGameStatisticsFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameStatisticsFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.canvas.GameStatisticsFactory', JClinitException);
   end;

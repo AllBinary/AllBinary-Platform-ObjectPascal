@@ -99,6 +99,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTrackingEvent, 'org.allbinary.game.tracking.TrackingEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

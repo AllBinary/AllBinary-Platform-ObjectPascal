@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TGamePersistanceSingleton = class(TKeyValuePersistance)
   public
-    class var GAME_PERSISTANCE: TGamePersistanceSingleton;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_GAME_PERSISTANCE: TGamePersistanceSingleton;
+    class function abRead_GAME_PERSISTANCE: TGamePersistanceSingleton; static;
+    class property GAME_PERSISTANCE: TGamePersistanceSingleton read abRead_GAME_PERSISTANCE write abValue_GAME_PERSISTANCE;
         class function getInstance: TGamePersistanceSingleton; static;
         constructor Create;
   end;
@@ -40,6 +44,25 @@ uses
 
 
 {AB:CODE}
+class procedure TGamePersistanceSingleton.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_GAME_PERSISTANCE := TGamePersistanceSingleton.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGamePersistanceSingleton.abRead_GAME_PERSISTANCE: TGamePersistanceSingleton;
+begin
+  abInitStatics();
+  Result := abValue_GAME_PERSISTANCE;
+end;
+
     
 
 class function TGamePersistanceSingleton.getInstance: TGamePersistanceSingleton;
@@ -53,10 +76,16 @@ begin
         inherited Create(TGamePersistanceStrings.getInstance().SAVED_GAME_RECORD_ID);
 end;
 
+function abConstructTGamePersistanceSingleton: TObject;
+begin
+  Result := TGamePersistanceSingleton.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGamePersistanceSingleton, 'org.allbinary.game.configuration.persistance.GamePersistanceSingleton', @abConstructTGamePersistanceSingleton);
   try
-  TGamePersistanceSingleton.GAME_PERSISTANCE := TGamePersistanceSingleton.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGamePersistanceSingleton.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.persistance.GamePersistanceSingleton', JClinitException);
   end;

@@ -15,10 +15,11 @@ type
   {AB:TYPES}
   TNullCanvas = class(TCanvas)
   public
-    class var abSingletonValue: TNullCanvas;
     class var abSingletonState: LongInt;
-    class function abReadSingleton: TNullCanvas; static;
-    class property NULL_CANVAS: TNullCanvas read abReadSingleton;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_CANVAS: TNullCanvas;
+    class function abRead_NULL_CANVAS: TNullCanvas; static;
+    class property NULL_CANVAS: TNullCanvas read abRead_NULL_CANVAS;
         constructor Create;
         procedure setFullScreenMode(mode: Boolean); override;
         procedure sizeChanged(w: Integer; h: Integer); override;
@@ -45,18 +46,23 @@ type
 implementation
 
 {AB:CODE}
-class function TNullCanvas.abReadSingleton: TNullCanvas;
+class procedure TNullCanvas.abInitStatics;
 begin
   if TJava.BeginClassInit(abSingletonState) then begin
     try
-      abSingletonValue := TNullCanvas.Create();
+      abValue_NULL_CANVAS := TNullCanvas.Create();
       InterlockedExchange(abSingletonState, -1);
     except
       InterlockedExchange(abSingletonState, -2);
       raise;
     end;
   end;
-  Result := abSingletonValue;
+end;
+
+class function TNullCanvas.abRead_NULL_CANVAS: TNullCanvas;
+begin
+  abInitStatics();
+  Result := abValue_NULL_CANVAS;
 end;
 
     
@@ -181,7 +187,7 @@ initialization
   {AB:INITIALIZATION}
   TJava.RegisterJavaType(TNullCanvas, 'javax.microedition.lcdui.NullCanvas', @abConstructTNullCanvas);
   try
-  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullCanvas.abReadSingleton();{$endif}
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullCanvas.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('javax.microedition.lcdui.NullCanvas', JClinitException);
   end;

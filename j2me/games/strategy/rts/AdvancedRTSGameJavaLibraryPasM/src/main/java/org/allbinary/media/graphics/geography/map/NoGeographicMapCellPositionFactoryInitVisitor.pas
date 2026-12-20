@@ -54,8 +54,14 @@ procedure TNoGeographicMapCellPositionFactoryInitVisitor.visit(tiledLayer: TAllB
 begin
 end;
 
+function abConstructTNoGeographicMapCellPositionFactoryInitVisitor: TObject;
+begin
+  Result := TNoGeographicMapCellPositionFactoryInitVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoGeographicMapCellPositionFactoryInitVisitor, 'org.allbinary.media.graphics.geography.map.NoGeographicMapCellPositionFactoryInitVisitor', @abConstructTNoGeographicMapCellPositionFactoryInitVisitor);
   TJava.ClinitRan;
   {AB:END}
 

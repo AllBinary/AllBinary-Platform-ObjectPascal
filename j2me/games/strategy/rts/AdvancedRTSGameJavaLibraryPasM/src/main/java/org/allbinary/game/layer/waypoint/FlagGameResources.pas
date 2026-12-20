@@ -98,8 +98,14 @@ begin
         Self.RESOURCE_ICON_BUILD := TJava.ToString(TBasicGameResources.stringBuffer);
 end;
 
+function abConstructTFlagGameResources: TObject;
+begin
+  Result := TFlagGameResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFlagGameResources, 'org.allbinary.game.layer.waypoint.FlagGameResources', @abConstructTFlagGameResources);
   try
   TFlagGameResources.ICON := '_icon';
   TFlagGameResources.BUILD := '_build';

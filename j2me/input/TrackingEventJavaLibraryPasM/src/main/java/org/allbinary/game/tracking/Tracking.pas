@@ -48,8 +48,14 @@ procedure TTracking.paint(graphics_: TGraphics);
 begin
 end;
 
+function abConstructTTracking: TObject;
+begin
+  Result := TTracking.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTracking, 'org.allbinary.game.tracking.Tracking', @abConstructTTracking);
   TJava.ClinitRan;
   {AB:END}
 

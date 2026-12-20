@@ -117,8 +117,14 @@ begin
     end;
 end;
 
+function abConstructTDownKeyEventHandler: TObject;
+begin
+  Result := TDownKeyEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDownKeyEventHandler, 'org.allbinary.game.input.event.DownKeyEventHandler', @abConstructTDownKeyEventHandler);
   try
   TDownKeyEventHandler.instance := TDownKeyEventHandler.Create();
   TDownKeyEventHandler.instanceArray := TArray<TDownKeyEventHandlerBase>.Create(TDownKeyEventHandlerBase.Create(), TDownKeyEventHandlerBase.Create(), TDownKeyEventHandlerBase.Create(), TDownKeyEventHandlerBase.Create(), TDownKeyEventHandlerBase.Create(), TDownKeyEventHandlerBase.Create());

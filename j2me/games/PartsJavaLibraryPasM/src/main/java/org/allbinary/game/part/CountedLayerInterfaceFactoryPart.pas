@@ -37,7 +37,11 @@ type
     xOffset: Integer;
     countedPickedUpLayerInterfaceFactory: TCountedPickedUpLayerInterfaceFactory;
     primitiveLongUtil: TPrimitiveLongUtil;
-    class var NULL_COUNTED_LAYER_INTERFACE_FACTORY: TCountedLayerInterfaceFactoryPart;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_COUNTED_LAYER_INTERFACE_FACTORY: TCountedLayerInterfaceFactoryPart;
+    class function abRead_NULL_COUNTED_LAYER_INTERFACE_FACTORY: TCountedLayerInterfaceFactoryPart; static;
+    class property NULL_COUNTED_LAYER_INTERFACE_FACTORY: TCountedLayerInterfaceFactoryPart read abRead_NULL_COUNTED_LAYER_INTERFACE_FACTORY;
     procedure InitFields;
     function JavaObject: TObject;
         constructor Create(total: Integer; countedPickedUpLayerInterfaceFactory_: TCountedPickedUpLayerInterfaceFactory);
@@ -75,6 +79,25 @@ begin
   Self.countedPickedUpLayerInterfaceFactory := TCountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY;
   
 end;
+class procedure TCountedLayerInterfaceFactoryPart.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_COUNTED_LAYER_INTERFACE_FACTORY := TCountedLayerInterfaceFactoryPart.Create(0, TCountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCountedLayerInterfaceFactoryPart.abRead_NULL_COUNTED_LAYER_INTERFACE_FACTORY: TCountedLayerInterfaceFactoryPart;
+begin
+  abInitStatics();
+  Result := abValue_NULL_COUNTED_LAYER_INTERFACE_FACTORY;
+end;
+
 
 function TCountedLayerInterfaceFactoryPart.JavaObject: TObject;
 begin
@@ -188,8 +211,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCountedLayerInterfaceFactoryPart, 'org.allbinary.game.part.CountedLayerInterfaceFactoryPart', nil);
   try
-  TCountedLayerInterfaceFactoryPart.NULL_COUNTED_LAYER_INTERFACE_FACTORY := TCountedLayerInterfaceFactoryPart.Create(0, TCountedPickedUpLayerInterfaceFactory.NULL_COUNTED_PICKUP_LAYER_FACTORY);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCountedLayerInterfaceFactoryPart.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.part.CountedLayerInterfaceFactoryPart', JClinitException);
   end;

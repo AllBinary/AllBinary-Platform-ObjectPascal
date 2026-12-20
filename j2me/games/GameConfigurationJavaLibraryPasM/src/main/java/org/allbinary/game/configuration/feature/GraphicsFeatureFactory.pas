@@ -38,7 +38,11 @@ type
     SPRITE_FULL_GRAPHICS: TGraphicsFeature;
     VECTOR_GRAPHICS: TGraphicsFeature;
     VECTOR_TO_IMAGE_GRAPHICS: TGraphicsFeature;
-    class var instance: TGraphicsFeatureFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGraphicsFeatureFactory;
+    class function abRead_instance: TGraphicsFeatureFactory; static;
+    class property instance: TGraphicsFeatureFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TGraphicsFeatureFactory; static;
         constructor Create;
@@ -63,6 +67,25 @@ begin
   Self.VECTOR_GRAPHICS := TGraphicsFeature.Create('BasicArrayList Graphics');
   Self.VECTOR_TO_IMAGE_GRAPHICS := TGraphicsFeature.Create('BasicArrayList To Image Graphics');
 end;
+class procedure TGraphicsFeatureFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGraphicsFeatureFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGraphicsFeatureFactory.abRead_instance: TGraphicsFeatureFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TGraphicsFeatureFactory.getInstance: TGraphicsFeatureFactory;
@@ -77,10 +100,16 @@ begin
     InitFields;
 end;
 
+function abConstructTGraphicsFeatureFactory: TObject;
+begin
+  Result := TGraphicsFeatureFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGraphicsFeatureFactory, 'org.allbinary.game.configuration.feature.GraphicsFeatureFactory', @abConstructTGraphicsFeatureFactory);
   try
-  TGraphicsFeatureFactory.instance := TGraphicsFeatureFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGraphicsFeatureFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.GraphicsFeatureFactory', JClinitException);
   end;

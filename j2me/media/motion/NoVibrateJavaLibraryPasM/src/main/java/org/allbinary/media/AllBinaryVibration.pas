@@ -70,8 +70,14 @@ procedure TAllBinaryVibration.vibrate(duration: Integer; type_: Integer; volume:
 begin
 end;
 
+function abConstructTAllBinaryVibration: TObject;
+begin
+  Result := TAllBinaryVibration.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryVibration, 'org.allbinary.media.AllBinaryVibration', @abConstructTAllBinaryVibration);
   try
   TAllBinaryVibration.VIBRATION := TAllBinaryNoVibration.NO_VIBRATION;
   except

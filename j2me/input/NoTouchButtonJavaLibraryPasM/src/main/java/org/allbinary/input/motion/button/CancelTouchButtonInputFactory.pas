@@ -82,8 +82,14 @@ begin
         Exit(Self.cancelInputArray[touchButtonInput_.getId()]);
 end;
 
+function abConstructTCancelTouchButtonInputFactory: TObject;
+begin
+  Result := TCancelTouchButtonInputFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCancelTouchButtonInputFactory, 'org.allbinary.input.motion.button.CancelTouchButtonInputFactory', @abConstructTCancelTouchButtonInputFactory);
   try
   TCancelTouchButtonInputFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

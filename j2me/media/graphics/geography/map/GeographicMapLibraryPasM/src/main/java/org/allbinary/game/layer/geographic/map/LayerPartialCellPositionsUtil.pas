@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TLayerPartialCellPositionsUtil = class(TObject)
   public
-    class var instance: TLayerPartialCellPositionsUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLayerPartialCellPositionsUtil;
+    class function abRead_instance: TLayerPartialCellPositionsUtil; static;
+    class property instance: TLayerPartialCellPositionsUtil read abRead_instance;
     constructor Create;
         function getAll(geographicMapInterface: TBasicGeographicMap; layerInterface: TAllBinaryLayer; reusableList: TBasicArrayList): TBasicArrayList;
         function getAllDXY(geographicMapInterface: TBasicGeographicMap; layerInterface: TAllBinaryLayer; dx: Integer; dy: Integer; reusableList: TBasicArrayList): TBasicArrayList;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TLayerPartialCellPositionsUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLayerPartialCellPositionsUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLayerPartialCellPositionsUtil.abRead_instance: TLayerPartialCellPositionsUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TLayerPartialCellPositionsUtil.Create;
 begin
@@ -112,10 +135,16 @@ begin
         Exit(TLayerPartialCellPositionsUtil.instance);
 end;
 
+function abConstructTLayerPartialCellPositionsUtil: TObject;
+begin
+  Result := TLayerPartialCellPositionsUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerPartialCellPositionsUtil, 'org.allbinary.game.layer.geographic.map.LayerPartialCellPositionsUtil', @abConstructTLayerPartialCellPositionsUtil);
   try
-  TLayerPartialCellPositionsUtil.instance := TLayerPartialCellPositionsUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLayerPartialCellPositionsUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.geographic.map.LayerPartialCellPositionsUtil', JClinitException);
   end;

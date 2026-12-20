@@ -48,7 +48,11 @@ type
     commonSeps: TCommonSeps;
     IIOIMAGE_POOL_NAME: string;
     CREATE_BUFFERED_IMAGE: string;
-    class var instance: TImageUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TImageUtil;
+    class function abRead_instance: TImageUtil; static;
+    class property instance: TImageUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TImageUtil; static;
         constructor Create;
@@ -65,7 +69,7 @@ type
 
 implementation
 uses
-  SWT, GC, ImageData, StringMaker, CommonLabels, Transform, SwtDisplay, BareMain;
+  SWT, GC, ImageData, StringMaker, CommonLabels, Transform, SwtDisplay, BareMain, SwtGraphicsRectangle;
 
 
 {AB:CODE}
@@ -101,13 +105,22 @@ end;
 var
   gc_: TGC;
   affineTransform: TTransform;
+  abT1: TSwtGraphicsRectangle;
+  abT2: TSwtGraphicsRectangle;
 begin
+            abT1 := nil;
+            abT2 := nil;
+        try
             gc_ := event.gc;
             affineTransform := TTransform.Create(gc_.getDevice());
             affineTransform.translate(Self.dx, Self.dy);
             gc_.setAntialias(TSWT.ON_);
             gc_.setInterpolation(TSWT.HIGH);
-            gc_.drawImage(Self.image, 0, 0, Self.image.getBounds().width, Self.image.getBounds().height, 0, 0, Self.width, Self.height);
+            gc_.drawImage(Self.image, 0, 0, TJava.Assign<TSwtGraphicsRectangle>(abT1, Self.image.getBounds()).width, TJava.Assign<TSwtGraphicsRectangle>(abT2, Self.image.getBounds()).height, 0, 0, Self.width, Self.height);
+        finally
+            abT1.Free;
+            abT2.Free;
+        end;
 end;
 
 procedure TImageUtil.InitFields;
@@ -118,6 +131,25 @@ begin
   Self.IIOIMAGE_POOL_NAME := 'IIOIMAGE_POOL_NAME';
   Self.CREATE_BUFFERED_IMAGE := 'createBufferedImage';
 end;
+class procedure TImageUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TImageUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TImageUtil.abRead_instance: TImageUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TImageUtil.getInstance: TImageUtil;
@@ -248,7 +280,12 @@ var
   newBufferedImage: TSwtGraphicsImage;
   gc_: TGC;
   affineTransform: TTransform;
+  abT1: TSwtGraphicsRectangle;
+  abT2: TSwtGraphicsRectangle;
 begin
+        abT1 := nil;
+        abT2 := nil;
+    try
         imageData_ := bufferedImage.getImageData();
         width := imageData_.width;
         height := imageData_.height;
@@ -271,16 +308,20 @@ begin
             Self.logUtil.putF(TStringMaker.Create().append('Translate dx: ').appendfloat(dx).append(' dy: ').appendfloat(dy).toString(), TJava.Box(Self), Self.CREATE_BUFFERED_IMAGE);
         end;
         newBufferedImage := TSwtGraphicsImage.Create(TBareMain.shell.getDisplay(), newWidth, newHeight);
-        gc_ := TGC.Create(newBufferedImage);
+        gc_ := TGC.Create(newBufferedImage, 0);
         affineTransform := TTransform.Create(gc_.getDevice());
         affineTransform.scale(ratioX, ratioY);
         affineTransform.translate(dx, dy);
         gc_.setTransform(affineTransform);
         gc_.setAntialias(TSWT.ON_);
         gc_.setInterpolation(TSWT.HIGH);
-        gc_.drawImage(bufferedImage, 0, 0, bufferedImage.getBounds().width, bufferedImage.getBounds().height, 0, 0, newWidth, newHeight);
+        gc_.drawImage(bufferedImage, 0, 0, TJava.Assign<TSwtGraphicsRectangle>(abT1, bufferedImage.getBounds()).width, TJava.Assign<TSwtGraphicsRectangle>(abT2, bufferedImage.getBounds()).height, 0, 0, newWidth, newHeight);
         gc_.dispose_();
         Exit(newBufferedImage);
+    finally
+        abT1.Free;
+        abT2.Free;
+    end;
 end;
     
 
@@ -313,10 +354,16 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTImageUtil: TObject;
+begin
+  Result := TImageUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageUtil, 'org.allbinary.media.image.ImageUtil', @abConstructTImageUtil);
   try
-  TImageUtil.instance := TImageUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TImageUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.image.ImageUtil', JClinitException);
   end;

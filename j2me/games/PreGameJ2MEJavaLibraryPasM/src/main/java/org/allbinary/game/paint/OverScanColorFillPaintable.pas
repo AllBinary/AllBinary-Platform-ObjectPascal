@@ -52,6 +52,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOverScanColorFillPaintable, 'org.allbinary.game.paint.OverScanColorFillPaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

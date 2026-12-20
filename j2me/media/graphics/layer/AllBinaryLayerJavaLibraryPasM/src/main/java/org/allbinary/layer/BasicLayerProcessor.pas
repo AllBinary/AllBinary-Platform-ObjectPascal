@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     list: TBasicArrayList;
-    class var NULL_LAYER_PROCESSOR: TBasicLayerProcessor;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_LAYER_PROCESSOR: TBasicLayerProcessor;
+    class function abRead_NULL_LAYER_PROCESSOR: TBasicLayerProcessor; static;
+    class property NULL_LAYER_PROCESSOR: TBasicLayerProcessor read abRead_NULL_LAYER_PROCESSOR;
     procedure InitFields;
         constructor Create;
         procedure add(layerInterface: TAllBinaryLayer); virtual;
@@ -51,6 +55,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.list := TBasicArrayListD.Create();
 end;
+class procedure TBasicLayerProcessor.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_LAYER_PROCESSOR := TBasicLayerProcessor.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBasicLayerProcessor.abRead_NULL_LAYER_PROCESSOR: TBasicLayerProcessor;
+begin
+  abInitStatics();
+  Result := abValue_NULL_LAYER_PROCESSOR;
+end;
+
     
 
 constructor TBasicLayerProcessor.Create;
@@ -80,10 +103,16 @@ begin
         Exit(Self.list);
 end;
 
+function abConstructTBasicLayerProcessor: TObject;
+begin
+  Result := TBasicLayerProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicLayerProcessor, 'org.allbinary.layer.BasicLayerProcessor', @abConstructTBasicLayerProcessor);
   try
-  TBasicLayerProcessor.NULL_LAYER_PROCESSOR := TBasicLayerProcessor.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBasicLayerProcessor.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.layer.BasicLayerProcessor', JClinitException);
   end;

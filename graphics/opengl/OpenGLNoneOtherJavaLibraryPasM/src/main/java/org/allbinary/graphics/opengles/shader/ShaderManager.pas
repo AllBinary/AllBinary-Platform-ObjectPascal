@@ -33,7 +33,11 @@ type
     commonStrings: TCommonStrings;
     GL_VERTEX_SHADER: Integer;
     GL_FRAGMENT_SHADER: Integer;
-    class var instance: TShaderManager;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TShaderManager;
+    class function abRead_instance: TShaderManager; static;
+    class property instance: TShaderManager read abRead_instance;
     procedure InitFields;
         class function getInstance: TShaderManager; static;
         constructor Create(GL_VERTEX_SHADER: Integer; GL_FRAGMENT_SHADER: Integer);
@@ -52,6 +56,25 @@ begin
   
   
 end;
+class procedure TShaderManager.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TShaderManager.Create(-1, -1);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TShaderManager.abRead_instance: TShaderManager;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TShaderManager.getInstance: TShaderManager;
@@ -82,8 +105,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TShaderManager, 'org.allbinary.graphics.opengles.shader.ShaderManager', nil);
   try
-  TShaderManager.instance := TShaderManager.Create(-1, -1);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TShaderManager.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.shader.ShaderManager', JClinitException);
   end;

@@ -57,8 +57,14 @@ begin
         Exit(THorizontaRotationManeuverAI.Create(ownerLayerInterface, gameInput_));
 end;
 
+function abConstructTHorizontalRotationManeuverAIFactory: TObject;
+begin
+  Result := THorizontalRotationManeuverAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THorizontalRotationManeuverAIFactory, 'org.allbinary.game.ag.ai.HorizontalRotationManeuverAIFactory', @abConstructTHorizontalRotationManeuverAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

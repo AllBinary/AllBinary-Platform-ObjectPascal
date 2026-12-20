@@ -152,6 +152,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCountedLayersHudPaintable, 'org.allbinary.game.part.CountedLayersHudPaintable', nil);
   try
   TCountedLayersHudPaintable.XXStringWidth := 0;
   except

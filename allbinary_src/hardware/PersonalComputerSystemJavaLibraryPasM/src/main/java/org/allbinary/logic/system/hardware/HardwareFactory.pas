@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   THardwareFactory = class(TObject)
   public
-    class var instance: THardwareFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: THardwareFactory;
+    class function abRead_instance: THardwareFactory; static;
+    class property instance: THardwareFactory read abRead_instance;
         class function getInstance: THardwareFactory; overload; static;
         constructor Create;
         class function getInstance(os: TGenericOperatingSystem): IHardwareInterface; overload; static;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure THardwareFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := THardwareFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function THardwareFactory.abRead_instance: THardwareFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function THardwareFactory.getInstance: THardwareFactory;
@@ -70,15 +93,21 @@ begin
             raise SysUtils.Exception.Create('No Hardware Imp for: ' + os.getName());
         except
             on e: SysUtils.Exception do begin
-            raise e;
+            raise;
             end;
         end;
 end;
 
+function abConstructTHardwareFactory: TObject;
+begin
+  Result := THardwareFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THardwareFactory, 'org.allbinary.logic.system.hardware.HardwareFactory', @abConstructTHardwareFactory);
   try
-  THardwareFactory.instance := THardwareFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}THardwareFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.hardware.HardwareFactory', JClinitException);
   end;

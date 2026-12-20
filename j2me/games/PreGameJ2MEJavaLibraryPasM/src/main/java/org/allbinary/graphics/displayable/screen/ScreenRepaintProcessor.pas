@@ -64,6 +64,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScreenRepaintProcessor, 'org.allbinary.graphics.displayable.screen.ScreenRepaintProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

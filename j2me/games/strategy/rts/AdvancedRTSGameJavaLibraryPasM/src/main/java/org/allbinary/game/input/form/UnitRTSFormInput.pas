@@ -159,6 +159,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUnitRTSFormInput, 'org.allbinary.game.input.form.UnitRTSFormInput', nil);
   try
   TUnitRTSFormInput.DECAL_ID := TSmallIntegerSingletonFactory.getInstance().getAt(23);
   except

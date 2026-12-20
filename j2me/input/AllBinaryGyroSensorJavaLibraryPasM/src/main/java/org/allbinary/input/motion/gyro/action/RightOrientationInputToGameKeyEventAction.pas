@@ -56,8 +56,14 @@ begin
         inherited Create('Right Action', TOrientationMotionGestureFactory.getInstance().RIGHT, TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping());
 end;
 
+function abConstructTRightOrientationInputToGameKeyEventAction: TObject;
+begin
+  Result := TRightOrientationInputToGameKeyEventAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRightOrientationInputToGameKeyEventAction, 'org.allbinary.input.motion.gyro.action.RightOrientationInputToGameKeyEventAction', @abConstructTRightOrientationInputToGameKeyEventAction);
   try
   TRightOrientationInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TTouchButtonStrafeLeftResource = class(TTouchButtonResource)
   public
-    class var instance: TTouchButtonResource;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TTouchButtonResource;
+    class function abRead_instance: TTouchButtonResource; static;
+    class property instance: TTouchButtonResource read abRead_instance;
         class function getInstance: TTouchButtonResource; static;
         constructor Create;
   end;
@@ -37,6 +41,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TTouchButtonStrafeLeftResource.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TTouchButtonStrafeLeftResource.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTouchButtonStrafeLeftResource.abRead_instance: TTouchButtonResource;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TTouchButtonStrafeLeftResource.getInstance: TTouchButtonResource;
@@ -50,10 +73,16 @@ begin
         inherited Create('/touch_button_strafe_left_arrow_64_by_64.png', '/touch_button_strafe_left_arrow_hint_64_by_64.png');
 end;
 
+function abConstructTTouchButtonStrafeLeftResource: TObject;
+begin
+  Result := TTouchButtonStrafeLeftResource.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonStrafeLeftResource, 'org.allbinary.input.motion.button.TouchButtonStrafeLeftResource', @abConstructTTouchButtonStrafeLeftResource);
   try
-  TTouchButtonStrafeLeftResource.instance := TTouchButtonStrafeLeftResource.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTouchButtonStrafeLeftResource.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.TouchButtonStrafeLeftResource', JClinitException);
   end;

@@ -82,8 +82,14 @@ begin
         end;
 end;
 
+function abConstructTNumberStringHudFactory: TObject;
+begin
+  Result := TNumberStringHudFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNumberStringHudFactory, 'org.allbinary.game.ag.layer.hud.basic.NumberStringHudFactory', @abConstructTNumberStringHudFactory);
   try
   TNumberStringHudFactory.instance := TJava.Box(TNullUtil.getInstance());
   except

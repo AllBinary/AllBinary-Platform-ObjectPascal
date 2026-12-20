@@ -199,8 +199,14 @@ begin
         Exit(((System.Pos(TJava.ToString(c), 'MmLlVvCcZz') - 1)) >= (0));
 end;
 
+function abConstructTPathParser: TObject;
+begin
+  Result := TPathParser.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathParser, 'org.allbinary.animation.PathParser', @abConstructTPathParser);
   TJava.ClinitRan;
   {AB:END}
 

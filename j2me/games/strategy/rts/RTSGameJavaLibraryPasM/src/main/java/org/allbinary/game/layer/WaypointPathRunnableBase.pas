@@ -153,8 +153,14 @@ procedure TWaypointPathRunnableBase.reset;
 begin
 end;
 
+function abConstructTWaypointPathRunnableBase: TObject;
+begin
+  Result := TWaypointPathRunnableBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWaypointPathRunnableBase, 'org.allbinary.game.layer.WaypointPathRunnableBase', @abConstructTWaypointPathRunnableBase);
   TJava.ClinitRan;
   {AB:END}
 

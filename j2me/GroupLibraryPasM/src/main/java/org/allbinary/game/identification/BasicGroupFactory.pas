@@ -81,8 +81,14 @@ begin
         Exit(TBasicGroupFactory(TJava.ToObject(TBasicGroupFactory.instance)));
 end;
 
+function abConstructTBasicGroupFactory: TObject;
+begin
+  Result := TBasicGroupFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicGroupFactory, 'org.allbinary.game.identification.BasicGroupFactory', @abConstructTBasicGroupFactory);
   try
   TBasicGroupFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

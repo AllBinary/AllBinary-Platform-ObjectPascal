@@ -82,8 +82,14 @@ begin
         Self.initUpdatePaintable := hudPaintable;
 end;
 
+function abConstructTRTSLayerInfoPaintable: TObject;
+begin
+  Result := TRTSLayerInfoPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSLayerInfoPaintable, 'org.allbinary.game.layer.RTSLayerInfoPaintable', @abConstructTRTSLayerInfoPaintable);
   TJava.ClinitRan;
   {AB:END}
 

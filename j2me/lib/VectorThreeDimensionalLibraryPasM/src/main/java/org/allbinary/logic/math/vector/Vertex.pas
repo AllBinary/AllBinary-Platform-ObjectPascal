@@ -34,7 +34,7 @@ type
     z: TBasicDecimal;
     procedure InitFields;
         constructor Create;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -77,8 +77,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTVertex: TObject;
+begin
+  Result := TVertex.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVertex, 'org.allbinary.logic.math.vector.Vertex', @abConstructTVertex);
   TJava.ClinitRan;
   {AB:END}
 

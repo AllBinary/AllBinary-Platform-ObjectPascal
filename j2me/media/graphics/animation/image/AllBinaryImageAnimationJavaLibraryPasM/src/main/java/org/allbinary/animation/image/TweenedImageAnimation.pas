@@ -156,6 +156,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTweenedImageAnimation, 'org.allbinary.animation.image.TweenedImageAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

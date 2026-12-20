@@ -30,7 +30,11 @@ type
   TAllBinaryEventObject = class(TObject)
   public
     source: TObject;
-    class var NULL_EVENT: TAllBinaryEventObject;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_EVENT: TAllBinaryEventObject;
+    class function abRead_NULL_EVENT: TAllBinaryEventObject; static;
+    class property NULL_EVENT: TAllBinaryEventObject read abRead_NULL_EVENT;
     procedure InitFields;
         constructor Create(anyType: TObject);
         function getSource: TObject; virtual;
@@ -48,6 +52,25 @@ procedure TAllBinaryEventObject.InitFields;
 begin
   
 end;
+class procedure TAllBinaryEventObject.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_EVENT := TAllBinaryEventObject.Create(TJava.Box(TNullUtil.getInstance().NULL_OBJECT));
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAllBinaryEventObject.abRead_NULL_EVENT: TAllBinaryEventObject;
+begin
+  abInitStatics();
+  Result := abValue_NULL_EVENT;
+end;
+
     
 
 constructor TAllBinaryEventObject.Create(anyType: TObject);
@@ -71,8 +94,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryEventObject, 'org.allbinary.logic.util.event.AllBinaryEventObject', nil);
   try
-  TAllBinaryEventObject.NULL_EVENT := TAllBinaryEventObject.Create(TJava.Box(TNullUtil.getInstance().NULL_OBJECT));
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAllBinaryEventObject.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.util.event.AllBinaryEventObject', JClinitException);
   end;

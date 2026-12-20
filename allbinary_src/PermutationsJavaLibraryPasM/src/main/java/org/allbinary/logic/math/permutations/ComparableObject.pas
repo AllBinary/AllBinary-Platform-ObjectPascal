@@ -62,8 +62,14 @@ begin
         Exit(0);
 end;
 
+function abConstructTComparableObject: TObject;
+begin
+  Result := TComparableObject.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TComparableObject, 'org.allbinary.logic.math.permutations.ComparableObject', @abConstructTComparableObject);
   TJava.ClinitRan;
   {AB:END}
 

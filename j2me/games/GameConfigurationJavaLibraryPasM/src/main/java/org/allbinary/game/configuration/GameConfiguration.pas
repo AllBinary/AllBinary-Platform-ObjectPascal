@@ -49,7 +49,7 @@ type
         procedure setDefaultValue(defaultValue: Integer); virtual;
         function getDefaultValue: Integer; virtual;
         procedure setDefault; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
         procedure setModifiable(modifiable: Boolean); virtual;
         function isModifiable: Boolean; virtual;
   end;
@@ -193,6 +193,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameConfiguration, 'org.allbinary.game.configuration.GameConfiguration', nil);
   try
   TGameConfiguration.MIN_VALUE := Low(Integer);
   except

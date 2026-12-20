@@ -91,6 +91,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLazyImageRotationAnimationFactory, 'org.allbinary.animation.image.LazyImageRotationAnimationFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -64,8 +64,14 @@ procedure TMotionInputMappingEventListener.onInputMappingEvent(inputMappingEvent
 begin
 end;
 
+function abConstructTMotionInputMappingEventListener: TObject;
+begin
+  Result := TMotionInputMappingEventListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionInputMappingEventListener, 'org.allbinary.game.input.mapping.MotionInputMappingEventListener', @abConstructTMotionInputMappingEventListener);
   TJava.ClinitRan;
   {AB:END}
 

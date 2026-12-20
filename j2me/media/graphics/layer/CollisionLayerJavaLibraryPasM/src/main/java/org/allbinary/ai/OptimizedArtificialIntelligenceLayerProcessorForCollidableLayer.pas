@@ -68,8 +68,14 @@ begin
         end;
 end;
 
+function abConstructTOptimizedArtificialIntelligenceLayerProcessorForCollidableLayer: TObject;
+begin
+  Result := TOptimizedArtificialIntelligenceLayerProcessorForCollidableLayer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOptimizedArtificialIntelligenceLayerProcessorForCollidableLayer, 'org.allbinary.ai.OptimizedArtificialIntelligenceLayerProcessorForCollidableLayer', @abConstructTOptimizedArtificialIntelligenceLayerProcessorForCollidableLayer);
   TJava.ClinitRan;
   {AB:END}
 

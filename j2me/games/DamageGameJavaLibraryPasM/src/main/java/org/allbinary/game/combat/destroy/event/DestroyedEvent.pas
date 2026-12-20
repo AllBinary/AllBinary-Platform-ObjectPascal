@@ -101,6 +101,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDestroyedEvent, 'org.allbinary.game.combat.destroy.event.DestroyedEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

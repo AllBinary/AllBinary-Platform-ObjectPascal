@@ -30,7 +30,11 @@ type
   TMidletStrings = class(TObject)
   public
     COMMAND_ACTION: string;
-    class var instance: TMidletStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TMidletStrings;
+    class function abRead_instance: TMidletStrings; static;
+    class property instance: TMidletStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TMidletStrings; static;
@@ -44,6 +48,25 @@ procedure TMidletStrings.InitFields;
 begin
   Self.COMMAND_ACTION := 'commandAction';
 end;
+class procedure TMidletStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TMidletStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TMidletStrings.abRead_instance: TMidletStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TMidletStrings.Create;
 begin
@@ -57,10 +80,16 @@ begin
         Exit(TMidletStrings.instance);
 end;
 
+function abConstructTMidletStrings: TObject;
+begin
+  Result := TMidletStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMidletStrings, 'org.allbinary.midlet.MidletStrings', @abConstructTMidletStrings);
   try
-  TMidletStrings.instance := TMidletStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TMidletStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.midlet.MidletStrings', JClinitException);
   end;

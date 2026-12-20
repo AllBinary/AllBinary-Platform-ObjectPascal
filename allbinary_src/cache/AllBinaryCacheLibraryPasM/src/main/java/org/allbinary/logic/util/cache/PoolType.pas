@@ -33,7 +33,7 @@ type
     procedure InitFields;
         constructor Create(cacheType_: TCacheType);
         function getCacheType: TCacheType; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -70,6 +70,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPoolType, 'org.allbinary.logic.util.cache.PoolType', nil);
   TJava.ClinitRan;
   {AB:END}
 

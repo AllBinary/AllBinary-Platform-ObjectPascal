@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TMultiplayerBehavior = class(TObject)
   public
-    class var NULL_MULTIPLAYER_BEHAVIOR: TMultiplayerBehavior;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_MULTIPLAYER_BEHAVIOR: TMultiplayerBehavior;
+    class function abRead_NULL_MULTIPLAYER_BEHAVIOR: TMultiplayerBehavior; static;
+    class property NULL_MULTIPLAYER_BEHAVIOR: TMultiplayerBehavior read abRead_NULL_MULTIPLAYER_BEHAVIOR;
         constructor Create(username: string);
         procedure startTick; virtual;
         procedure endTick; virtual;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TMultiplayerBehavior.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_MULTIPLAYER_BEHAVIOR := TMultiplayerBehavior.Create(TStringUtil.getInstance().EMPTY_STRING);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TMultiplayerBehavior.abRead_NULL_MULTIPLAYER_BEHAVIOR: TMultiplayerBehavior;
+begin
+  abInitStatics();
+  Result := abValue_NULL_MULTIPLAYER_BEHAVIOR;
+end;
+
     
 
 constructor TMultiplayerBehavior.Create(username: string);
@@ -67,8 +90,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMultiplayerBehavior, 'org.allbinary.game.multiplayer.layer.MultiplayerBehavior', nil);
   try
-  TMultiplayerBehavior.NULL_MULTIPLAYER_BEHAVIOR := TMultiplayerBehavior.Create(TStringUtil.getInstance().EMPTY_STRING);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TMultiplayerBehavior.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.multiplayer.layer.MultiplayerBehavior', JClinitException);
   end;

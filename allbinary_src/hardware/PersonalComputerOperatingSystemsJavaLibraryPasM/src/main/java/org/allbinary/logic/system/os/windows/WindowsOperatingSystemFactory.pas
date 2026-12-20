@@ -30,7 +30,11 @@ type
   TWindowsOperatingSystemFactory = class(TObject)
   public
     logUtil: TLogUtil;
-    class var instance: TWindowsOperatingSystemFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TWindowsOperatingSystemFactory;
+    class function abRead_instance: TWindowsOperatingSystemFactory; static;
+    class property instance: TWindowsOperatingSystemFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TWindowsOperatingSystemFactory; static;
         constructor Create;
@@ -48,6 +52,25 @@ procedure TWindowsOperatingSystemFactory.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TWindowsOperatingSystemFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TWindowsOperatingSystemFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TWindowsOperatingSystemFactory.abRead_instance: TWindowsOperatingSystemFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TWindowsOperatingSystemFactory.getInstance: TWindowsOperatingSystemFactory;
@@ -105,10 +128,16 @@ begin
         end;
 end;
 
+function abConstructTWindowsOperatingSystemFactory: TObject;
+begin
+  Result := TWindowsOperatingSystemFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWindowsOperatingSystemFactory, 'org.allbinary.logic.system.os.windows.WindowsOperatingSystemFactory', @abConstructTWindowsOperatingSystemFactory);
   try
-  TWindowsOperatingSystemFactory.instance := TWindowsOperatingSystemFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TWindowsOperatingSystemFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.os.windows.WindowsOperatingSystemFactory', JClinitException);
   end;

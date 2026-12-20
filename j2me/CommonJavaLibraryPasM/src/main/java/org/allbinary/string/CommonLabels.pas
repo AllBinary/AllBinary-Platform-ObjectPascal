@@ -44,7 +44,11 @@ type
     ITEM_LABEL: string;
     RESULT_: string;
     COLON_SEP: string;
-    class var instance: TCommonLabels;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCommonLabels;
+    class function abRead_instance: TCommonLabels; static;
+    class property instance: TCommonLabels read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCommonLabels; static;
@@ -75,6 +79,25 @@ begin
   Self.RESULT_ := 'Result: ';
   Self.COLON_SEP := ': ';
 end;
+class procedure TCommonLabels.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCommonLabels.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCommonLabels.abRead_instance: TCommonLabels;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TCommonLabels.Create;
 begin
@@ -88,10 +111,16 @@ begin
         Exit(TCommonLabels.instance);
 end;
 
+function abConstructTCommonLabels: TObject;
+begin
+  Result := TCommonLabels.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommonLabels, 'org.allbinary.string.CommonLabels', @abConstructTCommonLabels);
   try
-  TCommonLabels.instance := TCommonLabels.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCommonLabels.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.string.CommonLabels', JClinitException);
   end;

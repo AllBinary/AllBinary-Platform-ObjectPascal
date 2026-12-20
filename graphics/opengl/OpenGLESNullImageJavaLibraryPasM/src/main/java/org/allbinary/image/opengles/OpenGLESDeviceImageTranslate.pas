@@ -69,8 +69,14 @@ begin
         openGLESImage_.imageProcessor.translate(gl, Self.translateX2, Self.translateY2);
 end;
 
+function abConstructTOpenGLESDeviceImageTranslate: TObject;
+begin
+  Result := TOpenGLESDeviceImageTranslate.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLESDeviceImageTranslate, 'org.allbinary.image.opengles.OpenGLESDeviceImageTranslate', @abConstructTOpenGLESDeviceImageTranslate);
   TJava.ClinitRan;
   {AB:END}
 

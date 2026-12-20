@@ -74,6 +74,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullShaderComposite, 'org.allbinary.graphics.opengles.shader.NullShaderComposite', nil);
   try
   TNullShaderComposite.instance := TNullShaderComposite_Anon_instance_1.Create(TOpenGLCapabilities.getInstance().VERSION_2_0, TArray<TShader>.Create(TShader.Create(), TShader.Create()), TCompositeShaderUpdater.getInstance(), TShaderInitializer.getInstance(), TModelViewProjection.getInstance(), TNullOpenGLProcessorFactory.getInstance(), TNullOpenGLProcessorFactory.getInstance(), TNullOpenGLProcessorFactory.getInstance());
   except

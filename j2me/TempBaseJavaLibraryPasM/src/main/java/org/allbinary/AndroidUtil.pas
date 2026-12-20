@@ -56,8 +56,14 @@ begin
         Exit(False);
 end;
 
+function abConstructTAndroidUtil: TObject;
+begin
+  Result := TAndroidUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAndroidUtil, 'org.allbinary.AndroidUtil', @abConstructTAndroidUtil);
   TJava.ClinitRan;
   {AB:END}
 

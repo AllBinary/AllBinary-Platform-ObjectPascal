@@ -531,7 +531,7 @@ begin
             on e: SysUtils.Exception do begin
             commonSeps_ := TCommonSeps.getInstance();
             Self.logUtil.put(TStringMaker.Create().append(commonSeps_.BRACKET_OPEN).appendint(rows).append(commonSeps_.BRACKET_CLOSE).append(commonSeps_.BRACKET_OPEN).appendint(columns).append(commonSeps_.BRACKET_CLOSE).toString(), TJava.Box(Self), 'visit', TJava.Box(e));
-            raise e;
+            raise;
             end;
         end;
 end;
@@ -589,18 +589,26 @@ begin
         Exit(TBasicGeographicMapCellPositionFactory.Create(geographicMapInterface));
 end;
 
+function abConstructTGeographicMapCellPositionBaseFactory: TObject;
+begin
+  Result := TGeographicMapCellPositionBaseFactory.Create;
+end;
+
 
 
 initialization
   {AB:INITIALIZATION}
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TBasicGeographicMap, 'org.allbinary.media.graphics.geography.map.BasicGeographicMap', nil);
   try
   TBasicGeographicMap.NULL_BASIC_GEOGRAPHIC_MAP_ARRAY := nil;
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.BasicGeographicMap', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TBasicGeographicMapCellPositionFactory, 'org.allbinary.media.graphics.geography.map.BasicGeographicMapCellPositionFactory', nil);
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TGeographicMapCellPositionBaseFactory, 'org.allbinary.media.graphics.geography.map.GeographicMapCellPositionBaseFactory', @abConstructTGeographicMapCellPositionBaseFactory);
   TJava.ClinitRan;
   TJava.ClinitRan;
   {AB:END}

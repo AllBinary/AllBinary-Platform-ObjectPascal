@@ -69,6 +69,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TResourceWaypointLayer, 'org.allbinary.game.layer.geological.resources.ResourceWaypointLayer', nil);
   TJava.ClinitRan;
   {AB:END}
 

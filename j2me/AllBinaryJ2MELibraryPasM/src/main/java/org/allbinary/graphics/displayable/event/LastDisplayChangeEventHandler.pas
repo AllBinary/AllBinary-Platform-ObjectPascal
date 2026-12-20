@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TLastDisplayChangeEventHandler = class(TBasicEventHandler)
   public
-    class var SINGLETON: TLastDisplayChangeEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TLastDisplayChangeEventHandler;
+    class function abRead_SINGLETON: TLastDisplayChangeEventHandler; static;
+    class property SINGLETON: TLastDisplayChangeEventHandler read abRead_SINGLETON;
         class function getInstance: TLastDisplayChangeEventHandler; static;
         constructor Create;
         procedure process(eventObject: TAllBinaryEventObject; eventListenerInterface_: IEventListenerInterface); override;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TLastDisplayChangeEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TLastDisplayChangeEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLastDisplayChangeEventHandler.abRead_SINGLETON: TLastDisplayChangeEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 class function TLastDisplayChangeEventHandler.getInstance: TLastDisplayChangeEventHandler;
@@ -64,10 +87,16 @@ begin
         displayChangeEventListener_.onDisplayChangeEvent(TDisplayChangeEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTLastDisplayChangeEventHandler: TObject;
+begin
+  Result := TLastDisplayChangeEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLastDisplayChangeEventHandler, 'org.allbinary.graphics.displayable.event.LastDisplayChangeEventHandler', @abConstructTLastDisplayChangeEventHandler);
   try
-  TLastDisplayChangeEventHandler.SINGLETON := TLastDisplayChangeEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLastDisplayChangeEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.event.LastDisplayChangeEventHandler', JClinitException);
   end;

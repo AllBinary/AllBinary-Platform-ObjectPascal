@@ -79,8 +79,14 @@ begin
         Exit(TGameState.Create(name, TJava.PostInc(Self.index)));
 end;
 
+function abConstructTGameStateFactory: TObject;
+begin
+  Result := TGameStateFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameStateFactory, 'org.allbinary.game.state.GameStateFactory', @abConstructTGameStateFactory);
   try
   TGameStateFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

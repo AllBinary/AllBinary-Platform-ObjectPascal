@@ -56,8 +56,14 @@ begin
         Self.processAt(allBinaryLayerManager_, TAllBinaryLayer(TJava.ToObject(layerManager.getLayerAt(0))), 0);
 end;
 
+function abConstructTSingleLayerLayerProcessor: TObject;
+begin
+  Result := TSingleLayerLayerProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSingleLayerLayerProcessor, 'org.allbinary.layer.SingleLayerLayerProcessor', @abConstructTSingleLayerLayerProcessor);
   TJava.ClinitRan;
   {AB:END}
 

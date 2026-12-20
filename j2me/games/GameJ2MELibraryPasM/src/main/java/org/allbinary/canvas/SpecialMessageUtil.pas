@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TSpecialMessageUtil = class(TObject)
   public
-    class var SINGLETON: TSpecialMessageUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TSpecialMessageUtil;
+    class function abRead_SINGLETON: TSpecialMessageUtil; static;
+    class property SINGLETON: TSpecialMessageUtil read abRead_SINGLETON;
     constructor Create;
         class function getInstance: TSpecialMessageUtil; static;
         function get: string; virtual;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TSpecialMessageUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TSpecialMessageUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSpecialMessageUtil.abRead_SINGLETON: TSpecialMessageUtil;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 constructor TSpecialMessageUtil.Create;
 begin
@@ -72,10 +95,16 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTSpecialMessageUtil: TObject;
+begin
+  Result := TSpecialMessageUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSpecialMessageUtil, 'org.allbinary.canvas.SpecialMessageUtil', @abConstructTSpecialMessageUtil);
   try
-  TSpecialMessageUtil.SINGLETON := TSpecialMessageUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSpecialMessageUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.canvas.SpecialMessageUtil', JClinitException);
   end;

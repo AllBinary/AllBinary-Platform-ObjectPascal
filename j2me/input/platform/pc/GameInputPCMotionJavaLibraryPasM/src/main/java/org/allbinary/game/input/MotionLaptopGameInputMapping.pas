@@ -51,8 +51,14 @@ begin
         Exit(TMotionLaptopDefaultGameInputMapping.Create().getInputMapping());
 end;
 
+function abConstructTMotionLaptopGameInputMapping: TObject;
+begin
+  Result := TMotionLaptopGameInputMapping.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionLaptopGameInputMapping, 'org.allbinary.game.input.MotionLaptopGameInputMapping', @abConstructTMotionLaptopGameInputMapping);
   TJava.ClinitRan;
   {AB:END}
 

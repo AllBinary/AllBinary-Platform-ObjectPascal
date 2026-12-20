@@ -60,6 +60,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TEndGamePaintable, 'org.allbinary.game.displayable.canvas.EndGamePaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -52,8 +52,14 @@ begin
         Exit(TScreenCaptureFactory.instance);
 end;
 
+function abConstructTScreenCaptureFactory: TObject;
+begin
+  Result := TScreenCaptureFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScreenCaptureFactory, 'org.allbinary.graphics.ScreenCaptureFactory', @abConstructTScreenCaptureFactory);
   try
   TScreenCaptureFactory.instance := TScreenCaptureNoneFactory.getInstance();
   except

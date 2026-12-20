@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TChangedGameFeatureListener = class(TBaseChangedGameFeatureListener)
   public
-    class var gameFeatureListener: TChangedGameFeatureListener;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_gameFeatureListener: TChangedGameFeatureListener;
+    class function abRead_gameFeatureListener: TChangedGameFeatureListener; static;
+    class property gameFeatureListener: TChangedGameFeatureListener read abRead_gameFeatureListener;
     constructor Create;
         class function getInstance: TChangedGameFeatureListener; static;
         function isChangedGameConfiguration(gameConfiguration_: TGameConfiguration): Boolean; virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TChangedGameFeatureListener.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_gameFeatureListener := TChangedGameFeatureListener.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TChangedGameFeatureListener.abRead_gameFeatureListener: TChangedGameFeatureListener;
+begin
+  abInitStatics();
+  Result := abValue_gameFeatureListener;
+end;
+
 
 constructor TChangedGameFeatureListener.Create;
 begin
@@ -56,10 +79,16 @@ begin
         Exit(Self.list.contains(TJava.Box(gameConfiguration_)));
 end;
 
+function abConstructTChangedGameFeatureListener: TObject;
+begin
+  Result := TChangedGameFeatureListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TChangedGameFeatureListener, 'org.allbinary.game.configuration.event.ChangedGameFeatureListener', @abConstructTChangedGameFeatureListener);
   try
-  TChangedGameFeatureListener.gameFeatureListener := TChangedGameFeatureListener.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TChangedGameFeatureListener.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.event.ChangedGameFeatureListener', JClinitException);
   end;

@@ -183,6 +183,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameDifficultyOptions, 'org.allbinary.game.configuration.GameDifficultyOptions', nil);
   TJava.ClinitRan;
   {AB:END}
 

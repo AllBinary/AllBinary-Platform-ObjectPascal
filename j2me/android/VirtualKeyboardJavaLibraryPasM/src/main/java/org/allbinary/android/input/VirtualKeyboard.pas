@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TVirtualKeyboard = class(TObject)
   public
-    class var NULL_VIRTUAL_KEYBOARD: TVirtualKeyboard;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_VIRTUAL_KEYBOARD: TVirtualKeyboard;
+    class function abRead_NULL_VIRTUAL_KEYBOARD: TVirtualKeyboard; static;
+    class property NULL_VIRTUAL_KEYBOARD: TVirtualKeyboard read abRead_NULL_VIRTUAL_KEYBOARD;
     constructor Create;
         procedure onEvent(eventObject: TAllBinaryEventObject); virtual;
         procedure onVirtualKeyboardEvent(virtualKeyboardEvent_: TVirtualKeyboardEvent); virtual;
@@ -43,6 +47,25 @@ uses
 
 
 {AB:CODE}
+class procedure TVirtualKeyboard.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_VIRTUAL_KEYBOARD := TVirtualKeyboard.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TVirtualKeyboard.abRead_NULL_VIRTUAL_KEYBOARD: TVirtualKeyboard;
+begin
+  abInitStatics();
+  Result := abValue_NULL_VIRTUAL_KEYBOARD;
+end;
+
 
 constructor TVirtualKeyboard.Create;
 begin
@@ -70,10 +93,16 @@ procedure TVirtualKeyboard.hide;
 begin
 end;
 
+function abConstructTVirtualKeyboard: TObject;
+begin
+  Result := TVirtualKeyboard.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVirtualKeyboard, 'org.allbinary.android.input.VirtualKeyboard', @abConstructTVirtualKeyboard);
   try
-  TVirtualKeyboard.NULL_VIRTUAL_KEYBOARD := TVirtualKeyboard.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TVirtualKeyboard.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.android.input.VirtualKeyboard', JClinitException);
   end;

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TGameKey = class(TInput)
   public
-    class var NULL_GAME_KEY: TGameKey;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_GAME_KEY: TGameKey;
+    class function abRead_NULL_GAME_KEY: TGameKey; static;
+    class property NULL_GAME_KEY: TGameKey read abRead_NULL_GAME_KEY;
         constructor Create(key: Integer; name: string);
         function toString: string; override;
   end;
@@ -40,6 +44,25 @@ uses
 
 
 {AB:CODE}
+class procedure TGameKey.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_GAME_KEY := TGameKey.Create(-1, TStringUtil.getInstance().NULL_STRING);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameKey.abRead_NULL_GAME_KEY: TGameKey;
+begin
+  abInitStatics();
+  Result := abValue_NULL_GAME_KEY;
+end;
+
     
 
 constructor TGameKey.Create(key: Integer; name: string);
@@ -55,8 +78,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameKey, 'org.allbinary.game.input.GameKey', nil);
   try
-  TGameKey.NULL_GAME_KEY := TGameKey.Create(-1, TStringUtil.getInstance().NULL_STRING);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameKey.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.GameKey', JClinitException);
   end;

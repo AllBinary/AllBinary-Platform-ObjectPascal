@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     commonStrings: TCommonStrings;
-    class var instanceC: TWaypointRunnableSelectedLogHelper;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TWaypointRunnableSelectedLogHelper;
+    class function abRead_instanceC: TWaypointRunnableSelectedLogHelper; static;
+    class property instanceC: TWaypointRunnableSelectedLogHelper read abRead_instanceC;
     procedure InitFields;
     constructor Create;
         class function getInstance: TWaypointRunnableSelectedLogHelper; static;
@@ -51,6 +55,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.commonStrings := TCommonStrings.getInstance();
 end;
+class procedure TWaypointRunnableSelectedLogHelper.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TWaypointRunnableSelectedLogHelper.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TWaypointRunnableSelectedLogHelper.abRead_instanceC: TWaypointRunnableSelectedLogHelper;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TWaypointRunnableSelectedLogHelper.Create;
 begin
@@ -76,10 +99,16 @@ begin
         Self.logUtil.putF(TStringMaker.Create().append(pathFindingLayerInterface_.getName()).append(Self.commonStrings.END_RUNNABLE).toString(), TJava.Box(Self), Self.commonStrings.RUN);
 end;
 
+function abConstructTWaypointRunnableSelectedLogHelper: TObject;
+begin
+  Result := TWaypointRunnableSelectedLogHelper.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWaypointRunnableSelectedLogHelper, 'org.allbinary.game.layer.waypoint.WaypointRunnableSelectedLogHelper', @abConstructTWaypointRunnableSelectedLogHelper);
   try
-  TWaypointRunnableSelectedLogHelper.instanceC := TWaypointRunnableSelectedLogHelper.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TWaypointRunnableSelectedLogHelper.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.waypoint.WaypointRunnableSelectedLogHelper', JClinitException);
   end;

@@ -56,8 +56,14 @@ procedure TNoAccelerometerSensor.onSensorChange;
 begin
 end;
 
+function abConstructTNoAccelerometerSensor: TObject;
+begin
+  Result := TNoAccelerometerSensor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoAccelerometerSensor, 'org.allbinary.input.accelerometer.NoAccelerometerSensor', @abConstructTNoAccelerometerSensor);
   TJava.ClinitRan;
   {AB:END}
 

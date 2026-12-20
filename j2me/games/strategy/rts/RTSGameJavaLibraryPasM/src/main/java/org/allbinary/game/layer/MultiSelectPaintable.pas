@@ -128,8 +128,14 @@ begin
         graphics_.drawString(Self.rootNamesString, Self.textX, Self.textLine2Y, 0);
 end;
 
+function abConstructTMultiSelectPaintable: TObject;
+begin
+  Result := TMultiSelectPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMultiSelectPaintable, 'org.allbinary.game.layer.MultiSelectPaintable', @abConstructTMultiSelectPaintable);
   TJava.ClinitRan;
   {AB:END}
 

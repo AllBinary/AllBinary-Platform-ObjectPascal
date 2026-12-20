@@ -68,8 +68,14 @@ begin
         end;
 end;
 
+function abConstructTArtificialIntelligenceLayerProcessor: TObject;
+begin
+  Result := TArtificialIntelligenceLayerProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TArtificialIntelligenceLayerProcessor, 'org.allbinary.ai.ArtificialIntelligenceLayerProcessor', @abConstructTArtificialIntelligenceLayerProcessor);
   TJava.ClinitRan;
   {AB:END}
 

@@ -49,8 +49,14 @@ begin
         Exit(TThrustAIVisitorFactory.instance);
 end;
 
+function abConstructTThrustAIVisitorFactory: TObject;
+begin
+  Result := TThrustAIVisitorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TThrustAIVisitorFactory, 'org.allbinary.game.ag.ai.ThrustAIVisitorFactory', @abConstructTThrustAIVisitorFactory);
   try
   TThrustAIVisitorFactory.instance := TThrustAIVisitor.Create();
   except

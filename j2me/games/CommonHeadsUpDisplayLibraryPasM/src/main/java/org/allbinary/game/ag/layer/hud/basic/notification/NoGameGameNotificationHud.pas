@@ -47,8 +47,14 @@ begin
         Self.updateMaxHeight := 14;
 end;
 
+function abConstructTNoGameGameNotificationHud: TObject;
+begin
+  Result := TNoGameGameNotificationHud.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoGameGameNotificationHud, 'org.allbinary.game.ag.layer.hud.basic.notification.NoGameGameNotificationHud', @abConstructTNoGameGameNotificationHud);
   TJava.ClinitRan;
   {AB:END}
 

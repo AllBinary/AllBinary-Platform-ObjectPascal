@@ -288,7 +288,7 @@ var
   hashtable: TABHashtable<TObject, TObject>;
   features_: TFeatures;
   waypoint: TWaypointBase;
-function JIf_N72752: TWaypointBase;
+function JIf_N72754: TWaypointBase;
 begin
   if TJ2MEUtil.isHTML() then
     Result := TMultipassNoCacheWaypoint.Create(Self, TAttackSound.getInstance())
@@ -302,7 +302,7 @@ begin
         hashtable.put(TJava.Box(TAllBinaryGameLayerManager.ID), TJava.Box(Self.allBinaryGameLayerManagerP));
         Self.setWaypointBehavior(TUnitWaypointBehavior2.Create(Self, TAdvancedRTSGameLayer(TJava.ToObject(Self.waypointLayerInterfaceFactoryInterface.getNextInstance(hashtable, Self.x, Self.y, Self.z)))));
         features_ := TFeatures.getInstance();
-        waypoint := JIf_N72752();
+        waypoint := JIf_N72754();
         Self.getWaypointBehavior().setWaypoint(waypoint);
         inherited updateWaypointBehavior(geographicMapInterface);
         Self.initRangeHack();
@@ -1503,6 +1503,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUnitLayer, 'org.allbinary.game.layer.unit.UnitLayer', nil);
   try
   TUnitLayer.partialPositionList := TBasicArrayListS.Create(4);
   TUnitLayer.SENSOR_RANGE_MULTIPLIER := 6;
@@ -1511,6 +1512,7 @@ initialization
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.unit.UnitLayer', JClinitException);
   end;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TUnitWaypointBehavior, 'org.allbinary.game.layer.unit.UnitWaypointBehavior', nil);
   TJava.ClinitRan;
   {AB:END}
 

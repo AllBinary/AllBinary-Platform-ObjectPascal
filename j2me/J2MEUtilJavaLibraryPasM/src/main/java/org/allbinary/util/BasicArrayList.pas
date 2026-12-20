@@ -43,7 +43,7 @@ type
         function toArray: TArray<TObject>; virtual;
         function toArrayType(objectArray: TArray<TObject>): TArray<TObject>; virtual;
         function clone: TObject; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -392,6 +392,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicArrayList, 'org.allbinary.util.BasicArrayList', nil);
   try
   TBasicArrayList.SIZE_ := ', Size: ';
   except

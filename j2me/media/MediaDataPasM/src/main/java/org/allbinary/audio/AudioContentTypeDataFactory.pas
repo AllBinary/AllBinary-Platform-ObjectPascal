@@ -35,7 +35,11 @@ type
     MIME_AUDIO_WAV: TAudioContentTypeData;
     MIME_AUDIO_MIDI: TAudioContentTypeData;
     MIME_AUDIO_SP_MIDI: TAudioContentTypeData;
-    class var instance: TAudioContentTypeDataFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAudioContentTypeDataFactory;
+    class function abRead_instance: TAudioContentTypeDataFactory; static;
+    class property instance: TAudioContentTypeDataFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TAudioContentTypeDataFactory; static;
         constructor Create;
@@ -54,6 +58,25 @@ begin
   Self.MIME_AUDIO_MIDI := TAudioContentTypeData.Create('audio/midi');
   Self.MIME_AUDIO_SP_MIDI := TAudioContentTypeData.Create('audio/sp-midi');
 end;
+class procedure TAudioContentTypeDataFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAudioContentTypeDataFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAudioContentTypeDataFactory.abRead_instance: TAudioContentTypeDataFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TAudioContentTypeDataFactory.getInstance: TAudioContentTypeDataFactory;
@@ -68,10 +91,16 @@ begin
     InitFields;
 end;
 
+function abConstructTAudioContentTypeDataFactory: TObject;
+begin
+  Result := TAudioContentTypeDataFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAudioContentTypeDataFactory, 'org.allbinary.audio.AudioContentTypeDataFactory', @abConstructTAudioContentTypeDataFactory);
   try
-  TAudioContentTypeDataFactory.instance := TAudioContentTypeDataFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAudioContentTypeDataFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.audio.AudioContentTypeDataFactory', JClinitException);
   end;

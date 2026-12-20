@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TInputMappingEventHandler = class(TBasicEventHandler)
   public
-    class var gameKeyEventHandler: TInputMappingEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_gameKeyEventHandler: TInputMappingEventHandler;
+    class function abRead_gameKeyEventHandler: TInputMappingEventHandler; static;
+    class property gameKeyEventHandler: TInputMappingEventHandler read abRead_gameKeyEventHandler;
         constructor Create;
         class function getInstance: TInputMappingEventHandler; static;
         procedure process(eventObject: TAllBinaryEventObject; eventListenerInterface_: IEventListenerInterface); override;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TInputMappingEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_gameKeyEventHandler := TInputMappingEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TInputMappingEventHandler.abRead_gameKeyEventHandler: TInputMappingEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_gameKeyEventHandler;
+end;
+
     
 
 constructor TInputMappingEventHandler.Create;
@@ -64,10 +87,16 @@ begin
         inputMappingEventListenerInterface_.onInputMappingEvent(TInputMappingEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTInputMappingEventHandler: TObject;
+begin
+  Result := TInputMappingEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInputMappingEventHandler, 'org.allbinary.game.input.mapping.event.InputMappingEventHandler', @abConstructTInputMappingEventHandler);
   try
-  TInputMappingEventHandler.gameKeyEventHandler := TInputMappingEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TInputMappingEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.mapping.event.InputMappingEventHandler', JClinitException);
   end;

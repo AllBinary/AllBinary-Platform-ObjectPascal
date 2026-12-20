@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TLicenseLevelUtil = class(TObject)
   public
-    class var instance: TLicenseLevelUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLicenseLevelUtil;
+    class function abRead_instance: TLicenseLevelUtil; static;
+    class property instance: TLicenseLevelUtil read abRead_instance;
     constructor Create;
         class function getInstance: TLicenseLevelUtil; static;
         function getMaxLevel(maxLevel: Integer; demoLevel: Integer): Integer; virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TLicenseLevelUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLicenseLevelUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLicenseLevelUtil.abRead_instance: TLicenseLevelUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TLicenseLevelUtil.Create;
 begin
@@ -56,10 +79,16 @@ begin
         Exit(demoLevel);
 end;
 
+function abConstructTLicenseLevelUtil: TObject;
+begin
+  Result := TLicenseLevelUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLicenseLevelUtil, 'org.allbinary.game.midlet.LicenseLevelUtil', @abConstructTLicenseLevelUtil);
   try
-  TLicenseLevelUtil.instance := TLicenseLevelUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLicenseLevelUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.midlet.LicenseLevelUtil', JClinitException);
   end;

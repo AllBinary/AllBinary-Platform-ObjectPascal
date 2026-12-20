@@ -96,6 +96,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLazyProgressCanvas, 'org.allbinary.graphics.canvas.transition.progress.LazyProgressCanvas', nil);
   TJava.ClinitRan;
   {AB:END}
 

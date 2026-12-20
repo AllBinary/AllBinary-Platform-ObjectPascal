@@ -109,8 +109,14 @@ begin
         Exit(TGameKeyFactory(TJava.ToObject(TGameKeyFactory.instance)));
 end;
 
+function abConstructTGameKeyFactory: TObject;
+begin
+  Result := TGameKeyFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameKeyFactory, 'org.allbinary.game.input.GameKeyFactory', @abConstructTGameKeyFactory);
   try
   TGameKeyFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

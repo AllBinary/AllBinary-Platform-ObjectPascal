@@ -48,6 +48,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDamageWeaponLayer, 'org.allbinary.game.layer.weapon.DamageWeaponLayer', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -64,8 +64,14 @@ begin
         end;
 end;
 
+function abConstructTTouchButtonResourceOpenGLESAnimationInterfaceFactoryInterfaceFactory: TObject;
+begin
+  Result := TTouchButtonResourceOpenGLESAnimationInterfaceFactoryInterfaceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonResourceOpenGLESAnimationInterfaceFactoryInterfaceFactory, 'org.allbinary.input.motion.button.TouchButtonResourceOpenGLESAnimationInterfaceFactoryInterfaceFactory', @abConstructTTouchButtonResourceOpenGLESAnimationInterfaceFactoryInterfaceFactory);
   TJava.ClinitRan;
   {AB:END}
 

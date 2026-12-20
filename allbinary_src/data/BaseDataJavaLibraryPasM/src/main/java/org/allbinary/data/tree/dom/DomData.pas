@@ -47,8 +47,14 @@ begin
     inherited Create;
 end;
 
+function abConstructTDomData: TObject;
+begin
+  Result := TDomData.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDomData, 'org.allbinary.data.tree.dom.DomData', @abConstructTDomData);
   try
   TDomData.ID := 'id';
   TDomData.CHILD := 'child';

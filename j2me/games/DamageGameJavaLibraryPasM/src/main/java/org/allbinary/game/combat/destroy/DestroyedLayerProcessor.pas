@@ -95,8 +95,14 @@ begin
         list.clear();
 end;
 
+function abConstructTDestroyedLayerProcessor: TObject;
+begin
+  Result := TDestroyedLayerProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDestroyedLayerProcessor, 'org.allbinary.game.combat.destroy.DestroyedLayerProcessor', @abConstructTDestroyedLayerProcessor);
   try
   TDestroyedLayerProcessor.DESTROYED_LAYER_PROCESSOR := TBasicLayerProcessor.NULL_LAYER_PROCESSOR;
   except

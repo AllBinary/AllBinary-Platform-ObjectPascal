@@ -33,7 +33,11 @@ type
     logUtil: TLogUtil;
     path: string;
     ext: string;
-    class var instance: TResourceUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TResourceUtil;
+    class function abRead_instance: TResourceUtil; static;
+    class property instance: TResourceUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TResourceUtil; static;
         constructor Create;
@@ -57,6 +61,25 @@ begin
   Self.path := TStringUtil.getInstance().EMPTY_STRING;
   Self.ext := TStringUtil.getInstance().EMPTY_STRING;
 end;
+class procedure TResourceUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TResourceUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TResourceUtil.abRead_instance: TResourceUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TResourceUtil.getInstance: TResourceUtil;
@@ -120,10 +143,16 @@ procedure TResourceUtil.addResource(resource: string; value: Integer);
 begin
 end;
 
+function abConstructTResourceUtil: TObject;
+begin
+  Result := TResourceUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TResourceUtil, 'org.allbinary.data.resource.ResourceUtil', @abConstructTResourceUtil);
   try
-  TResourceUtil.instance := TResourceUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TResourceUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.data.resource.ResourceUtil', JClinitException);
   end;

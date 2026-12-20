@@ -59,8 +59,14 @@ procedure TScreenEmptyListener.onFullScreenDisplay;
 begin
 end;
 
+function abConstructTScreenEmptyListener: TObject;
+begin
+  Result := TScreenEmptyListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScreenEmptyListener, 'org.allbinary.graphics.ScreenEmptyListener', @abConstructTScreenEmptyListener);
   TJava.ClinitRan;
   {AB:END}
 

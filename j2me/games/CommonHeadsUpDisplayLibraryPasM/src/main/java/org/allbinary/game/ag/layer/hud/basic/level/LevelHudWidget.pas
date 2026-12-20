@@ -161,6 +161,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLevelHudWidget, 'org.allbinary.game.ag.layer.hud.basic.level.LevelHudWidget', nil);
   TJava.ClinitRan;
   {AB:END}
 

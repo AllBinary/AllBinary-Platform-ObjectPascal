@@ -55,8 +55,14 @@ begin
         Exit(TGameInfo.Create(gameInfo_.getGameType(), gameInfo_.getGameMode(), gameInfo_.getPlayerType(), gameInfo_.getHighestLevel(), gameInfo_.getCurrentLevel()));
 end;
 
+function abConstructTGameInfoCopyFactory: TObject;
+begin
+  Result := TGameInfoCopyFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameInfoCopyFactory, 'org.allbinary.game.GameInfoCopyFactory', @abConstructTGameInfoCopyFactory);
   TJava.ClinitRan;
   {AB:END}
 

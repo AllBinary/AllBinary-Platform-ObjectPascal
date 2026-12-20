@@ -35,7 +35,11 @@ type
     ABOUT: string;
     PRIVACY_POLICY: string;
     filePath: string;
-    class var instance: TLicenseInitInfoUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TLicenseInitInfoUtil;
+    class function abRead_instance: TLicenseInitInfoUtil; static;
+    class property instance: TLicenseInitInfoUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TLicenseInitInfoUtil; static;
@@ -62,6 +66,25 @@ begin
   Self.PRIVACY_POLICY := 'privacy_policy';
   Self.filePath := Self.stringUtil.EMPTY_STRING;
 end;
+class procedure TLicenseInitInfoUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TLicenseInitInfoUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TLicenseInitInfoUtil.abRead_instance: TLicenseInitInfoUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TLicenseInitInfoUtil.Create;
 begin
@@ -118,7 +141,7 @@ begin
             on e: SysUtils.Exception do begin
             Self.logUtil.put('Command Failed: ' + Self.INITFILENAME, TJava.Box(Self), 'write', TJava.Box(e));
             TFileStreamFactory.getInstance().delete_(Self.filePath, Self.INITFILENAME);
-            raise e;
+            raise;
             end;
         end;
     finally
@@ -206,10 +229,16 @@ begin
         Exit(Self.filePath);
 end;
 
+function abConstructTLicenseInitInfoUtil: TObject;
+begin
+  Result := TLicenseInitInfoUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLicenseInitInfoUtil, 'org.allbinary.business.init.LicenseInitInfoUtil', @abConstructTLicenseInitInfoUtil);
   try
-  TLicenseInitInfoUtil.instance := TLicenseInitInfoUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TLicenseInitInfoUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.init.LicenseInitInfoUtil', JClinitException);
   end;

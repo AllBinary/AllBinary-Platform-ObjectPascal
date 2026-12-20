@@ -34,7 +34,11 @@ type
     NUMBER_CHAR_ARRAY: TArray<WideChar>;
     NUMBER_CHAR_ARRAYS: TArray<TArray<WideChar>>;
     ZERO: TArray<WideChar>;
-    class var instance: TPrimitiveLongSingleton;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPrimitiveLongSingleton;
+    class function abRead_instance: TPrimitiveLongSingleton; static;
+    class property instance: TPrimitiveLongSingleton read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TPrimitiveLongSingleton; static;
@@ -56,6 +60,25 @@ begin
   Self.NUMBER_CHAR_ARRAYS := [TArray<WideChar>.Create('0'), TArray<WideChar>.Create('1'), TArray<WideChar>.Create('2'), TArray<WideChar>.Create('3'), TArray<WideChar>.Create('4'), TArray<WideChar>.Create('5'), TArray<WideChar>.Create('6'), TArray<WideChar>.Create('7'), TArray<WideChar>.Create('8'), TArray<WideChar>.Create('9')];
   Self.ZERO := TArray<WideChar>.Create(Self.NUMBER_CHAR_ARRAY[0]);
 end;
+class procedure TPrimitiveLongSingleton.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPrimitiveLongSingleton.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPrimitiveLongSingleton.abRead_instance: TPrimitiveLongSingleton;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPrimitiveLongSingleton.Create;
 begin
@@ -85,10 +108,16 @@ begin
         raise SysUtils.Exception.Create(TStringMaker.Create().append('numberAsChar was not in array: ').appendchar(numberAsChar).toString());
 end;
 
+function abConstructTPrimitiveLongSingleton: TObject;
+begin
+  Result := TPrimitiveLongSingleton.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPrimitiveLongSingleton, 'org.allbinary.logic.math.PrimitiveLongSingleton', @abConstructTPrimitiveLongSingleton);
   try
-  TPrimitiveLongSingleton.instance := TPrimitiveLongSingleton.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPrimitiveLongSingleton.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.PrimitiveLongSingleton', JClinitException);
   end;

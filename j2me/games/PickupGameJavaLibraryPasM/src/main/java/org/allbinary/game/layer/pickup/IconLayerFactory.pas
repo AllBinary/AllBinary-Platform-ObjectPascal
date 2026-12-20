@@ -49,8 +49,14 @@ begin
         Exit(TIconLayer.Create(animationInterface, width, height));
 end;
 
+function abConstructTIconLayerFactory: TObject;
+begin
+  Result := TIconLayerFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TIconLayerFactory, 'org.allbinary.game.layer.pickup.IconLayerFactory', @abConstructTIconLayerFactory);
   TJava.ClinitRan;
   {AB:END}
 

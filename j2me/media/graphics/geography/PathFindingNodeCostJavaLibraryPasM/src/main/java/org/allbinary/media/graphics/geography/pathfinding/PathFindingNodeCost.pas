@@ -99,7 +99,7 @@ var
   pathFindingNode_: TPathFindingNode;
 begin
         stringBuffer := TStringMaker.Create();
-        stringBuffer.append(Self.ClassType.ClassName);
+        stringBuffer.append(TJava.BinaryName(Self.ClassType));
         stringBuffer.append(TCommonLabels.getInstance().COLON_SEP);
         stringBuffer.append(Self.getPathFindingNodeCostInfo().toString());
         stringBuffer.append(' Path: ');
@@ -115,6 +115,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathFindingNodeCost, 'org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCost', nil);
   try
   TPathFindingNodeCost.NULL_PATH_FINDING_NODE_COST_ARRAY_ARRAY := TJava.NewArray2<TPathFindingNodeCost>(0, 0);
   except

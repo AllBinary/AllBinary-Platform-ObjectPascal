@@ -30,7 +30,11 @@ type
   TGeographicMapCellPositionEventHandler = class(TBasicEventHandler)
   public
     list: TBasicArrayList;
-    class var instance: TGeographicMapCellPositionEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGeographicMapCellPositionEventHandler;
+    class function abRead_instance: TGeographicMapCellPositionEventHandler; static;
+    class property instance: TGeographicMapCellPositionEventHandler read abRead_instance write abValue_instance;
     procedure InitFields;
         class function getInstance: TGeographicMapCellPositionEventHandler; static;
         constructor Create;
@@ -53,6 +57,25 @@ procedure TGeographicMapCellPositionEventHandler.InitFields;
 begin
   Self.list := TBasicArrayListD.Create();
 end;
+class procedure TGeographicMapCellPositionEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGeographicMapCellPositionEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGeographicMapCellPositionEventHandler.abRead_instance: TGeographicMapCellPositionEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TGeographicMapCellPositionEventHandler.getInstance: TGeographicMapCellPositionEventHandler;
@@ -164,10 +187,16 @@ begin
         geographicMapCellPositionEventListenerInterface_.onGeographicMapCellPositionEvent(TGeographicMapCellPositionEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTGeographicMapCellPositionEventHandler: TObject;
+begin
+  Result := TGeographicMapCellPositionEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeographicMapCellPositionEventHandler, 'org.allbinary.media.graphics.geography.map.event.GeographicMapCellPositionEventHandler', @abConstructTGeographicMapCellPositionEventHandler);
   try
-  TGeographicMapCellPositionEventHandler.instance := TGeographicMapCellPositionEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGeographicMapCellPositionEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.event.GeographicMapCellPositionEventHandler', JClinitException);
   end;

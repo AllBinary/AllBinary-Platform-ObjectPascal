@@ -62,8 +62,14 @@ procedure TInit.init;
 begin
 end;
 
+function abConstructTInit: TObject;
+begin
+  Result := TInit.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInit, 'org.allbinary.init.Init', @abConstructTInit);
   TJava.ClinitRan;
   {AB:END}
 

@@ -116,8 +116,14 @@ procedure THighScoresHelperBase.selectHighScores;
 begin
 end;
 
+function abConstructTHighScoresHelperBase: TObject;
+begin
+  Result := THighScoresHelperBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScoresHelperBase, 'org.allbinary.game.score.HighScoresHelperBase', @abConstructTHighScoresHelperBase);
   TJava.ClinitRan;
   {AB:END}
 

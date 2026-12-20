@@ -49,8 +49,14 @@ begin
         Exit(TLicenseStupidTimerFactory.instance);
 end;
 
+function abConstructTLicenseStupidTimerFactory: TObject;
+begin
+  Result := TLicenseStupidTimerFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLicenseStupidTimerFactory, 'org.allbinary.time.LicenseStupidTimerFactory', @abConstructTLicenseStupidTimerFactory);
   try
   TLicenseStupidTimerFactory.instance := TStupidTimer.Create();
   except

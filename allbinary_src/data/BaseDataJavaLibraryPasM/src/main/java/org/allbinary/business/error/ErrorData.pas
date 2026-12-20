@@ -31,7 +31,11 @@ type
   public
     NAME: string;
     TEXT: string;
-    class var instance: TErrorData;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TErrorData;
+    class function abRead_instance: TErrorData; static;
+    class property instance: TErrorData read abRead_instance;
     procedure InitFields;
         class function getInstance: TErrorData; static;
         constructor Create;
@@ -46,6 +50,25 @@ begin
   Self.NAME := 'ERROR_NAME';
   Self.TEXT := 'ERROR_TEXT';
 end;
+class procedure TErrorData.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TErrorData.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TErrorData.abRead_instance: TErrorData;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TErrorData.getInstance: TErrorData;
@@ -60,10 +83,16 @@ begin
     InitFields;
 end;
 
+function abConstructTErrorData: TObject;
+begin
+  Result := TErrorData.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TErrorData, 'org.allbinary.business.error.ErrorData', @abConstructTErrorData);
   try
-  TErrorData.instance := TErrorData.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TErrorData.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.error.ErrorData', JClinitException);
   end;

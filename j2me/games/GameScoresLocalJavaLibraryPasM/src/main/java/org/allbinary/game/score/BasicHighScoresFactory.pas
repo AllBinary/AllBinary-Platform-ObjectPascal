@@ -93,6 +93,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicHighScoresFactory, 'org.allbinary.game.score.BasicHighScoresFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

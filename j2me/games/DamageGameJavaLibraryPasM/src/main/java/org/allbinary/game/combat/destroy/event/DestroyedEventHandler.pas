@@ -30,7 +30,11 @@ type
   TDestroyedEventHandler = class(TBasicEventHandler)
   public
     list: TBasicArrayList;
-    class var instance: TDestroyedEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDestroyedEventHandler;
+    class function abRead_instance: TDestroyedEventHandler; static;
+    class property instance: TDestroyedEventHandler read abRead_instance;
     procedure InitFields;
         class function getInstance: TDestroyedEventHandler; static;
         constructor Create;
@@ -52,6 +56,25 @@ procedure TDestroyedEventHandler.InitFields;
 begin
   Self.list := TBasicArrayListD.Create();
 end;
+class procedure TDestroyedEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDestroyedEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDestroyedEventHandler.abRead_instance: TDestroyedEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TDestroyedEventHandler.getInstance: TDestroyedEventHandler;
@@ -134,10 +157,16 @@ begin
         destroyedEventListenerInterface_.onDestroyed(TDestroyedEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTDestroyedEventHandler: TObject;
+begin
+  Result := TDestroyedEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDestroyedEventHandler, 'org.allbinary.game.combat.destroy.event.DestroyedEventHandler', @abConstructTDestroyedEventHandler);
   try
-  TDestroyedEventHandler.instance := TDestroyedEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDestroyedEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.combat.destroy.event.DestroyedEventHandler', JClinitException);
   end;

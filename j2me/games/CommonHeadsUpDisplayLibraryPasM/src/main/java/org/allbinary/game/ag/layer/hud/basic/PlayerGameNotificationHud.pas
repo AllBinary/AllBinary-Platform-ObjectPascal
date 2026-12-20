@@ -243,6 +243,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlayerGameNotificationHud, 'org.allbinary.game.ag.layer.hud.basic.PlayerGameNotificationHud', nil);
   TJava.ClinitRan;
   {AB:END}
 

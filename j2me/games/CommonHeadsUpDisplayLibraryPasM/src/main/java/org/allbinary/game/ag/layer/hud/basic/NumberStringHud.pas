@@ -160,6 +160,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNumberStringHud, 'org.allbinary.game.ag.layer.hud.basic.NumberStringHud', nil);
   TJava.ClinitRan;
   {AB:END}
 

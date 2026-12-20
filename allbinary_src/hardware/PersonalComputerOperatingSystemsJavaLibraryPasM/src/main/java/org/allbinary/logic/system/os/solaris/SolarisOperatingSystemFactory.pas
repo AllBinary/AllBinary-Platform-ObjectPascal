@@ -30,7 +30,11 @@ type
   TSolarisOperatingSystemFactory = class(TObject)
   public
     logUtil: TLogUtil;
-    class var instance: TSolarisOperatingSystemFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TSolarisOperatingSystemFactory;
+    class function abRead_instance: TSolarisOperatingSystemFactory; static;
+    class property instance: TSolarisOperatingSystemFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TSolarisOperatingSystemFactory; static;
         constructor Create;
@@ -48,6 +52,25 @@ procedure TSolarisOperatingSystemFactory.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TSolarisOperatingSystemFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TSolarisOperatingSystemFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSolarisOperatingSystemFactory.abRead_instance: TSolarisOperatingSystemFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TSolarisOperatingSystemFactory.getInstance: TSolarisOperatingSystemFactory;
@@ -95,10 +118,16 @@ begin
         end;
 end;
 
+function abConstructTSolarisOperatingSystemFactory: TObject;
+begin
+  Result := TSolarisOperatingSystemFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSolarisOperatingSystemFactory, 'org.allbinary.logic.system.os.solaris.SolarisOperatingSystemFactory', @abConstructTSolarisOperatingSystemFactory);
   try
-  TSolarisOperatingSystemFactory.instance := TSolarisOperatingSystemFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSolarisOperatingSystemFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.os.solaris.SolarisOperatingSystemFactory', JClinitException);
   end;

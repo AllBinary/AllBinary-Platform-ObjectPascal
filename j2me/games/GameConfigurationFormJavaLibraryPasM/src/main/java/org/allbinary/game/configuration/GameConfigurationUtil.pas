@@ -35,7 +35,11 @@ type
     FROM: string;
     TO_: string;
     COMPETITION_VALUE: Integer;
-    class var instance: TGameConfigurationUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameConfigurationUtil;
+    class function abRead_instance: TGameConfigurationUtil; static;
+    class property instance: TGameConfigurationUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGameConfigurationUtil; static;
@@ -63,6 +67,25 @@ begin
   Self.TO_ := ' to: ';
   Self.COMPETITION_VALUE := 1;
 end;
+class procedure TGameConfigurationUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameConfigurationUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameConfigurationUtil.abRead_instance: TGameConfigurationUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGameConfigurationUtil.Create;
 begin
@@ -193,10 +216,16 @@ begin
         Exit(Self.COMPETITION_VALUE);
 end;
 
+function abConstructTGameConfigurationUtil: TObject;
+begin
+  Result := TGameConfigurationUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameConfigurationUtil, 'org.allbinary.game.configuration.GameConfigurationUtil', @abConstructTGameConfigurationUtil);
   try
-  TGameConfigurationUtil.instance := TGameConfigurationUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameConfigurationUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.GameConfigurationUtil', JClinitException);
   end;

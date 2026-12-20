@@ -37,7 +37,7 @@ type
 
 implementation
 uses
-  NumberInSameGroupSequence, NumberOnOwnGroupSequenceAI, StringMaker, CommonStrings, BasicArrayList, BasicArrayListD;
+  NumberOnOwnGroupSequenceAI, StringMaker, CommonStrings, BasicArrayList, BasicArrayListD, NumberInSameGroupSequence;
 
 
 {AB:CODE}
@@ -64,8 +64,11 @@ var
   stringBuffer: TStringMaker;
   commonStrings_: TCommonStrings;
   numberOnSameTeam: TArray<Integer>;
+  abT1: TNumberInSameGroupSequence;
 begin
-        integerArray := TNumberInSameGroupSequence.getInstance().NUMBER_ON_SAME_TEAM_SEQUENCE;
+        abT1 := nil;
+    try
+        integerArray := TJava.Assign<TNumberInSameGroupSequence>(abT1, TNumberInSameGroupSequence.getInstance()).NUMBER_ON_SAME_TEAM_SEQUENCE;
         list := TBasicArrayListD.Create();
         for index := 0 to System.Length(integerArray) - 1 do begin
             integerCanBeNull := TJava.Box(hashtable.get(TJava.Box(TJava.Box(integerArray[index]))));
@@ -93,10 +96,19 @@ begin
             numberOnSameTeam[index] := TJava.UnboxInt(list.objectArray[index]);
         end;
         Exit(TNumberOnOwnGroupSequenceAI.Create(numberOnSameTeam, artificialIntelligenceInterface_, ownerLayerInterface, gameInput_));
+    finally
+        abT1.Free;
+    end;
+end;
+
+function abConstructTNumberOnOwnGroupSequenceAIFactory: TObject;
+begin
+  Result := TNumberOnOwnGroupSequenceAIFactory.Create;
 end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNumberOnOwnGroupSequenceAIFactory, 'org.allbinary.game.ag.ai.NumberOnOwnGroupSequenceAIFactory', @abConstructTNumberOnOwnGroupSequenceAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

@@ -60,8 +60,14 @@ begin
         Exit(TSpinnerAI.Create(direction, ownerLayerInterface, gameInput_));
 end;
 
+function abConstructTSpinnerAIFactory: TObject;
+begin
+  Result := TSpinnerAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSpinnerAIFactory, 'org.allbinary.game.ag.ai.SpinnerAIFactory', @abConstructTSpinnerAIFactory);
   TJava.ClinitRan;
   {AB:END}
 

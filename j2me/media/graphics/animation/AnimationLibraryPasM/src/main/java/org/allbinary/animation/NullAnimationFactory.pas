@@ -106,8 +106,14 @@ procedure TNullAnimationFactory.setInitialScale(scaleProperties_: TScaleProperti
 begin
 end;
 
+function abConstructTNullAnimationFactory: TObject;
+begin
+  Result := TNullAnimationFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullAnimationFactory, 'org.allbinary.animation.NullAnimationFactory', @abConstructTNullAnimationFactory);
   try
   TNullAnimationFactory.NULL_NOT_FOR_USE_ANIMATION_FACTORY := TNullAnimationFactory.Create();
   TNullAnimationFactory.NULL_ANIMATION_FACTORY := TNullAnimationFactory.Create();

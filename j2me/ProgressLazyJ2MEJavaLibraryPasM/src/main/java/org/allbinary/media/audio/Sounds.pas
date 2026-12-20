@@ -95,7 +95,7 @@ begin
                 stringBuffer.append(commonLabels_.INDEX_LABEL);
                 stringBuffer.append(indexString);
                 stringBuffer.append(Self.soundStrings.SOUND);
-                stringBuffer.append(TJava.ToObject(soundInterface).ClassType.ClassName);
+                stringBuffer.append(TJava.BinaryName(TJava.ToObject(soundInterface).ClassType));
                 Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.commonStrings.INIT);
                 soundInterface.init();
                 progressCanvas_.addNormalPortion(100, TStringMaker.Create().append(Self.soundStrings.INIT_SOUND).append(indexString).toString());
@@ -155,6 +155,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSounds, 'org.allbinary.media.audio.Sounds', nil);
   TJava.ClinitRan;
   {AB:END}
 

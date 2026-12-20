@@ -70,6 +70,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStartIntermissionProcessor, 'org.allbinary.game.displayable.canvas.StartIntermissionProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

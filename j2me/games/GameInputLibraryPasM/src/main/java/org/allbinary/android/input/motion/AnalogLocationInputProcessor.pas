@@ -47,8 +47,14 @@ procedure TAnalogLocationInputProcessor.process(allbinaryLayerManager_: TAllBina
 begin
 end;
 
+function abConstructTAnalogLocationInputProcessor: TObject;
+begin
+  Result := TAnalogLocationInputProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnalogLocationInputProcessor, 'org.allbinary.android.input.motion.AnalogLocationInputProcessor', @abConstructTAnalogLocationInputProcessor);
   TJava.ClinitRan;
   {AB:END}
 

@@ -30,7 +30,11 @@ type
   TInputProcessorFactory = class(TObject)
   public
     inputProcessor: TInputProcessor;
-    class var instance: TInputProcessorFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TInputProcessorFactory;
+    class function abRead_instance: TInputProcessorFactory; static;
+    class property instance: TInputProcessorFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TInputProcessorFactory; static;
@@ -45,6 +49,25 @@ procedure TInputProcessorFactory.InitFields;
 begin
   Self.inputProcessor := TInputProcessor.Create();
 end;
+class procedure TInputProcessorFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TInputProcessorFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TInputProcessorFactory.abRead_instance: TInputProcessorFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TInputProcessorFactory.Create;
 begin
@@ -64,10 +87,16 @@ begin
         Exit(Self.inputProcessor);
 end;
 
+function abConstructTInputProcessorFactory: TObject;
+begin
+  Result := TInputProcessorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInputProcessorFactory, 'org.allbinary.game.input.InputProcessorFactory', @abConstructTInputProcessorFactory);
   try
-  TInputProcessorFactory.instance := TInputProcessorFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TInputProcessorFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.InputProcessorFactory', JClinitException);
   end;

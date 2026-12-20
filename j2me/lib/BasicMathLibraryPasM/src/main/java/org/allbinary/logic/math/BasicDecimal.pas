@@ -33,7 +33,11 @@ type
     scaled: Integer;
     factor: Integer;
     factorValue: Integer;
-    class var ZERO_BIGDECIMAL: TBasicDecimal;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_ZERO_BIGDECIMAL: TBasicDecimal;
+    class function abRead_ZERO_BIGDECIMAL: TBasicDecimal; static;
+    class property ZERO_BIGDECIMAL: TBasicDecimal read abRead_ZERO_BIGDECIMAL;
     procedure InitFields;
         class function createBigDecimal(bigDecimal: TBasicDecimal): TBasicDecimal; static;
         constructor Create(units: Int64);
@@ -55,7 +59,7 @@ type
         function getUnscaled: Int64; virtual;
         procedure updateScaled;
         function getScaled: Integer; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
         function getScaledFactor: Integer; virtual;
         function getScaledFactorValue: Integer; virtual;
   end;
@@ -74,6 +78,25 @@ begin
   Self.factor := TScaleFactorFactory.getInstance().DEFAULT_SCALE_FACTOR;
   Self.factorValue := TScaleFactorFactory.getInstance().DEFAULT_SCALE_VALUE;
 end;
+class procedure TBasicDecimal.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_ZERO_BIGDECIMAL := TBasicDecimal.Create(0);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBasicDecimal.abRead_ZERO_BIGDECIMAL: TBasicDecimal;
+begin
+  abInitStatics();
+  Result := abValue_ZERO_BIGDECIMAL;
+end;
+
     
 
 class function TBasicDecimal.createBigDecimal(bigDecimal: TBasicDecimal): TBasicDecimal;
@@ -233,8 +256,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicDecimal, 'org.allbinary.logic.math.BasicDecimal', nil);
   try
-  TBasicDecimal.ZERO_BIGDECIMAL := TBasicDecimal.Create(0);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBasicDecimal.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.BasicDecimal', JClinitException);
   end;

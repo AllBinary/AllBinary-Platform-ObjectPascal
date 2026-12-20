@@ -30,7 +30,11 @@ type
   TCustomItemUtil = class(TObject)
   public
     CUSTOM_ITEM_ARRAY: TArray<TABCustomItem>;
-    class var instance: TCustomItemUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCustomItemUtil;
+    class function abRead_instance: TCustomItemUtil; static;
+    class property instance: TCustomItemUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCustomItemUtil; static;
@@ -44,6 +48,25 @@ procedure TCustomItemUtil.InitFields;
 begin
   Self.CUSTOM_ITEM_ARRAY := nil;
 end;
+class procedure TCustomItemUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCustomItemUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCustomItemUtil.abRead_instance: TCustomItemUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TCustomItemUtil.Create;
 begin
@@ -57,10 +80,16 @@ begin
         Exit(TCustomItemUtil.instance);
 end;
 
+function abConstructTCustomItemUtil: TObject;
+begin
+  Result := TCustomItemUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCustomItemUtil, 'org.allbinary.graphics.form.item.CustomItemUtil', @abConstructTCustomItemUtil);
   try
-  TCustomItemUtil.instance := TCustomItemUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCustomItemUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.form.item.CustomItemUtil', JClinitException);
   end;

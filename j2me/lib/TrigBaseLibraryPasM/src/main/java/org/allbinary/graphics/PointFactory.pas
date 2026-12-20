@@ -30,7 +30,11 @@ type
   TPointFactory = class(TObject)
   public
     ZERO_ZERO: TGPoint;
-    class var instance: TPointFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPointFactory;
+    class function abRead_instance: TPointFactory; static;
+    class property instance: TPointFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TPointFactory; static;
         procedure init; virtual;
@@ -50,6 +54,25 @@ procedure TPointFactory.InitFields;
 begin
   Self.ZERO_ZERO := Self.createXYZ(0, 0, 0);
 end;
+class procedure TPointFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPointFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPointFactory.abRead_instance: TPointFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TPointFactory.getInstance: TPointFactory;
@@ -81,10 +104,16 @@ begin
         Exit(TGPoint.Create(x, y, z));
 end;
 
+function abConstructTPointFactory: TObject;
+begin
+  Result := TPointFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPointFactory, 'org.allbinary.graphics.PointFactory', @abConstructTPointFactory);
   try
-  TPointFactory.instance := TPointFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPointFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.PointFactory', JClinitException);
   end;

@@ -60,6 +60,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStringLocationPaintable, 'org.allbinary.graphics.paint.StringLocationPaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

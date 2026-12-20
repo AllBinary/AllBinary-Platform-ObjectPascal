@@ -96,6 +96,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTerrainPatrolAI, 'org.allbinary.game.ag.ai.scroller.TerrainPatrolAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -16,7 +16,11 @@ type
   TArrayUtil = class(TObject)
   public
     mathUtil: TMathUtil;
-    class var instance: TArrayUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TArrayUtil;
+    class function abRead_instance: TArrayUtil; static;
+    class property instance: TArrayUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TArrayUtil; static;
@@ -48,6 +52,25 @@ procedure TArrayUtil.InitFields;
 begin
   Self.mathUtil := TMathUtil.getInstance();
 end;
+class procedure TArrayUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TArrayUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TArrayUtil.abRead_instance: TArrayUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TArrayUtil.Create;
 begin
@@ -258,10 +281,16 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTArrayUtil: TObject;
+begin
+  Result := TArrayUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TArrayUtil, 'org.allbinary.util.ArrayUtil', @abConstructTArrayUtil);
   try
-  TArrayUtil.instance := TArrayUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TArrayUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.util.ArrayUtil', JClinitException);
   end;

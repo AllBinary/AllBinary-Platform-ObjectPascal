@@ -99,8 +99,14 @@ begin
         Exit(anyScores);
 end;
 
+function abConstructTHighScoresHelper: TObject;
+begin
+  Result := THighScoresHelper.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScoresHelper, 'org.allbinary.game.score.HighScoresHelper', @abConstructTHighScoresHelper);
   TJava.ClinitRan;
   {AB:END}
 

@@ -64,6 +64,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTimedVectorAnimation, 'org.allbinary.animation.TimedVectorAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -195,6 +195,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicGraphicsPipeline, 'org.allbinary.graphics.pipeline.BasicGraphicsPipeline', nil);
   TJava.ClinitRan;
   {AB:END}
 

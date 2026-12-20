@@ -38,6 +38,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullIndexedAnimation, 'org.allbinary.animation.NullIndexedAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

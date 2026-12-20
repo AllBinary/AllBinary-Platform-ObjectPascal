@@ -48,8 +48,14 @@ begin
         Exit(file_.getFile());
 end;
 
+function abConstructTAbFileNativeUtil: TObject;
+begin
+  Result := TAbFileNativeUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAbFileNativeUtil, 'org.allbinary.logic.io.file.AbFileNativeUtil', @abConstructTAbFileNativeUtil);
   TJava.ClinitRan;
   {AB:END}
 

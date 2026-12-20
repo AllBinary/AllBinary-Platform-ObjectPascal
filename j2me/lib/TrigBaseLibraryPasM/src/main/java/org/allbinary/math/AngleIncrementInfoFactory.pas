@@ -30,7 +30,11 @@ type
   TAngleIncrementInfoFactory = class(TObject)
   public
     angleIncrementInfo: TArray<TAngleIncrementInfo>;
-    class var instance: TAngleIncrementInfoFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAngleIncrementInfoFactory;
+    class function abRead_instance: TAngleIncrementInfoFactory; static;
+    class property instance: TAngleIncrementInfoFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TAngleIncrementInfoFactory; static;
@@ -48,6 +52,25 @@ procedure TAngleIncrementInfoFactory.InitFields;
 begin
   Self.angleIncrementInfo := TJava.NewArray<TAngleIncrementInfo>(Integer(TJava.ToIntegral(TAngleFactory.getInstance().TOTAL_ANGLE)));
 end;
+class procedure TAngleIncrementInfoFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAngleIncrementInfoFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAngleIncrementInfoFactory.abRead_instance: TAngleIncrementInfoFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TAngleIncrementInfoFactory.Create;
 begin
@@ -81,10 +104,16 @@ begin
         Exit(angleIncrementInfo_);
 end;
 
+function abConstructTAngleIncrementInfoFactory: TObject;
+begin
+  Result := TAngleIncrementInfoFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAngleIncrementInfoFactory, 'org.allbinary.math.AngleIncrementInfoFactory', @abConstructTAngleIncrementInfoFactory);
   try
-  TAngleIncrementInfoFactory.instance := TAngleIncrementInfoFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAngleIncrementInfoFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.AngleIncrementInfoFactory', JClinitException);
   end;

@@ -30,7 +30,11 @@ type
   // Use 8hz16bitmono for most J2ME
   TSelectSound = class(TCompositeSound)
   public
-    class var soundInterface: TSound;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_soundInterface: TSound;
+    class function abRead_soundInterface: TSound; static;
+    class property soundInterface: TSound read abRead_soundInterface write abValue_soundInterface;
         constructor Create;
         class function getInstance: TSound; static;
   end;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TSelectSound.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_soundInterface := TSelectSound.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSelectSound.abRead_soundInterface: TSound;
+begin
+  abInitStatics();
+  Result := abValue_soundInterface;
+end;
+
     
 
 constructor TSelectSound.Create;
@@ -51,10 +74,16 @@ begin
         Exit(TSelectSound.soundInterface);
 end;
 
+function abConstructTSelectSound: TObject;
+begin
+  Result := TSelectSound.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSelectSound, 'org.allbinary.media.audio.SelectSound', @abConstructTSelectSound);
   try
-  TSelectSound.soundInterface := TSelectSound.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSelectSound.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.SelectSound', JClinitException);
   end;

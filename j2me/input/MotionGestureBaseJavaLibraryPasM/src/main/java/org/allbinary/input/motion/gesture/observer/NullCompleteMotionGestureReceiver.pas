@@ -70,8 +70,14 @@ procedure TNullCompleteMotionGestureReceiver.onMotionGestureCompleted(list: TBas
 begin
 end;
 
+function abConstructTNullCompleteMotionGestureReceiver: TObject;
+begin
+  Result := TNullCompleteMotionGestureReceiver.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullCompleteMotionGestureReceiver, 'org.allbinary.input.motion.gesture.observer.NullCompleteMotionGestureReceiver', @abConstructTNullCompleteMotionGestureReceiver);
   TJava.ClinitRan;
   {AB:END}
 

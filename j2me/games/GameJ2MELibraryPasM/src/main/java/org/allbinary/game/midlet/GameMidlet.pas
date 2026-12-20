@@ -87,7 +87,7 @@ type
         function createGameLayerManager: TAllBinaryGameLayerManager; virtual;
         function getGameOptionsForm: TCommandForm; virtual;
         procedure save; virtual;
-        function getCurrentStateHashtable: TABHashtable<TObject, TObject>; virtual;
+        function getCurrentStateHashtable: TABHashtable<TObject, TObject>; override;
         procedure setLoadGameForm(loadGameForm_: TLoadGameForm); virtual;
         function getLoadGameForm: TCommandForm; virtual;
         procedure setResized(resized: Boolean); virtual;

@@ -33,7 +33,7 @@ type
     procedure InitFields;
         constructor Create(name: string; anyType: TObject);
         function getKey: TObject; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -69,6 +69,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageCacheable, 'org.allbinary.logic.util.cache.ImageCacheable', nil);
   TJava.ClinitRan;
   {AB:END}
 

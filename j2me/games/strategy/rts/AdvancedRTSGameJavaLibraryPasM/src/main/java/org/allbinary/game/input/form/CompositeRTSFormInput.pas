@@ -171,6 +171,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCompositeRTSFormInput, 'org.allbinary.game.input.form.CompositeRTSFormInput', nil);
   TJava.ClinitRan;
   {AB:END}
 

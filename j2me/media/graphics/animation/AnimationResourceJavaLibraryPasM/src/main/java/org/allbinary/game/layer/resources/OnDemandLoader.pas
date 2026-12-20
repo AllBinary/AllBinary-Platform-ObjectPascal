@@ -131,6 +131,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOnDemandLoader, 'org.allbinary.game.layer.resources.OnDemandLoader', nil);
   TJava.ClinitRan;
   {AB:END}
 

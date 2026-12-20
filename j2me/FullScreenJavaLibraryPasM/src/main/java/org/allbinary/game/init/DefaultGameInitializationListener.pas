@@ -103,8 +103,14 @@ begin
         end;
 end;
 
+function abConstructTDefaultGameInitializationListener: TObject;
+begin
+  Result := TDefaultGameInitializationListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDefaultGameInitializationListener, 'org.allbinary.game.init.DefaultGameInitializationListener', @abConstructTDefaultGameInitializationListener);
   TJava.ClinitRan;
   {AB:END}
 

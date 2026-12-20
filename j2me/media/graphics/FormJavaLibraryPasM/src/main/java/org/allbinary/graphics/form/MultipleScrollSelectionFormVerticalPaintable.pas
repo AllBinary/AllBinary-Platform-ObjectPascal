@@ -61,6 +61,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMultipleScrollSelectionFormVerticalPaintable, 'org.allbinary.graphics.form.MultipleScrollSelectionFormVerticalPaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

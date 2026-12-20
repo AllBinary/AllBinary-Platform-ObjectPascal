@@ -39,7 +39,7 @@ type
         function isType(type_: TGeographicMapCellType): Boolean; virtual;
         function hasType(type_: Integer): Boolean; virtual;
         function getTypes: TArray<Integer>; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -140,6 +140,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicTopViewGeographicMapCellType, 'org.allbinary.media.graphics.geography.map.topview.BasicTopViewGeographicMapCellType', nil);
   TJava.ClinitRan;
   {AB:END}
 

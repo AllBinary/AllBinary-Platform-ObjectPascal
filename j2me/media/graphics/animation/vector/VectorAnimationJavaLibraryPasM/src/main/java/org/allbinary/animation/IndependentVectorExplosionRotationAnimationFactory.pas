@@ -99,6 +99,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TIndependentVectorExplosionRotationAnimationFactory, 'org.allbinary.animation.IndependentVectorExplosionRotationAnimationFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

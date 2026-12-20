@@ -114,6 +114,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCellPosition, 'org.allbinary.graphics.CellPosition', nil);
   TJava.ClinitRan;
   {AB:END}
 

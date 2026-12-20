@@ -56,8 +56,14 @@ begin
         inherited Create('Right Action', TTouchMotionGestureFactory.getInstance().RIGHT, TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance().getInputMapping());
 end;
 
+function abConstructTRightTouchInputToGameKeyEventAction: TObject;
+begin
+  Result := TRightTouchInputToGameKeyEventAction.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRightTouchInputToGameKeyEventAction, 'org.allbinary.input.motion.touch.action.RightTouchInputToGameKeyEventAction', @abConstructTRightTouchInputToGameKeyEventAction);
   try
   TRightTouchInputToGameKeyEventAction.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

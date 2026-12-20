@@ -40,7 +40,11 @@ type
     LEFT: TNamedAngle;
     RIGHT: TNamedAngle;
     frameUtil: TFrameUtil;
-    class var instance: TAngleFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAngleFactory;
+    class function abRead_instance: TAngleFactory; static;
+    class property instance: TAngleFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TAngleFactory; static;
         constructor Create;
@@ -71,6 +75,25 @@ begin
   
   Self.frameUtil := TFrameUtil.getInstance();
 end;
+class procedure TAngleFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAngleFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAngleFactory.abRead_instance: TAngleFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TAngleFactory.getInstance: TAngleFactory;
@@ -156,10 +179,16 @@ begin
         TLogUtil.getInstance().putFS(stringMaker_.toString(), 'main', 'main');
 end;
 
+function abConstructTAngleFactory: TObject;
+begin
+  Result := TAngleFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAngleFactory, 'org.allbinary.math.AngleFactory', @abConstructTAngleFactory);
   try
-  TAngleFactory.instance := TAngleFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAngleFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.math.AngleFactory', JClinitException);
   end;

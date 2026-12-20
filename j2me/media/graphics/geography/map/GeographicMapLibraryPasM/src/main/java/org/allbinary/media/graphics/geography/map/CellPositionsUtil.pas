@@ -31,7 +31,11 @@ type
   public
     reusableSingleThreadedSurroundingList: TBasicArrayList;
     surroundArray: TArray<TArray<Integer>>;
-    class var instance: TCellPositionsUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCellPositionsUtil;
+    class function abRead_instance: TCellPositionsUtil; static;
+    class property instance: TCellPositionsUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCellPositionsUtil; static;
@@ -52,6 +56,25 @@ begin
   Self.reusableSingleThreadedSurroundingList := TBasicArrayListS.Create(8);
   Self.surroundArray := [TArray<Integer>.Create(-1, -1), TArray<Integer>.Create(0, -1), TArray<Integer>.Create(1, -1), TArray<Integer>.Create(-1, 1), TArray<Integer>.Create(0, 1), TArray<Integer>.Create(1, 1), TArray<Integer>.Create(1, 0), TArray<Integer>.Create(-1, 0)];
 end;
+class procedure TCellPositionsUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCellPositionsUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCellPositionsUtil.abRead_instance: TCellPositionsUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TCellPositionsUtil.Create;
 begin
@@ -143,10 +166,16 @@ begin
         Exit(reusableSurroundingList);
 end;
 
+function abConstructTCellPositionsUtil: TObject;
+begin
+  Result := TCellPositionsUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCellPositionsUtil, 'org.allbinary.media.graphics.geography.map.CellPositionsUtil', @abConstructTCellPositionsUtil);
   try
-  TCellPositionsUtil.instance := TCellPositionsUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCellPositionsUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.CellPositionsUtil', JClinitException);
   end;

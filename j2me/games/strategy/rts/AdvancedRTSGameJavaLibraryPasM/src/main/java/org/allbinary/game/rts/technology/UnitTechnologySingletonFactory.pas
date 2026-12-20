@@ -34,7 +34,11 @@ type
     reload: Integer;
     repair: Integer;
     speed: Integer;
-    class var instance: TUnitTechnologySingletonFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TUnitTechnologySingletonFactory;
+    class function abRead_instance: TUnitTechnologySingletonFactory; static;
+    class property instance: TUnitTechnologySingletonFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TUnitTechnologySingletonFactory; static;
         constructor Create;
@@ -63,6 +67,25 @@ begin
   
   
 end;
+class procedure TUnitTechnologySingletonFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TUnitTechnologySingletonFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TUnitTechnologySingletonFactory.abRead_instance: TUnitTechnologySingletonFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TUnitTechnologySingletonFactory.getInstance: TUnitTechnologySingletonFactory;
@@ -147,10 +170,16 @@ begin
         Self.speed := speed;
 end;
 
+function abConstructTUnitTechnologySingletonFactory: TObject;
+begin
+  Result := TUnitTechnologySingletonFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUnitTechnologySingletonFactory, 'org.allbinary.game.rts.technology.UnitTechnologySingletonFactory', @abConstructTUnitTechnologySingletonFactory);
   try
-  TUnitTechnologySingletonFactory.instance := TUnitTechnologySingletonFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TUnitTechnologySingletonFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.rts.technology.UnitTechnologySingletonFactory', JClinitException);
   end;

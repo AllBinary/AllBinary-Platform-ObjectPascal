@@ -30,14 +30,18 @@ type
   TGeographicMapEventHandler = class(TBasicEventHandler)
   public
     list: TBasicArrayList;
-    class var instance: TGeographicMapEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGeographicMapEventHandler;
+    class function abRead_instance: TGeographicMapEventHandler; static;
+    class property instance: TGeographicMapEventHandler read abRead_instance write abValue_instance;
     procedure InitFields;
         class function getInstance: TGeographicMapEventHandler; static;
         constructor Create;
         procedure addListener(gameLayer: TAllBinaryGameLayer); virtual;
         procedure removeAllListeners; override;
         procedure removeListener(eventListenerInterface_: IEventListenerInterface); override;
-        procedure fireEvent; virtual;
+        procedure fireEvent; overload; virtual;
   end;
 
 implementation
@@ -51,6 +55,25 @@ procedure TGeographicMapEventHandler.InitFields;
 begin
   Self.list := TBasicArrayListD.Create();
 end;
+class procedure TGeographicMapEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGeographicMapEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGeographicMapEventHandler.abRead_instance: TGeographicMapEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TGeographicMapEventHandler.getInstance: TGeographicMapEventHandler;
@@ -106,10 +129,16 @@ begin
         end;
 end;
 
+function abConstructTGeographicMapEventHandler: TObject;
+begin
+  Result := TGeographicMapEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeographicMapEventHandler, 'org.allbinary.media.graphics.geography.map.GeographicMapEventHandler', @abConstructTGeographicMapEventHandler);
   try
-  TGeographicMapEventHandler.instance := TGeographicMapEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGeographicMapEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.GeographicMapEventHandler', JClinitException);
   end;

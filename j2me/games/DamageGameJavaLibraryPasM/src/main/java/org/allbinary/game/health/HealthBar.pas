@@ -88,6 +88,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THealthBar, 'org.allbinary.game.health.HealthBar', nil);
   TJava.ClinitRan;
   {AB:END}
 

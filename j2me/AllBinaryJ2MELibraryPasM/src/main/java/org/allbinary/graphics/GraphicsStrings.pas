@@ -37,7 +37,11 @@ type
     HTML: string;
     WIDTH: string;
     HEIGHT: string;
-    class var instance: TGraphicsStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGraphicsStrings;
+    class function abRead_instance: TGraphicsStrings; static;
+    class property instance: TGraphicsStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGraphicsStrings; static;
@@ -58,6 +62,25 @@ begin
   Self.WIDTH := 'width';
   Self.HEIGHT := 'height';
 end;
+class procedure TGraphicsStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGraphicsStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGraphicsStrings.abRead_instance: TGraphicsStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGraphicsStrings.Create;
 begin
@@ -71,10 +94,16 @@ begin
         Exit(TGraphicsStrings.instance);
 end;
 
+function abConstructTGraphicsStrings: TObject;
+begin
+  Result := TGraphicsStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGraphicsStrings, 'org.allbinary.graphics.GraphicsStrings', @abConstructTGraphicsStrings);
   try
-  TGraphicsStrings.instance := TGraphicsStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGraphicsStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.GraphicsStrings', JClinitException);
   end;

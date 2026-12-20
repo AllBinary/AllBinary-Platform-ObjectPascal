@@ -41,8 +41,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTGameLayerBehavior: TObject;
+begin
+  Result := TGameLayerBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameLayerBehavior, 'org.allbinary.game.layer.behavior.GameLayerBehavior', @abConstructTGameLayerBehavior);
   TJava.ClinitRan;
   {AB:END}
 

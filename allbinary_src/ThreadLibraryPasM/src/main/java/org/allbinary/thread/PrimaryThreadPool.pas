@@ -59,7 +59,7 @@ end;
 
 procedure TPrimaryThreadPool.runTask(task: IRunnable);
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(DateTimeToUnix(Now) * 1000))).toString(), TJava.Box(Self), Self.threadPoolStrings.ADD_TASK);
+        Self.logUtil.putF(TStringMaker.Create().append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(TJava.CurrentTimeMillis()))).toString(), TJava.Box(Self), Self.threadPoolStrings.ADD_TASK);
         inherited runTask(task);
 end;
     
@@ -77,6 +77,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPrimaryThreadPool, 'org.allbinary.thread.PrimaryThreadPool', nil);
   try
   TPrimaryThreadPool.THREAD_POOL := TThreadPool.Create('Primary', 1, TThreadPool.NORMAL_PRIORITY);
   except

@@ -165,8 +165,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTUpKeyEventHandlerBase: TObject;
+begin
+  Result := TUpKeyEventHandlerBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUpKeyEventHandlerBase, 'org.allbinary.game.input.event.UpKeyEventHandlerBase', @abConstructTUpKeyEventHandlerBase);
   try
   TUpKeyEventHandlerBase.TOTAL_LISTENERS := ' Total PlayerGameInput Listeners: ';
   TUpKeyEventHandlerBase.LISTENER_LABEL := ' PlayerGameInput Listener: ';

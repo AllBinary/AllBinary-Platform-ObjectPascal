@@ -89,6 +89,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameInputProcessorComposite, 'org.allbinary.game.input.GameInputProcessorComposite', nil);
   TJava.ClinitRan;
   {AB:END}
 

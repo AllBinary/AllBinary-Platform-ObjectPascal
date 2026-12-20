@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TBaseGameBehavior = class(TDemoGameBehavior)
   public
-    class var instanceC: TBaseGameBehavior;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TBaseGameBehavior;
+    class function abRead_instanceC: TBaseGameBehavior; static;
+    class property instanceC: TBaseGameBehavior read abRead_instanceC;
     constructor Create;
         class function getInstance: TDemoGameBehavior; static;
         procedure init; override;
@@ -51,6 +55,25 @@ uses
 
 
 {AB:CODE}
+class procedure TBaseGameBehavior.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TBaseGameBehavior.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBaseGameBehavior.abRead_instanceC: TBaseGameBehavior;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TBaseGameBehavior.Create;
 begin
@@ -153,10 +176,16 @@ begin
         allBinaryGameCanvas_.setHighScore2(abeClientInformation, name, score, autoSubmit, isLast);
 end;
 
+function abConstructTBaseGameBehavior: TObject;
+begin
+  Result := TBaseGameBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBaseGameBehavior, 'org.allbinary.game.displayable.canvas.BaseGameBehavior', @abConstructTBaseGameBehavior);
   try
-  TBaseGameBehavior.instanceC := TBaseGameBehavior.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBaseGameBehavior.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.BaseGameBehavior', JClinitException);
   end;

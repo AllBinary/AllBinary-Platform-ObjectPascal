@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TColorChangeEventHandler = class(TBasicEventHandler)
   public
-    class var eventHandler: TColorChangeEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_eventHandler: TColorChangeEventHandler;
+    class function abRead_eventHandler: TColorChangeEventHandler; static;
+    class property eventHandler: TColorChangeEventHandler read abRead_eventHandler;
         constructor Create;
         class function getInstance: TColorChangeEventHandler; static;
   end;
@@ -37,6 +41,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TColorChangeEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_eventHandler := TColorChangeEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TColorChangeEventHandler.abRead_eventHandler: TColorChangeEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_eventHandler;
+end;
+
     
 
 constructor TColorChangeEventHandler.Create;
@@ -55,10 +78,16 @@ begin
     end;
 end;
 
+function abConstructTColorChangeEventHandler: TObject;
+begin
+  Result := TColorChangeEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TColorChangeEventHandler, 'org.allbinary.graphics.color.ColorChangeEventHandler', @abConstructTColorChangeEventHandler);
   try
-  TColorChangeEventHandler.eventHandler := TColorChangeEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TColorChangeEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.color.ColorChangeEventHandler', JClinitException);
   end;

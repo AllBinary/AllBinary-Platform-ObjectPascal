@@ -94,6 +94,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableRTSBehavior, 'org.allbinary.game.layer.CollidableRTSBehavior', nil);
   TJava.ClinitRan;
   {AB:END}
 

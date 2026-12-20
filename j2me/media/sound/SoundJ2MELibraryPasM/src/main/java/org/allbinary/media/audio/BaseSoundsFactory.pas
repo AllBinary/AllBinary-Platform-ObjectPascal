@@ -83,8 +83,14 @@ begin
         Exit(Self.initialized);
 end;
 
+function abConstructTBaseSoundsFactory: TObject;
+begin
+  Result := TBaseSoundsFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBaseSoundsFactory, 'org.allbinary.media.audio.BaseSoundsFactory', @abConstructTBaseSoundsFactory);
   TJava.ClinitRan;
   {AB:END}
 

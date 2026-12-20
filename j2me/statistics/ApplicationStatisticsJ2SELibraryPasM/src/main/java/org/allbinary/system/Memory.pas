@@ -61,8 +61,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTMemory: TObject;
+begin
+  Result := TMemory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMemory, 'org.allbinary.system.Memory', @abConstructTMemory);
   TJava.ClinitRan;
   {AB:END}
 

@@ -28,8 +28,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTDeprecated: TObject;
+begin
+  Result := TDeprecated.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDeprecated, 'java.lang.Deprecated', @abConstructTDeprecated);
   TJava.ClinitRan;
   {AB:END}
 

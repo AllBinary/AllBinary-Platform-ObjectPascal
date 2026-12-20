@@ -30,7 +30,11 @@ type
   TStreamUtil = class(TObject)
   public
     logUtil: TLogUtil;
-    class var instance: TStreamUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TStreamUtil;
+    class function abRead_instance: TStreamUtil; static;
+    class property instance: TStreamUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TStreamUtil; static;
         constructor Create;
@@ -50,6 +54,25 @@ procedure TStreamUtil.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TStreamUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TStreamUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TStreamUtil.abRead_instance: TStreamUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TStreamUtil.getInstance: TStreamUtil;
@@ -95,7 +118,7 @@ begin
             Exit(outputStream.toByteArray());
         except
             on e: SysUtils.Exception do begin
-            raise e;
+            raise;
             end;
         end;
         finally
@@ -122,10 +145,16 @@ begin
         end;
 end;
 
+function abConstructTStreamUtil: TObject;
+begin
+  Result := TStreamUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStreamUtil, 'org.allbinary.logic.io.StreamUtil', @abConstructTStreamUtil);
   try
-  TStreamUtil.instance := TStreamUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TStreamUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.StreamUtil', JClinitException);
   end;

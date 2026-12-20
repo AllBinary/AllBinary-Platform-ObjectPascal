@@ -324,8 +324,14 @@ begin
         Self.finish();
 end;
 
+function abConstructTMultipassWaypointPathRunnable: TObject;
+begin
+  Result := TMultipassWaypointPathRunnable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMultipassWaypointPathRunnable, 'org.allbinary.game.layer.MultipassWaypointPathRunnable', @abConstructTMultipassWaypointPathRunnable);
   TJava.ClinitRan;
   {AB:END}
 

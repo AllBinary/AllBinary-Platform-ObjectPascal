@@ -158,6 +158,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLESGL11VBOImage, 'org.allbinary.image.opengles.OpenGLESGL11VBOImage', nil);
   TJava.ClinitRan;
   {AB:END}
 

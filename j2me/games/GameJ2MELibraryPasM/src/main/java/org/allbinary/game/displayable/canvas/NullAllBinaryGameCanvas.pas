@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullAllBinaryGameCanvas = class(TInterfacedObject, IAllBinaryGameCanvasInterface, IDisplayableInterface)
   public
-    class var NULL_ALLBINARY_GAME_CANVAS: TNullAllBinaryGameCanvas;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_ALLBINARY_GAME_CANVAS: TNullAllBinaryGameCanvas;
+    class function abRead_NULL_ALLBINARY_GAME_CANVAS: TNullAllBinaryGameCanvas; static;
+    class property NULL_ALLBINARY_GAME_CANVAS: TNullAllBinaryGameCanvas read abRead_NULL_ALLBINARY_GAME_CANVAS;
     function JavaObject: TObject;
     constructor Create;
         function getLayerManager: TAllBinaryGameLayerManager; virtual;
@@ -43,6 +47,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNullAllBinaryGameCanvas.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_ALLBINARY_GAME_CANVAS := TNullAllBinaryGameCanvas.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullAllBinaryGameCanvas.abRead_NULL_ALLBINARY_GAME_CANVAS: TNullAllBinaryGameCanvas;
+begin
+  abInitStatics();
+  Result := abValue_NULL_ALLBINARY_GAME_CANVAS;
+end;
+
 
 function TNullAllBinaryGameCanvas.JavaObject: TObject;
 begin
@@ -90,10 +113,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTNullAllBinaryGameCanvas: TObject;
+begin
+  Result := TNullAllBinaryGameCanvas.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullAllBinaryGameCanvas, 'org.allbinary.game.displayable.canvas.NullAllBinaryGameCanvas', @abConstructTNullAllBinaryGameCanvas);
   try
-  TNullAllBinaryGameCanvas.NULL_ALLBINARY_GAME_CANVAS := TNullAllBinaryGameCanvas.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullAllBinaryGameCanvas.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.displayable.canvas.NullAllBinaryGameCanvas', JClinitException);
   end;

@@ -15,7 +15,11 @@ type
   {AB:TYPES}
   TOpenGLGLUUtils = class(TObject)
   public
-    class var instance: TOpenGLGLUUtils;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOpenGLGLUUtils;
+    class function abRead_instance: TOpenGLGLUUtils; static;
+    class property instance: TOpenGLGLUUtils read abRead_instance;
     constructor Create;
         class function getInstance: TOpenGLGLUUtils; static;
         function makeByteBuffer(bmp: TOpenGLBitmap; flip: Boolean): TByteBuffer; virtual;
@@ -26,6 +30,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TOpenGLGLUUtils.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOpenGLGLUUtils.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOpenGLGLUUtils.abRead_instance: TOpenGLGLUUtils;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TOpenGLGLUUtils.Create;
 begin
@@ -56,10 +79,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTOpenGLGLUUtils: TObject;
+begin
+  Result := TOpenGLGLUUtils.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLGLUUtils, 'org.platform.opengl.OpenGLGLUUtils', @abConstructTOpenGLGLUUtils);
   try
-  TOpenGLGLUUtils.instance := TOpenGLGLUUtils.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOpenGLGLUUtils.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.platform.opengl.OpenGLGLUUtils', JClinitException);
   end;

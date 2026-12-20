@@ -124,8 +124,14 @@ begin
         graphics_.drawString(Self.COPYRIGHT, (halfWidth) - (Self.beginWidth), (height) - (Self.COPYRIGHT_Y), Self.anchor);
 end;
 
+function abConstructTOwnershipPaintable: TObject;
+begin
+  Result := TOwnershipPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOwnershipPaintable, 'org.allbinary.game.paint.OwnershipPaintable', @abConstructTOwnershipPaintable);
   TJava.ClinitRan;
   {AB:END}
 

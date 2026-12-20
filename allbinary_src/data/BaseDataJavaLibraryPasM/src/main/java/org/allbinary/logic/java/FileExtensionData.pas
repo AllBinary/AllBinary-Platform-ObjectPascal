@@ -31,7 +31,11 @@ type
   public
     DOT_JAVA_SOURCE: string;
     JAVA_SOURCE: string;
-    class var instance: TFileExtensionData;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TFileExtensionData;
+    class function abRead_instance: TFileExtensionData; static;
+    class property instance: TFileExtensionData read abRead_instance;
     procedure InitFields;
         class function getInstance: TFileExtensionData; static;
         constructor Create;
@@ -46,6 +50,25 @@ begin
   Self.DOT_JAVA_SOURCE := '.java';
   Self.JAVA_SOURCE := 'java';
 end;
+class procedure TFileExtensionData.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TFileExtensionData.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TFileExtensionData.abRead_instance: TFileExtensionData;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TFileExtensionData.getInstance: TFileExtensionData;
@@ -60,10 +83,16 @@ begin
     InitFields;
 end;
 
+function abConstructTFileExtensionData: TObject;
+begin
+  Result := TFileExtensionData.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFileExtensionData, 'org.allbinary.logic.java.FileExtensionData', @abConstructTFileExtensionData);
   try
-  TFileExtensionData.instance := TFileExtensionData.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TFileExtensionData.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.java.FileExtensionData', JClinitException);
   end;

@@ -76,6 +76,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THudCapital, 'org.allbinary.game.layer.capital.HudCapital', nil);
   TJava.ClinitRan;
   {AB:END}
 

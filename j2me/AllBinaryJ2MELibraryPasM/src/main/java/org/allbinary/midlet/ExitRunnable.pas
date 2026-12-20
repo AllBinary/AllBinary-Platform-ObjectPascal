@@ -97,6 +97,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TExitRunnable, 'org.allbinary.midlet.ExitRunnable', nil);
   TJava.ClinitRan;
   {AB:END}
 

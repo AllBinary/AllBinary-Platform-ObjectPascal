@@ -45,8 +45,14 @@ begin
         inherited Create(TLayerManagerNoDebug.getInstance());
 end;
 
+function abConstructTOptimizedTickableLayerManager: TObject;
+begin
+  Result := TOptimizedTickableLayerManager.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOptimizedTickableLayerManager, 'org.allbinary.game.tick.OptimizedTickableLayerManager', @abConstructTOptimizedTickableLayerManager);
   TJava.ClinitRan;
   {AB:END}
 

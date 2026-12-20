@@ -34,7 +34,11 @@ type
     charHeight: Integer;
     offsetY: Integer;
     offsetXArray: TArray<Integer>;
-    class var instance: TDrawVerticalStringUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDrawVerticalStringUtil;
+    class function abRead_instance: TDrawVerticalStringUtil; static;
+    class property instance: TDrawVerticalStringUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TDrawVerticalStringUtil; static;
@@ -59,6 +63,25 @@ begin
   
   Self.offsetXArray := TNullUtil.getInstance().NULL_INT_ARRAY;
 end;
+class procedure TDrawVerticalStringUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDrawVerticalStringUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDrawVerticalStringUtil.abRead_instance: TDrawVerticalStringUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TDrawVerticalStringUtil.Create;
 begin
@@ -184,10 +207,16 @@ begin
         end;
 end;
 
+function abConstructTDrawVerticalStringUtil: TObject;
+begin
+  Result := TDrawVerticalStringUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDrawVerticalStringUtil, 'org.allbinary.graphics.draw.DrawVerticalStringUtil', @abConstructTDrawVerticalStringUtil);
   try
-  TDrawVerticalStringUtil.instance := TDrawVerticalStringUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDrawVerticalStringUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.draw.DrawVerticalStringUtil', JClinitException);
   end;

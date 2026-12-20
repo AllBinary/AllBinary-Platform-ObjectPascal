@@ -20,7 +20,11 @@ type
     rz: Integer;
     rightTrigger: Integer;
     leftTrigger: Integer;
-    class var NULL_ANALOG_LOCATION_INPUT: TAnalogLocationInput;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_ANALOG_LOCATION_INPUT: TAnalogLocationInput;
+    class function abRead_NULL_ANALOG_LOCATION_INPUT: TAnalogLocationInput; static;
+    class property NULL_ANALOG_LOCATION_INPUT: TAnalogLocationInput read abRead_NULL_ANALOG_LOCATION_INPUT;
     procedure InitFields;
         constructor Create(playerId: Integer);
         function getPlayerId: Integer; virtual;
@@ -45,6 +49,25 @@ begin
   
   
 end;
+class procedure TAnalogLocationInput.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_ANALOG_LOCATION_INPUT := TAnalogLocationInput.Create(-1);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAnalogLocationInput.abRead_NULL_ANALOG_LOCATION_INPUT: TAnalogLocationInput;
+begin
+  abInitStatics();
+  Result := abValue_NULL_ANALOG_LOCATION_INPUT;
+end;
+
     
 
 constructor TAnalogLocationInput.Create(playerId: Integer);
@@ -105,8 +128,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnalogLocationInput, 'org.allbinary.game.input.analog.AnalogLocationInput', nil);
   try
-  TAnalogLocationInput.NULL_ANALOG_LOCATION_INPUT := TAnalogLocationInput.Create(-1);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAnalogLocationInput.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.analog.AnalogLocationInput', JClinitException);
   end;

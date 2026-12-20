@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TImageArrayRotationAnimationPool = class(TBasicArrayListResetablePool)
   public
-    class var IMAGE_ROTATION_ANIMATION_POOL: IPoolInterface;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_IMAGE_ROTATION_ANIMATION_POOL: IPoolInterface;
+    class function abRead_IMAGE_ROTATION_ANIMATION_POOL: IPoolInterface; static;
+    class property IMAGE_ROTATION_ANIMATION_POOL: IPoolInterface read abRead_IMAGE_ROTATION_ANIMATION_POOL write abValue_IMAGE_ROTATION_ANIMATION_POOL;
         constructor Create(cacheableInterfaceFactoryInterface_: ICacheableInterfaceFactoryInterface);
         class function getInstance: IPoolInterface; static;
         function remove(key: TObject): ICacheableInterface; override;
@@ -41,6 +45,25 @@ uses
 
 
 {AB:CODE}
+class procedure TImageArrayRotationAnimationPool.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_IMAGE_ROTATION_ANIMATION_POOL := TImageArrayRotationAnimationPool.Create(TImageArrayRotationAnimationCacheableInterfaceFactory.Create());
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TImageArrayRotationAnimationPool.abRead_IMAGE_ROTATION_ANIMATION_POOL: IPoolInterface;
+begin
+  abInitStatics();
+  Result := abValue_IMAGE_ROTATION_ANIMATION_POOL;
+end;
+
     
 
 constructor TImageArrayRotationAnimationPool.Create(cacheableInterfaceFactoryInterface_: ICacheableInterfaceFactoryInterface);
@@ -71,8 +94,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageArrayRotationAnimationPool, 'org.allbinary.animation.image.ImageArrayRotationAnimationPool', nil);
   try
-  TImageArrayRotationAnimationPool.IMAGE_ROTATION_ANIMATION_POOL := TImageArrayRotationAnimationPool.Create(TImageArrayRotationAnimationCacheableInterfaceFactory.Create());
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TImageArrayRotationAnimationPool.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.image.ImageArrayRotationAnimationPool', JClinitException);
   end;

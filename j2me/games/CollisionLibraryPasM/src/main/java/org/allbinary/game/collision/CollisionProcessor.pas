@@ -34,8 +34,14 @@ begin
         Exit(False);
 end;
 
+function abConstructTCollisionProcessor: TObject;
+begin
+  Result := TCollisionProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollisionProcessor, 'org.allbinary.game.collision.CollisionProcessor', @abConstructTCollisionProcessor);
   TJava.ClinitRan;
   {AB:END}
 

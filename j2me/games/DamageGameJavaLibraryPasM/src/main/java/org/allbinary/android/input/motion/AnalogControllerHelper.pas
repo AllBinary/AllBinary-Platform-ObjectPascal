@@ -110,6 +110,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnalogControllerHelper, 'org.allbinary.android.input.motion.AnalogControllerHelper', nil);
   TJava.ClinitRan;
   {AB:END}
 

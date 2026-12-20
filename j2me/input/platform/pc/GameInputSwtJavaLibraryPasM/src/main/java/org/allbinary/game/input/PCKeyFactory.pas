@@ -109,7 +109,11 @@ type
     PERIOD: TPCGameKey;
     ESCAPE: TPCGameKey;
     BACK_SPACE: TPCGameKey;
-    class var SINGLETON: TPCKeyFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TPCKeyFactory;
+    class function abRead_SINGLETON: TPCKeyFactory; static;
+    class property SINGLETON: TPCKeyFactory read abRead_SINGLETON;
     procedure InitFields;
     constructor Create;
         class function getInstance: TPCKeyFactory; static;
@@ -213,6 +217,25 @@ begin
   Self.ESCAPE := TPCGameKey.Create(27, 'Esc');
   Self.BACK_SPACE := TPCGameKey.Create(8, 'Backspace');
 end;
+class procedure TPCKeyFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TPCKeyFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPCKeyFactory.abRead_SINGLETON: TPCKeyFactory;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 constructor TPCKeyFactory.Create;
 begin
@@ -298,10 +321,16 @@ begin
         Exit(False);
 end;
 
+function abConstructTPCKeyFactory: TObject;
+begin
+  Result := TPCKeyFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPCKeyFactory, 'org.allbinary.game.input.PCKeyFactory', @abConstructTPCKeyFactory);
   try
-  TPCKeyFactory.SINGLETON := TPCKeyFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPCKeyFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.PCKeyFactory', JClinitException);
   end;

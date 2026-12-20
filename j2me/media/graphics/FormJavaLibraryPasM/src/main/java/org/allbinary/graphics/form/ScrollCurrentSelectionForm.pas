@@ -266,6 +266,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScrollCurrentSelectionForm, 'org.allbinary.graphics.form.ScrollCurrentSelectionForm', nil);
   TJava.ClinitRan;
   {AB:END}
 

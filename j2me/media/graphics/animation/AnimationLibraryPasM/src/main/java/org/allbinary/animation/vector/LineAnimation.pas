@@ -123,6 +123,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLineAnimation, 'org.allbinary.animation.vector.LineAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

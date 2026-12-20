@@ -51,8 +51,14 @@ begin
         Exit(TDesktopDefaultGameInputMapping.Create().getInputMapping());
 end;
 
+function abConstructTDesktopGameInputMapping: TObject;
+begin
+  Result := TDesktopGameInputMapping.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDesktopGameInputMapping, 'org.allbinary.game.input.DesktopGameInputMapping', @abConstructTDesktopGameInputMapping);
   TJava.ClinitRan;
   {AB:END}
 

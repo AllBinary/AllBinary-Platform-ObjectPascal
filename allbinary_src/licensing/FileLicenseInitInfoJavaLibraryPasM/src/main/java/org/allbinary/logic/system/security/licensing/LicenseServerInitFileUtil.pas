@@ -120,8 +120,14 @@ begin
         end;
 end;
 
+function abConstructTLicenseServerInitFileUtil: TObject;
+begin
+  Result := TLicenseServerInitFileUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLicenseServerInitFileUtil, 'org.allbinary.logic.system.security.licensing.LicenseServerInitFileUtil', @abConstructTLicenseServerInitFileUtil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -34,7 +34,11 @@ type
     pressGameKeyEventHandler: TPressGameKeyEventHandler;
     upGameKeyEventHandler: TUpGameKeyEventHandler;
     downGameKeyEventHandler: TDownGameKeyEventHandler;
-    class var instance: TGameKeyEventHandler;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameKeyEventHandler;
+    class function abRead_instance: TGameKeyEventHandler; static;
+    class property instance: TGameKeyEventHandler read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGameKeyEventHandler; static;
@@ -56,6 +60,25 @@ begin
   Self.upGameKeyEventHandler := TUpGameKeyEventHandler.getInstance();
   Self.downGameKeyEventHandler := TDownGameKeyEventHandler.getInstance();
 end;
+class procedure TGameKeyEventHandler.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameKeyEventHandler.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameKeyEventHandler.abRead_instance: TGameKeyEventHandler;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGameKeyEventHandler.Create;
 begin
@@ -109,10 +132,16 @@ begin
         Self.downGameKeyEventHandler.removeListenerSingleThreaded(eventListenerInterface_);
 end;
 
+function abConstructTGameKeyEventHandler: TObject;
+begin
+  Result := TGameKeyEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameKeyEventHandler, 'org.allbinary.game.input.event.GameKeyEventHandler', @abConstructTGameKeyEventHandler);
   try
-  TGameKeyEventHandler.instance := TGameKeyEventHandler.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameKeyEventHandler.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.event.GameKeyEventHandler', JClinitException);
   end;

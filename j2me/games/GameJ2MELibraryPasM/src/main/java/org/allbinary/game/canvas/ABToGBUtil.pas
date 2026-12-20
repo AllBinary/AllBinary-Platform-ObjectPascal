@@ -31,7 +31,11 @@ type
   public
     abCanvas: TCanvas;
     allBinaryGameLayerManager: TAllBinaryGameLayerManager;
-    class var instance: TABToGBUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TABToGBUtil;
+    class function abRead_instance: TABToGBUtil; static;
+    class property instance: TABToGBUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TABToGBUtil; static;
@@ -49,6 +53,25 @@ begin
   Self.abCanvas := TNullCanvas.NULL_CANVAS;
   Self.allBinaryGameLayerManager := TAllBinaryGameLayerManager.getNullInstance();
 end;
+class procedure TABToGBUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TABToGBUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TABToGBUtil.abRead_instance: TABToGBUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TABToGBUtil.Create;
 begin
@@ -62,10 +85,16 @@ begin
         Exit(TABToGBUtil.instance);
 end;
 
+function abConstructTABToGBUtil: TObject;
+begin
+  Result := TABToGBUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TABToGBUtil, 'org.allbinary.game.canvas.ABToGBUtil', @abConstructTABToGBUtil);
   try
-  TABToGBUtil.instance := TABToGBUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TABToGBUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.canvas.ABToGBUtil', JClinitException);
   end;

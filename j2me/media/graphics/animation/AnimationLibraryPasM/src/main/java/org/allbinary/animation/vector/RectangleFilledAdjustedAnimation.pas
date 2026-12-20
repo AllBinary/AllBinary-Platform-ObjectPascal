@@ -105,6 +105,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRectangleFilledAdjustedAnimation, 'org.allbinary.animation.vector.RectangleFilledAdjustedAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -67,8 +67,14 @@ procedure TLayerManagerEventListener.onDeleteLayerManagerEvent(layerManagerEvent
 begin
 end;
 
+function abConstructTLayerManagerEventListener: TObject;
+begin
+  Result := TLayerManagerEventListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerManagerEventListener, 'org.allbinary.layer.event.LayerManagerEventListener', @abConstructTLayerManagerEventListener);
   TJava.ClinitRan;
   {AB:END}
 

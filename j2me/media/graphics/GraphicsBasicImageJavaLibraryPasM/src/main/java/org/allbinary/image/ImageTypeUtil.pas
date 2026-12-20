@@ -33,7 +33,11 @@ type
     JPG: string;
     GIF: string;
     list: TBasicArrayList;
-    class var SINGLETON: TImageTypeUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TImageTypeUtil;
+    class function abRead_SINGLETON: TImageTypeUtil; static;
+    class property SINGLETON: TImageTypeUtil read abRead_SINGLETON write abValue_SINGLETON;
     procedure InitFields;
         constructor Create;
         function isSupported(mediaFileType: string): Boolean; virtual;
@@ -54,6 +58,25 @@ begin
   Self.GIF := 'gif';
   Self.list := TBasicArrayListD.Create();
 end;
+class procedure TImageTypeUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TImageTypeUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TImageTypeUtil.abRead_SINGLETON: TImageTypeUtil;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 constructor TImageTypeUtil.Create;
@@ -87,10 +110,16 @@ begin
         Exit(TImageTypeUtil.SINGLETON);
 end;
 
+function abConstructTImageTypeUtil: TObject;
+begin
+  Result := TImageTypeUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TImageTypeUtil, 'org.allbinary.image.ImageTypeUtil', @abConstructTImageTypeUtil);
   try
-  TImageTypeUtil.SINGLETON := TImageTypeUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TImageTypeUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.ImageTypeUtil', JClinitException);
   end;

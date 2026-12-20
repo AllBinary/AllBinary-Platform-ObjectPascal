@@ -52,8 +52,14 @@ begin
         TDownGameKeyEventHandler.getInstance().removeAllListeners();
 end;
 
+function abConstructTGameEventHandlerUtil: TObject;
+begin
+  Result := TGameEventHandlerUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameEventHandlerUtil, 'org.allbinary.game.displayable.canvas.GameEventHandlerUtil', @abConstructTGameEventHandlerUtil);
   TJava.ClinitRan;
   {AB:END}
 

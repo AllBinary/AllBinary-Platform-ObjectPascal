@@ -48,8 +48,14 @@ begin
         Exit(False);
 end;
 
+function abConstructTAvianUtil: TObject;
+begin
+  Result := TAvianUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAvianUtil, 'org.allbinary.AvianUtil', @abConstructTAvianUtil);
   TJava.ClinitRan;
   {AB:END}
 

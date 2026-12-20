@@ -55,8 +55,14 @@ begin
         Exit(TStaticViewPosition.Create((TJava.SignedRightShift(displayInfoSingleton_.getLastWidth(), 1)), (TJava.SignedRightShift(displayInfoSingleton_.getLastHeight(), 1)), z));
 end;
 
+function abConstructTCenterStaticViewPositionFactory: TObject;
+begin
+  Result := TCenterStaticViewPositionFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCenterStaticViewPositionFactory, 'org.allbinary.view.CenterStaticViewPositionFactory', @abConstructTCenterStaticViewPositionFactory);
   TJava.ClinitRan;
   {AB:END}
 

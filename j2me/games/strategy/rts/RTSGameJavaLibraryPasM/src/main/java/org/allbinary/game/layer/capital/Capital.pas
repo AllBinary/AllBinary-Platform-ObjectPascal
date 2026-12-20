@@ -71,8 +71,14 @@ begin
         Self.value := (Self.value) + (points);
 end;
 
+function abConstructTCapital: TObject;
+begin
+  Result := TCapital.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCapital, 'org.allbinary.game.layer.capital.Capital', @abConstructTCapital);
   TJava.ClinitRan;
   {AB:END}
 

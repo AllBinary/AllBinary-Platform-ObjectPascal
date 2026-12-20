@@ -128,8 +128,14 @@ begin
         end;
 end;
 
+function abConstructTPathFindingInfoFactory: TObject;
+begin
+  Result := TPathFindingInfoFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathFindingInfoFactory, 'org.allbinary.game.media.graphics.geography.map.racetrack.PathFindingInfoFactory', @abConstructTPathFindingInfoFactory);
   try
   TPathFindingInfoFactory.instance := TPathFindingInfoFactory.Create();
   TPathFindingInfoFactory.MAX := 32768;

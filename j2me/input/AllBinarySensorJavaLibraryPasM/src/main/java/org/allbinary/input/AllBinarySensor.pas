@@ -111,8 +111,14 @@ begin
         TForcedLogUtil.log(Self.commonStrings.NOT_IMPLEMENTED, TJava.Box(Self));
 end;
 
+function abConstructTAllBinarySensor: TObject;
+begin
+  Result := TAllBinarySensor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinarySensor, 'org.allbinary.input.AllBinarySensor', @abConstructTAllBinarySensor);
   try
   TAllBinarySensor.NULL_ALLBINARY_SENSOR := TAllBinarySensor.Create();
   TAllBinarySensor.max := 100;

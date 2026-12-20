@@ -183,6 +183,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPacePatrolAI, 'org.allbinary.game.ag.ai.scroller.PacePatrolAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

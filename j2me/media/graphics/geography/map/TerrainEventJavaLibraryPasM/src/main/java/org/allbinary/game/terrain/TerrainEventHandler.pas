@@ -133,8 +133,14 @@ begin
         terrainEventListenerInterface_.onTerrainEvent(TTerrainEvent(TJava.ToObject(eventObject)));
 end;
 
+function abConstructTTerrainEventHandler: TObject;
+begin
+  Result := TTerrainEventHandler.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTerrainEventHandler, 'org.allbinary.game.terrain.TerrainEventHandler', @abConstructTTerrainEventHandler);
   try
   TTerrainEventHandler.hashtable := TStdUtil.getInstance().NULL_TABLE;
   except

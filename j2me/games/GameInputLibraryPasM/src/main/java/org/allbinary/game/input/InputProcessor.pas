@@ -61,8 +61,14 @@ procedure TInputProcessor.keyReleasedByDevice(canvas_: TCanvas; keyCode: Integer
 begin
 end;
 
+function abConstructTInputProcessor: TObject;
+begin
+  Result := TInputProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInputProcessor, 'org.allbinary.game.input.InputProcessor', @abConstructTInputProcessor);
   TJava.ClinitRan;
   {AB:END}
 

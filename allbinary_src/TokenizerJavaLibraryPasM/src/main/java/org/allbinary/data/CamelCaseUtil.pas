@@ -30,7 +30,11 @@ type
   TCamelCaseUtil = class(TObject)
   public
     commonSeps: TCommonSeps;
-    class var instance: TCamelCaseUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCamelCaseUtil;
+    class function abRead_instance: TCamelCaseUtil; static;
+    class property instance: TCamelCaseUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCamelCaseUtil; static;
@@ -48,6 +52,25 @@ procedure TCamelCaseUtil.InitFields;
 begin
   Self.commonSeps := TCommonSeps.getInstance();
 end;
+class procedure TCamelCaseUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCamelCaseUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCamelCaseUtil.abRead_instance: TCamelCaseUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TCamelCaseUtil.Create;
 begin
@@ -94,10 +117,16 @@ begin
         Exit(stringBuilder.toString());
 end;
 
+function abConstructTCamelCaseUtil: TObject;
+begin
+  Result := TCamelCaseUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCamelCaseUtil, 'org.allbinary.data.CamelCaseUtil', @abConstructTCamelCaseUtil);
   try
-  TCamelCaseUtil.instance := TCamelCaseUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCamelCaseUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.data.CamelCaseUtil', JClinitException);
   end;

@@ -30,7 +30,11 @@ type
   // TempBase
   TTsUtil = class(TObject)
   public
-    class var instance: TTsUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TTsUtil;
+    class function abRead_instance: TTsUtil; static;
+    class property instance: TTsUtil read abRead_instance;
     constructor Create;
         class function getInstance: TTsUtil; static;
         function longBitsToDouble(bits: Int64): Double; virtual;
@@ -43,6 +47,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TTsUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TTsUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTsUtil.abRead_instance: TTsUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TTsUtil.Create;
 begin
@@ -89,10 +112,16 @@ begin
         Exit(CompareStr(a, b));
 end;
 
+function abConstructTTsUtil: TObject;
+begin
+  Result := TTsUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTsUtil, 'org.allbinary.TsUtil', @abConstructTTsUtil);
   try
-  TTsUtil.instance := TTsUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTsUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.TsUtil', JClinitException);
   end;

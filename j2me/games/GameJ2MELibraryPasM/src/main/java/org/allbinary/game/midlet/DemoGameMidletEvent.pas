@@ -74,6 +74,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDemoGameMidletEvent, 'org.allbinary.game.midlet.DemoGameMidletEvent', nil);
   TJava.ClinitRan;
   {AB:END}
 

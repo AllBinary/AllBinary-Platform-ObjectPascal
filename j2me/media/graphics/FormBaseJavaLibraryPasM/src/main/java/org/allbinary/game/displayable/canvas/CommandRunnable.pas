@@ -89,6 +89,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommandRunnable, 'org.allbinary.game.displayable.canvas.CommandRunnable', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -62,6 +62,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTempHorizontalFormProcessor, 'org.allbinary.graphics.form.TempHorizontalFormProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

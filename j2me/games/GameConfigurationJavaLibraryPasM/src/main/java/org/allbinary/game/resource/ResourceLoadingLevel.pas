@@ -70,6 +70,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TResourceLoadingLevel, 'org.allbinary.game.resource.ResourceLoadingLevel', nil);
   TJava.ClinitRan;
   {AB:END}
 

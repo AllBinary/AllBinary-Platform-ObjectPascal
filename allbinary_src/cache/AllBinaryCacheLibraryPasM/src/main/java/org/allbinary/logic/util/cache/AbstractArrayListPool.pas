@@ -96,12 +96,13 @@ var
   index: Integer;
 begin
         for index := 0 to System.Length(cacheableInterfaces) - 1 do begin
-            Self.buffers.add(TJava.Box(cacheableInterfaces[index]));
+            Self.buffers.add(TJava.ToObject(cacheableInterfaces[index]));
         end;
 end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAbstractArrayListPool, 'org.allbinary.logic.util.cache.AbstractArrayListPool', nil);
   TJava.ClinitRan;
   {AB:END}
 

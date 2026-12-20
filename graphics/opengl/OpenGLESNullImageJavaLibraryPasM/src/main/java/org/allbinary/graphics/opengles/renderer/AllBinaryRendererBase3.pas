@@ -74,8 +74,14 @@ begin
         Self.list.add(TJava.Box(image_));
 end;
 
+function abConstructTAllBinaryRendererBase3: TObject;
+begin
+  Result := TAllBinaryRendererBase3.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryRendererBase3, 'org.allbinary.graphics.opengles.renderer.AllBinaryRendererBase3', @abConstructTAllBinaryRendererBase3);
   TJava.ClinitRan;
   {AB:END}
 

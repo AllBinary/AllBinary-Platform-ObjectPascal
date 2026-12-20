@@ -43,7 +43,11 @@ type
     imgRadioOff: TImage;
     imgRadioOn: TImage;
     imageArray: TArray<TImage>;
-    class var instance: TChoiceGroupImageFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TChoiceGroupImageFactory;
+    class function abRead_instance: TChoiceGroupImageFactory; static;
+    class property instance: TChoiceGroupImageFactory read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TChoiceGroupImageFactory; static;
@@ -72,6 +76,25 @@ begin
   Self.imgRadioOn := Self.imgRadioOnO;
   Self.imageArray := TArray<TImage>.Create(Self.imgMultiOff, Self.imgMultiOn, Self.imgRadioOff, Self.imgRadioOn);
 end;
+class procedure TChoiceGroupImageFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TChoiceGroupImageFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TChoiceGroupImageFactory.abRead_instance: TChoiceGroupImageFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TChoiceGroupImageFactory.Create;
 begin
@@ -104,10 +127,16 @@ begin
         Self.imageArray[3] := Self.imgRadioOn;
 end;
 
+function abConstructTChoiceGroupImageFactory: TObject;
+begin
+  Result := TChoiceGroupImageFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TChoiceGroupImageFactory, 'javax.microedition.lcdui.ChoiceGroupImageFactory', @abConstructTChoiceGroupImageFactory);
   try
-  TChoiceGroupImageFactory.instance := TChoiceGroupImageFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TChoiceGroupImageFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('javax.microedition.lcdui.ChoiceGroupImageFactory', JClinitException);
   end;

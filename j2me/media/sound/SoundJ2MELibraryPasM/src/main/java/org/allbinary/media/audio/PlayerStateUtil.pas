@@ -35,7 +35,11 @@ type
     PREFETCHED: string;
     STARTED: string;
     CLOSED: string;
-    class var instance: TPlayerStateUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPlayerStateUtil;
+    class function abRead_instance: TPlayerStateUtil; static;
+    class property instance: TPlayerStateUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TPlayerStateUtil; static;
@@ -58,6 +62,25 @@ begin
   Self.STARTED := 'STARTED';
   Self.CLOSED := 'CLOSED';
 end;
+class procedure TPlayerStateUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPlayerStateUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPlayerStateUtil.abRead_instance: TPlayerStateUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPlayerStateUtil.Create;
 begin
@@ -88,10 +111,16 @@ begin
         Exit(Self.commonStrings.UNKNOWN);
 end;
 
+function abConstructTPlayerStateUtil: TObject;
+begin
+  Result := TPlayerStateUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlayerStateUtil, 'org.allbinary.media.audio.PlayerStateUtil', @abConstructTPlayerStateUtil);
   try
-  TPlayerStateUtil.instance := TPlayerStateUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPlayerStateUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.audio.PlayerStateUtil', JClinitException);
   end;

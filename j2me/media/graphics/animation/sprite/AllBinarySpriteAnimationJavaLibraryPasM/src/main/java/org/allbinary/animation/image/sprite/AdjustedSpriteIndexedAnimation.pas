@@ -84,6 +84,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAdjustedSpriteIndexedAnimation, 'org.allbinary.animation.image.sprite.AdjustedSpriteIndexedAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

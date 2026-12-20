@@ -120,8 +120,14 @@ begin
         end;
 end;
 
+function abConstructTLicenseInitInfo: TObject;
+begin
+  Result := TLicenseInitInfo.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLicenseInitInfo, 'org.allbinary.business.init.LicenseInitInfo', @abConstructTLicenseInitInfo);
   TJava.ClinitRan;
   {AB:END}
 

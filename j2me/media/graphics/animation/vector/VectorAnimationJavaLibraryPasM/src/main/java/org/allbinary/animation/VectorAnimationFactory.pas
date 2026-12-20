@@ -57,8 +57,14 @@ begin
         Exit(TVectorAnimation.Create(points, basicColor_, TAnimationBehavior.getInstance()));
 end;
 
+function abConstructTVectorAnimationFactory: TObject;
+begin
+  Result := TVectorAnimationFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVectorAnimationFactory, 'org.allbinary.animation.VectorAnimationFactory', @abConstructTVectorAnimationFactory);
   TJava.ClinitRan;
   {AB:END}
 

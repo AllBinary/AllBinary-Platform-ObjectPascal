@@ -63,8 +63,14 @@ begin
         Exit(TLastFetchHighScoresFactory(TJava.ToObject(TLastFetchHighScoresFactory.instance)));
 end;
 
+function abConstructTLastFetchHighScoresFactory: TObject;
+begin
+  Result := TLastFetchHighScoresFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLastFetchHighScoresFactory, 'org.allbinary.game.score.LastFetchHighScoresFactory', @abConstructTLastFetchHighScoresFactory);
   try
   TLastFetchHighScoresFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

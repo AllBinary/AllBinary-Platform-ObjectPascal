@@ -56,8 +56,14 @@ begin
         Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.INIT);
 end;
 
+function abConstructTKeyFactoryInitializer: TObject;
+begin
+  Result := TKeyFactoryInitializer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TKeyFactoryInitializer, 'org.allbinary.game.input.KeyFactoryInitializer', @abConstructTKeyFactoryInitializer);
   TJava.ClinitRan;
   {AB:END}
 

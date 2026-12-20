@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     list: TBasicArrayList;
-    class var SINGLETON: TGroupLayerManagerListener;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TGroupLayerManagerListener;
+    class function abRead_SINGLETON: TGroupLayerManagerListener; static;
+    class property SINGLETON: TGroupLayerManagerListener read abRead_SINGLETON write abValue_SINGLETON;
     procedure InitFields;
         class function getInstance: TGroupLayerManagerListener; static;
         constructor Create;
@@ -63,6 +67,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.list := TBasicArrayListD.Create();
 end;
+class procedure TGroupLayerManagerListener.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TGroupLayerManagerListener.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGroupLayerManagerListener.abRead_SINGLETON: TGroupLayerManagerListener;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 class function TGroupLayerManagerListener.getInstance: TGroupLayerManagerListener;
@@ -304,10 +327,16 @@ begin
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'log');
 end;
 
+function abConstructTGroupLayerManagerListener: TObject;
+begin
+  Result := TGroupLayerManagerListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGroupLayerManagerListener, 'org.allbinary.game.layer.identification.GroupLayerManagerListener', @abConstructTGroupLayerManagerListener);
   try
-  TGroupLayerManagerListener.SINGLETON := TGroupLayerManagerListener.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGroupLayerManagerListener.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.identification.GroupLayerManagerListener', JClinitException);
   end;

@@ -66,8 +66,14 @@ begin
         Exit(Self.list);
 end;
 
+function abConstructTTerrainEventListener: TObject;
+begin
+  Result := TTerrainEventListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTerrainEventListener, 'org.allbinary.game.terrain.TerrainEventListener', @abConstructTTerrainEventListener);
   TJava.ClinitRan;
   {AB:END}
 

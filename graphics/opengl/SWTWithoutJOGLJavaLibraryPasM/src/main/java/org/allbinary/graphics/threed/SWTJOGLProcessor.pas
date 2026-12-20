@@ -38,7 +38,11 @@ type
   TSWTJOGLProcessor = class(TInterfacedObject, IRunnable)
   public
     glHolder: TGLHolder;
-    class var instance: TSWTJOGLProcessor;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TSWTJOGLProcessor;
+    class function abRead_instance: TSWTJOGLProcessor; static;
+    class property instance: TSWTJOGLProcessor read abRead_instance;
     procedure InitFields;
     function JavaObject: TObject;
     constructor Create;
@@ -83,6 +87,25 @@ procedure TSWTJOGLProcessor.InitFields;
 begin
   Self.glHolder := TSWTJOGLProcessor_Anon_glHolder_1.Create();
 end;
+class procedure TSWTJOGLProcessor.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TSWTJOGLProcessor.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSWTJOGLProcessor.abRead_instance: TSWTJOGLProcessor;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TSWTJOGLProcessor.JavaObject: TObject;
 begin
@@ -202,10 +225,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTSWTJOGLProcessor: TObject;
+begin
+  Result := TSWTJOGLProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSWTJOGLProcessor, 'org.allbinary.graphics.threed.SWTJOGLProcessor', @abConstructTSWTJOGLProcessor);
   try
-  TSWTJOGLProcessor.instance := TSWTJOGLProcessor.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSWTJOGLProcessor.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.threed.SWTJOGLProcessor', JClinitException);
   end;

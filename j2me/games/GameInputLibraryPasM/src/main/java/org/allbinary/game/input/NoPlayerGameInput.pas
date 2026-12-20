@@ -29,10 +29,11 @@ type
   {AB:TYPES}
   TNoPlayerGameInput = class(TPlayerGameInput)
   public
-    class var abSingletonValue: TNoPlayerGameInput;
     class var abSingletonState: LongInt;
-    class function abReadSingleton: TNoPlayerGameInput; static;
-    class property SINGLETON: TNoPlayerGameInput read abReadSingleton;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TNoPlayerGameInput;
+    class function abRead_SINGLETON: TNoPlayerGameInput; static;
+    class property SINGLETON: TNoPlayerGameInput read abRead_SINGLETON;
         class function getInstance: TNoPlayerGameInput; static;
         constructor Create;
         procedure onDownGameKeyEvent(gameKeyEvent_: TGameKeyEvent); override;
@@ -45,18 +46,23 @@ uses
 
 
 {AB:CODE}
-class function TNoPlayerGameInput.abReadSingleton: TNoPlayerGameInput;
+class procedure TNoPlayerGameInput.abInitStatics;
 begin
   if TJava.BeginClassInit(abSingletonState) then begin
     try
-      abSingletonValue := TNoPlayerGameInput.Create();
+      abValue_SINGLETON := TNoPlayerGameInput.Create();
       InterlockedExchange(abSingletonState, -1);
     except
       InterlockedExchange(abSingletonState, -2);
       raise;
     end;
   end;
-  Result := abSingletonValue;
+end;
+
+class function TNoPlayerGameInput.abRead_SINGLETON: TNoPlayerGameInput;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
 end;
 
     
@@ -101,7 +107,7 @@ initialization
   {AB:INITIALIZATION}
   TJava.RegisterJavaType(TNoPlayerGameInput, 'org.allbinary.game.input.NoPlayerGameInput', @abConstructTNoPlayerGameInput);
   try
-  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoPlayerGameInput.abReadSingleton();{$endif}
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoPlayerGameInput.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.NoPlayerGameInput', JClinitException);
   end;

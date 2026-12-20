@@ -42,8 +42,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTNullThread: TObject;
+begin
+  Result := TNullThread.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullThread, 'org.allbinary.thread.NullThread', @abConstructTNullThread);
   try
   TNullThread.NULL_THREAD := TThread.Create(True);
   except

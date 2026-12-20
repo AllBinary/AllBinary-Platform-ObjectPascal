@@ -119,6 +119,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCheatGameInputProcessor, 'org.allbinary.game.displayable.canvas.CheatGameInputProcessor', nil);
   try
   TCheatGameInputProcessor.inputProcessor := TSpecialGameInputFactory.NO_SPECIAL_GAME_INPUT;
   except

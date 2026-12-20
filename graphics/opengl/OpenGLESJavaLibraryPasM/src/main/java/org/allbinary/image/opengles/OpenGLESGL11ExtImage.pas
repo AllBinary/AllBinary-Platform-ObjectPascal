@@ -105,6 +105,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLESGL11ExtImage, 'org.allbinary.image.opengles.OpenGLESGL11ExtImage', nil);
   TJava.ClinitRan;
   {AB:END}
 

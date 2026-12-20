@@ -30,7 +30,11 @@ type
   TArtificialIntelligenceInterfaceFactoryInterfaceFactory = class(TObject)
   public
     list: TBasicArrayList;
-    class var SINGLETON: TArtificialIntelligenceInterfaceFactoryInterfaceFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TArtificialIntelligenceInterfaceFactoryInterfaceFactory;
+    class function abRead_SINGLETON: TArtificialIntelligenceInterfaceFactoryInterfaceFactory; static;
+    class property SINGLETON: TArtificialIntelligenceInterfaceFactoryInterfaceFactory read abRead_SINGLETON write abValue_SINGLETON;
     procedure InitFields;
     constructor Create;
         procedure clear; virtual;
@@ -50,6 +54,25 @@ procedure TArtificialIntelligenceInterfaceFactoryInterfaceFactory.InitFields;
 begin
   Self.list := TBasicArrayListUtil.getInstance().getImmutableInstance();
 end;
+class procedure TArtificialIntelligenceInterfaceFactoryInterfaceFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TArtificialIntelligenceInterfaceFactoryInterfaceFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TArtificialIntelligenceInterfaceFactoryInterfaceFactory.abRead_SINGLETON: TArtificialIntelligenceInterfaceFactoryInterfaceFactory;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 constructor TArtificialIntelligenceInterfaceFactoryInterfaceFactory.Create;
 begin
@@ -88,10 +111,16 @@ begin
         Self.list.add(TJava.ToObject(artificialIntelligenceInterfaceFactoryInterface_));
 end;
 
+function abConstructTArtificialIntelligenceInterfaceFactoryInterfaceFactory: TObject;
+begin
+  Result := TArtificialIntelligenceInterfaceFactoryInterfaceFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TArtificialIntelligenceInterfaceFactoryInterfaceFactory, 'org.allbinary.game.ai.ArtificialIntelligenceInterfaceFactoryInterfaceFactory', @abConstructTArtificialIntelligenceInterfaceFactoryInterfaceFactory);
   try
-  TArtificialIntelligenceInterfaceFactoryInterfaceFactory.SINGLETON := TArtificialIntelligenceInterfaceFactoryInterfaceFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TArtificialIntelligenceInterfaceFactoryInterfaceFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.ai.ArtificialIntelligenceInterfaceFactoryInterfaceFactory', JClinitException);
   end;

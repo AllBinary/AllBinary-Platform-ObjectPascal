@@ -87,6 +87,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBufferedGameCanvasPaintHelper, 'org.allbinary.game.displayable.canvas.BufferedGameCanvasPaintHelper', nil);
   try
   TBufferedGameCanvasPaintHelper.MAX_IMAGES := 4;
   except

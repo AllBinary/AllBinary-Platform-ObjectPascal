@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullOutputStream = class(TOutputStream)
   public
-    class var NULL_OUTPUT_STREAM: TNullOutputStream;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_OUTPUT_STREAM: TNullOutputStream;
+    class function abRead_NULL_OUTPUT_STREAM: TNullOutputStream; static;
+    class property NULL_OUTPUT_STREAM: TNullOutputStream read abRead_NULL_OUTPUT_STREAM;
     constructor Create;
         procedure write(b: Integer); overload; override;
         procedure write(b: TArray<ShortInt>; off: Integer; len: Integer); overload; override;
@@ -39,6 +43,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNullOutputStream.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_OUTPUT_STREAM := TNullOutputStream.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullOutputStream.abRead_NULL_OUTPUT_STREAM: TNullOutputStream;
+begin
+  abInitStatics();
+  Result := abValue_NULL_OUTPUT_STREAM;
+end;
+
 
 constructor TNullOutputStream.Create;
 begin
@@ -62,10 +85,16 @@ procedure TNullOutputStream.close;
 begin
 end;
 
+function abConstructTNullOutputStream: TObject;
+begin
+  Result := TNullOutputStream.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullOutputStream, 'org.allbinary.logic.io.NullOutputStream', @abConstructTNullOutputStream);
   try
-  TNullOutputStream.NULL_OUTPUT_STREAM := TNullOutputStream.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullOutputStream.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.NullOutputStream', JClinitException);
   end;

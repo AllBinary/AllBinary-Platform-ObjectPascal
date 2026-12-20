@@ -38,7 +38,11 @@ type
     RELEASED_AND_FIRED: string;
     RELEASED_AND_FIRED_2: string;
     RELEASED_AND_NOT_FIRED: string;
-    class var instanceC: TCurrentlyPressedTouchButtonSingletonDebug;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TCurrentlyPressedTouchButtonSingletonDebug;
+    class function abRead_instanceC: TCurrentlyPressedTouchButtonSingletonDebug; static;
+    class property instanceC: TCurrentlyPressedTouchButtonSingletonDebug read abRead_instanceC;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCurrentlyPressedTouchButtonSingleton; static;
@@ -76,6 +80,25 @@ begin
   Self.RELEASED_AND_FIRED_2 := 'rel & fired 2';
   Self.RELEASED_AND_NOT_FIRED := 'rel & not fired';
 end;
+class procedure TCurrentlyPressedTouchButtonSingletonDebug.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TCurrentlyPressedTouchButtonSingletonDebug.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCurrentlyPressedTouchButtonSingletonDebug.abRead_instanceC: TCurrentlyPressedTouchButtonSingletonDebug;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TCurrentlyPressedTouchButtonSingletonDebug.Create;
 begin
@@ -188,10 +211,16 @@ begin
         Exit(Self.string_);
 end;
 
+function abConstructTCurrentlyPressedTouchButtonSingletonDebug: TObject;
+begin
+  Result := TCurrentlyPressedTouchButtonSingletonDebug.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCurrentlyPressedTouchButtonSingletonDebug, 'org.allbinary.input.motion.button.CurrentlyPressedTouchButtonSingletonDebug', @abConstructTCurrentlyPressedTouchButtonSingletonDebug);
   try
-  TCurrentlyPressedTouchButtonSingletonDebug.instanceC := TCurrentlyPressedTouchButtonSingletonDebug.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCurrentlyPressedTouchButtonSingletonDebug.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.input.motion.button.CurrentlyPressedTouchButtonSingletonDebug', JClinitException);
   end;

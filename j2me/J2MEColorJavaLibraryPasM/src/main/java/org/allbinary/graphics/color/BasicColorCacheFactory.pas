@@ -30,7 +30,11 @@ type
   TBasicColorCacheFactory = class(TObject)
   public
     hashtable: TABHashtable<TObject, TObject>;
-    class var instance: TBasicColorCacheFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TBasicColorCacheFactory;
+    class function abRead_instance: TBasicColorCacheFactory; static;
+    class property instance: TBasicColorCacheFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TBasicColorCacheFactory; static;
         constructor Create;
@@ -49,6 +53,25 @@ procedure TBasicColorCacheFactory.InitFields;
 begin
   Self.hashtable := TStdUtil.getInstance().createHashtable();
 end;
+class procedure TBasicColorCacheFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TBasicColorCacheFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TBasicColorCacheFactory.abRead_instance: TBasicColorCacheFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TBasicColorCacheFactory.getInstance: TBasicColorCacheFactory;
@@ -87,10 +110,16 @@ begin
     end;
 end;
 
+function abConstructTBasicColorCacheFactory: TObject;
+begin
+  Result := TBasicColorCacheFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicColorCacheFactory, 'org.allbinary.graphics.color.BasicColorCacheFactory', @abConstructTBasicColorCacheFactory);
   try
-  TBasicColorCacheFactory.instance := TBasicColorCacheFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TBasicColorCacheFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.color.BasicColorCacheFactory', JClinitException);
   end;

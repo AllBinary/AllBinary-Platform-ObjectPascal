@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TPreResourceImageUtil = class(TObject)
   public
-    class var instance: TPreResourceImageUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TPreResourceImageUtil;
+    class function abRead_instance: TPreResourceImageUtil; static;
+    class property instance: TPreResourceImageUtil read abRead_instance;
     constructor Create;
         class function getInstance: TPreResourceImageUtil; static;
         function encapsulate(image_: TImage): TImage; virtual;
@@ -40,6 +44,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TPreResourceImageUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TPreResourceImageUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPreResourceImageUtil.abRead_instance: TPreResourceImageUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TPreResourceImageUtil.Create;
 begin
@@ -68,10 +91,16 @@ procedure TPreResourceImageUtil.update(graphics_: TGraphics; image_: TImage);
 begin
 end;
 
+function abConstructTPreResourceImageUtil: TObject;
+begin
+  Result := TPreResourceImageUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPreResourceImageUtil, 'org.allbinary.image.PreResourceImageUtil', @abConstructTPreResourceImageUtil);
   try
-  TPreResourceImageUtil.instance := TPreResourceImageUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPreResourceImageUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.PreResourceImageUtil', JClinitException);
   end;

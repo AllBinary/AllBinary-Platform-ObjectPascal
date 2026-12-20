@@ -43,7 +43,11 @@ type
     TOP: TDirection;
     BOTTOM: TDirection;
     ALL_DIRECTION: TDirection;
-    class var instance: TDirectionFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TDirectionFactory;
+    class function abRead_instance: TDirectionFactory; static;
+    class property instance: TDirectionFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TDirectionFactory; static;
         constructor Create;
@@ -73,6 +77,25 @@ begin
   Self.BOTTOM := TDirection.Create('BOTTOM', 'BOTTOM', 11, 0);
   Self.ALL_DIRECTION := TDirection.Create('ALL_DIRECTION', 'ALL_DIRECTION', 12, 0);
 end;
+class procedure TDirectionFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TDirectionFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDirectionFactory.abRead_instance: TDirectionFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TDirectionFactory.getInstance: TDirectionFactory;
@@ -99,10 +122,16 @@ begin
         Self.DOWN_RIGHT := TDirection.Create('DOWN RIGHT', stringBuffer.append(Self.DOWN.getOtherName()).append(commonSeps_.SPACE).append(Self.RIGHT.getOtherName()).toString(), 7, 0);
 end;
 
+function abConstructTDirectionFactory: TObject;
+begin
+  Result := TDirectionFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDirectionFactory, 'org.allbinary.direction.DirectionFactory', @abConstructTDirectionFactory);
   try
-  TDirectionFactory.instance := TDirectionFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDirectionFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.direction.DirectionFactory', JClinitException);
   end;

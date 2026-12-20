@@ -79,6 +79,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAdvancedRTSProperties, 'org.allbinary.game.layer.AdvancedRTSProperties', nil);
   TJava.ClinitRan;
   {AB:END}
 

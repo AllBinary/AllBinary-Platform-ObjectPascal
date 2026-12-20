@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullGL10 = class(TInterfacedObject, IGL10, IGL)
   public
-    class var NULL_GL10: TNullGL10;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_GL10: TNullGL10;
+    class function abRead_NULL_GL10: TNullGL10; static;
+    class property NULL_GL10: TNullGL10 read abRead_NULL_GL10;
     function JavaObject: TObject;
     constructor Create;
         procedure glActiveTexture(texture: Integer); virtual;
@@ -134,6 +138,25 @@ uses
 
 
 {AB:CODE}
+class procedure TNullGL10.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_GL10 := TNullGL10.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullGL10.abRead_NULL_GL10: TNullGL10;
+begin
+  abInitStatics();
+  Result := abValue_NULL_GL10;
+end;
+
 
 function TNullGL10.JavaObject: TObject;
 begin
@@ -709,10 +732,16 @@ begin
         Exit;
 end;
 
+function abConstructTNullGL10: TObject;
+begin
+  Result := TNullGL10.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullGL10, 'org.allbinary.device.NullGL10', @abConstructTNullGL10);
   try
-  TNullGL10.NULL_GL10 := TNullGL10.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullGL10.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.device.NullGL10', JClinitException);
   end;

@@ -87,6 +87,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeographicMapCellPosition, 'org.allbinary.media.graphics.geography.map.GeographicMapCellPosition', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -33,7 +33,11 @@ type
     x: Integer;
     y: Integer;
     z: Integer;
-    class var NULL_RELATIVE_RELATIONSHIP: TRelativeRelationship;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_RELATIVE_RELATIONSHIP: TRelativeRelationship;
+    class function abRead_NULL_RELATIVE_RELATIONSHIP: TRelativeRelationship; static;
+    class property NULL_RELATIVE_RELATIONSHIP: TRelativeRelationship read abRead_NULL_RELATIVE_RELATIONSHIP;
     procedure InitFields;
         constructor Create(point: TGPoint; typesAllowedList: TBasicArrayList);
         function getX: Integer; virtual;
@@ -57,6 +61,25 @@ begin
   
   
 end;
+class procedure TRelativeRelationship.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_RELATIVE_RELATIONSHIP := TRelativeRelationship.Create(TPointFactory.getInstance().ZERO_ZERO, TBasicArrayListUtil.getInstance().getImmutableInstance());
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRelativeRelationship.abRead_NULL_RELATIVE_RELATIONSHIP: TRelativeRelationship;
+begin
+  abInitStatics();
+  Result := abValue_NULL_RELATIVE_RELATIONSHIP;
+end;
+
     
 
 constructor TRelativeRelationship.Create(point: TGPoint; typesAllowedList: TBasicArrayList);
@@ -101,8 +124,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRelativeRelationship, 'org.allbinary.graphics.RelativeRelationship', nil);
   try
-  TRelativeRelationship.NULL_RELATIVE_RELATIONSHIP := TRelativeRelationship.Create(TPointFactory.getInstance().ZERO_ZERO, TBasicArrayListUtil.getInstance().getImmutableInstance());
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRelativeRelationship.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.RelativeRelationship', JClinitException);
   end;

@@ -36,7 +36,11 @@ type
     MIN: Integer;
     lastMin: Integer;
     lastNegativeMin: Integer;
-    class var instance: TSmallIntegerSingletonFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TSmallIntegerSingletonFactory;
+    class function abRead_instance: TSmallIntegerSingletonFactory; static;
+    class property instance: TSmallIntegerSingletonFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TSmallIntegerSingletonFactory; static;
         function getMin: Integer; virtual;
@@ -67,6 +71,25 @@ begin
   Self.lastMin := 0;
   Self.lastNegativeMin := 0;
 end;
+class procedure TSmallIntegerSingletonFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TSmallIntegerSingletonFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSmallIntegerSingletonFactory.abRead_instance: TSmallIntegerSingletonFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TSmallIntegerSingletonFactory.getInstance: TSmallIntegerSingletonFactory;
@@ -199,10 +222,16 @@ begin
         Exit(Self.STRING_ARRAY[i]);
 end;
 
+function abConstructTSmallIntegerSingletonFactory: TObject;
+begin
+  Result := TSmallIntegerSingletonFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSmallIntegerSingletonFactory, 'org.allbinary.logic.math.SmallIntegerSingletonFactory', @abConstructTSmallIntegerSingletonFactory);
   try
-  TSmallIntegerSingletonFactory.instance := TSmallIntegerSingletonFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSmallIntegerSingletonFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.SmallIntegerSingletonFactory', JClinitException);
   end;

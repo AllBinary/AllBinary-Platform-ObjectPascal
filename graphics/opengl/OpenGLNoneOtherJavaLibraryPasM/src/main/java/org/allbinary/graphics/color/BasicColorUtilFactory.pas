@@ -48,8 +48,14 @@ begin
         Exit(TBasicColorUtil.getInstance());
 end;
 
+function abConstructTBasicColorUtilFactory: TObject;
+begin
+  Result := TBasicColorUtilFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicColorUtilFactory, 'org.allbinary.graphics.color.BasicColorUtilFactory', @abConstructTBasicColorUtilFactory);
   TJava.ClinitRan;
   {AB:END}
 

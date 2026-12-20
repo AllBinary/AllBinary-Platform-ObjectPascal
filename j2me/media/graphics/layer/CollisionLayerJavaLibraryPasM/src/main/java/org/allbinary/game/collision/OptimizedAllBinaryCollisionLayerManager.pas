@@ -45,8 +45,14 @@ begin
         inherited Create(TLayerManagerNoDebug.getInstance());
 end;
 
+function abConstructTOptimizedAllBinaryCollisionLayerManager: TObject;
+begin
+  Result := TOptimizedAllBinaryCollisionLayerManager.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOptimizedAllBinaryCollisionLayerManager, 'org.allbinary.game.collision.OptimizedAllBinaryCollisionLayerManager', @abConstructTOptimizedAllBinaryCollisionLayerManager);
   TJava.ClinitRan;
   {AB:END}
 

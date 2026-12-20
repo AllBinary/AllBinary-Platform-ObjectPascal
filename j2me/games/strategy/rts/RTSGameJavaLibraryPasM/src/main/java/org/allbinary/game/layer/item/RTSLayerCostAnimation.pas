@@ -46,7 +46,7 @@ type
         procedure onEvent(event: TAllBinaryEventObject); virtual;
         procedure onTechEvent(event: TAllBinaryEventObject); virtual;
         procedure update; virtual;
-        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); virtual;
+        procedure paintXY(graphics_: TGraphics; x: Integer; y: Integer); override;
   end;
 
 implementation
@@ -142,6 +142,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSLayerCostAnimation, 'org.allbinary.game.layer.item.RTSLayerCostAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

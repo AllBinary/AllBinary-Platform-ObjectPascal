@@ -38,7 +38,7 @@ type
         procedure add(sound_: TSound); virtual;
         function process: Boolean; virtual;
         procedure clear; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -124,6 +124,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlayerQueue, 'org.allbinary.media.audio.PlayerQueue', nil);
   try
   TPlayerQueue.TOTAL := 'Sounds In Queue: ';
   except

@@ -30,7 +30,11 @@ type
   // This is mainly for network communications.
   TSecondaryThreadPool = class(TThreadPool)
   public
-    class var instance: TThreadPool;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TThreadPool;
+    class function abRead_instance: TThreadPool; static;
+    class property instance: TThreadPool read abRead_instance;
         class function getInstance: TThreadPool; static;
         constructor Create(poolName: string; numThreads: Integer; priority: Integer);
         procedure runTask(task: IRunnable); override;
@@ -44,6 +48,25 @@ uses
 
 
 {AB:CODE}
+class procedure TSecondaryThreadPool.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TSecondaryThreadPool.Create('Secondary', 1, TThreadPool.NORMAL_PRIORITY);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSecondaryThreadPool.abRead_instance: TThreadPool;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TSecondaryThreadPool.getInstance: TThreadPool;
@@ -60,26 +83,27 @@ end;
 
 procedure TSecondaryThreadPool.runTask(task: IRunnable);
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(DateTimeToUnix(Now) * 1000))).toString(), TJava.Box(Self), Self.threadPoolStrings.ADD_TASK);
+        Self.logUtil.putF(TStringMaker.Create().append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(TJava.CurrentTimeMillis()))).toString(), TJava.Box(Self), Self.threadPoolStrings.ADD_TASK);
         inherited runTask(task);
 end;
     
 
 procedure TSecondaryThreadPool.startTask(task: IRunnable);
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.threadPoolStrings.START_TASK).append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(DateTimeToUnix(Now) * 1000))).toString(), TJava.Box(Self), Self.commonStrings.RUN);
+        Self.logUtil.putF(TStringMaker.Create().append(Self.threadPoolStrings.START_TASK).append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(TJava.CurrentTimeMillis()))).toString(), TJava.Box(Self), Self.commonStrings.RUN);
 end;
     
 
 procedure TSecondaryThreadPool.completedTask(task: IRunnable);
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.threadPoolStrings.COMPLETE_TASK).append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(DateTimeToUnix(Now) * 1000))).toString(), TJava.Box(Self), Self.commonStrings.RUN);
+        Self.logUtil.putF(TStringMaker.Create().append(Self.threadPoolStrings.COMPLETE_TASK).append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(TJava.CurrentTimeMillis()))).toString(), TJava.Box(Self), Self.commonStrings.RUN);
 end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSecondaryThreadPool, 'org.allbinary.thread.SecondaryThreadPool', nil);
   try
-  TSecondaryThreadPool.instance := TSecondaryThreadPool.Create('Secondary', 1, TThreadPool.NORMAL_PRIORITY);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSecondaryThreadPool.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.SecondaryThreadPool', JClinitException);
   end;

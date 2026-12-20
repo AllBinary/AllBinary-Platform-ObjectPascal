@@ -130,7 +130,7 @@ begin
                 on e: SysUtils.Exception do begin
                 commonSeps_ := TCommonSeps.getInstance();
                 Self.pathFindingInfoFactory.logUtil.put(TStringMaker.Create().append(commonSeps_.BRACKET_OPEN).appendint(row).append(commonSeps_.BRACKET_CLOSE).append(commonSeps_.BRACKET_OPEN).appendint(column).append('] in [').appendint(System.Length(Self.mapArray)).append(commonSeps_.BRACKET_CLOSE).append(commonSeps_.BRACKET_OPEN).appendint(System.Length(Self.mapArray[0])).append(commonSeps_.BRACKET_CLOSE).toString(), TJava.Box(Self), 'visit', TJava.Box(e));
-                raise e;
+                raise;
                 end;
             end;
 end;
@@ -174,8 +174,14 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTBasePathFindingInfoFactory: TObject;
+begin
+  Result := TBasePathFindingInfoFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasePathFindingInfoFactory, 'org.allbinary.media.graphics.geography.map.racetrack.BasePathFindingInfoFactory', @abConstructTBasePathFindingInfoFactory);
   TJava.ClinitRan;
   {AB:END}
 

@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOpenGLFeature, 'org.allbinary.graphics.opengles.OpenGLFeature', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -52,8 +52,14 @@ begin
         Exit(TCollisionTypeFactory.getInstance().PICKUP);
 end;
 
+function abConstructTCollidableAlwaysPickupNeverCollideBehavior: TObject;
+begin
+  Result := TCollidableAlwaysPickupNeverCollideBehavior.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollidableAlwaysPickupNeverCollideBehavior, 'org.allbinary.game.collision.CollidableAlwaysPickupNeverCollideBehavior', @abConstructTCollidableAlwaysPickupNeverCollideBehavior);
   TJava.ClinitRan;
   {AB:END}
 

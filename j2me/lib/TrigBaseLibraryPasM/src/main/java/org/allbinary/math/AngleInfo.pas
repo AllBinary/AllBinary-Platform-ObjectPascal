@@ -40,7 +40,7 @@ type
         function getAngle: SmallInt; virtual;
         procedure setAngle(angle: SmallInt); virtual;
         function getAngleIncrementInfo: TAngleIncrementInfo; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -113,6 +113,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAngleInfo, 'org.allbinary.math.AngleInfo', nil);
   try
   TAngleInfo.ANGLE_ := 'Angle: ';
   except

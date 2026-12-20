@@ -68,8 +68,14 @@ begin
         end;
 end;
 
+function abConstructTHealLayer: TObject;
+begin
+  Result := THealLayer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THealLayer, 'org.allbinary.game.ag.layer.pickup.health.HealLayer', @abConstructTHealLayer);
   TJava.ClinitRan;
   {AB:END}
 

@@ -96,8 +96,14 @@ begin
         Exit(((((value) > (64)) and ((value) < (91)))) or ((((value) > (96)) and ((value) < (123)))));
 end;
 
+function abConstructTTextItemUserIdentifierVisitor: TObject;
+begin
+  Result := TTextItemUserIdentifierVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTextItemUserIdentifierVisitor, 'org.allbinary.graphics.form.item.validation.TextItemUserIdentifierVisitor', @abConstructTTextItemUserIdentifierVisitor);
   TJava.ClinitRan;
   {AB:END}
 

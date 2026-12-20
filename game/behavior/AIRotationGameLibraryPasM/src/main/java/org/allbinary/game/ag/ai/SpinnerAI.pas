@@ -72,6 +72,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSpinnerAI, 'org.allbinary.game.ag.ai.SpinnerAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

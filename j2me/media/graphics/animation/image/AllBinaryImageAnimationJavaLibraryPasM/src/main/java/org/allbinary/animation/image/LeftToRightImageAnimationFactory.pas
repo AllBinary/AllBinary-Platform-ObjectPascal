@@ -63,6 +63,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLeftToRightImageAnimationFactory, 'org.allbinary.animation.image.LeftToRightImageAnimationFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -73,8 +73,14 @@ begin
         Exit(TAccelerometerSensorFactory.allBinaryAccelerometerSensor);
 end;
 
+function abConstructTAccelerometerSensorFactory: TObject;
+begin
+  Result := TAccelerometerSensorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAccelerometerSensorFactory, 'org.allbinary.input.accelerometer.AccelerometerSensorFactory', @abConstructTAccelerometerSensorFactory);
   try
   
   except

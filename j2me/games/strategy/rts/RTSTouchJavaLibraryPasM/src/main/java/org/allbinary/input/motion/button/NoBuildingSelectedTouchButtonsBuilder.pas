@@ -72,8 +72,14 @@ begin
         end;
 end;
 
+function abConstructTNoBuildingSelectedTouchButtonsBuilder: TObject;
+begin
+  Result := TNoBuildingSelectedTouchButtonsBuilder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoBuildingSelectedTouchButtonsBuilder, 'org.allbinary.input.motion.button.NoBuildingSelectedTouchButtonsBuilder', @abConstructTNoBuildingSelectedTouchButtonsBuilder);
   TJava.ClinitRan;
   {AB:END}
 

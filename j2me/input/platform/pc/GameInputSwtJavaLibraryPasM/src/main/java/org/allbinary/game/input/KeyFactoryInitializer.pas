@@ -60,8 +60,14 @@ begin
         TSmallIntegerSingletonFactory.getInstance().initWithRange($2D0, 6);
 end;
 
+function abConstructTKeyFactoryInitializer: TObject;
+begin
+  Result := TKeyFactoryInitializer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TKeyFactoryInitializer, 'org.allbinary.game.input.KeyFactoryInitializer', @abConstructTKeyFactoryInitializer);
   TJava.ClinitRan;
   {AB:END}
 

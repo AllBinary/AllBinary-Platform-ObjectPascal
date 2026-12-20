@@ -43,7 +43,7 @@ type
         function getGameInfo: TGameInfo; virtual;
         function getScoreString: string; virtual;
         procedure setName(name: string); virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -135,6 +135,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScore, 'org.allbinary.game.score.HighScore', nil);
   TJava.ClinitRan;
   {AB:END}
 

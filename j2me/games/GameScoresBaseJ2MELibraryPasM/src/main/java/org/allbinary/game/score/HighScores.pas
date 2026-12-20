@@ -46,7 +46,7 @@ type
         function getColumnOneHeading: string; virtual;
         function getColumnTwoHeading: string; virtual;
         function isBestScore(newHighScore: THighScore): Boolean; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -151,6 +151,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScores, 'org.allbinary.game.score.HighScores', nil);
   TJava.ClinitRan;
   {AB:END}
 

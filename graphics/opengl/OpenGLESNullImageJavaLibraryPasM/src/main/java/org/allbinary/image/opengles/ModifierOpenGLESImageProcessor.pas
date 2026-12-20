@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TModifierOpenGLESImageProcessor = class(TOpenGLESImageProcessor)
   public
-    class var instanceC: TModifierOpenGLESImageProcessor;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TModifierOpenGLESImageProcessor;
+    class function abRead_instanceC: TModifierOpenGLESImageProcessor; static;
+    class property instanceC: TModifierOpenGLESImageProcessor read abRead_instanceC;
     constructor Create;
         class function getInstance: TModifierOpenGLESImageProcessor; static;
   end;
@@ -37,6 +41,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TModifierOpenGLESImageProcessor.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TModifierOpenGLESImageProcessor.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TModifierOpenGLESImageProcessor.abRead_instanceC: TModifierOpenGLESImageProcessor;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TModifierOpenGLESImageProcessor.Create;
 begin
@@ -49,10 +72,16 @@ begin
         Exit(TModifierOpenGLESImageProcessor.instanceC);
 end;
 
+function abConstructTModifierOpenGLESImageProcessor: TObject;
+begin
+  Result := TModifierOpenGLESImageProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TModifierOpenGLESImageProcessor, 'org.allbinary.image.opengles.ModifierOpenGLESImageProcessor', @abConstructTModifierOpenGLESImageProcessor);
   try
-  TModifierOpenGLESImageProcessor.instanceC := TModifierOpenGLESImageProcessor.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TModifierOpenGLESImageProcessor.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.image.opengles.ModifierOpenGLESImageProcessor', JClinitException);
   end;

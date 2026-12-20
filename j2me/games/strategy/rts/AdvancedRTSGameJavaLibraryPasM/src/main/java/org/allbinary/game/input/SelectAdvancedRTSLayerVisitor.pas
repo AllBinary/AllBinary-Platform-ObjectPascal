@@ -87,6 +87,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSelectAdvancedRTSLayerVisitor, 'org.allbinary.game.input.SelectAdvancedRTSLayerVisitor', nil);
   TJava.ClinitRan;
   {AB:END}
 

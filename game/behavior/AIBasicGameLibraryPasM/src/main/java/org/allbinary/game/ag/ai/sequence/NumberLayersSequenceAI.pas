@@ -66,6 +66,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNumberLayersSequenceAI, 'org.allbinary.game.ag.ai.sequence.NumberLayersSequenceAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

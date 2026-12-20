@@ -48,8 +48,14 @@ begin
         Exit(TScrollSelectionForm.getNullScrollSelectionFormHorizontal());
 end;
 
+function abConstructTScrollSelectionFormNoneFactory: TObject;
+begin
+  Result := TScrollSelectionFormNoneFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScrollSelectionFormNoneFactory, 'org.allbinary.graphics.form.ScrollSelectionFormNoneFactory', @abConstructTScrollSelectionFormNoneFactory);
   TJava.ClinitRan;
   {AB:END}
 

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TTiledLayerUtil = class(TObject)
   public
-    class var instance: TTiledLayerUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TTiledLayerUtil;
+    class function abRead_instance: TTiledLayerUtil; static;
+    class property instance: TTiledLayerUtil read abRead_instance;
     constructor Create;
         class function getInstance: TTiledLayerUtil; static;
         function keepOnBorderdMapX(terrainTiledLayer: TAllBinaryTiledLayer; x: Integer; width: Integer; mapBorderBufferWidth: Integer): Integer; virtual;
@@ -41,6 +45,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TTiledLayerUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TTiledLayerUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTiledLayerUtil.abRead_instance: TTiledLayerUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TTiledLayerUtil.Create;
 begin
@@ -121,10 +144,16 @@ begin
         Exit(newY);
 end;
 
+function abConstructTTiledLayerUtil: TObject;
+begin
+  Result := TTiledLayerUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTiledLayerUtil, 'org.allbinary.game.layer.TiledLayerUtil', @abConstructTTiledLayerUtil);
   try
-  TTiledLayerUtil.instance := TTiledLayerUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTiledLayerUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.TiledLayerUtil', JClinitException);
   end;

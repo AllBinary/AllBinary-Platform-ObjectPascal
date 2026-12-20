@@ -47,8 +47,14 @@ procedure TAnalogControllerVisitor.process(allbinaryLayerManager_: TAllBinaryLay
 begin
 end;
 
+function abConstructTAnalogControllerVisitor: TObject;
+begin
+  Result := TAnalogControllerVisitor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnalogControllerVisitor, 'org.allbinary.android.input.motion.AnalogControllerVisitor', @abConstructTAnalogControllerVisitor);
   TJava.ClinitRan;
   {AB:END}
 

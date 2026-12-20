@@ -41,8 +41,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTResourceInitialization: TObject;
+begin
+  Result := TResourceInitialization.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TResourceInitialization, 'org.allbinary.game.resource.ResourceInitialization', @abConstructTResourceInitialization);
   TJava.ClinitRan;
   {AB:END}
 

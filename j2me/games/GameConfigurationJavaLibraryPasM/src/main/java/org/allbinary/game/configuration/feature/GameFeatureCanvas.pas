@@ -48,8 +48,14 @@ procedure TGameFeatureCanvas.paint(graphics_: TGraphics);
 begin
 end;
 
+function abConstructTGameFeatureCanvas: TObject;
+begin
+  Result := TGameFeatureCanvas.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameFeatureCanvas, 'org.allbinary.game.configuration.feature.GameFeatureCanvas', @abConstructTGameFeatureCanvas);
   TJava.ClinitRan;
   {AB:END}
 

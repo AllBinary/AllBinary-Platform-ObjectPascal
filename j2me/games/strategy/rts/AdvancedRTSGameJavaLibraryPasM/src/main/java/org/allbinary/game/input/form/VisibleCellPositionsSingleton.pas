@@ -36,7 +36,11 @@ type
     simpleTiledLayer: TSimpleTiledLayer;
     paintSimpleTiledLayer: TSimpleTiledLayer;
     currentIndex: Integer;
-    class var instance: TVisibleCellPositionsSingleton;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TVisibleCellPositionsSingleton;
+    class function abRead_instance: TVisibleCellPositionsSingleton; static;
+    class property instance: TVisibleCellPositionsSingleton read abRead_instance;
     procedure InitFields;
     function JavaObject: TObject;
         class function getInstance: TVisibleCellPositionsSingleton; static;
@@ -74,6 +78,25 @@ begin
   Self.paintSimpleTiledLayer := Self.ALL_VISIBLE_TILEDLAYER;
   
 end;
+class procedure TVisibleCellPositionsSingleton.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TVisibleCellPositionsSingleton.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TVisibleCellPositionsSingleton.abRead_instance: TVisibleCellPositionsSingleton;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TVisibleCellPositionsSingleton.JavaObject: TObject;
 begin
@@ -234,10 +257,16 @@ begin
         Exit(Self.simpleTiledLayer);
 end;
 
+function abConstructTVisibleCellPositionsSingleton: TObject;
+begin
+  Result := TVisibleCellPositionsSingleton.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVisibleCellPositionsSingleton, 'org.allbinary.game.input.form.VisibleCellPositionsSingleton', @abConstructTVisibleCellPositionsSingleton);
   try
-  TVisibleCellPositionsSingleton.instance := TVisibleCellPositionsSingleton.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TVisibleCellPositionsSingleton.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.form.VisibleCellPositionsSingleton', JClinitException);
   end;

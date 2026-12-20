@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TAboutCommandProcessor = class(TObject)
   public
-    class var instance: TAboutCommandProcessor;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAboutCommandProcessor;
+    class function abRead_instance: TAboutCommandProcessor; static;
+    class property instance: TAboutCommandProcessor read abRead_instance;
     constructor Create;
         class function getInstance: TAboutCommandProcessor; static;
         procedure process(midletCommandListener: ICommandListener; command_: TCommand; canvas_: TCanvas); virtual;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TAboutCommandProcessor.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAboutCommandProcessor.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAboutCommandProcessor.abRead_instance: TAboutCommandProcessor;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TAboutCommandProcessor.Create;
 begin
@@ -56,10 +79,16 @@ begin
         midletCommandListener.commandAction(command_, canvas_);
 end;
 
+function abConstructTAboutCommandProcessor: TObject;
+begin
+  Result := TAboutCommandProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAboutCommandProcessor, 'org.allbinary.graphics.displayable.screen.AboutCommandProcessor', @abConstructTAboutCommandProcessor);
   try
-  TAboutCommandProcessor.instance := TAboutCommandProcessor.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAboutCommandProcessor.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.displayable.screen.AboutCommandProcessor', JClinitException);
   end;

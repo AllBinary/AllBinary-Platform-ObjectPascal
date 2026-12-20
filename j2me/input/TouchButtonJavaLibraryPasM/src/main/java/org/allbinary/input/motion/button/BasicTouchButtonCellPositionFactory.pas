@@ -145,8 +145,14 @@ begin
         end;
 end;
 
+function abConstructTBasicTouchButtonCellPositionFactory: TObject;
+begin
+  Result := TBasicTouchButtonCellPositionFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicTouchButtonCellPositionFactory, 'org.allbinary.input.motion.button.BasicTouchButtonCellPositionFactory', @abConstructTBasicTouchButtonCellPositionFactory);
   TJava.ClinitRan;
   {AB:END}
 

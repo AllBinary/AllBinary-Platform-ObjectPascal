@@ -224,6 +224,11 @@ begin
         inherited cleanup();
 end;
 
+function abConstructTAllBinaryLayerManager: TObject;
+begin
+  Result := TAllBinaryLayerManager.Create;
+end;
+
 
 
 
@@ -284,9 +289,11 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryLayerManager, 'org.allbinary.layer.AllBinaryLayerManager', @abConstructTAllBinaryLayerManager);
   TJava.ClinitRan;
   TJava.ClinitRan;
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TLayerProcessor, 'org.allbinary.layer.LayerProcessor', nil);
   TJava.ClinitRan;
   {AB:END}
 

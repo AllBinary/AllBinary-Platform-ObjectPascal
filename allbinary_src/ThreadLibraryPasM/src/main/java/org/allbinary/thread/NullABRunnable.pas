@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullABRunnable = class(TABRunnable)
   public
-    class var instance: TNullABRunnable;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TNullABRunnable;
+    class function abRead_instance: TNullABRunnable; static;
+    class property instance: TNullABRunnable read abRead_instance;
     constructor Create;
         class function getInstance: TNullABRunnable; static;
         function isRunning: Boolean; override;
@@ -38,6 +42,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNullABRunnable.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TNullABRunnable.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullABRunnable.abRead_instance: TNullABRunnable;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TNullABRunnable.Create;
 begin
@@ -61,10 +84,16 @@ begin
     end;
 end;
 
+function abConstructTNullABRunnable: TObject;
+begin
+  Result := TNullABRunnable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullABRunnable, 'org.allbinary.thread.NullABRunnable', @abConstructTNullABRunnable);
   try
-  TNullABRunnable.instance := TNullABRunnable.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullABRunnable.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.thread.NullABRunnable', JClinitException);
   end;

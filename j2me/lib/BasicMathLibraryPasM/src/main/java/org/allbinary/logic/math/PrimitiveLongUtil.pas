@@ -144,6 +144,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPrimitiveLongUtil, 'org.allbinary.logic.math.PrimitiveLongUtil', nil);
   TJava.ClinitRan;
   {AB:END}
 

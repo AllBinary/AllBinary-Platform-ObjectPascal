@@ -30,7 +30,11 @@ type
   TTrueTypeFontUtil = class(TTrueTypeFontUtilBase)
   public
     fontImage: TOpenGLESImage;
-    class var instance: TTrueTypeFontUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TTrueTypeFontUtil;
+    class function abRead_instance: TTrueTypeFontUtil; static;
+    class property instance: TTrueTypeFontUtil read abRead_instance;
     procedure InitFields;
         class function getInstance: TTrueTypeFontUtil; static;
         constructor Create;
@@ -50,6 +54,25 @@ procedure TTrueTypeFontUtil.InitFields;
 begin
   Self.fontImage := TOpenGLESImage.NULL_OPENGL_IMAGE;
 end;
+class procedure TTrueTypeFontUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TTrueTypeFontUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTrueTypeFontUtil.abRead_instance: TTrueTypeFontUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TTrueTypeFontUtil.getInstance: TTrueTypeFontUtil;
@@ -99,10 +122,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTTrueTypeFontUtil: TObject;
+begin
+  Result := TTrueTypeFontUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTrueTypeFontUtil, 'org.allbinary.emulator.device.TrueTypeFontUtil', @abConstructTTrueTypeFontUtil);
   try
-  TTrueTypeFontUtil.instance := TTrueTypeFontUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTrueTypeFontUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.emulator.device.TrueTypeFontUtil', JClinitException);
   end;

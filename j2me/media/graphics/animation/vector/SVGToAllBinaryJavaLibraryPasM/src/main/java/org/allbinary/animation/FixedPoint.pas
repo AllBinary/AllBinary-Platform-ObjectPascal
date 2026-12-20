@@ -16,7 +16,11 @@ type
   TFixedPoint = class(TObject)
   public
     ONE: Integer;
-    class var instance: TFixedPoint;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TFixedPoint;
+    class function abRead_instance: TFixedPoint; static;
+    class property instance: TFixedPoint read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TFixedPoint; static;
@@ -35,6 +39,25 @@ procedure TFixedPoint.InitFields;
 begin
   Self.ONE := (1) shl (16);
 end;
+class procedure TFixedPoint.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TFixedPoint.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TFixedPoint.abRead_instance: TFixedPoint;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TFixedPoint.Create;
 begin
@@ -78,10 +101,16 @@ begin
         Exit(TJava.SignedRightShift(fixed, 16));
 end;
 
+function abConstructTFixedPoint: TObject;
+begin
+  Result := TFixedPoint.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFixedPoint, 'org.allbinary.animation.FixedPoint', @abConstructTFixedPoint);
   try
-  TFixedPoint.instance := TFixedPoint.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TFixedPoint.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.FixedPoint', JClinitException);
   end;

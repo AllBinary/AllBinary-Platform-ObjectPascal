@@ -118,8 +118,14 @@ begin
         Exit(TJ2MEKeyFactory.getInstance().isEnter(input_));
 end;
 
+function abConstructTPlatformKeyFactory: TObject;
+begin
+  Result := TPlatformKeyFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPlatformKeyFactory, 'org.allbinary.game.input.PlatformKeyFactory', @abConstructTPlatformKeyFactory);
   try
   TPlatformKeyFactory.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

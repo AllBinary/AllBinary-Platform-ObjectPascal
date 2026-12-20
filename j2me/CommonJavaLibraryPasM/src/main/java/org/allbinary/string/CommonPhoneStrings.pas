@@ -46,7 +46,11 @@ type
     POUND: string;
     STAR: string;
     FIRE: string;
-    class var instance: TCommonPhoneStrings;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCommonPhoneStrings;
+    class function abRead_instance: TCommonPhoneStrings; static;
+    class property instance: TCommonPhoneStrings read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCommonPhoneStrings; static;
@@ -79,6 +83,25 @@ begin
   Self.STAR := '*';
   Self.FIRE := 'FIRE';
 end;
+class procedure TCommonPhoneStrings.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCommonPhoneStrings.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCommonPhoneStrings.abRead_instance: TCommonPhoneStrings;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TCommonPhoneStrings.Create;
 begin
@@ -92,10 +115,16 @@ begin
         Exit(TCommonPhoneStrings.instance);
 end;
 
+function abConstructTCommonPhoneStrings: TObject;
+begin
+  Result := TCommonPhoneStrings.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommonPhoneStrings, 'org.allbinary.string.CommonPhoneStrings', @abConstructTCommonPhoneStrings);
   try
-  TCommonPhoneStrings.instance := TCommonPhoneStrings.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCommonPhoneStrings.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.string.CommonPhoneStrings', JClinitException);
   end;

@@ -82,8 +82,14 @@ begin
         end;
 end;
 
+function abConstructTBuildingScrollTouchButtonsBuilder: TObject;
+begin
+  Result := TBuildingScrollTouchButtonsBuilder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBuildingScrollTouchButtonsBuilder, 'org.allbinary.input.motion.button.BuildingScrollTouchButtonsBuilder', @abConstructTBuildingScrollTouchButtonsBuilder);
   TJava.ClinitRan;
   {AB:END}
 

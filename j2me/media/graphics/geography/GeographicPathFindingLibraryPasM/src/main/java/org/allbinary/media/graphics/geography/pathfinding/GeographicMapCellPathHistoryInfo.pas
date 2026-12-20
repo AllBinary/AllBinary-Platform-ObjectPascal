@@ -130,8 +130,14 @@ begin
         Self.nextChosenOnPathGeographicMapCellPosition := nextChosenOnPathGeographicMapCellPosition;
 end;
 
+function abConstructTGeographicMapCellPathHistoryInfo: TObject;
+begin
+  Result := TGeographicMapCellPathHistoryInfo.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeographicMapCellPathHistoryInfo, 'org.allbinary.media.graphics.geography.pathfinding.GeographicMapCellPathHistoryInfo', @abConstructTGeographicMapCellPathHistoryInfo);
   TJava.ClinitRan;
   {AB:END}
 

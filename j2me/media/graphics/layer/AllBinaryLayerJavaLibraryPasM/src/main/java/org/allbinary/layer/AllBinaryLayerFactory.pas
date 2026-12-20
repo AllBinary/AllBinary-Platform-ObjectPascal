@@ -69,6 +69,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryLayerFactory, 'org.allbinary.layer.AllBinaryLayerFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

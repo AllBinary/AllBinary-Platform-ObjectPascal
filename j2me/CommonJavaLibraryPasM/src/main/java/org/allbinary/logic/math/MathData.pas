@@ -35,7 +35,11 @@ type
     MINUS: string;
     DIVIDE: string;
     MULTIPLY: string;
-    class var instance: TMathData;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TMathData;
+    class function abRead_instance: TMathData; static;
+    class property instance: TMathData read abRead_instance;
     procedure InitFields;
         class function getInstance: TMathData; static;
         constructor Create;
@@ -57,6 +61,25 @@ begin
   
   
 end;
+class procedure TMathData.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TMathData.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TMathData.abRead_instance: TMathData;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TMathData.getInstance: TMathData;
@@ -78,10 +101,16 @@ begin
         Self.MULTIPLY := TCommonPhoneStrings.getInstance().STAR;
 end;
 
+function abConstructTMathData: TObject;
+begin
+  Result := TMathData.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMathData, 'org.allbinary.logic.math.MathData', @abConstructTMathData);
   try
-  TMathData.instance := TMathData.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TMathData.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.math.MathData', JClinitException);
   end;

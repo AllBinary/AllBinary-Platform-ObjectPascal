@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNoCompleteMotionGestureInputEventListener = class(TCompleteMotionGestureInputEventListener)
   public
-    class var instance: TNoCompleteMotionGestureInputEventListener;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TNoCompleteMotionGestureInputEventListener;
+    class function abRead_instance: TNoCompleteMotionGestureInputEventListener; static;
+    class property instance: TNoCompleteMotionGestureInputEventListener read abRead_instance;
         constructor Create;
         procedure onEvent(eventObject: TAllBinaryEventObject); override;
         procedure onCompleteMotionGestureInputEvent(completeMotionGestureInputEvent_: TCompleteMotionGestureInputEvent); override;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TNoCompleteMotionGestureInputEventListener.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TNoCompleteMotionGestureInputEventListener.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNoCompleteMotionGestureInputEventListener.abRead_instance: TNoCompleteMotionGestureInputEventListener;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 constructor TNoCompleteMotionGestureInputEventListener.Create;
@@ -66,10 +89,16 @@ begin
         Exit(TNoCompleteMotionGestureInputEventListener.instance);
 end;
 
+function abConstructTNoCompleteMotionGestureInputEventListener: TObject;
+begin
+  Result := TNoCompleteMotionGestureInputEventListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoCompleteMotionGestureInputEventListener, 'org.allbinary.game.input.motion.action.NoCompleteMotionGestureInputEventListener', @abConstructTNoCompleteMotionGestureInputEventListener);
   try
-  TNoCompleteMotionGestureInputEventListener.instance := TNoCompleteMotionGestureInputEventListener.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoCompleteMotionGestureInputEventListener.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.motion.action.NoCompleteMotionGestureInputEventListener', JClinitException);
   end;

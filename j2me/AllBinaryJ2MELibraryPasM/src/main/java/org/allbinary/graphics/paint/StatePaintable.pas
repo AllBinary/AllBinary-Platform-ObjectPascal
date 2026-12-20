@@ -54,8 +54,14 @@ procedure TStatePaintable.setState(state: Integer);
 begin
 end;
 
+function abConstructTStatePaintable: TObject;
+begin
+  Result := TStatePaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStatePaintable, 'org.allbinary.graphics.paint.StatePaintable', @abConstructTStatePaintable);
   TJava.ClinitRan;
   {AB:END}
 

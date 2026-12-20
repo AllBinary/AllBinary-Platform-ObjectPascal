@@ -370,6 +370,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TWeaponLayer, 'org.allbinary.game.layer.weapon.WeaponLayer', nil);
   TJava.ClinitRan;
   {AB:END}
 

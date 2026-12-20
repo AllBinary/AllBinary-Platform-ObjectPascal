@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TSimpleShaderInitializer = class(TShaderInitializer)
   public
-    class var instanceC: TSimpleShaderInitializer;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TSimpleShaderInitializer;
+    class function abRead_instanceC: TSimpleShaderInitializer; static;
+    class property instanceC: TSimpleShaderInitializer read abRead_instanceC;
     constructor Create;
         class function getInstance: TSimpleShaderInitializer; static;
   end;
@@ -37,6 +41,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TSimpleShaderInitializer.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TSimpleShaderInitializer.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSimpleShaderInitializer.abRead_instanceC: TSimpleShaderInitializer;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
 
 constructor TSimpleShaderInitializer.Create;
 begin
@@ -49,10 +72,16 @@ begin
         Exit(TSimpleShaderInitializer.instanceC);
 end;
 
+function abConstructTSimpleShaderInitializer: TObject;
+begin
+  Result := TSimpleShaderInitializer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSimpleShaderInitializer, 'org.allbinary.graphics.opengles.shader.SimpleShaderInitializer', @abConstructTSimpleShaderInitializer);
   try
-  TSimpleShaderInitializer.instanceC := TSimpleShaderInitializer.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSimpleShaderInitializer.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.shader.SimpleShaderInitializer', JClinitException);
   end;

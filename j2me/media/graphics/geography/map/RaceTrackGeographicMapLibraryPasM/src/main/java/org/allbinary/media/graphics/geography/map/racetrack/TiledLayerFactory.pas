@@ -61,8 +61,14 @@ begin
         Exit(TTiledLayer.Create(System.Length(mapArray[0]), System.Length(mapArray), raceTrackData_.getMiniTileSetImage(), raceTrackData_.getMiniCellWidth(), raceTrackData_.getMiniCellHeight()));
 end;
 
+function abConstructTTiledLayerFactory: TObject;
+begin
+  Result := TTiledLayerFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTiledLayerFactory, 'org.allbinary.media.graphics.geography.map.racetrack.TiledLayerFactory', @abConstructTTiledLayerFactory);
   TJava.ClinitRan;
   {AB:END}
 

@@ -45,10 +45,11 @@ type
     TEST_DESTROYED_LAYER_PROCESSOR: TGameFeature;
     COLLISIONS_WITH_SOURCE: TGameFeature;
     COLLISIONS_FORCED_TWO_DIMENSIONAL: TGameFeature;
-    class var abSingletonValue: TGameFeatureFactory;
     class var abSingletonState: LongInt;
-    class function abReadSingleton: TGameFeatureFactory; static;
-    class property instance: TGameFeatureFactory read abReadSingleton;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameFeatureFactory;
+    class function abRead_instance: TGameFeatureFactory; static;
+    class property instance: TGameFeatureFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TGameFeatureFactory; static;
         constructor Create;
@@ -77,18 +78,23 @@ begin
   Self.COLLISIONS_WITH_SOURCE := TGameFeature.Create('Allow Collisions With Source');
   Self.COLLISIONS_FORCED_TWO_DIMENSIONAL := TGameFeature.Create('Collisions Forced Two Dimensional');
 end;
-class function TGameFeatureFactory.abReadSingleton: TGameFeatureFactory;
+class procedure TGameFeatureFactory.abInitStatics;
 begin
   if TJava.BeginClassInit(abSingletonState) then begin
     try
-      abSingletonValue := TGameFeatureFactory.Create();
+      abValue_instance := TGameFeatureFactory.Create();
       InterlockedExchange(abSingletonState, -1);
     except
       InterlockedExchange(abSingletonState, -2);
       raise;
     end;
   end;
-  Result := abSingletonValue;
+end;
+
+class function TGameFeatureFactory.abRead_instance: TGameFeatureFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
 end;
 
     
@@ -114,7 +120,7 @@ initialization
   {AB:INITIALIZATION}
   TJava.RegisterJavaType(TGameFeatureFactory, 'org.allbinary.game.configuration.feature.GameFeatureFactory', @abConstructTGameFeatureFactory);
   try
-  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameFeatureFactory.abReadSingleton();{$endif}
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameFeatureFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.GameFeatureFactory', JClinitException);
   end;

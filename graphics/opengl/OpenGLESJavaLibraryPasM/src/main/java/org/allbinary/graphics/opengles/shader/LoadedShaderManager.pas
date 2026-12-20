@@ -49,8 +49,14 @@ begin
         Exit(TLoadedShaderManager.instance);
 end;
 
+function abConstructTLoadedShaderManager: TObject;
+begin
+  Result := TLoadedShaderManager.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLoadedShaderManager, 'org.allbinary.graphics.opengles.shader.LoadedShaderManager', @abConstructTLoadedShaderManager);
   try
   TLoadedShaderManager.instance := TShaderManager.Create(-1, -1);
   except

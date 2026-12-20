@@ -307,6 +307,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInputMappingHelpPaintable, 'org.allbinary.game.paint.help.InputMappingHelpPaintable', nil);
   try
   TInputMappingHelpPaintable.AND_ := ' and ';
   TInputMappingHelpPaintable.SEP := ', ';

@@ -42,7 +42,7 @@ type
         procedure setWidth(width: Integer); virtual;
         function getHeight: Integer; virtual;
         procedure setHeight(height: Integer); virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -139,6 +139,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRectangle, 'org.allbinary.graphics.Rectangle', nil);
   TJava.ClinitRan;
   {AB:END}
 

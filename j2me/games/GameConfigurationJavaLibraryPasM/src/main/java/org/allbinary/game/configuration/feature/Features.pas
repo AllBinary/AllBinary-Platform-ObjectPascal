@@ -185,8 +185,14 @@ begin
         end;
 end;
 
+function abConstructTFeatures: TObject;
+begin
+  Result := TFeatures.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFeatures, 'org.allbinary.game.configuration.feature.Features', @abConstructTFeatures);
   try
   TFeatures.SINGLETON := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

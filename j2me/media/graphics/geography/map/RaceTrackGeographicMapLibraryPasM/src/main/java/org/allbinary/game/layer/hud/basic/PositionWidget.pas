@@ -102,6 +102,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPositionWidget, 'org.allbinary.game.layer.hud.basic.PositionWidget', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -78,6 +78,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMotionEventCircularPool, 'org.allbinary.input.motion.gesture.observer.MotionEventCircularPool', nil);
   TJava.ClinitRan;
   {AB:END}
 

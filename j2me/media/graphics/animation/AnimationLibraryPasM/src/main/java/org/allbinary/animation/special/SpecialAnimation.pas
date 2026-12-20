@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TSpecialAnimation = class(TIndexedAnimation, ISpecialAnimationInterface, IAnimationInterface, IIndexedAnimationInterface, ILocationPaintableInterface, ISequenceInterface, ISequentialAnimationInterface)
   public
-    class var NULL_SPECIAL_ANIMATION: TSpecialAnimation;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_SPECIAL_ANIMATION: TSpecialAnimation;
+    class function abRead_NULL_SPECIAL_ANIMATION: TSpecialAnimation; static;
+    class property NULL_SPECIAL_ANIMATION: TSpecialAnimation read abRead_NULL_SPECIAL_ANIMATION;
     function JavaObject: TObject;
         class function getInstance: TSpecialAnimation; static;
         constructor Create(animationBehavior_: TAnimationBehavior);
@@ -47,6 +51,25 @@ uses
 
 
 {AB:CODE}
+class procedure TSpecialAnimation.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_SPECIAL_ANIMATION := TSpecialAnimation.Create(TIndexedAnimationBehavior.Create(1, 250));
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TSpecialAnimation.abRead_NULL_SPECIAL_ANIMATION: TSpecialAnimation;
+begin
+  abInitStatics();
+  Result := abValue_NULL_SPECIAL_ANIMATION;
+end;
+
 
 function TSpecialAnimation.JavaObject: TObject;
 begin
@@ -102,8 +125,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSpecialAnimation, 'org.allbinary.animation.special.SpecialAnimation', nil);
   try
-  TSpecialAnimation.NULL_SPECIAL_ANIMATION := TSpecialAnimation.Create(TIndexedAnimationBehavior.Create(1, 250));
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSpecialAnimation.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.special.SpecialAnimation', JClinitException);
   end;

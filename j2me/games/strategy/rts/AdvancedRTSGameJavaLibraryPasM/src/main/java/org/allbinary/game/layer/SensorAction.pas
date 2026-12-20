@@ -53,6 +53,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSensorAction, 'org.allbinary.game.layer.SensorAction', nil);
   TJava.ClinitRan;
   {AB:END}
 

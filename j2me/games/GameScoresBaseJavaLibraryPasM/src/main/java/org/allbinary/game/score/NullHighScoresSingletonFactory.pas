@@ -52,8 +52,14 @@ begin
         Exit(TNullHighScoresSingletonFactory.SINGLETON);
 end;
 
+function abConstructTNullHighScoresSingletonFactory: TObject;
+begin
+  Result := TNullHighScoresSingletonFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullHighScoresSingletonFactory, 'org.allbinary.game.score.NullHighScoresSingletonFactory', @abConstructTNullHighScoresSingletonFactory);
   try
   TNullHighScoresSingletonFactory.SINGLETON := THighScores.Create(TCommonStrings.getInstance().LOADING, 'High Scores Not Loaded', TCommonStrings.getInstance().PERIODS);
   except

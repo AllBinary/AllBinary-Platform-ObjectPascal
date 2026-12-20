@@ -33,7 +33,11 @@ type
     commonStrings: TCommonStrings;
     genericOperatingSystem: TGenericOperatingSystem;
     hasDetected: Boolean;
-    class var instance: TOperatingSystemFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TOperatingSystemFactory;
+    class function abRead_instance: TOperatingSystemFactory; static;
+    class property instance: TOperatingSystemFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TOperatingSystemFactory; static;
         constructor Create;
@@ -54,6 +58,25 @@ begin
   Self.genericOperatingSystem := TNoOperatingSystem.NO_OPERATING_SYSTEM;
   Self.hasDetected := False;
 end;
+class procedure TOperatingSystemFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TOperatingSystemFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOperatingSystemFactory.abRead_instance: TOperatingSystemFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TOperatingSystemFactory.getInstance: TOperatingSystemFactory;
@@ -125,10 +148,16 @@ begin
     end;
 end;
 
+function abConstructTOperatingSystemFactory: TObject;
+begin
+  Result := TOperatingSystemFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOperatingSystemFactory, 'org.allbinary.logic.system.os.OperatingSystemFactory', @abConstructTOperatingSystemFactory);
   try
-  TOperatingSystemFactory.instance := TOperatingSystemFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOperatingSystemFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.os.OperatingSystemFactory', JClinitException);
   end;

@@ -67,8 +67,14 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTPreLogUtil: TObject;
+begin
+  Result := TPreLogUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPreLogUtil, 'org.allbinary.logic.communication.log.PreLogUtil', @abConstructTPreLogUtil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -54,8 +54,14 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTRTSLayerFormFactory: TObject;
+begin
+  Result := TRTSLayerFormFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRTSLayerFormFactory, 'org.allbinary.game.input.RTSLayerFormFactory', @abConstructTRTSLayerFormFactory);
   TJava.ClinitRan;
   {AB:END}
 

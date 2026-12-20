@@ -31,7 +31,11 @@ type
   public
     YELLOW: TBasicColor;
     COLOR_INT: Integer;
-    class var instance: TColorFromEventUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TColorFromEventUtil;
+    class function abRead_instance: TColorFromEventUtil; static;
+    class property instance: TColorFromEventUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TColorFromEventUtil; static;
@@ -50,6 +54,25 @@ begin
   Self.YELLOW := TBasicColorFactory.getInstance().YELLOW;
   Self.COLOR_INT := Self.YELLOW.intValue();
 end;
+class procedure TColorFromEventUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TColorFromEventUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TColorFromEventUtil.abRead_instance: TColorFromEventUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TColorFromEventUtil.Create;
 begin
@@ -81,10 +104,16 @@ begin
         Exit(color);
 end;
 
+function abConstructTColorFromEventUtil: TObject;
+begin
+  Result := TColorFromEventUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TColorFromEventUtil, 'org.allbinary.media.graphics.geography.map.ColorFromEventUtil', @abConstructTColorFromEventUtil);
   try
-  TColorFromEventUtil.instance := TColorFromEventUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TColorFromEventUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.map.ColorFromEventUtil', JClinitException);
   end;

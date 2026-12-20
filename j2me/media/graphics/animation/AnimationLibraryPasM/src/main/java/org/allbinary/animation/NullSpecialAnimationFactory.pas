@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullSpecialAnimationFactory = class(TInterfacedObject, IAnimationInterfaceFactoryInterface, IProceduralAnimationInterfaceFactoryInterface, IBasicAnimationInterfaceFactoryInterface)
   public
-    class var NULL_SPECIAL_ANIMATION_FACTORY: TNullSpecialAnimationFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_SPECIAL_ANIMATION_FACTORY: TNullSpecialAnimationFactory;
+    class function abRead_NULL_SPECIAL_ANIMATION_FACTORY: TNullSpecialAnimationFactory; static;
+    class property NULL_SPECIAL_ANIMATION_FACTORY: TNullSpecialAnimationFactory read abRead_NULL_SPECIAL_ANIMATION_FACTORY write abValue_NULL_SPECIAL_ANIMATION_FACTORY;
     function JavaObject: TObject;
         constructor Create;
         class function getFactoryInstance: TNullSpecialAnimationFactory; static;
@@ -44,6 +48,25 @@ uses
 
 
 {AB:CODE}
+class procedure TNullSpecialAnimationFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_SPECIAL_ANIMATION_FACTORY := TNullSpecialAnimationFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullSpecialAnimationFactory.abRead_NULL_SPECIAL_ANIMATION_FACTORY: TNullSpecialAnimationFactory;
+begin
+  abInitStatics();
+  Result := abValue_NULL_SPECIAL_ANIMATION_FACTORY;
+end;
+
 
 function TNullSpecialAnimationFactory.JavaObject: TObject;
 begin
@@ -81,10 +104,16 @@ procedure TNullSpecialAnimationFactory.setInitialScale(scaleProperties_: TScaleP
 begin
 end;
 
+function abConstructTNullSpecialAnimationFactory: TObject;
+begin
+  Result := TNullSpecialAnimationFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullSpecialAnimationFactory, 'org.allbinary.animation.NullSpecialAnimationFactory', @abConstructTNullSpecialAnimationFactory);
   try
-  TNullSpecialAnimationFactory.NULL_SPECIAL_ANIMATION_FACTORY := TNullSpecialAnimationFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullSpecialAnimationFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.animation.NullSpecialAnimationFactory', JClinitException);
   end;

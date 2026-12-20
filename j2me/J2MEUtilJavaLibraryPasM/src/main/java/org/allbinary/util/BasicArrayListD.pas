@@ -45,8 +45,14 @@ begin
         inherited Create(7);
 end;
 
+function abConstructTBasicArrayListD: TObject;
+begin
+  Result := TBasicArrayListD.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicArrayListD, 'org.allbinary.util.BasicArrayListD', @abConstructTBasicArrayListD);
   TJava.ClinitRan;
   {AB:END}
 

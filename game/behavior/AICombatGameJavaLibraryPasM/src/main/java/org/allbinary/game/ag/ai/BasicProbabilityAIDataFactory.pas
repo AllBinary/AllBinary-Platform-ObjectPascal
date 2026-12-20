@@ -81,8 +81,14 @@ begin
         Exit(inputProbability_.toHashtable());
 end;
 
+function abConstructTBasicProbabilityAIDataFactory: TObject;
+begin
+  Result := TBasicProbabilityAIDataFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicProbabilityAIDataFactory, 'org.allbinary.game.ag.ai.BasicProbabilityAIDataFactory', @abConstructTBasicProbabilityAIDataFactory);
   TJava.ClinitRan;
   {AB:END}
 

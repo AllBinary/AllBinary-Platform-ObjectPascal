@@ -129,8 +129,14 @@ begin
         Exit(Self.flash);
 end;
 
+function abConstructTPressStartMenuPaintable: TObject;
+begin
+  Result := TPressStartMenuPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPressStartMenuPaintable, 'org.allbinary.game.paint.PressStartMenuPaintable', @abConstructTPressStartMenuPaintable);
   TJava.ClinitRan;
   {AB:END}
 

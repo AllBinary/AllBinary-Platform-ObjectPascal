@@ -104,6 +104,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAggression, 'org.allbinary.game.layer.Aggression', nil);
   TJava.ClinitRan;
   {AB:END}
 

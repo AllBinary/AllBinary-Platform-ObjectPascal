@@ -78,6 +78,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPreciseConstantVelocityMovement, 'org.allbinary.physics.movement.PreciseConstantVelocityMovement', nil);
   TJava.ClinitRan;
   {AB:END}
 

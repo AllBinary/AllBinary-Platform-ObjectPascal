@@ -72,8 +72,14 @@ begin
         Exit(TLogFactory.LOG);
 end;
 
+function abConstructTLogFactory: TObject;
+begin
+  Result := TLogFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLogFactory, 'org.allbinary.logic.communication.log.LogFactory', @abConstructTLogFactory);
   try
   TLogFactory.LOG := TLog.Create(TStringUtil.getInstance().EMPTY_STRING, TJava.Box(TNullUtil.getInstance().NULL_OBJECT), TStringUtil.getInstance().EMPTY_STRING, TJava.Box(TNullUtil.getInstance().NULL_OBJECT));
   except

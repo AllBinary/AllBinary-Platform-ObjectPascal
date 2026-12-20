@@ -33,7 +33,11 @@ type
     START_DEMO: TDemoGameMidletState;
     START_GAME: TDemoGameMidletState;
     START_INPUT_MAPPING: TDemoGameMidletState;
-    class var STATE: TDemoGameMidletStateFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_STATE: TDemoGameMidletStateFactory;
+    class function abRead_STATE: TDemoGameMidletStateFactory; static;
+    class property STATE: TDemoGameMidletStateFactory read abRead_STATE write abValue_STATE;
     procedure InitFields;
         constructor Create;
         class function getInstance: TDemoGameMidletStateFactory; static;
@@ -50,6 +54,25 @@ begin
   Self.START_GAME := TDemoGameMidletState.Create();
   Self.START_INPUT_MAPPING := TDemoGameMidletState.Create();
 end;
+class procedure TDemoGameMidletStateFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_STATE := TDemoGameMidletStateFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TDemoGameMidletStateFactory.abRead_STATE: TDemoGameMidletStateFactory;
+begin
+  abInitStatics();
+  Result := abValue_STATE;
+end;
+
     
 
 constructor TDemoGameMidletStateFactory.Create;
@@ -64,10 +87,16 @@ begin
         Exit(TDemoGameMidletStateFactory.STATE);
 end;
 
+function abConstructTDemoGameMidletStateFactory: TObject;
+begin
+  Result := TDemoGameMidletStateFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TDemoGameMidletStateFactory, 'org.allbinary.game.midlet.DemoGameMidletStateFactory', @abConstructTDemoGameMidletStateFactory);
   try
-  TDemoGameMidletStateFactory.STATE := TDemoGameMidletStateFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TDemoGameMidletStateFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.midlet.DemoGameMidletStateFactory', JClinitException);
   end;

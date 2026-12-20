@@ -57,8 +57,14 @@ begin
         Exit(TJava.Box(TStringUtil.getInstance().EMPTY_STRING));
 end;
 
+function abConstructTBasicArrayListCacheable: TObject;
+begin
+  Result := TBasicArrayListCacheable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicArrayListCacheable, 'org.allbinary.logic.util.cache.BasicArrayListCacheable', @abConstructTBasicArrayListCacheable);
   TJava.ClinitRan;
   {AB:END}
 

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullReader = class(TReader)
   public
-    class var NULL_READER: TNullReader;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_READER: TNullReader;
+    class function abRead_NULL_READER: TNullReader; static;
+    class property NULL_READER: TNullReader read abRead_NULL_READER;
     constructor Create;
         function read: Integer; overload; override;
         function read(cbuf: TArray<WideChar>; off: Integer; len: Integer): Integer; overload; override;
@@ -41,6 +45,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNullReader.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_READER := TNullReader.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullReader.abRead_NULL_READER: TNullReader;
+begin
+  abInitStatics();
+  Result := abValue_NULL_READER;
+end;
+
 
 constructor TNullReader.Create;
 begin
@@ -80,10 +103,16 @@ procedure TNullReader.close;
 begin
 end;
 
+function abConstructTNullReader: TObject;
+begin
+  Result := TNullReader.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullReader, 'org.allbinary.logic.io.NullReader', @abConstructTNullReader);
   try
-  TNullReader.NULL_READER := TNullReader.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullReader.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.NullReader', JClinitException);
   end;

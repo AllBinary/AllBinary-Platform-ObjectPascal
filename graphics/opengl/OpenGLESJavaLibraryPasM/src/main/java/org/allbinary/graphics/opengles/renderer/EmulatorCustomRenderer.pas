@@ -80,8 +80,14 @@ begin
         end;
 end;
 
+function abConstructTEmulatorCustomRenderer: TObject;
+begin
+  Result := TEmulatorCustomRenderer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TEmulatorCustomRenderer, 'org.allbinary.graphics.opengles.renderer.EmulatorCustomRenderer', @abConstructTEmulatorCustomRenderer);
   TJava.ClinitRan;
   {AB:END}
 

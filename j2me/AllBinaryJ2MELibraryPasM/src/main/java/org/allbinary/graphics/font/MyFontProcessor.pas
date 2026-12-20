@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TMyFontProcessor = class(TObject)
   public
-    class var instance: TMyFontProcessor;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TMyFontProcessor;
+    class function abRead_instance: TMyFontProcessor; static;
+    class property instance: TMyFontProcessor read abRead_instance;
     constructor Create;
         class function defaultCharWidth(font_: TFont): Integer; static;
         class function defaultStringWidth(font_: TFont; size: Integer): Integer; static;
@@ -40,6 +44,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TMyFontProcessor.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TMyFontProcessor.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TMyFontProcessor.abRead_instance: TMyFontProcessor;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TMyFontProcessor.Create;
 begin
@@ -69,10 +92,16 @@ procedure TMyFontProcessor.process(graphics_: TGraphics);
 begin
 end;
 
+function abConstructTMyFontProcessor: TObject;
+begin
+  Result := TMyFontProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMyFontProcessor, 'org.allbinary.graphics.font.MyFontProcessor', @abConstructTMyFontProcessor);
   try
-  TMyFontProcessor.instance := TMyFontProcessor.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TMyFontProcessor.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.font.MyFontProcessor', JClinitException);
   end;

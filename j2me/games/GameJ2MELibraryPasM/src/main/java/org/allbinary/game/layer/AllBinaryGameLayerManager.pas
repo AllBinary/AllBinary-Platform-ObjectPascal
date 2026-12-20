@@ -168,6 +168,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryGameLayerManager, 'org.allbinary.game.layer.AllBinaryGameLayerManager', nil);
   try
   TAllBinaryGameLayerManager.NULL_ALLBINARY_LAYER_MANAGER := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   TAllBinaryGameLayerManager.ID := TSmallIntegerSingletonFactory.getInstance().getAt(22);

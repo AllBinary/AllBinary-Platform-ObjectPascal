@@ -62,8 +62,14 @@ begin
         Exit(TNullAIFactory.NULL_AI);
 end;
 
+function abConstructTNullAIFactory: TObject;
+begin
+  Result := TNullAIFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullAIFactory, 'org.allbinary.game.ag.ai.NullAIFactory', @abConstructTNullAIFactory);
   try
   TNullAIFactory.NULL_AI := TNullAI.Create();
   except

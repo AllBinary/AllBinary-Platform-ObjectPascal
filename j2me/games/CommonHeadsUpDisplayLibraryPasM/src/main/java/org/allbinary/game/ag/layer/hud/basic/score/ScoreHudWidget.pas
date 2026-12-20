@@ -67,6 +67,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TScoreHudWidget, 'org.allbinary.game.ag.layer.hud.basic.score.ScoreHudWidget', nil);
   TJava.ClinitRan;
   {AB:END}
 

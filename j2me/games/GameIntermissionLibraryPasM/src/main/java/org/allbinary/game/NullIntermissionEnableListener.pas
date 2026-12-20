@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullIntermissionEnableListener = class(TInterfacedObject, IIntermissionEnableListenerInterface)
   public
-    class var SINGLETON: IIntermissionEnableListenerInterface;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: IIntermissionEnableListenerInterface;
+    class function abRead_SINGLETON: IIntermissionEnableListenerInterface; static;
+    class property SINGLETON: IIntermissionEnableListenerInterface read abRead_SINGLETON;
     function JavaObject: TObject;
         class function getInstance: IIntermissionEnableListenerInterface; static;
         constructor Create;
@@ -39,6 +43,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNullIntermissionEnableListener.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TNullIntermissionEnableListener.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullIntermissionEnableListener.abRead_SINGLETON: IIntermissionEnableListenerInterface;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 function TNullIntermissionEnableListener.JavaObject: TObject;
 begin
@@ -62,10 +85,16 @@ procedure TNullIntermissionEnableListener.notifyIntermission(enable: Boolean);
 begin
 end;
 
+function abConstructTNullIntermissionEnableListener: TObject;
+begin
+  Result := TNullIntermissionEnableListener.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullIntermissionEnableListener, 'org.allbinary.game.NullIntermissionEnableListener', @abConstructTNullIntermissionEnableListener);
   try
-  TNullIntermissionEnableListener.SINGLETON := TNullIntermissionEnableListener.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullIntermissionEnableListener.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.NullIntermissionEnableListener', JClinitException);
   end;

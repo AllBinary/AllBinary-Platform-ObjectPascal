@@ -231,6 +231,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTitleAnimation, 'org.allbinary.animation.special.TitleAnimation', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -31,7 +31,11 @@ type
   public
     logUtil: TLogUtil;
     NO_HIGH_SCORES: TArray<THighScores>;
-    class var instance: TNoHighScoresFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TNoHighScoresFactory;
+    class function abRead_instance: TNoHighScoresFactory; static;
+    class property instance: TNoHighScoresFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TNoHighScoresFactory; static;
         constructor Create;
@@ -51,6 +55,25 @@ begin
   Self.logUtil := TLogUtil.getInstance();
   Self.NO_HIGH_SCORES := nil;
 end;
+class procedure TNoHighScoresFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TNoHighScoresFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNoHighScoresFactory.abRead_instance: TNoHighScoresFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TNoHighScoresFactory.getInstance: TNoHighScoresFactory;
@@ -78,10 +101,16 @@ begin
         Exit(THighScoresHelperBase.Create());
 end;
 
+function abConstructTNoHighScoresFactory: TObject;
+begin
+  Result := TNoHighScoresFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoHighScoresFactory, 'org.allbinary.game.score.NoHighScoresFactory', @abConstructTNoHighScoresFactory);
   try
-  TNoHighScoresFactory.instance := TNoHighScoresFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNoHighScoresFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.score.NoHighScoresFactory', JClinitException);
   end;

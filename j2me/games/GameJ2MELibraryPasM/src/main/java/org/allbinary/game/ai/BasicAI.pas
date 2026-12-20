@@ -125,7 +125,7 @@ end;
 
 function TBasicAI.getName: string;
 begin
-        Exit(Self.ClassType.ClassName);
+        Exit(TJava.BinaryName(Self.ClassType));
 end;
     
 
@@ -149,6 +149,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicAI, 'org.allbinary.game.ai.BasicAI', nil);
   try
   TBasicAI.AI_VISITOR := TSmallIntegerSingletonFactory.getInstance().getAt(2);
   TBasicAI.ID := TSmallIntegerSingletonFactory.getInstance().getAt(1);

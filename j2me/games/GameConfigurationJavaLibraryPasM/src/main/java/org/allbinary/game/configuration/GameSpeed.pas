@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TGameSpeed = class(TObject)
   public
-    class var instance: TGameSpeed;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGameSpeed;
+    class function abRead_instance: TGameSpeed; static;
+    class property instance: TGameSpeed read abRead_instance;
     constructor Create;
         function getSpeed: Integer;
         function getDelay: Integer;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TGameSpeed.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGameSpeed.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGameSpeed.abRead_instance: TGameSpeed;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGameSpeed.Create;
 begin
@@ -72,10 +95,16 @@ begin
         Exit(TGameSpeed.instance);
 end;
 
+function abConstructTGameSpeed: TObject;
+begin
+  Result := TGameSpeed.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGameSpeed, 'org.allbinary.game.configuration.GameSpeed', @abConstructTGameSpeed);
   try
-  TGameSpeed.instance := TGameSpeed.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGameSpeed.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.GameSpeed', JClinitException);
   end;

@@ -30,7 +30,11 @@ type
   TAbIOSystem = class(TObject)
   public
     type_: string;
-    class var instance: TAbIOSystem;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TAbIOSystem;
+    class function abRead_instance: TAbIOSystem; static;
+    class property instance: TAbIOSystem read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TAbIOSystem; static;
@@ -46,6 +50,25 @@ procedure TAbIOSystem.InitFields;
 begin
   Self.type_ := 'java.io';
 end;
+class procedure TAbIOSystem.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TAbIOSystem.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TAbIOSystem.abRead_instance: TAbIOSystem;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TAbIOSystem.Create;
 begin
@@ -75,10 +98,16 @@ begin
         end;
 end;
 
+function abConstructTAbIOSystem: TObject;
+begin
+  Result := TAbIOSystem.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAbIOSystem, 'org.allbinary.logic.io.AbIOSystem', @abConstructTAbIOSystem);
   try
-  TAbIOSystem.instance := TAbIOSystem.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TAbIOSystem.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.io.AbIOSystem', JClinitException);
   end;

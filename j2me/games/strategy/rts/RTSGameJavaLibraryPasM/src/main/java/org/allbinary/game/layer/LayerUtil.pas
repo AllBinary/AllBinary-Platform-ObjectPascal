@@ -70,8 +70,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTLayerUtil: TObject;
+begin
+  Result := TLayerUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLayerUtil, 'org.allbinary.game.layer.LayerUtil', @abConstructTLayerUtil);
   try
   TLayerUtil.HASHTABLE := 'Hashtable: ';
   except

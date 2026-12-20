@@ -54,8 +54,14 @@ begin
         Exit(THighScoresCanvasInputProcessor.Create(highScoresCanvas_));
 end;
 
+function abConstructTHighScoresCanvasNoInputProcessorFactory: TObject;
+begin
+  Result := THighScoresCanvasNoInputProcessorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THighScoresCanvasNoInputProcessorFactory, 'org.allbinary.game.score.HighScoresCanvasNoInputProcessorFactory', @abConstructTHighScoresCanvasNoInputProcessorFactory);
   TJava.ClinitRan;
   {AB:END}
 

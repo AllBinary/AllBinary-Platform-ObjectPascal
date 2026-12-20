@@ -63,8 +63,14 @@ begin
         Exit(False);
 end;
 
+function abConstructTJ2MEUtil: TObject;
+begin
+  Result := TJ2MEUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TJ2MEUtil, 'org.allbinary.J2MEUtil', @abConstructTJ2MEUtil);
   TJava.ClinitRan;
   {AB:END}
 

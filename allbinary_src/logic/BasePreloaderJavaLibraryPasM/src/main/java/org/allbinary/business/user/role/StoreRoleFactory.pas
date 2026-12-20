@@ -32,7 +32,11 @@ type
     roles: TBasicArrayList;
     subscriberRoles: TBasicArrayList;
     wholesaleRoles: TBasicArrayList;
-    class var instance: TStoreRoleFactory;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TStoreRoleFactory;
+    class function abRead_instance: TStoreRoleFactory; static;
+    class property instance: TStoreRoleFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TStoreRoleFactory; static;
         constructor Create;
@@ -54,6 +58,25 @@ begin
   Self.subscriberRoles := TBasicArrayListD.Create();
   Self.wholesaleRoles := TBasicArrayListD.Create();
 end;
+class procedure TStoreRoleFactory.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TStoreRoleFactory.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TStoreRoleFactory.abRead_instance: TStoreRoleFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TStoreRoleFactory.getInstance: TStoreRoleFactory;
@@ -94,10 +117,16 @@ begin
         Exit(Self.wholesaleRoles);
 end;
 
+function abConstructTStoreRoleFactory: TObject;
+begin
+  Result := TStoreRoleFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStoreRoleFactory, 'org.allbinary.business.user.role.StoreRoleFactory', @abConstructTStoreRoleFactory);
   try
-  TStoreRoleFactory.instance := TStoreRoleFactory.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TStoreRoleFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.business.user.role.StoreRoleFactory', JClinitException);
   end;

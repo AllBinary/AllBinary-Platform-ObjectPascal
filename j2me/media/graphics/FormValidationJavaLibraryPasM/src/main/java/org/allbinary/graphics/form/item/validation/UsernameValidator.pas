@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TUsernameValidator, 'org.allbinary.graphics.form.item.validation.UsernameValidator', nil);
   TJava.ClinitRan;
   {AB:END}
 

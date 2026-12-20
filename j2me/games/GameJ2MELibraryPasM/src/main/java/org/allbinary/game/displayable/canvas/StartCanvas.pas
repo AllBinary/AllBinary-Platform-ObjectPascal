@@ -79,9 +79,9 @@ type
         procedure open; virtual;
         procedure close; virtual;
         function getSourceId: Integer; virtual;
-        procedure keyPressed(keyCode: Integer); virtual;
-        procedure keyReleased(keyCode: Integer); virtual;
-        procedure keyRepeated(keyCode: Integer); virtual;
+        procedure keyPressed(keyCode: Integer); override;
+        procedure keyReleased(keyCode: Integer); override;
+        procedure keyRepeated(keyCode: Integer); override;
         procedure keyPressedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure keyReleasedByDevice(keyCode: Integer; deviceId: Integer); override;
         procedure keyRepeatedByDevice(keyCode: Integer; deviceId: Integer); override;
@@ -138,7 +138,7 @@ type
         function isSingleThread: Boolean; override;
         function isRunningInAnotherThread: Boolean; virtual;
         function getGameInitializationInterfaceFactoryInterface: TBasicBuildGameInitializerFactory; virtual;
-        function getTitle: string; virtual;
+        function getTitle: string; override;
         function isPaused: Boolean; override;
         function getType: Integer; override;
   end;
@@ -912,6 +912,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStartCanvas, 'org.allbinary.game.displayable.canvas.StartCanvas', nil);
   try
   TStartCanvas.id := 0;
   TStartCanvas.BOT_GAME_STATS := 'Bot Game Statistics: ';

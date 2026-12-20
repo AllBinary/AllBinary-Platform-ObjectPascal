@@ -43,8 +43,14 @@ begin
     inherited Create;
 end;
 
+function abConstructTNoOperatingSystem: TObject;
+begin
+  Result := TNoOperatingSystem.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoOperatingSystem, 'org.allbinary.logic.system.os.NoOperatingSystem', @abConstructTNoOperatingSystem);
   try
   TNoOperatingSystem.NO_OPERATING_SYSTEM := TGenericOperatingSystem.Create();
   except

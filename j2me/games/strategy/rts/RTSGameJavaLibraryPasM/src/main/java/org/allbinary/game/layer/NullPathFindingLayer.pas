@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullPathFindingLayer = class(TInterfacedObject, IPathFindingLayerInterface, IDestroyableInterface, IGameKeyEventSourceInterface, IGroupInterfaceCompositeInterface, INamedInterface, IWaypointLayerInterface)
   public
-    class var NULL_PATH_FINDING_LAYER: TNullPathFindingLayer;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_PATH_FINDING_LAYER: TNullPathFindingLayer;
+    class function abRead_NULL_PATH_FINDING_LAYER: TNullPathFindingLayer; static;
+    class property NULL_PATH_FINDING_LAYER: TNullPathFindingLayer read abRead_NULL_PATH_FINDING_LAYER;
     function JavaObject: TObject;
     constructor Create;
         function getName: string; virtual;
@@ -71,6 +75,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TNullPathFindingLayer.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_PATH_FINDING_LAYER := TNullPathFindingLayer.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullPathFindingLayer.abRead_NULL_PATH_FINDING_LAYER: TNullPathFindingLayer;
+begin
+  abInitStatics();
+  Result := abValue_NULL_PATH_FINDING_LAYER;
+end;
+
 
 function TNullPathFindingLayer.JavaObject: TObject;
 begin
@@ -299,10 +322,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTNullPathFindingLayer: TObject;
+begin
+  Result := TNullPathFindingLayer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullPathFindingLayer, 'org.allbinary.game.layer.NullPathFindingLayer', @abConstructTNullPathFindingLayer);
   try
-  TNullPathFindingLayer.NULL_PATH_FINDING_LAYER := TNullPathFindingLayer.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullPathFindingLayer.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.NullPathFindingLayer', JClinitException);
   end;

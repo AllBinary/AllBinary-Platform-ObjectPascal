@@ -68,8 +68,14 @@ begin
     end;
 end;
 
+function abConstructTFinalPositionRaceTrackFactory: TObject;
+begin
+  Result := TFinalPositionRaceTrackFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TFinalPositionRaceTrackFactory, 'org.allbinary.media.graphics.geography.map.racetrack.FinalPositionRaceTrackFactory', @abConstructTFinalPositionRaceTrackFactory);
   try
   TFinalPositionRaceTrackFactory.FIRST_POSITION := 1;
   TFinalPositionRaceTrackFactory.index := TFinalPositionRaceTrackFactory.FIRST_POSITION;

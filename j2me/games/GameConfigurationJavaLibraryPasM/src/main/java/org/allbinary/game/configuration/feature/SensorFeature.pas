@@ -44,6 +44,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSensorFeature, 'org.allbinary.game.configuration.feature.SensorFeature', nil);
   TJava.ClinitRan;
   {AB:END}
 

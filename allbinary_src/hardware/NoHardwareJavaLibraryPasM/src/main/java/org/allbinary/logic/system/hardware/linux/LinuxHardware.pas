@@ -43,7 +43,7 @@ type
         function getUsb(index: Integer): IUsbInterface; virtual;
         function getVideo(index: Integer): IVideoInterface; virtual;
         function getComponent(index: Integer): IHardwareComponentInterface; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
         function compareTo(hardwareInterface_: IHardwareInterface): Boolean; virtual;
         function difference(hardwareInterface_: IHardwareInterface): TABHashtable<TObject, TObject>; virtual;
         function isNextHardware(nextLine: string): Boolean; virtual;
@@ -163,8 +163,14 @@ begin
         Exit(False);
 end;
 
+function abConstructTLinuxHardware: TObject;
+begin
+  Result := TLinuxHardware.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TLinuxHardware, 'org.allbinary.logic.system.hardware.linux.LinuxHardware', @abConstructTLinuxHardware);
   TJava.ClinitRan;
   {AB:END}
 

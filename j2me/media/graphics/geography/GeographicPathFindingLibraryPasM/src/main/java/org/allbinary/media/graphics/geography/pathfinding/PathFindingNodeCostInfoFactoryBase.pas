@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TPathFindingNodeCostInfoFactoryBase = class(TInterfacedObject, IPathFindingNodeCostInfoFactoryBaseInterface)
   public
-    class var NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE: TPathFindingNodeCostInfoFactoryBase;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE: TPathFindingNodeCostInfoFactoryBase;
+    class function abRead_NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE: TPathFindingNodeCostInfoFactoryBase; static;
+    class property NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE: TPathFindingNodeCostInfoFactoryBase read abRead_NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE;
     function JavaObject: TObject;
     constructor Create;
         procedure create_(geographicMapInterface: TBasicGeographicMap; comingFromGeographicMapCellPosition: TGeographicMapCellPosition; geographicMapCellPosition_: TGeographicMapCellPosition; costFromStart: Int64; costToEnd: Int64); virtual;
@@ -39,6 +43,25 @@ type
 implementation
 
 {AB:CODE}
+class procedure TPathFindingNodeCostInfoFactoryBase.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE := TPathFindingNodeCostInfoFactoryBase.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TPathFindingNodeCostInfoFactoryBase.abRead_NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE: TPathFindingNodeCostInfoFactoryBase;
+begin
+  abInitStatics();
+  Result := abValue_NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE;
+end;
+
 
 function TPathFindingNodeCostInfoFactoryBase.JavaObject: TObject;
 begin
@@ -64,10 +87,16 @@ begin
         raise SysUtils.Exception.Create('');
 end;
 
+function abConstructTPathFindingNodeCostInfoFactoryBase: TObject;
+begin
+  Result := TPathFindingNodeCostInfoFactoryBase.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPathFindingNodeCostInfoFactoryBase, 'org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfoFactoryBase', @abConstructTPathFindingNodeCostInfoFactoryBase);
   try
-  TPathFindingNodeCostInfoFactoryBase.NULL_PATH_FINDING_NODE_COST_INFO_FACTORY_BASE := TPathFindingNodeCostInfoFactoryBase.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TPathFindingNodeCostInfoFactoryBase.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.media.graphics.geography.pathfinding.PathFindingNodeCostInfoFactoryBase', JClinitException);
   end;

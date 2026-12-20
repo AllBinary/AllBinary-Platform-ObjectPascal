@@ -127,6 +127,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(THorizontalManeuverAI, 'org.allbinary.game.ag.ai.tactical.HorizontalManeuverAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

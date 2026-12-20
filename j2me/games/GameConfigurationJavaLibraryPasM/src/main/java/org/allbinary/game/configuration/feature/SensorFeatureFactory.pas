@@ -37,10 +37,11 @@ type
     YAW_MINUS_LEFT_PLUS_RIGHT: TSensorFeature;
     PITCH: TSensorFeature;
     ROLL: TSensorFeature;
-    class var abSingletonValue: TSensorFeatureFactory;
     class var abSingletonState: LongInt;
-    class function abReadSingleton: TSensorFeatureFactory; static;
-    class property instance: TSensorFeatureFactory read abReadSingleton;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TSensorFeatureFactory;
+    class function abRead_instance: TSensorFeatureFactory; static;
+    class property instance: TSensorFeatureFactory read abRead_instance;
     procedure InitFields;
         class function getInstance: TSensorFeatureFactory; static;
         constructor Create;
@@ -61,18 +62,23 @@ begin
   Self.PITCH := TSensorFeature.Create('Pitch');
   Self.ROLL := TSensorFeature.Create('Roll');
 end;
-class function TSensorFeatureFactory.abReadSingleton: TSensorFeatureFactory;
+class procedure TSensorFeatureFactory.abInitStatics;
 begin
   if TJava.BeginClassInit(abSingletonState) then begin
     try
-      abSingletonValue := TSensorFeatureFactory.Create();
+      abValue_instance := TSensorFeatureFactory.Create();
       InterlockedExchange(abSingletonState, -1);
     except
       InterlockedExchange(abSingletonState, -2);
       raise;
     end;
   end;
-  Result := abSingletonValue;
+end;
+
+class function TSensorFeatureFactory.abRead_instance: TSensorFeatureFactory;
+begin
+  abInitStatics();
+  Result := abValue_instance;
 end;
 
     
@@ -98,7 +104,7 @@ initialization
   {AB:INITIALIZATION}
   TJava.RegisterJavaType(TSensorFeatureFactory, 'org.allbinary.game.configuration.feature.SensorFeatureFactory', @abConstructTSensorFeatureFactory);
   try
-  {$ifndef AB_DESKTOP_ACTIVE_USE}TSensorFeatureFactory.abReadSingleton();{$endif}
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TSensorFeatureFactory.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.configuration.feature.SensorFeatureFactory', JClinitException);
   end;

@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullPlayerGameInputComposite = class(TInterfacedObject, IPlayerGameInputCompositeInterface, IGameInputInterface, INamedInterface)
   public
-    class var NULL_PLAYER_GAME_INPUT_COMPOSITE: TNullPlayerGameInputComposite;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_PLAYER_GAME_INPUT_COMPOSITE: TNullPlayerGameInputComposite;
+    class function abRead_NULL_PLAYER_GAME_INPUT_COMPOSITE: TNullPlayerGameInputComposite; static;
+    class property NULL_PLAYER_GAME_INPUT_COMPOSITE: TNullPlayerGameInputComposite read abRead_NULL_PLAYER_GAME_INPUT_COMPOSITE;
     function JavaObject: TObject;
     constructor Create;
         function getName: string; virtual;
@@ -44,6 +48,25 @@ uses
 
 
 {AB:CODE}
+class procedure TNullPlayerGameInputComposite.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_PLAYER_GAME_INPUT_COMPOSITE := TNullPlayerGameInputComposite.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullPlayerGameInputComposite.abRead_NULL_PLAYER_GAME_INPUT_COMPOSITE: TNullPlayerGameInputComposite;
+begin
+  abInitStatics();
+  Result := abValue_NULL_PLAYER_GAME_INPUT_COMPOSITE;
+end;
+
 
 function TNullPlayerGameInputComposite.JavaObject: TObject;
 begin
@@ -78,10 +101,16 @@ begin
         Exit(TNoPlayerGameInput.getInstance());
 end;
 
+function abConstructTNullPlayerGameInputComposite: TObject;
+begin
+  Result := TNullPlayerGameInputComposite.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullPlayerGameInputComposite, 'org.allbinary.game.input.NullPlayerGameInputComposite', @abConstructTNullPlayerGameInputComposite);
   try
-  TNullPlayerGameInputComposite.NULL_PLAYER_GAME_INPUT_COMPOSITE := TNullPlayerGameInputComposite.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullPlayerGameInputComposite.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.NullPlayerGameInputComposite', JClinitException);
   end;

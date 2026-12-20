@@ -163,8 +163,14 @@ begin
         Exit(Self.motionGestureRecognizer);
 end;
 
+function abConstructTAllMotionRecognizer: TObject;
+begin
+  Result := TAllMotionRecognizer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllMotionRecognizer, 'org.allbinary.input.motion.AllMotionRecognizer', @abConstructTAllMotionRecognizer);
   try
   TAllMotionRecognizer.index := 0;
   TAllMotionRecognizer.pointCircularPool := TGPointCircularPool.Create(40);

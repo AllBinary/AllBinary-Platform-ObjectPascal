@@ -29,7 +29,11 @@ type
   {AB:TYPES}
   TNullRTSGameLayerPositionFinder = class(TInterfacedObject, ILayerPositionFinderInterface)
   public
-    class var instance: TNullRTSGameLayerPositionFinder;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TNullRTSGameLayerPositionFinder;
+    class function abRead_instance: TNullRTSGameLayerPositionFinder; static;
+    class property instance: TNullRTSGameLayerPositionFinder read abRead_instance;
     function JavaObject: TObject;
         class function getInstance: TNullRTSGameLayerPositionFinder; static;
         constructor Create;
@@ -42,6 +46,25 @@ uses
 
 
 {AB:CODE}
+class procedure TNullRTSGameLayerPositionFinder.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TNullRTSGameLayerPositionFinder.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullRTSGameLayerPositionFinder.abRead_instance: TNullRTSGameLayerPositionFinder;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 function TNullRTSGameLayerPositionFinder.JavaObject: TObject;
 begin
@@ -69,10 +92,16 @@ begin
         Exit(layerInterface);
 end;
 
+function abConstructTNullRTSGameLayerPositionFinder: TObject;
+begin
+  Result := TNullRTSGameLayerPositionFinder.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullRTSGameLayerPositionFinder, 'org.allbinary.game.input.form.NullRTSGameLayerPositionFinder', @abConstructTNullRTSGameLayerPositionFinder);
   try
-  TNullRTSGameLayerPositionFinder.instance := TNullRTSGameLayerPositionFinder.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullRTSGameLayerPositionFinder.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.form.NullRTSGameLayerPositionFinder', JClinitException);
   end;

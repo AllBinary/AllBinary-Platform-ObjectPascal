@@ -31,7 +31,11 @@ type
   public
     BYTES_PER_FLOAT: Integer;
     NULL_FLOAT_BUFFER: TFloatBuffer;
-    class var instance: TGLUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TGLUtil;
+    class function abRead_instance: TGLUtil; static;
+    class property instance: TGLUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TGLUtil; static;
@@ -51,6 +55,25 @@ begin
   Self.BYTES_PER_FLOAT := 4;
   Self.NULL_FLOAT_BUFFER := TByteBuffer.allocateDirect(0).asFloatBuffer();
 end;
+class procedure TGLUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TGLUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TGLUtil.abRead_instance: TGLUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TGLUtil.Create;
 begin
@@ -156,10 +179,16 @@ begin
         end;
 end;
 
+function abConstructTGLUtil: TObject;
+begin
+  Result := TGLUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGLUtil, 'org.allbinary.opengles.GLUtil', @abConstructTGLUtil);
   try
-  TGLUtil.instance := TGLUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TGLUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.opengles.GLUtil', JClinitException);
   end;

@@ -94,8 +94,14 @@ procedure TAnyRandomDropCellPositionGenerator.processTick(allBinaryLayerManager_
 begin
 end;
 
+function abConstructTAnyRandomDropCellPositionGenerator: TObject;
+begin
+  Result := TAnyRandomDropCellPositionGenerator.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAnyRandomDropCellPositionGenerator, 'org.allbinary.media.graphics.geography.map.drop.AnyRandomDropCellPositionGenerator', @abConstructTAnyRandomDropCellPositionGenerator);
   TJava.ClinitRan;
   {AB:END}
 

@@ -58,8 +58,14 @@ begin
   InitFields;
 end;
 
+function abConstructTShader: TObject;
+begin
+  Result := TShader.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TShader, 'org.allbinary.graphics.opengles.shader.Shader', @abConstructTShader);
   TJava.ClinitRan;
   {AB:END}
 

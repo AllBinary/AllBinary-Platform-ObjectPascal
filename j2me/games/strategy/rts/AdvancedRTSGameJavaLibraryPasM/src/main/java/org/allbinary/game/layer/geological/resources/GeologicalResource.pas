@@ -102,6 +102,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGeologicalResource, 'org.allbinary.game.layer.geological.resources.GeologicalResource', nil);
   TJava.ClinitRan;
   {AB:END}
 

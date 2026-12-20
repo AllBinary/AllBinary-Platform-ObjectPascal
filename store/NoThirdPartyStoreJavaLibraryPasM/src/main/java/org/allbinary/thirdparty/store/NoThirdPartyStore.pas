@@ -52,8 +52,14 @@ begin
         Self.setAuthorized(True);
 end;
 
+function abConstructTNoThirdPartyStore: TObject;
+begin
+  Result := TNoThirdPartyStore.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNoThirdPartyStore, 'org.allbinary.thirdparty.store.NoThirdPartyStore', @abConstructTNoThirdPartyStore);
   TJava.ClinitRan;
   {AB:END}
 

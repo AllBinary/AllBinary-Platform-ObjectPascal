@@ -31,13 +31,17 @@ type
   public
     registrationCode: string;
     NAME: string;
-    class var SINGLETON: TRegistrationConfiguration;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TRegistrationConfiguration;
+    class function abRead_SINGLETON: TRegistrationConfiguration; static;
+    class property SINGLETON: TRegistrationConfiguration read abRead_SINGLETON;
     procedure InitFields;
         constructor Create;
         class function getInstance: TRegistrationConfiguration; static;
         procedure read;
         procedure write; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
         procedure setRegistrationCode(registrationCode: string); virtual;
         function getRegistrationCode: string; virtual;
   end;
@@ -54,6 +58,25 @@ begin
   Self.registrationCode := 'No Registration Code';
   Self.NAME := 'registrationid';
 end;
+class procedure TRegistrationConfiguration.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TRegistrationConfiguration.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TRegistrationConfiguration.abRead_SINGLETON: TRegistrationConfiguration;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
     
 
 constructor TRegistrationConfiguration.Create;
@@ -98,10 +121,16 @@ begin
         Exit(Self.registrationCode);
 end;
 
+function abConstructTRegistrationConfiguration: TObject;
+begin
+  Result := TRegistrationConfiguration.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRegistrationConfiguration, 'org.allbinary.logic.system.security.licensing.registration.RegistrationConfiguration', @abConstructTRegistrationConfiguration);
   try
-  TRegistrationConfiguration.SINGLETON := TRegistrationConfiguration.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TRegistrationConfiguration.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.logic.system.security.licensing.registration.RegistrationConfiguration', JClinitException);
   end;

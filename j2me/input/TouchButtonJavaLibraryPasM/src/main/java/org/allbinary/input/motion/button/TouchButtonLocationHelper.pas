@@ -43,7 +43,7 @@ type
         function getRowsRemainder: Integer; virtual;
         function getColumnsRemainderHalf: Integer; virtual;
         function getRowsRemainderHalf: Integer; virtual;
-        function toString: string; virtual;
+        function toString: string; override;
   end;
 
 implementation
@@ -138,8 +138,14 @@ begin
         Exit(stringBuffer.toString());
 end;
 
+function abConstructTTouchButtonLocationHelper: TObject;
+begin
+  Result := TTouchButtonLocationHelper.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTouchButtonLocationHelper, 'org.allbinary.input.motion.button.TouchButtonLocationHelper', @abConstructTTouchButtonLocationHelper);
   TJava.ClinitRan;
   {AB:END}
 

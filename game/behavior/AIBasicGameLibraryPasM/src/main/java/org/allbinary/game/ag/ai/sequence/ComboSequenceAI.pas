@@ -61,6 +61,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TComboSequenceAI, 'org.allbinary.game.ag.ai.sequence.ComboSequenceAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

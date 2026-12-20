@@ -234,8 +234,14 @@ procedure TBasicPlayer.setVolume(leftVolume: Integer; rightVolume: Integer);
 begin
 end;
 
+function abConstructTBasicPlayer: TObject;
+begin
+  Result := TBasicPlayer.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBasicPlayer, 'org.allbinary.media.audio.BasicPlayer', @abConstructTBasicPlayer);
   try
   TBasicPlayer.CONTROL_TYPE := 'ToneControl';
   except

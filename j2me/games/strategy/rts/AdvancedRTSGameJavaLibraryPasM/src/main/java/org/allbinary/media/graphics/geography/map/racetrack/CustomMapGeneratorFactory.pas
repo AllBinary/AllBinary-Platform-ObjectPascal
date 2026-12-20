@@ -52,8 +52,14 @@ begin
         Exit(TCustomMapGenerator.Create(raceTrackGeographicMap_));
 end;
 
+function abConstructTCustomMapGeneratorFactory: TObject;
+begin
+  Result := TCustomMapGeneratorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCustomMapGeneratorFactory, 'org.allbinary.media.graphics.geography.map.racetrack.CustomMapGeneratorFactory', @abConstructTCustomMapGeneratorFactory);
   TJava.ClinitRan;
   {AB:END}
 

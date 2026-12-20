@@ -38,8 +38,14 @@ begin
         end;
 end;
 
+function abConstructTCollision2DProcessor: TObject;
+begin
+  Result := TCollision2DProcessor.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCollision2DProcessor, 'org.allbinary.game.collision.Collision2DProcessor', @abConstructTCollision2DProcessor);
   TJava.ClinitRan;
   {AB:END}
 

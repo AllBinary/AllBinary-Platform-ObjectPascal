@@ -30,7 +30,11 @@ type
   TCompositeShaderUpdater = class(TShaderUpdater)
   public
     commonSeps: TCommonSeps;
-    class var instanceC: TCompositeShaderUpdater;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instanceC: TCompositeShaderUpdater;
+    class function abRead_instanceC: TCompositeShaderUpdater; static;
+    class property instanceC: TCompositeShaderUpdater read abRead_instanceC;
     procedure InitFields;
         class function getInstance: TCompositeShaderUpdater; static;
         constructor Create(uniformBlockArray: TArray<string>; uniformArray: TArray<string>; attributeArray: TArray<string>; attributeHandleArray: TArray<Integer>);
@@ -49,6 +53,25 @@ procedure TCompositeShaderUpdater.InitFields;
 begin
   Self.commonSeps := TCommonSeps.getInstance();
 end;
+class procedure TCompositeShaderUpdater.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instanceC := TCompositeShaderUpdater.Create(TStringUtil.getInstance().getArrayInstance(), TStringUtil.getInstance().getArrayInstance(), TStringUtil.getInstance().getArrayInstance(), TNullUtil.getInstance().NULL_INT_ARRAY);
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCompositeShaderUpdater.abRead_instanceC: TCompositeShaderUpdater;
+begin
+  abInitStatics();
+  Result := abValue_instanceC;
+end;
+
     
 
 class function TCompositeShaderUpdater.getInstance: TCompositeShaderUpdater;
@@ -75,8 +98,9 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCompositeShaderUpdater, 'org.allbinary.graphics.opengles.shader.CompositeShaderUpdater', nil);
   try
-  TCompositeShaderUpdater.instanceC := TCompositeShaderUpdater.Create(TStringUtil.getInstance().getArrayInstance(), TStringUtil.getInstance().getArrayInstance(), TStringUtil.getInstance().getArrayInstance(), TNullUtil.getInstance().NULL_INT_ARRAY);
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCompositeShaderUpdater.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.graphics.opengles.shader.CompositeShaderUpdater', JClinitException);
   end;

@@ -60,8 +60,14 @@ begin
         Exit(TGyroSensorFactory.allBinaryGyroSensor);
 end;
 
+function abConstructTGyroSensorFactory: TObject;
+begin
+  Result := TGyroSensorFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TGyroSensorFactory, 'org.allbinary.input.gyro.GyroSensorFactory', @abConstructTGyroSensorFactory);
   try
   TGyroSensorFactory.allBinaryGyroSensor := TAllBinaryOrientationSensor.NULL_ALLBINARY_ORIENTATION_SENSOR;
   except

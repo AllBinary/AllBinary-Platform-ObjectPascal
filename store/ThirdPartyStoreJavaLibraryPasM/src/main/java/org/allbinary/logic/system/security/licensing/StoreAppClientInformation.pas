@@ -66,6 +66,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TStoreAppClientInformation, 'org.allbinary.logic.system.security.licensing.StoreAppClientInformation', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -93,6 +93,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TProgressMidlet, 'org.allbinary.midlet.ProgressMidlet', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -81,8 +81,14 @@ begin
         Exit(allbinaryTiledLayer_);
 end;
 
+function abConstructTAllBinaryTiledLayerFactory: TObject;
+begin
+  Result := TAllBinaryTiledLayerFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryTiledLayerFactory, 'org.allbinary.game.layer.AllBinaryTiledLayerFactory', @abConstructTAllBinaryTiledLayerFactory);
   TJava.ClinitRan;
   {AB:END}
 

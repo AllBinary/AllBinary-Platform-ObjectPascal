@@ -143,8 +143,14 @@ begin
         Exit(TStringUtil.getInstance().getArrayInstance());
 end;
 
+function abConstructTAllBinaryMediaManager: TObject;
+begin
+  Result := TAllBinaryMediaManager.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAllBinaryMediaManager, 'org.allbinary.media.audio.AllBinaryMediaManager', @abConstructTAllBinaryMediaManager);
   try
   TAllBinaryMediaManager.THIS := 'AllBinaryMediaManagerNoMediaMIDP1';
   except

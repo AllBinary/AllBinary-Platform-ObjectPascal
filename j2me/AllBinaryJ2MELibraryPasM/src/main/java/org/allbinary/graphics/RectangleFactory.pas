@@ -46,8 +46,14 @@ begin
   inherited Create;
 end;
 
+function abConstructTRectangleFactory: TObject;
+begin
+  Result := TRectangleFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRectangleFactory, 'org.allbinary.graphics.RectangleFactory', @abConstructTRectangleFactory);
   try
   TRectangleFactory.SINGLETON := TRectangle.Create(TPointFactory.getInstance().ZERO_ZERO, 0, 0);
   TRectangleFactory.ARRAY_OF_ARRAYS := TJava.NewArray2<TRectangle>(0, 0);

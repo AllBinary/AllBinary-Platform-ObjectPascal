@@ -70,6 +70,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TMineLayerFactory, 'org.allbinary.game.ag.layer.weapon.mine.MineLayerFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

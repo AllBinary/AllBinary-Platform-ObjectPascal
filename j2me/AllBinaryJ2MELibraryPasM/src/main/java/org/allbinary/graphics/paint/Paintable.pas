@@ -65,8 +65,14 @@ procedure TPaintable.paintThreed(graphics_: TGraphics);
 begin
 end;
 
+function abConstructTPaintable: TObject;
+begin
+  Result := TPaintable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPaintable, 'org.allbinary.graphics.paint.Paintable', @abConstructTPaintable);
   TJava.ClinitRan;
   {AB:END}
 

@@ -63,6 +63,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TAngle, 'org.allbinary.math.Angle', nil);
   TJava.ClinitRan;
   {AB:END}
 

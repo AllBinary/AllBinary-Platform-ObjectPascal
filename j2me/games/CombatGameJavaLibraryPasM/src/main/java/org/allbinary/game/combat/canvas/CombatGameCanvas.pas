@@ -126,6 +126,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCombatGameCanvas, 'org.allbinary.game.combat.canvas.CombatGameCanvas', nil);
   try
   TCombatGameCanvas.basicLayerProcessor := nil;
   except

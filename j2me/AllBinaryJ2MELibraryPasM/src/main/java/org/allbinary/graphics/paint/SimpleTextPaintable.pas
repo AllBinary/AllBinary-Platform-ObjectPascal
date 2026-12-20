@@ -130,6 +130,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TSimpleTextPaintable, 'org.allbinary.graphics.paint.SimpleTextPaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

@@ -207,6 +207,11 @@ begin
         Exit(Self.hashtable);
 end;
 
+function abConstructTInputMapping: TObject;
+begin
+  Result := TInputMapping.Create;
+end;
+
 
 procedure TInputToGameKeyMapping.InitFields;
 begin
@@ -425,10 +430,17 @@ begin
         end;
 end;
 
+function abConstructTInputToGameKeyMapping: TObject;
+begin
+  Result := TInputToGameKeyMapping.Create;
+end;
+
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TInputMapping, 'org.allbinary.game.input.mapping.InputMapping', @abConstructTInputMapping);
   TJava.ClinitRan;
+  TJava.RegisterJavaType(TInputToGameKeyMapping, 'org.allbinary.game.input.mapping.InputToGameKeyMapping', @abConstructTInputToGameKeyMapping);
   try
   TInputToGameKeyMapping.instance := TJava.Box(TNullUtil.getInstance().NULL_OBJECT);
   except

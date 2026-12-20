@@ -31,7 +31,11 @@ type
   TResourceUtil = class(TObject)
   public
     logUtil: TLogUtil;
-    class var instance: TResourceUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TResourceUtil;
+    class function abRead_instance: TResourceUtil; static;
+    class property instance: TResourceUtil read abRead_instance write abValue_instance;
     procedure InitFields;
         class function getInstance: TResourceUtil; static;
         constructor Create;
@@ -52,6 +56,25 @@ procedure TResourceUtil.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TResourceUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TResourceUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TResourceUtil.abRead_instance: TResourceUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
     
 
 class function TResourceUtil.getInstance: TResourceUtil;
@@ -149,7 +172,9 @@ var
   resourcePath: string;
   inputStream: TInputStream;
 begin
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_ := nil;
+    try
+        stringMaker_.Free; stringMaker_ := TStringMaker.Create();
         index := (System.Pos(TJava.ToString(TCommonSeps.getInstance().COLON), resource) - 1);
         resourcePath := System.Copy(resource, ((index) + (startIndex)) + 1, MaxInt);
         inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
@@ -157,6 +182,9 @@ begin
             Exit(inputStream);
         end;
         Exit(inputStream);
+    finally
+        stringMaker_.Free;
+    end;
 end;
     
 
@@ -164,10 +192,16 @@ procedure TResourceUtil.addResource(resource: string; value: Integer);
 begin
 end;
 
+function abConstructTResourceUtil: TObject;
+begin
+  Result := TResourceUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TResourceUtil, 'org.allbinary.data.resource.ResourceUtil', @abConstructTResourceUtil);
   try
-  TResourceUtil.instance := TResourceUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TResourceUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.data.resource.ResourceUtil', JClinitException);
   end;

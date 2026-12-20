@@ -49,8 +49,14 @@ begin
         Exit(TRendererInitializedStupidTimerFactory.instance);
 end;
 
+function abConstructTRendererInitializedStupidTimerFactory: TObject;
+begin
+  Result := TRendererInitializedStupidTimerFactory.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TRendererInitializedStupidTimerFactory, 'org.allbinary.time.RendererInitializedStupidTimerFactory', @abConstructTRendererInitializedStupidTimerFactory);
   try
   TRendererInitializedStupidTimerFactory.instance := TStupidTimer.Create();
   except

@@ -79,6 +79,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TBoundBounceAI, 'org.allbinary.game.ag.ai.BoundBounceAI', nil);
   TJava.ClinitRan;
   {AB:END}
 

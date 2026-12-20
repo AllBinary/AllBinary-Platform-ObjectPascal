@@ -30,7 +30,11 @@ type
   TOnDemandResources = class(TObject)
   public
     logUtil: TLogUtil;
-    class var NULL_ON_DEMAND_RESOURCES: TOnDemandResources;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_NULL_ON_DEMAND_RESOURCES: TOnDemandResources;
+    class function abRead_NULL_ON_DEMAND_RESOURCES: TOnDemandResources; static;
+    class property NULL_ON_DEMAND_RESOURCES: TOnDemandResources read abRead_NULL_ON_DEMAND_RESOURCES;
     procedure InitFields;
         constructor Create;
         procedure waitFor; virtual;
@@ -46,6 +50,25 @@ procedure TOnDemandResources.InitFields;
 begin
   Self.logUtil := TLogUtil.getInstance();
 end;
+class procedure TOnDemandResources.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_NULL_ON_DEMAND_RESOURCES := TOnDemandResources.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TOnDemandResources.abRead_NULL_ON_DEMAND_RESOURCES: TOnDemandResources;
+begin
+  abInitStatics();
+  Result := abValue_NULL_ON_DEMAND_RESOURCES;
+end;
+
     
 
 constructor TOnDemandResources.Create;
@@ -73,10 +96,16 @@ begin
         Exit(0);
 end;
 
+function abConstructTOnDemandResources: TObject;
+begin
+  Result := TOnDemandResources.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TOnDemandResources, 'org.allbinary.game.layer.resources.OnDemandResources', @abConstructTOnDemandResources);
   try
-  TOnDemandResources.NULL_ON_DEMAND_RESOURCES := TOnDemandResources.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TOnDemandResources.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.layer.resources.OnDemandResources', JClinitException);
   end;

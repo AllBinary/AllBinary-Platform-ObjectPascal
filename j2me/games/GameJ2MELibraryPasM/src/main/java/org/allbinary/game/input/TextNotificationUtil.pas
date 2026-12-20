@@ -32,7 +32,11 @@ type
     TWO: Integer;
     FALSE_: Boolean;
     gameNotificationEventHandler: TGameNotificationEventHandler;
-    class var instance: TTextNotificationUtil;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TTextNotificationUtil;
+    class function abRead_instance: TTextNotificationUtil; static;
+    class property instance: TTextNotificationUtil read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TTextNotificationUtil; static;
@@ -55,6 +59,25 @@ begin
   Self.FALSE_ := TBooleanFactory.getInstance().FALSE_;
   Self.gameNotificationEventHandler := TGameNotificationEventHandler.getInstance();
 end;
+class procedure TTextNotificationUtil.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TTextNotificationUtil.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TTextNotificationUtil.abRead_instance: TTextNotificationUtil;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TTextNotificationUtil.Create;
 begin
@@ -102,10 +125,16 @@ begin
         Self.gameNotificationEventHandler.fireEvent(gameNotificationEvent_);
 end;
 
+function abConstructTTextNotificationUtil: TObject;
+begin
+  Result := TTextNotificationUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTextNotificationUtil, 'org.allbinary.game.input.TextNotificationUtil', @abConstructTTextNotificationUtil);
   try
-  TTextNotificationUtil.instance := TTextNotificationUtil.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TTextNotificationUtil.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.TextNotificationUtil', JClinitException);
   end;

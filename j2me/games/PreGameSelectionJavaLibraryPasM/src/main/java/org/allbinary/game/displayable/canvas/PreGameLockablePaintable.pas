@@ -75,6 +75,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TPreGameLockablePaintable, 'org.allbinary.game.displayable.canvas.PreGameLockablePaintable', nil);
   TJava.ClinitRan;
   {AB:END}
 

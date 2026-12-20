@@ -95,8 +95,14 @@ begin
         Exit(Self.enabled);
 end;
 
+function abConstructTIntermission: TObject;
+begin
+  Result := TIntermission.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TIntermission, 'org.allbinary.game.Intermission', @abConstructTIntermission);
   TJava.ClinitRan;
   {AB:END}
 

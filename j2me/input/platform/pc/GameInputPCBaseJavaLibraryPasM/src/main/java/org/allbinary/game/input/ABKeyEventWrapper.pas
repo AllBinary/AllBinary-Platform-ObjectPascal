@@ -218,7 +218,11 @@ type
     VK_ALT_GRAPH: Integer;
     VK_BEGIN: Integer;
     VK_UNDEFINED: Integer;
-    class var instance: TABKeyEventWrapper;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TABKeyEventWrapper;
+    class function abRead_instance: TABKeyEventWrapper; static;
+    class property instance: TABKeyEventWrapper read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TABKeyEventWrapper; static;
@@ -423,6 +427,25 @@ begin
   Self.VK_BEGIN := TKeyEvent.VK_BEGIN;
   Self.VK_UNDEFINED := TKeyEvent.VK_UNDEFINED;
 end;
+class procedure TABKeyEventWrapper.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TABKeyEventWrapper.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TABKeyEventWrapper.abRead_instance: TABKeyEventWrapper;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TABKeyEventWrapper.Create;
 begin
@@ -436,10 +459,16 @@ begin
         Exit(TABKeyEventWrapper.instance);
 end;
 
+function abConstructTABKeyEventWrapper: TObject;
+begin
+  Result := TABKeyEventWrapper.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TABKeyEventWrapper, 'org.allbinary.game.input.ABKeyEventWrapper', @abConstructTABKeyEventWrapper);
   try
-  TABKeyEventWrapper.instance := TABKeyEventWrapper.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TABKeyEventWrapper.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.input.ABKeyEventWrapper', JClinitException);
   end;

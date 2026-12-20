@@ -73,6 +73,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTimedFireAI, 'org.allbinary.game.ag.ai.scroller.TimedFireAI', nil);
   try
   TTimedFireAI.TIME := TSmallIntegerSingletonFactory.getInstance().getAt(1);
   except

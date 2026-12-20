@@ -95,6 +95,7 @@ end;
 
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TVectorToImageArrayRotationAnimationFactory, 'org.allbinary.animation.image.VectorToImageArrayRotationAnimationFactory', nil);
   TJava.ClinitRan;
   {AB:END}
 

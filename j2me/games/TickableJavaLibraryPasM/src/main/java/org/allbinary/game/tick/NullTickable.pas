@@ -30,7 +30,11 @@ type
   TNullTickable = class(TInterfacedObject, ITickableInterface, INamedInterface)
   public
     NAME: string;
-    class var SINGLETON: TNullTickable;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_SINGLETON: TNullTickable;
+    class function abRead_SINGLETON: TNullTickable; static;
+    class property SINGLETON: TNullTickable read abRead_SINGLETON;
     procedure InitFields;
     function JavaObject: TObject;
     constructor Create;
@@ -47,6 +51,25 @@ procedure TNullTickable.InitFields;
 begin
   Self.NAME := 'NulLTickable';
 end;
+class procedure TNullTickable.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_SINGLETON := TNullTickable.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TNullTickable.abRead_SINGLETON: TNullTickable;
+begin
+  abInitStatics();
+  Result := abValue_SINGLETON;
+end;
+
 
 function TNullTickable.JavaObject: TObject;
 begin
@@ -77,10 +100,16 @@ begin
         Exit(Self.NAME);
 end;
 
+function abConstructTNullTickable: TObject;
+begin
+  Result := TNullTickable.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TNullTickable, 'org.allbinary.game.tick.NullTickable', @abConstructTNullTickable);
   try
-  TNullTickable.SINGLETON := TNullTickable.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TNullTickable.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.game.tick.NullTickable', JClinitException);
   end;

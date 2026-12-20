@@ -119,8 +119,14 @@ begin
         Exit((timeDelta) - (time));
 end;
 
+function abConstructTTimeUtil: TObject;
+begin
+  Result := TTimeUtil.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TTimeUtil, 'org.allbinary.time.TimeUtil', @abConstructTTimeUtil);
   try
   TTimeUtil.instance := TTimeUtil.Create();
   TTimeUtil.calendar := TCalendar.getInstance();

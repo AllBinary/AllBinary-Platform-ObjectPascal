@@ -55,7 +55,11 @@ type
     QUOTE_END: string;
     COMMENT: string;
     INDENT: string;
-    class var instance: TCommonSeps;
+    class var abSingletonState: LongInt;
+    class procedure abInitStatics; static;
+    class var abValue_instance: TCommonSeps;
+    class function abRead_instance: TCommonSeps; static;
+    class property instance: TCommonSeps read abRead_instance;
     procedure InitFields;
     constructor Create;
         class function getInstance: TCommonSeps; static;
@@ -97,6 +101,25 @@ begin
   Self.COMMENT := '//';
   Self.INDENT := '    ';
 end;
+class procedure TCommonSeps.abInitStatics;
+begin
+  if TJava.BeginClassInit(abSingletonState) then begin
+    try
+      abValue_instance := TCommonSeps.Create();
+      InterlockedExchange(abSingletonState, -1);
+    except
+      InterlockedExchange(abSingletonState, -2);
+      raise;
+    end;
+  end;
+end;
+
+class function TCommonSeps.abRead_instance: TCommonSeps;
+begin
+  abInitStatics();
+  Result := abValue_instance;
+end;
+
 
 constructor TCommonSeps.Create;
 begin
@@ -110,10 +133,16 @@ begin
         Exit(TCommonSeps.instance);
 end;
 
+function abConstructTCommonSeps: TObject;
+begin
+  Result := TCommonSeps.Create;
+end;
+
 initialization
   {AB:INITIALIZATION}
+  TJava.RegisterJavaType(TCommonSeps, 'org.allbinary.string.CommonSeps', @abConstructTCommonSeps);
   try
-  TCommonSeps.instance := TCommonSeps.Create();
+  {$ifndef AB_DESKTOP_ACTIVE_USE}TCommonSeps.abInitStatics();{$endif}
   except
     on JClinitException: TObject do TJava.ClinitLeft('org.allbinary.string.CommonSeps', JClinitException);
   end;
