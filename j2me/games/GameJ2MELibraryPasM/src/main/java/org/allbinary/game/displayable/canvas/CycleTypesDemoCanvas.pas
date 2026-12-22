@@ -267,9 +267,12 @@ var
   scrollSelectionForm_: TScrollSelectionForm;
   formType_: TFormType;
   rectangle_: TRectangle;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
-            Self.logUtil.putF(TStringMaker.Create().append(Self.commonLabels.START_LABEL).append(Self.displayInfo.toString()).toString(), TJava.Box(Self), Self.canvasStrings.ON_DISPLAY_CHANGE_EVENT);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonLabels.START_LABEL).append(Self.displayInfo.toString()).toString(), TJava.Box(Self), Self.canvasStrings.ON_DISPLAY_CHANGE_EVENT);
             scrollSelectionForm_ := Self.getMenuForm();
             if (scrollSelectionForm_) <> (nil) then begin
                 formType_ := TFormTypeFactory.getInstance().getFormType();
@@ -282,6 +285,9 @@ begin
             Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.canvasStrings.ON_DISPLAY_CHANGE_EVENT, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -375,13 +381,16 @@ var
   scrollSelectionForm_: TScrollSelectionForm;
   formType2: TFormType;
   rectangle2: TRectangle;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         Self.close();
         commandTextItemArrayFactory_ := TDemoLimitedCommandTextItemArrayFactory.getInstance().getCommandTextItemArrayFactory();
         items := commandTextItemArrayFactory_.getInstance(Self.getCommandStack(), Self.basicColorFactory.BLACK, Self.basicColorFactory.WHITE);
         formType_ := TFormTypeFactory.getInstance().getFormType();
         rectangle_ := Self.formUtil.createFormRectangle();
-        TPreLogUtil.put(TStringMaker.Create().append(Self.commonLabels.START_LABEL).append(Self.displayInfo.toString()).toString(), TJava.Box(Self), 'initMenu');
+        TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonLabels.START_LABEL).append(Self.displayInfo.toString()).toString(), TJava.Box(Self), 'initMenu');
         scrollSelectionForm_ := TCommandCurrentSelectionFormFactory.getInstance(TStringUtil.getInstance().EMPTY_STRING, items, rectangle_, formType_, 15, True, Self.basicColorFactory.BLACK, Self.basicColorFactory.WHITE);
         Self.setMenuForm(scrollSelectionForm_);
         formType2 := TFormTypeFactory.getInstance().getFormType();
@@ -391,6 +400,9 @@ begin
             Self.setMenuInputProcessor(TCommandFormInputProcessor.Create(TBasicArrayListD.Create(), -1, Self, Self.getMenuForm()));
         end;
         Self.open();
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -456,7 +468,10 @@ procedure TDemoCanvas.addGameKeyEvent(keyCode: Integer; repeated: Boolean);
 var
   gameKey_: TGameKey;
   gameKeyEvent_: TGameKeyEvent;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(Self, keyCode);
             if (gameKey_) <> (Self.NONE) then begin
@@ -465,7 +480,7 @@ begin
             end else begin
                 if (Self.lastKeyNotMapped) <> (keyCode) then begin
                     Self.lastKeyNotMapped := keyCode;
-                    Self.logUtil.putF(TStringMaker.Create().append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
+                    Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
                 end;
             end;
         except
@@ -473,6 +488,9 @@ begin
             Self.logUtil.put('Key Event Error', TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -480,20 +498,26 @@ procedure TDemoCanvas.removeGameKeyEvent(keyCode: Integer; repeated: Boolean);
 var
   gameKey_: TGameKey;
   gameKeyEvent_: TGameKeyEvent;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(Self, keyCode);
             if (gameKey_) <> (Self.NONE) then begin
                 gameKeyEvent_ := Self.gameKeyEventFactory.getInstanceForInput(Self, gameKey_);
                 TUpGameKeyEventHandler.getInstance().fireEvent(gameKeyEvent_);
             end else begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT);
+                Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT);
             end;
         except
             on e: SysUtils.Exception do begin
             Self.logUtil.put('Key Event Error', TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -536,9 +560,16 @@ end;
     
 
 function TDemoCanvas.isGameOver: Boolean;
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.commonStrings.NOT_IMPLEMENTED).append(' since not a game').toString(), TJava.Box(Self), 'isGameOver');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonStrings.NOT_IMPLEMENTED).append(' since not a game').toString(), TJava.Box(Self), 'isGameOver');
         Exit(False);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -690,15 +721,21 @@ end;
 procedure TDemoCanvas.start;
 var
   gameCanvas: TAllBinaryGameCanvas;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         gameCanvas := Self.gameCanvas;
-        TPreLogUtil.put(TStringMaker.Create().append('Game Thread in DemoCanvas: ').append(Self.stringUtil.toString(gameCanvas)).toString(), TJava.Box(Self), Self.commonStrings.START);
+        TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Game Thread in DemoCanvas: ').append(Self.stringUtil.toString(gameCanvas)).toString(), TJava.Box(Self), Self.commonStrings.START);
         Self.canvasThread := Self.threadFactoryUtil.getInstanceGameCanvasRunnable(gameCanvas);
         Self.gameCanvas.setThread(Self.canvasThread);
         Self.threadFactoryUtil.start(Self.canvasThread);
         if (Self.getWait()) = (TNullWaitGameRunnable.getInstance().WAIT) then begin
             Self.setWait(Self.getTempWait());
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -916,10 +953,13 @@ procedure TDemoCanvas.end_;
 var
   progressCanvas_: TProgressCanvas;
   features_: TFeatures;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         progressCanvas_ := TProgressCanvasFactory.getInstance();
         features_ := TFeatures.getInstance();
-        Self.baseGameStatistics.add(TStringMaker.Create().append(TDemoCanvas.BOT_GAME_STATS).append(Self.baseGameStatistics.toString()).append(TCommonSeps.getInstance().NEW_LINE).toString());
+        Self.baseGameStatistics.add(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TDemoCanvas.BOT_GAME_STATS).append(Self.baseGameStatistics.toString()).append(TCommonSeps.getInstance().NEW_LINE).toString());
         Self.baseGameStatistics.init();
         if features_.isFeature(TMainFeatureFactory.getInstance().LOAD_ONDEMAND) then begin
             progressCanvas_.start();
@@ -928,6 +968,9 @@ begin
         Self.close();
         TDisplayChangeEventHandler.getInstance().removeListener(Self);
         Self.stopGameDemo();
+    finally
+        abT1.Free;
+    end;
 end;
     
 

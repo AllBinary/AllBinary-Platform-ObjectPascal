@@ -171,8 +171,15 @@ end;
     
 
 function TRotationAnimation.toString: string;
+var
+  abT1: TStringMaker;
 begin
-        Exit(TStringMaker.Create().append(inherited toString()).append('circularIndexUtil: ').append(Self.circularIndexUtil.toString()).append('angleInfo: ').append(Self.angleInfo.toString()).toString());
+        abT1 := nil;
+    try
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(inherited toString()).append('circularIndexUtil: ').append(Self.circularIndexUtil.toString()).append('angleInfo: ').append(Self.angleInfo.toString()).toString());
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

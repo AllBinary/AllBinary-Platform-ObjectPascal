@@ -394,20 +394,26 @@ procedure TStartCanvas.addGameKeyEvent(keyCode: Integer; repeated: Boolean);
 var
   gameKey_: TGameKey;
   gameKeyEvent_: TGameKeyEvent;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(Self, keyCode);
             if (gameKey_) <> (Self.NONE) then begin
                 gameKeyEvent_ := Self.gameKeyEventFactory.getInstanceForInput(Self, gameKey_);
                 TDownGameKeyEventHandler.getInstance().fireEvent(gameKeyEvent_);
             end else begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
+                Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
             end;
         except
             on e: SysUtils.Exception do begin
             Self.logUtil.put('Key Event Error', TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -415,20 +421,26 @@ procedure TStartCanvas.removeGameKeyEvent(keyCode: Integer; repeated: Boolean);
 var
   gameKey_: TGameKey;
   gameKeyEvent_: TGameKeyEvent;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(Self, keyCode);
             if (gameKey_) <> (Self.NONE) then begin
                 gameKeyEvent_ := Self.gameKeyEventFactory.getInstanceForInput(Self, gameKey_);
                 TUpGameKeyEventHandler.getInstance().fireEvent(gameKeyEvent_);
             end else begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT);
+                Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT);
             end;
         except
             on e: SysUtils.Exception do begin
             Self.logUtil.put('Key Event Error', TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -467,9 +479,16 @@ end;
     
 
 function TStartCanvas.isGameOver: Boolean;
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.commonStrings.NOT_IMPLEMENTED).append(' since not a game').toString(), TJava.Box(Self), 'isGameOver');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonStrings.NOT_IMPLEMENTED).append(' since not a game').toString(), TJava.Box(Self), 'isGameOver');
         Exit(False);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -714,9 +733,12 @@ end;
 procedure TStartCanvas.end_;
 var
   progressCanvas_: TProgressCanvas;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         progressCanvas_ := TProgressCanvasFactory.getInstance();
-        Self.baseGameStatistics.add(TStringMaker.Create().append(TStartCanvas.BOT_GAME_STATS).append(Self.baseGameStatistics.toString()).append(TCommonSeps.getInstance().NEW_LINE).toString());
+        Self.baseGameStatistics.add(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TStartCanvas.BOT_GAME_STATS).append(Self.baseGameStatistics.toString()).append(TCommonSeps.getInstance().NEW_LINE).toString());
         Self.baseGameStatistics.init();
         if Self.features.isFeature(TMainFeatureFactory.getInstance().LOAD_ONDEMAND) then begin
             progressCanvas_.start();
@@ -724,6 +746,9 @@ begin
         Self.logUtil.putF('Demo End', TJava.Box(Self), Self.commonStrings.RUN);
         Self.close();
         TDisplayChangeEventHandler.getInstance().removeListener(Self);
+    finally
+        abT1.Free;
+    end;
 end;
     
 

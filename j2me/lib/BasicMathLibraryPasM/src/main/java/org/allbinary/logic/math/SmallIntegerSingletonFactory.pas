@@ -102,17 +102,22 @@ function TSmallIntegerSingletonFactory.getMin: Integer;
 var
   minAllowed: Integer;
   logUtil_: TLogUtil;
+  abT1: TStringMaker;
+  abT2: TStringMaker;
 begin
+        abT1 := nil;
+        abT2 := nil;
+    try
         minAllowed := Self.getMinAllowed();
         if (Self.MIN) <= (minAllowed) then begin
             if TJ2MEUtil.isJ2ME() then begin
             end else if TAndroidUtil.isAndroid() then begin
                 logUtil_ := TLogUtil.getInstance();
-                logUtil_.putF(TStringMaker.Create().append('Android InputFactory was initialized before GameMidlet: ').appendint(Self.MIN).toString(), TJava.Box(Self), 'getMin');
+                logUtil_.putF(TJava.Assign<TStringMaker>(abT2, TStringMaker.Create()).append('Android InputFactory was initialized before GameMidlet: ').appendint(Self.MIN).toString(), TJava.Box(Self), 'getMin');
                 Self.initWithRange($291, 6);
             end else begin
                 logUtil_ := TLogUtil.getInstance();
-                logUtil_.putF(TStringMaker.Create().append('InputFactory was initialized before GameMidlet or KeyFactoryInitializer - Currently this is occurs on JS build by TouchMotionGestureFactory constructor: ').appendint(Self.MIN).toString(), TJava.Box(Self), 'getMin');
+                logUtil_.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('InputFactory was initialized before GameMidlet or KeyFactoryInitializer - Currently this is occurs on JS build by TouchMotionGestureFactory constructor: ').appendint(Self.MIN).toString(), TJava.Box(Self), 'getMin');
                 Self.initWithRange($2D0, 6);
             end;
         end;
@@ -121,6 +126,10 @@ begin
             logUtil_.put('This means you loaded the InputFactory before determining the platform input size requirements.', TJava.Box(Self), 'getMin', TJava.Box(SysUtils.Exception.Create('')));
         end;
         Exit(Self.MIN);
+    finally
+        abT1.Free;
+        abT2.Free;
+    end;
 end;
     
 

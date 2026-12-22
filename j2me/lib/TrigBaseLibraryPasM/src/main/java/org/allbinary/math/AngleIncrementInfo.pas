@@ -92,8 +92,15 @@ end;
     
 
 function TAngleIncrementInfo.toString: string;
+var
+  abT1: TStringMaker;
 begin
-        Exit(TStringMaker.Create().append(TAngleIncrementInfo.INCREMENT).appendshort(Self.angleIncrement).toString());
+        abT1 := nil;
+    try
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TAngleIncrementInfo.INCREMENT).appendshort(Self.angleIncrement).toString());
+    finally
+        abT1.Free;
+    end;
 end;
     
 

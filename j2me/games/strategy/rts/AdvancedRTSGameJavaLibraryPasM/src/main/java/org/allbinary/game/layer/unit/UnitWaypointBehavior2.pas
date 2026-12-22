@@ -630,7 +630,9 @@ function TUnitWaypointBehavior2.getCurrentTargetingStateString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         if TJava.ToObject(Self.currentTargetLayerInterfaceP) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
             stringBuffer.append(TUnitWaypointBehavior2.TARGET_LAYER);
             stringBuffer.append(Self.commonSeps.SPACE);
@@ -641,6 +643,9 @@ begin
             stringBuffer.appendint(Integer(TJava.ToIntegral(Self.getCurrentTargetDistance())));
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

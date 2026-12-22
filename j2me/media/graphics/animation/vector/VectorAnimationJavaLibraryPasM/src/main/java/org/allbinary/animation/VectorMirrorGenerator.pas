@@ -138,10 +138,15 @@ function TVectorMirrorGenerator.getInstance(pointBasicArrayList: TBasicArrayList
 var
   graphicsPipe: TBasicGraphicsPipeline;
 begin
-        graphicsPipe := TBasicGraphicsPipeline.Create(pointBasicArrayList);
+        graphicsPipe := nil;
+    try
+        graphicsPipe.Free; graphicsPipe := nil; graphicsPipe := TBasicGraphicsPipeline.Create(pointBasicArrayList);
         graphicsPipe.createMatrix();
         graphicsPipe.mirror(width);
         Exit(graphicsPipe.getMatrix());
+    finally
+        graphicsPipe.Free;
+    end;
 end;
 
 function abConstructTVectorMirrorGenerator: TObject;

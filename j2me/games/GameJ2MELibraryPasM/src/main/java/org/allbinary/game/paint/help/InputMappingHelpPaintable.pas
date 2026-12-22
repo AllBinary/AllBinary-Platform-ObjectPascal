@@ -107,10 +107,12 @@ var
   index2: Integer;
   index: Integer;
 begin
+        stringMaker_ := nil;
+    try
         font_ := graphics_.getFont();
         updateMyFontProperties_ := TUpdateMyFontProperties.Create();
         updateMyFontProperties_.charHeight := font_.getHeight();
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         inputInfo := Self.inputInfo;
         size := System.Length(inputInfo);
         updateMyFontProperties_.actionStringArray := TJava.NewArray<string>(size);
@@ -159,6 +161,9 @@ begin
         end;
         Self.updateMyFontProperties := updateMyFontProperties_;
         inherited updateMeasurement(graphics_);
+    finally
+        stringMaker_.Free;
+    end;
 end;
     
 
@@ -179,7 +184,9 @@ var
   indexOfSelectedInput: Integer;
   index: Integer;
 begin
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_ := nil;
+    try
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         Self.logUtil.putF(stringMaker_.append(TCommonLabels.getInstance().START_LABEL).append('selected GameKey: ').append(Self.stringUtil.toString(selectedGameKey)).append(' Input: ').append(Self.stringUtil.toString(selectedInput)).toString(), TJava.Box(Self), Self.commonStrings.UPDATE);
         gameKeyMapping := TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance();
         size := System.Length(Self.gameInputMappingArray);
@@ -220,6 +227,9 @@ begin
         Self.inputBasicColorArray := inputBasicColorArray;
         inherited setInputInfoP(keyInfo);
         Self.myFontProcessor := Self.updateMyFontProcessor;
+    finally
+        stringMaker_.Free;
+    end;
 end;
     
 
@@ -230,7 +240,9 @@ var
   size: Integer;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         
         size := keyList.size();
         for index := 0 to size - 1 do begin
@@ -249,6 +261,9 @@ begin
             end;
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

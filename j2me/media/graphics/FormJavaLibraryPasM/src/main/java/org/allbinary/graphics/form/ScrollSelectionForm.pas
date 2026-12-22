@@ -271,13 +271,15 @@ var
   diffX: Integer;
   index: Integer;
 begin
+        stringBuffer := nil;
+    try
         start := Self.getStartIndex();
         size := Self.size();
         dx := Self.getDx();
         dy := Self.getDy();
         formTypeFactory_ := TFormTypeFactory.getInstance();
         commonLabels_ := TCommonLabels.getInstance();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(commonLabels_.START_LABEL);
         stringBuffer.appendint(start);
         stringBuffer.append(TCommonSeps.getInstance().SPACE);
@@ -319,6 +321,9 @@ begin
             end;
         end;
         Exit(-1);
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -363,12 +368,19 @@ end;
     
 
 function TScrollSelectionForm.isInForm(point: TGPoint): Boolean;
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         if Self.rectangleCollisionUtil.isInside(Self.x, (Self.y) - (Self.halfBorder), (Self.rectangle.getMaxX()) + (Self.border), (Self.rectangle.getMaxY()) + (Self.border), point.getX(), point.getY()) then begin
-            Self.logUtil.putF(TStringMaker.Create().append(TStringUtil.getInstance().toString(point)).append(TScrollSelectionForm.INSIDE_FORM).toString(), TJava.Box(Self), TScrollSelectionForm.IS_IN_FORM);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TStringUtil.getInstance().toString(point)).append(TScrollSelectionForm.INSIDE_FORM).toString(), TJava.Box(Self), TScrollSelectionForm.IS_IN_FORM);
             Exit(True);
         end;
         Exit(False);
+    finally
+        abT1.Free;
+    end;
 end;
     
 

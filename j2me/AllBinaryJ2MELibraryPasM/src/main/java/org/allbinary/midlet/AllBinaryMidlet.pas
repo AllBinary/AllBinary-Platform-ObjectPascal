@@ -103,14 +103,20 @@ procedure TAllBinaryMidlet.setDisplay(newDisplay: TDisplayable);
 var
   title: string;
   display_: TDisplay;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         title := TStringUtil.getInstance().EMPTY_STRING;
         if (newDisplay) <> (TNullCanvas.NULL_CANVAS) then begin
             title := newDisplay.getTitle();
-            Self.logUtil.putF(TStringMaker.Create().append(Self.SETTING_).append(title).append(Self._DISPLAY_).append(TStringUtil.getInstance().toString(newDisplay)).toString(), TJava.Box(Self), Self.SET_DISPLAY);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.SETTING_).append(title).append(Self._DISPLAY_).append(TStringUtil.getInstance().toString(newDisplay)).toString(), TJava.Box(Self), Self.SET_DISPLAY);
         end;
         display_ := Self.getDisplay();
         display_.setCurrent(newDisplay);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -175,17 +181,31 @@ end;
 
 // throws Exception
 procedure TAllBinaryMidlet.setStartStateHashtable(hashtable: TABHashtable<TObject, TObject>);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().START_LABEL).append(TStringUtil.getInstance().toString(hashtable)).toString(), TJava.Box(Self), 'setStartStateHashtable');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().START_LABEL).append(TStringUtil.getInstance().toString(hashtable)).toString(), TJava.Box(Self), 'setStartStateHashtable');
         Self.hashtable := hashtable;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 // throws Exception
 function TAllBinaryMidlet.getStartStateHashtable: TABHashtable<TObject, TObject>;
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().START_LABEL).append(TStringUtil.getInstance().toString(Self.hashtable)).toString(), TJava.Box(Self), 'getStartStateHashtable');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().START_LABEL).append(TStringUtil.getInstance().toString(Self.hashtable)).toString(), TJava.Box(Self), 'getStartStateHashtable');
         Exit(Self.hashtable);
+    finally
+        abT1.Free;
+    end;
 end;
     
 

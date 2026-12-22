@@ -81,6 +81,8 @@ var
   id: Integer;
   index: Integer;
 begin
+        stringBuffer := nil;
+    try
         recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
         try
         try
@@ -90,7 +92,7 @@ begin
             
             
             smallIntegerSingletonFactory_ := TSmallIntegerSingletonFactory.getInstance();
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             
             
             
@@ -124,6 +126,9 @@ begin
                 recordStore_.closeRecordStore();
             end;
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -141,11 +146,14 @@ var
   index: Integer;
   tsUtil_: TTsUtil;
   savedGameBytes: TArray<ShortInt>;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
         try
         try
-            Self.logUtil.putF(TStringMaker.Create().append(Self.persistanceStrings.SAVING).append(TStringUtil.getInstance().toString(hashtable)).toString(), TJava.Box(Self), Self.commonStrings.SAVE);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.persistanceStrings.SAVING).append(TStringUtil.getInstance().toString(hashtable)).toString(), TJava.Box(Self), Self.commonStrings.SAVE);
             recordStore_ := TRecordStore.openRecordStore(Self.getRecordId(abeClientInformation), True);
             byteArrayOutputStream := TByteArrayOutputStream.Create;
             outputStream := TDataOutputStream.Create(byteArrayOutputStream);
@@ -175,6 +183,9 @@ begin
                 recordStore_.closeRecordStore();
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

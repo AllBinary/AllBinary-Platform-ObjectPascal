@@ -106,7 +106,9 @@ function TDirection.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Direction: ');
         stringBuffer.append(Self.getName());
         stringBuffer.append(' Or: ');
@@ -114,6 +116,9 @@ begin
         stringBuffer.append(' Value: ');
         stringBuffer.appendint(Self.value);
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

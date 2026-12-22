@@ -135,7 +135,9 @@ var
   eventListenerInterface_: IEventListenerInterface;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         size := Self.list.size();
         stringBuffer.append(inherited toString());
         stringBuffer.append(TUpGameKeyEventHandlerBase.TOTAL_LISTENERS);
@@ -152,6 +154,9 @@ begin
             end;
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTUpGameKeyEventHandlerBase: TObject;

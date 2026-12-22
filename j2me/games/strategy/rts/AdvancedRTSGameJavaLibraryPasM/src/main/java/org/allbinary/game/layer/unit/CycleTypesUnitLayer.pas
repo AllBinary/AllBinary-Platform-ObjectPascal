@@ -1358,7 +1358,9 @@ function TUnitWaypointBehavior.getMovementLogicAsString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('isTrackingWaypoint: ');
         stringBuffer.appendboolean(Self.isTrackingWaypoint());
         stringBuffer.append(' sensorAction: ');
@@ -1372,6 +1374,9 @@ begin
             stringBuffer.appendint(Integer(TJava.ToIntegral((Self.longWeaponRange) + (Self.currentTargetLayerInterfaceP.getHalfHeight()))));
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

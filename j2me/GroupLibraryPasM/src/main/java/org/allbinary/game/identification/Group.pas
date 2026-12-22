@@ -81,14 +81,19 @@ var
   groupCommonFactory_: TGroupCommonFactory;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         Self.name := name;
         groupCommonFactory_ := TGroupCommonFactory.getInstance();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(groupCommonFactory_.GROUP_NAME_LABEL);
         stringBuffer.append(Self.name);
         stringBuffer.append(groupCommonFactory_.ID_LABEL);
         stringBuffer.appendshort(Self.teamId);
         Self.string_ := stringBuffer.toString();
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

@@ -94,7 +94,7 @@ var
   size: Integer;
   word: string;
   i: Integer;
-function JIf_N66372: System.Variant;
+function JIf_N66373: System.Variant;
 begin
   if (word = '') then
     Result := word
@@ -102,19 +102,24 @@ begin
     Result := TStringMaker.Create().appendchar(UpCase(word[(0) + 1])).append(LowerCase(System.Copy(word, (1) + 1, MaxInt))).toString();
 end;
 begin
+        tokenizer_ := nil;
+    try
         stringValidationUtil_ := nil;
         stringBuilder.delete_(0, stringBuilder.length());
         list := TBasicArrayListD.Create();
-        tokenizer_ := TTokenizer.Create(Self.commonSeps.UNDERSCORE);
+        tokenizer_.Free; tokenizer_ := nil; tokenizer_ := TTokenizer.Create(Self.commonSeps.UNDERSCORE);
         tokenizer_.getTokensFromString(string_, list);
         size := list.size();
         
         for i := 0 to size - 1 do begin
             word := TJava.UnboxString(TJava.ToObject(list.get(i)));
-            word := JIf_N66372();
+            word := JIf_N66373();
             stringBuilder.append(word);
         end;
         Exit(stringBuilder.toString());
+    finally
+        tokenizer_.Free;
+    end;
 end;
 
 function abConstructTCamelCaseUtil: TObject;

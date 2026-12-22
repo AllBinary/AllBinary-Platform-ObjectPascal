@@ -118,8 +118,15 @@ end;
     
 
 function TPlayerQueue.toString: string;
+var
+  abT1: TStringMaker;
 begin
-        Exit(TStringMaker.Create().append(TPlayerQueue.TOTAL).appendint(Self.list.size()).toString());
+        abT1 := nil;
+    try
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TPlayerQueue.TOTAL).appendint(Self.list.size()).toString());
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

@@ -126,9 +126,11 @@ var
   advancedRTSPlayerLayerInterface_: IAdvancedRTSPlayerLayerInterface;
   advancedPlayerOwnedRTSLayers_: TAdvancedPlayerOwnedRTSLayers;
 begin
+        stringBuffer := nil;
+    try
         cost := layerInterface.getCost();
         capital_ := rtsPlayerLayerInterface_.getCapital();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Trying to Build: ');
         stringBuffer.append(layerInterface.getName());
         stringBuffer.append(' for: $');
@@ -155,6 +157,9 @@ begin
                 TGameNotificationEventHandler.getInstance().fireEvent(Self.noMoneyGameNotificationEvent);
             end;
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

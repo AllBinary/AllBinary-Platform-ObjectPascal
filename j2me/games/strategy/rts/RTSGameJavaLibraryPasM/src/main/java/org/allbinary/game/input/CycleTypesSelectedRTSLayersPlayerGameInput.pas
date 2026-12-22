@@ -282,8 +282,12 @@ procedure TSelectedRTSLayersPlayerGameInput.setSelectedRTSLayer(selectedLayer: T
 var
   stringBuffer: TStringMaker;
   tempList: TBasicArrayList;
+  abT1: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+        abT1 := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Selected Layer: ');
         if (selectedLayer) <> (nil) then begin
             stringBuffer.append(selectedLayer.getName());
@@ -297,12 +301,16 @@ begin
             tempList := Self.getPreSelectedRTSLayersList();
             Self.preSelectedRTSLayersList := Self.selectedRTSLayersList;
             Self.selectedRTSLayersList := tempList;
-            Self.logUtil.putF(TStringMaker.Create().append('Preselected: ').append(Self.preSelectedRTSLayersList.toString()).toString(), TJava.Box(Self), 'setSelectedRTSLayer');
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Preselected: ').append(Self.preSelectedRTSLayersList.toString()).toString(), TJava.Box(Self), 'setSelectedRTSLayer');
         end;
         if TJava.ToObject(selectedLayer) <> TJava.ToObject(TCollidableDestroyableDamageableLayer.getNullInstance()) then begin
             Self.selectedRTSLayersList.add(TJava.Box(selectedLayer));
         end;
         Self.paintSelectedRTSLayersList := Self.selectedRTSLayersList;
+    finally
+        stringBuffer.Free;
+        abT1.Free;
+    end;
 end;
     
 
@@ -322,7 +330,9 @@ var
   rtsLayer_: TRTSLayer;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Select all Preselected: ');
         stringBuffer.append(Self.preSelectedRTSLayersList.toString());
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selectAllPreselected');
@@ -330,6 +340,9 @@ begin
             rtsLayer_ := TRTSLayer(TJava.ToObject(Self.preSelectedRTSLayersList.get(index)));
             rtsLayer_.select();
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -339,7 +352,9 @@ var
   rtsLayer_: TRTSLayer;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Deselect all Preselected: ');
         stringBuffer.append(Self.preSelectedRTSLayersList.toString());
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'deselectAllPreselected');
@@ -348,6 +363,9 @@ begin
             rtsLayer_.deselect();
         end;
         Self.preSelectedRTSLayersList.clear();
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

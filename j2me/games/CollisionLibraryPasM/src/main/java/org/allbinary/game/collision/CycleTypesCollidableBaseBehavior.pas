@@ -159,8 +159,15 @@ end;
 
 // throws Exception
 procedure TCollidableBaseBehavior.collide(ownerLayer: TCollidableCompositeLayer; allbinaryCollidableLayer: TCollidableCompositeLayer);
+var
+  abT1: TStringMaker;
 begin
-        raise SysUtils.Exception.Create(TStringMaker.Create().append(Self.commonStrings.NOT_IMPLEMENTED).append(TCommonLabels.getInstance().COLON_SEP).append(TJava.BinaryName(Self.ClassType)).toString());
+        abT1 := nil;
+    try
+        raise SysUtils.Exception.Create(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonStrings.NOT_IMPLEMENTED).append(TCommonLabels.getInstance().COLON_SEP).append(TJava.BinaryName(Self.ClassType)).toString());
+    finally
+        abT1.Free;
+    end;
 end;
     
 

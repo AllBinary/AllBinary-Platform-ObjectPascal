@@ -103,12 +103,18 @@ var
   commonStrings_: TCommonStrings;
   typeInteger: Integer;
   layerInterfaceFactoryInterface_: ILayerInterfaceFactoryInterface;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         commonStrings_ := TCommonStrings.getInstance();
-        Self.logUtil.putF(TStringMaker.Create().append(Self.HASHTABLE_LABEL).append(TStringUtil.getInstance().toString(hashtable)).toString(), TJava.Box(Self), commonStrings_.GET_INSTANCE);
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.HASHTABLE_LABEL).append(TStringUtil.getInstance().toString(hashtable)).toString(), TJava.Box(Self), commonStrings_.GET_INSTANCE);
         typeInteger := TJava.UnboxInt(hashtable.get(TJava.Box(TJava.Box(TABLayer.ID))));
         layerInterfaceFactoryInterface_ := (TJava.ToObject(Self.list.objectArray[((typeInteger)) - (1)]) as ILayerInterfaceFactoryInterface);
         Exit(layerInterfaceFactoryInterface_.getNextInstance(hashtable, x, y, z));
+    finally
+        abT1.Free;
+    end;
 end;
     
 

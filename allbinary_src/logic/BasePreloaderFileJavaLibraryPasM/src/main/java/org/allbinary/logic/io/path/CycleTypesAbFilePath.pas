@@ -224,7 +224,9 @@ function TAbPath.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         if Self.hasSchema() then begin
             stringBuffer.append(Self.schema);
             stringBuffer.append(TAbPath.NETWORK_SEP);
@@ -232,6 +234,9 @@ begin
         stringBuffer.append(Self.getPath());
         stringBuffer.append(Self.nameP);
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -240,9 +245,11 @@ var
   filePathData_: TFilePathData;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         if Self.hasSchema() then begin
             filePathData_ := TFilePathData.getInstance();
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append(Self.schema);
             stringBuffer.append(Self.commonSeps.COLON);
             stringBuffer.append(filePathData_.PATH_START);
@@ -252,6 +259,9 @@ begin
         end else begin
             Exit(TJava.ToString(TFilePathUtil.adjust(Self.getPath())) + Self.nameP);
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

@@ -64,10 +64,12 @@ var
   UP: TTouchButton;
   DOWN: TTouchButton;
 begin
+        touchButtonLocationHelper_ := nil;
+    try
         try
             Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
             list := TBasicArrayListD.Create();
-            touchButtonLocationHelper_ := TTouchButtonLocationHelper.Create();
+            touchButtonLocationHelper_.Free; touchButtonLocationHelper_ := nil; touchButtonLocationHelper_ := TTouchButtonLocationHelper.Create();
             cellPositionFactory_ := TCellPositionFactory.getInstance();
             basicTouchButtonCellPositionFactory_ := TBasicTouchButtonCellPositionFactory.Create();
             if ((basicTouchButtonCellPositionFactory_.SECOND_FROM_TOP_LEFT) <> (cellPositionFactory_.NONE)) and ((basicTouchButtonCellPositionFactory_.SECOND_FROM_TOP_RIGHT) <> (cellPositionFactory_.NONE)) then begin
@@ -84,6 +86,9 @@ begin
             Exit(TBasicArrayListUtil.getInstance().getImmutableInstance());
             end;
         end;
+    finally
+        touchButtonLocationHelper_.Free;
+    end;
 end;
 
 function abConstructTUpgradeDowngradeTouchButtonsBuilder: TObject;

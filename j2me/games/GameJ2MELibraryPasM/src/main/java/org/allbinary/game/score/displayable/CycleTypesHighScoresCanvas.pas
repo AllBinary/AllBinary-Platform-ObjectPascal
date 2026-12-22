@@ -189,10 +189,14 @@ end;
     
 
 procedure THighScoresCanvas.setHighScoresArray(highScoresArray: TArray<THighScores>);
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             if (highScoresArray) <> (nil) then begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.commonStrings.START).appendint(System.Length(highScoresArray)).toString(), TJava.Box(Self), 'setHighScoresArray');
+                Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonStrings.START).appendint(System.Length(highScoresArray)).toString(), TJava.Box(Self), 'setHighScoresArray');
             end else begin
                 Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), 'setHighScoresArray');
             end;
@@ -204,6 +208,9 @@ begin
             Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.UPDATE, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -214,8 +221,11 @@ var
   index: Integer;
   nextIndex: Integer;
   highScoresArray: TArray<THighScores>;
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.commonStrings.START).append(Self.stringUtil.toString(command_)).toString(), TJava.Box(Self), Self.commonStrings.UPDATE);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonStrings.START).append(Self.stringUtil.toString(command_)).toString(), TJava.Box(Self), Self.commonStrings.UPDATE);
         gameCommandsFactory_ := TGameCommandsFactory.getInstance();
         if Self.highScoreCommandsFactory.isHighScoreCommand(command_) then begin
             index := Self.highScoreCommandsFactory.getIndex(command_);
@@ -240,6 +250,9 @@ begin
         inherited initMenu();
         Self.open();
         Self.repaintBehavior.onChangeRepaint(Self);
+    finally
+        abT1.Free;
+    end;
 end;
     
 

@@ -66,10 +66,12 @@ var
   LEFT: TTouchButton;
   RIGHT: TTouchButton;
 begin
+        touchButtonLocationHelper_ := nil;
+    try
         try
             Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
             list := TBasicArrayListD.Create();
-            touchButtonLocationHelper_ := TTouchButtonLocationHelper.Create();
+            touchButtonLocationHelper_.Free; touchButtonLocationHelper_ := nil; touchButtonLocationHelper_ := TTouchButtonLocationHelper.Create();
             basicTouchButtonCellPositionFactory_ := TBasicTouchButtonCellPositionFactory.Create();
             commonButtons_ := TCommonButtons.getInstance();
             animationInterface := TNullAnimationFactory.getFactoryInstance().getInstance(0);
@@ -88,6 +90,9 @@ begin
             Exit(TBasicArrayListUtil.getInstance().getImmutableInstance());
             end;
         end;
+    finally
+        touchButtonLocationHelper_.Free;
+    end;
 end;
 
 function abConstructTBasicNeededTouchButtonsBuilder: TObject;

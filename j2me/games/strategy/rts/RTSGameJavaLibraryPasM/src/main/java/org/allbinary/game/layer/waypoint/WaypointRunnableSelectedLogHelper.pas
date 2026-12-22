@@ -89,14 +89,28 @@ end;
     
 
 procedure TWaypointRunnableSelectedLogHelper.start(pathFindingLayerInterface_: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(pathFindingLayerInterface_.getName()).append(Self.commonStrings.START_RUNNABLE).toString(), TJava.Box(Self), Self.commonStrings.RUN);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(pathFindingLayerInterface_.getName()).append(Self.commonStrings.START_RUNNABLE).toString(), TJava.Box(Self), Self.commonStrings.RUN);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TWaypointRunnableSelectedLogHelper.end_(pathFindingLayerInterface_: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(pathFindingLayerInterface_.getName()).append(Self.commonStrings.END_RUNNABLE).toString(), TJava.Box(Self), Self.commonStrings.RUN);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(pathFindingLayerInterface_.getName()).append(Self.commonStrings.END_RUNNABLE).toString(), TJava.Box(Self), Self.commonStrings.RUN);
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTWaypointRunnableSelectedLogHelper: TObject;

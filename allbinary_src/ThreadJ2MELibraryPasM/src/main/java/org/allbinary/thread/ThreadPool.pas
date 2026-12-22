@@ -275,8 +275,15 @@ end;
     
 
 function TThreadPool.createName: string;
+var
+  abT1: TStringMaker;
 begin
-        Exit(TStringMaker.Create().append(Self.poolName).append(TThreadPool.ROOT_NAME).appendint(TJava.PostInc(Self.threadID)).toString());
+        abT1 := nil;
+    try
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.poolName).append(TThreadPool.ROOT_NAME).appendint(TJava.PostInc(Self.threadID)).toString());
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

@@ -88,6 +88,7 @@ begin
                 allBinaryLayerManager_.remove(layerInterface);
                 destroyedEvent_ := destroyEventCircularStaticPool_.getInstanceForLayer(layerInterface);
                 destroyedEventHandler_.fireEvent(destroyedEvent_);
+                layerInterface.release();
             end else begin
                 commonStrings_ := TCommonStrings.getInstance();
             end;

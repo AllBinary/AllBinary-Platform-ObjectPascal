@@ -128,9 +128,15 @@ end;
 function THighScore.toString: string;
 var
   commonSeps_: TCommonSeps;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         commonSeps_ := TCommonSeps.getInstance();
-        Exit(TStringMaker.Create().append(Self.name).append(commonSeps_.COLON).appendlong(Self.score).append(commonSeps_.FORWARD_SLASH).append(Self.scoreString).toString());
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.name).append(commonSeps_.COLON).appendlong(Self.score).append(commonSeps_.FORWARD_SLASH).append(Self.scoreString).toString());
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

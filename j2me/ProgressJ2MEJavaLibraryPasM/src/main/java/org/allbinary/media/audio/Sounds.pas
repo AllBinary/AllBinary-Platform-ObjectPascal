@@ -76,7 +76,11 @@ var
   stringBuffer: TStringMaker;
   soundInterface: TSound;
   i: Integer;
+  abT1: TStringMaker;
 begin
+        stringBuffer := nil;
+        abT1 := nil;
+    try
         Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.INIT);
         commonLabels_ := TCommonLabels.getInstance();
         progressCanvas_ := TProgressCanvasFactory.getInstance();
@@ -85,7 +89,7 @@ begin
         smallIntegerSingletonFactory_ := TSmallIntegerSingletonFactory.getInstance();
         
         
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         for i := 0 to System.Length(soundInterfaceArray) - 1 do begin
             soundInterface := soundInterfaceArray[i];
             if (soundInterface) <> (nil) then begin
@@ -98,11 +102,15 @@ begin
                 stringBuffer.append(TJava.BinaryName(TJava.ToObject(soundInterface).ClassType));
                 Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.commonStrings.INIT);
                 soundInterface.init();
-                progressCanvas_.addNormalPortion(100, TStringMaker.Create().append(Self.soundStrings.INIT_SOUND).append(indexString).toString());
+                progressCanvas_.addNormalPortion(100, TJava.AssignFree<TStringMaker>(abT1, TStringMaker.Create()).append(Self.soundStrings.INIT_SOUND).append(indexString).toString());
             end;
         end;
         Self.soundsFactoryInterface.setInitialized(True);
         Self.logUtil.putF(Self.commonStrings.END_, TJava.Box(Self), Self.commonStrings.INIT);
+    finally
+        stringBuffer.Free;
+        abT1.Free;
+    end;
 end;
     
 

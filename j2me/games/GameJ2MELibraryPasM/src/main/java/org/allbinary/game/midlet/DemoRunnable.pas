@@ -70,9 +70,13 @@ end;
     
 
 procedure TDemoRunnable.run;
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
-            Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().START_LABEL).append('GameCanvasRunnableInterface').toString(), TJava.Box(Self), Self.commonStrings.RUN);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().START_LABEL).append('GameCanvasRunnableInterface').toString(), TJava.Box(Self), Self.commonStrings.RUN);
             Self.demoGameMidlet.commandAction(TMyCommandsFactory.getInstance().SET_DISPLAYABLE, TProgressCanvasFactory.getInstance());
             Self.demoGameMidlet.setGameCanvasRunnableInterface(Self.demoGameMidlet.createDemoGameCanvasRunnableInterface());
             Self.demoGameMidlet.demoSetup();
@@ -85,6 +89,9 @@ begin
             Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.RUN, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

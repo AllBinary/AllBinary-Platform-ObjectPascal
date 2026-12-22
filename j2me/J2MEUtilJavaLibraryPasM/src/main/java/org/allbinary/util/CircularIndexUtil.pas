@@ -157,8 +157,15 @@ end;
     
 
 function TCircularIndexUtil.toString: string;
+var
+  abT1: TStringMaker;
 begin
-        Exit(TStringMaker.Create().append(TCommonLabels.getInstance().INDEX_LABEL).appendint(Self.index).append('lastIndex: ').appendint(Self.lastIndex).append('size: ').appendint(Self.size).toString());
+        abT1 := nil;
+    try
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().INDEX_LABEL).appendint(Self.index).append('lastIndex: ').appendint(Self.lastIndex).append('size: ').appendint(Self.size).toString());
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

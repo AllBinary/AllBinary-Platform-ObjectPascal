@@ -341,8 +341,12 @@ var
   inApplicationPurchaseFactory_: TInApplicationPurchaseFactory;
   list: TBasicArrayList;
   lockableFeature_: TLockableFeature;
+  abT1: TStringMaker;
 begin
     TJava.MonitorEnter(Self);
+    try
+        stringBuffer := nil;
+        abT1 := nil;
     try
         try
             displayableAsString := Self.NO_DISPLAYABLE;
@@ -353,7 +357,7 @@ begin
             if (command_) <> (nil) then begin
                 label_ := command_.getLabel();
             end;
-            TPreLogUtil.put(TStringMaker.Create().append(Self.COMMAND_NAME).append(label_).append(Self.DISPLAYABLE).append(displayableAsString).toString(), TJava.Box(Self), Self.COMMAND_ACTION);
+            TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.COMMAND_NAME).append(label_).append(Self.DISPLAYABLE).append(displayableAsString).toString(), TJava.Box(Self), Self.COMMAND_ACTION);
             gameCommandsFactory_ := TGameCommandsFactory.getInstance();
             allbinaryGameCanvasRunnableInterface := Self.allbinaryGameCanvasRunnableInterface;
             gameCanvasRunnableInterface_ := TJava.ToObject(allbinaryGameCanvasRunnableInterface);
@@ -492,7 +496,7 @@ begin
             end else if (command_) = (gameCommandsFactory_.CLOSE_OPTIONS) then begin
                 TResizableListenerHandler.getInstance().fireEvent(False);
                 Self.commandAction(gameCommandsFactory_.CLOSE_AND_SHOW_GAME_CANVAS, displayable_);
-                stringBuffer := TStringMaker.Create();
+                stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
                 stringBuffer.append('Close isFullScreen/change: ');
                 stringBuffer.appendboolean(Self.isFullScreen);
                 stringBuffer.appendboolean(Self.fullScreenUtil.isScreenChange(Self.isFullScreen));
@@ -576,6 +580,10 @@ begin
             end;
         end;
     finally
+        stringBuffer.Free;
+        abT1.Free;
+    end;
+    finally
     TJava.MonitorExit(Self);
     end;
 end;
@@ -643,12 +651,18 @@ end;
 procedure TGameMidlet.startGameCanvasRunnableInterface;
 var
   threadFactoryUtil_: TThreadFactoryUtil;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         threadFactoryUtil_ := TThreadFactoryUtil.getInstance();
         Self.thread := threadFactoryUtil_.getInstanceGameCanvasRunnable(Self.allbinaryGameCanvasRunnableInterface);
-        Self.logUtil.putF(TStringMaker.Create().append('Thread Priority: ').appendint(Integer(TJava.ToIntegral(5))).toString(), TJava.Box(Self), 'startGameCanvasRunnableInterface');
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Thread Priority: ').appendint(Integer(TJava.ToIntegral(5))).toString(), TJava.Box(Self), 'startGameCanvasRunnableInterface');
         Self.allbinaryGameCanvasRunnableInterface.setThread(Self.thread);
         threadFactoryUtil_.start(Self.thread);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -657,14 +671,17 @@ procedure TGameMidlet.stopGameCanvasRunnableInterface;
 var
   gameCanvasRunnableInterface_: IGameCanvasRunnableInterface;
   progressCanvas_: TProgressCanvas;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.gameStrings.STOP_GAME_CANVAS_RUNNABLE_INTERFACE);
         TGameNotificationEventHandler.getInstance().removeAllListeners();
         TColorChangeEventHandler.getInstance().removeAllListeners();
         TGameEventHandlerUtil.removeAllListeners();
         gameCanvasRunnableInterface_ := Self.allbinaryGameCanvasRunnableInterface;
         if TJava.ToObject(gameCanvasRunnableInterface_) <> TJava.ToObject(TNullGameCanvasRunnable.NULL_GAME_CANVAS_RUNNABLE) then begin
-            Self.logUtil.putF(TStringMaker.Create().append('Set Running False: ').append(TJava.ToString(TJava.ToObject(gameCanvasRunnableInterface_))).toString(), TJava.Box(Self), Self.gameStrings.STOP_GAME_CANVAS_RUNNABLE_INTERFACE);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Set Running False: ').append(TJava.ToString(TJava.ToObject(gameCanvasRunnableInterface_))).toString(), TJava.Box(Self), Self.gameStrings.STOP_GAME_CANVAS_RUNNABLE_INTERFACE);
             gameCanvasRunnableInterface_.setRunning(False);
         end else begin
             Self.logUtil.putF('StopGame - Could Not Stop', TJava.Box(Self), Self.gameStrings.STOP_GAME_CANVAS_RUNNABLE_INTERFACE);
@@ -677,6 +694,9 @@ begin
             progressCanvas_.addNormalPortion(50, 'Stopped Main Runnable');
         end;
         Self.logUtil.putF(Self.commonStrings.END_, TJava.Box(Self), Self.gameStrings.STOP_GAME_CANVAS_RUNNABLE_INTERFACE);
+    finally
+        abT1.Free;
+    end;
 end;
     
 

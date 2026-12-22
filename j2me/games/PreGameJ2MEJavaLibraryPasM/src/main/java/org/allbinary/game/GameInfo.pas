@@ -151,18 +151,32 @@ end;
     
 
 procedure TGameInfo.setCurrentLevel(currentLevel: Integer);
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         Self.currentLevel := currentLevel;
-        Self.logUtil.putF(TStringMaker.Create().append(Self.NEW_LEVEL).appendint(Self.getCurrentLevel()).toString(), TJava.Box(Self), Self.SET_CURRENT_LEVEL);
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.NEW_LEVEL).appendint(Self.getCurrentLevel()).toString(), TJava.Box(Self), Self.SET_CURRENT_LEVEL);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TGameInfo.nextGameLevel;
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         if (Self.getCurrentLevel()) < (Self.getHighestLevel()) then begin
             Inc(Self.currentLevel);
         end;
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().NEXT).append(TCommonSeps.getInstance().SPACE).append(Self.NEW_LEVEL).appendint(Self.getCurrentLevel()).toString(), TJava.Box(Self), Self.NEXT_GAME_LEVEL);
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().NEXT).append(TCommonSeps.getInstance().SPACE).append(Self.NEW_LEVEL).appendint(Self.getCurrentLevel()).toString(), TJava.Box(Self), Self.NEXT_GAME_LEVEL);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -203,7 +217,9 @@ var
   stringBuffer: TStringMaker;
   commonSeps_: TCommonSeps;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         commonSeps_ := TCommonSeps.getInstance();
         stringBuffer.append(Self.gameInfoData.GAME_TYPE);
         stringBuffer.append(commonSeps_.EQUALS);
@@ -225,6 +241,9 @@ begin
         stringBuffer.append(commonSeps_.EQUALS);
         stringBuffer.appendint(Self.currentLevel);
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

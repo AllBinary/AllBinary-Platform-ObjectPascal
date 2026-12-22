@@ -122,7 +122,9 @@ function TTouchButtonLocationHelper.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('totalColumns: ');
         stringBuffer.appendint(Self.totalColumns);
         stringBuffer.append(' totalRows: ');
@@ -136,6 +138,9 @@ begin
         stringBuffer.append(' rowsRemainderHalf: ');
         stringBuffer.appendint(Self.rowsRemainderHalf);
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTTouchButtonLocationHelper: TObject;

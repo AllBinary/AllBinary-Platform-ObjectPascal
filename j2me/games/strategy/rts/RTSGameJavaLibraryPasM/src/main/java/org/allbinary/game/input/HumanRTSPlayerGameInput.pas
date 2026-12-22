@@ -177,7 +177,11 @@ var
   index: Integer;
   gameLayer: TCollidableDestroyableDamageableLayer;
   lastRTSLayer: TRTSLayer;
+  abT1: TStringMaker;
 begin
+        stringBuffer := nil;
+        abT1 := nil;
+    try
         rtsLayerList := Self.getRtsPlayerLayerInterface().getPlayerOwnedRTSLayers().rtsLayerList;
         rectX1 := Self.startPoint.getX();
         rectY1 := Self.startPoint.getY();
@@ -191,7 +195,7 @@ begin
             rectY2 := rectY1;
             rectY1 := Self.endPoint.getY();
         end;
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(Self.AT);
         stringBuffer.appendint(rectX1);
         stringBuffer.append(Self.SPACE);
@@ -215,7 +219,7 @@ begin
             stringBuffer.appendint(Integer(TJava.ToIntegral(((viewPosition.getY()) + (rtsLayer_.getHalfHeight())))));
             Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.METHOD);
             if Self.rectangleCollisionUtil.isInside(rectX1, rectY1, rectX2, rectY2, (viewPosition.getX()) + (rtsLayer_.getHalfWidth()), (viewPosition.getY()) + (rtsLayer_.getHalfHeight())) then begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.ADDING).append(rtsLayer_.getName()).toString(), TJava.Box(Self), Self.METHOD);
+                Self.logUtil.putF(TJava.AssignFree<TStringMaker>(abT1, TStringMaker.Create()).append(Self.ADDING).append(rtsLayer_.getName()).toString(), TJava.Box(Self), Self.METHOD);
                 rtsLayer_.select();
                 Self.getSelectedBuildingPlayerGameInput().addSelectedRTSLayer(rtsLayer_);
             end;
@@ -229,6 +233,10 @@ begin
             end;
         end;
         Self.updatePaintable();
+    finally
+        stringBuffer.Free;
+        abT1.Free;
+    end;
 end;
     
 
@@ -280,11 +288,17 @@ end;
 procedure THumanRTSPlayerGameInput.setSelectedRtsFormInput(selectedRtsFormInput: TRTSFormInput);
 var
   logUtil_: TLogUtil;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         logUtil_ := TLogUtil.getInstance();
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().START).append(TStringUtil.getInstance().toString(selectedRtsFormInput)).toString(), TJava.Box(Self), 'setSelectedRtsFormInput');
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().START).append(TStringUtil.getInstance().toString(selectedRtsFormInput)).toString(), TJava.Box(Self), 'setSelectedRtsFormInput');
         inherited setSelectedRtsFormInput(selectedRtsFormInput);
         Self.setSelectedRtsLayer(TCollidableDestroyableDamageableLayer.getNullInstance());
+    finally
+        abT1.Free;
+    end;
 end;
     
 

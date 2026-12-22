@@ -53,7 +53,7 @@ type
 
 implementation
 uses
-  SWT, ImageData;
+  SWT, ImageData, SwtGraphicsRectangle;
 
 
 {AB:CODE}
@@ -164,7 +164,12 @@ var
   rowIndex: Integer;
   nextBufferedImage: TSwtGraphicsImage;
   index: Integer;
+  abT1: TSwtGraphicsRectangle;
+  abT2: TSwtGraphicsRectangle;
 begin
+        abT1 := nil;
+        abT2 := nil;
+    try
         columns := 9;
         rows := 0;
         size := System.Length(bufferedImageArray);
@@ -191,11 +196,15 @@ begin
             end;
             nextBufferedImage := bufferedImageArray[index];
             imageData_ := nextBufferedImage.getImageData();
-            gc_.drawImage(bufferedImage, 0, 0, bufferedImage.getBounds().width, bufferedImage.getBounds().height, (imageData_.width) * (columnIndex), (imageData_.height) * (rowIndex), imageData_.width, imageData_.height);
+            gc_.drawImage(bufferedImage, 0, 0, TJava.AssignFree<TSwtGraphicsRectangle>(abT1, bufferedImage.getBounds()).width, TJava.AssignFree<TSwtGraphicsRectangle>(abT2, bufferedImage.getBounds()).height, (imageData_.width) * (columnIndex), (imageData_.height) * (rowIndex), imageData_.width, imageData_.height);
             Inc(columnIndex);
         end;
         gc_.dispose_();
         Exit(bufferedImage);
+    finally
+        abT1.Free;
+        abT2.Free;
+    end;
 end;
 
 function abConstructTImageSwtRotationUtil: TObject;

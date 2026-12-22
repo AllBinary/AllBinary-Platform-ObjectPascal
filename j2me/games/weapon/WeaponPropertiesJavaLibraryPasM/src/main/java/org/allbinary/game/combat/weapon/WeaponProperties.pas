@@ -147,15 +147,20 @@ var
   stringArray: TArray<string>;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         index := 0;
         stringArray := TJava.NewArray<string>(3);
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringArray[TJava.PostInc(index)] := stringBuffer.append(TWeaponProperties.DAMAGE).appendint(Integer(TJava.ToIntegral(Self.getDamage()))).toString();
         stringBuffer.delete_(0, stringBuffer.length());
         stringArray[TJava.PostInc(index)] := stringBuffer.append(TWeaponProperties.RANGE).appendint(Integer(TJava.ToIntegral(Self.getRange()))).toString();
         stringBuffer.delete_(0, stringBuffer.length());
         stringArray[TJava.PostInc(index)] := stringBuffer.append(TWeaponProperties.RELOAD).appendlong(Self.getReloadTime()).toString();
         Exit(stringArray);
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -163,13 +168,18 @@ function TWeaponProperties.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(TWeaponProperties.DAMAGE).appendint(Integer(TJava.ToIntegral(Self.getDamage())));
         stringBuffer.append(TCommonSeps.getInstance().SPACE);
         stringBuffer.append(TWeaponProperties.RANGE).appendint(Integer(TJava.ToIntegral(Self.getRange())));
         stringBuffer.append(TCommonSeps.getInstance().SPACE);
         stringBuffer.append(TWeaponProperties.RELOAD).appendlong(Self.getReloadTime());
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

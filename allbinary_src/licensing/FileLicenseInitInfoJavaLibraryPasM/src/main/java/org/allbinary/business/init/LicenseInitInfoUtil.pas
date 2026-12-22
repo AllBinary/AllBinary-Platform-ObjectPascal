@@ -176,8 +176,11 @@ var
   NEXT_FILE: string;
   licenseServerDecoded: string;
   index: Integer;
+  abT1: TStringMaker;
 begin
     TJava.MonitorEnter(Self);
+    try
+        abT1 := nil;
     try
         METHOD_NAME := 'readAgain';
         if (Self.filePath) = (Self.stringUtil.EMPTY_STRING) then begin
@@ -194,7 +197,7 @@ begin
                 licenseIdDecoded := TJava.NewString(decodedByteArray);
                 initInfo.setLicenseId(TWeakCrypt.Create(1).decrypt(licenseIdDecoded));
                 numberOfLicenseServers := iData.readInt();
-                NEXT_FILE := TStringMaker.Create().append(TCommonLabels.getInstance().NEXT).append(' License Server From File: ').toString();
+                NEXT_FILE := TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().NEXT).append(' License Server From File: ').toString();
                 
                 for index := 0 to numberOfLicenseServers - 1 do begin
                     decodedByteArray := TDatabaseEncoder.decode(iData.readUTF());
@@ -218,6 +221,9 @@ begin
             raise SysUtils.Exception.Create('LicenseInitInfo Read Error: ' + Self.INITFILENAME);
             end;
         end;
+    finally
+        abT1.Free;
+    end;
     finally
     TJava.MonitorExit(Self);
     end;

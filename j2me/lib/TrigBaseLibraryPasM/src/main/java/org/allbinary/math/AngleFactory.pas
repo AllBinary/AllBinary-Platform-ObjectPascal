@@ -171,12 +171,17 @@ var
   angleFactory_: TAngleFactory;
   index: Integer;
 begin
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_ := nil;
+    try
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         angleFactory_ := TAngleFactory.getInstance();
         for index := 0 to 360 - 1 do begin
             stringMaker_.appendint(index).append(TCommonSeps.getInstance().FORWARD_SLASH).appendshort(SmallInt(TJava.ToIntegral(angleFactory_.getClosestDirection(index).getValue()))).append(TCommonSeps.getInstance().NEW_LINE);
         end;
         TLogUtil.getInstance().putFS(stringMaker_.toString(), 'main', 'main');
+    finally
+        stringMaker_.Free;
+    end;
 end;
 
 function abConstructTAngleFactory: TObject;

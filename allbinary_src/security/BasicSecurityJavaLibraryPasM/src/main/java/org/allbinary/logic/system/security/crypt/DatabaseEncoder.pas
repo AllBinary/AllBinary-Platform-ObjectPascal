@@ -55,9 +55,11 @@ var
   index: Integer;
   commonStrings_: TCommonStrings;
 begin
+        stringBuffer := nil;
+    try
         try
             array_ := value;
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             for index := 0 to System.Length(array_) - 1 do begin
                 stringBuffer.append(array_[index].toString());
                 if (index) < ((System.Length(array_)) - (1)) then begin
@@ -72,6 +74,9 @@ begin
             Exit(TStringUtil.getInstance().EMPTY_STRING);
             end;
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -85,8 +90,10 @@ var
   index: Integer;
   commonStrings_: TCommonStrings;
 begin
+        tokenizer_ := nil;
+    try
         try
-            tokenizer_ := TTokenizer.Create(TCommonSeps.getInstance().SPACE);
+            tokenizer_.Free; tokenizer_ := nil; tokenizer_ := TTokenizer.Create(TCommonSeps.getInstance().SPACE);
             vector := tokenizer_.getTokensFromString(value, TBasicArrayListD.Create());
             size := vector.size();
             decode := TJava.NewArray<ShortInt>(size);
@@ -103,6 +110,9 @@ begin
             Exit(TNullUtil.getInstance().NULL_BYTE_ARRAY);
             end;
         end;
+    finally
+        tokenizer_.Free;
+    end;
 end;
 
 function abConstructTDatabaseEncoder: TObject;

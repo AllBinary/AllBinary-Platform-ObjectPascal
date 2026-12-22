@@ -116,17 +116,23 @@ var
   size: Integer;
   anyType: TObject;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         METHOD_NAME := 'getChoiceGroup';
         ADDING_CHOICE := 'Adding Choice: ';
         choiceGroup_ := TChoiceGroup.Create(name, option, TStringUtil.getInstance().getArrayInstance(), TNullImage.NULL_IMAGE_ARRAY);
         size := list.size();
         for index := 0 to size - 1 do begin
             anyType := TJava.Box(list.objectArray[index]);
-            Self.logUtil.putF(TStringMaker.Create().append(ADDING_CHOICE).append(anyType.toString()).toString(), TJava.Box(Self), METHOD_NAME);
+            Self.logUtil.putF(TJava.AssignFree<TStringMaker>(abT1, TStringMaker.Create()).append(ADDING_CHOICE).append(anyType.toString()).toString(), TJava.Box(Self), METHOD_NAME);
             choiceGroup_.append(anyType.toString(), TNullImage.NULL_IMAGE);
         end;
         Exit(choiceGroup_);
+    finally
+        abT1.Free;
+    end;
 end;
     
 

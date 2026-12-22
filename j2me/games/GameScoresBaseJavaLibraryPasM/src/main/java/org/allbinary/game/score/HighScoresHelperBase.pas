@@ -71,15 +71,21 @@ end;
 procedure THighScoresHelperBase.setHighScoresArray(highScoresArrayP: TArray<THighScores>);
 var
   commonStrings_: TCommonStrings;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         if (highScoresArrayP) <> (nil) then begin
             commonStrings_ := TCommonStrings.getInstance();
-            Self.logUtil.putF(TStringMaker.Create().append(commonStrings_.START).appendint(System.Length(highScoresArrayP)).toString(), TJava.Box(Self), 'setHighScoresArray');
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(commonStrings_.START).appendint(System.Length(highScoresArrayP)).toString(), TJava.Box(Self), 'setHighScoresArray');
         end else begin
             commonStrings_ := TCommonStrings.getInstance();
             Self.logUtil.putF(commonStrings_.START, TJava.Box(Self), 'setHighScoresArray');
         end;
         Self.highScoresArrayP := highScoresArrayP;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

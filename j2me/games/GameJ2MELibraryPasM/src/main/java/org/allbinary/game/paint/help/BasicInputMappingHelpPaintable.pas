@@ -72,9 +72,11 @@ var
   list: TBasicArrayList;
   index: Integer;
 begin
+        stringMaker_ := nil;
+    try
         gameKeyMapping := TPlatformInputMappingFactory.getInstance().getPersistentInputMappingInstance();
         EQUAL := ' = ';
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         size := System.Length(Self.gameInputMappingArray);
         keyInfo := TJava.NewArray<string>(size);
         
@@ -88,6 +90,9 @@ begin
             keyInfo[index] := stringMaker_.append(gameInputMapping_.getName()).append(EQUAL).append(Self.get(list)).toString();
         end;
         inherited setInputInfoP(keyInfo);
+    finally
+        stringMaker_.Free;
+    end;
 end;
     
 
@@ -100,8 +105,10 @@ var
   size: Integer;
   index: Integer;
 begin
+        stringBuffer := nil;
+    try
         commonSeps_ := TCommonSeps.getInstance();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         AND_ := 'and ';
         
         size := keyList.size();
@@ -122,6 +129,9 @@ begin
             end;
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

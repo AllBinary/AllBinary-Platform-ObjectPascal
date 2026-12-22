@@ -280,9 +280,13 @@ var
   newBufferedImage: TSwtGraphicsImage;
   gc_: TGC;
   affineTransform: TTransform;
+  abT3: TStringMaker;
+  abT4: TStringMaker;
   abT1: TSwtGraphicsRectangle;
   abT2: TSwtGraphicsRectangle;
 begin
+        abT3 := nil;
+        abT4 := nil;
         abT1 := nil;
         abT2 := nil;
     try
@@ -299,13 +303,13 @@ begin
             ratioX := widthRatio;
             ratioY := heightRatio;
         end;
-        Self.logUtil.putF(TStringMaker.Create().appendfloat(width).append(Self.commonSeps.FORWARD_SLASH).appendfloat(height).append(Self.commonSeps.COLON).appendint(newWidth).append(Self.commonSeps.FORWARD_SLASH).appendint(newHeight).append(Self.commonSeps.COLON).appendfloat(widthRatio).append(Self.commonSeps.FORWARD_SLASH).appendfloat(heightRatio).toString(), TJava.Box(Self), Self.CREATE_BUFFERED_IMAGE);
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT3, TStringMaker.Create()).appendfloat(width).append(Self.commonSeps.FORWARD_SLASH).appendfloat(height).append(Self.commonSeps.COLON).appendint(newWidth).append(Self.commonSeps.FORWARD_SLASH).appendint(newHeight).append(Self.commonSeps.COLON).appendfloat(widthRatio).append(Self.commonSeps.FORWARD_SLASH).appendfloat(heightRatio).toString(), TJava.Box(Self), Self.CREATE_BUFFERED_IMAGE);
         dx := 0.0;
         dy := 0.0;
         if (not (scale)) and (allowTranslate) then begin
             dx := (((newWidth) - (width))) / (2.0);
             dy := (((newHeight) - (height))) / (2.0);
-            Self.logUtil.putF(TStringMaker.Create().append('Translate dx: ').appendfloat(dx).append(' dy: ').appendfloat(dy).toString(), TJava.Box(Self), Self.CREATE_BUFFERED_IMAGE);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT4, TStringMaker.Create()).append('Translate dx: ').appendfloat(dx).append(' dy: ').appendfloat(dy).toString(), TJava.Box(Self), Self.CREATE_BUFFERED_IMAGE);
         end;
         newBufferedImage := TSwtGraphicsImage.Create(TBareMain.shell.getDisplay(), newWidth, newHeight);
         gc_ := TGC.Create(newBufferedImage, 0);
@@ -319,6 +323,8 @@ begin
         gc_.dispose_();
         Exit(newBufferedImage);
     finally
+        abT3.Free;
+        abT4.Free;
         abT1.Free;
         abT2.Free;
     end;
@@ -341,8 +347,10 @@ var
   stringBuffer: TStringMaker;
   imageData_: TImageData;
 begin
+        stringBuffer := nil;
+    try
         commonLabels_ := TCommonLabels.getInstance();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         imageData_ := bufferedImage.getImageData();
         stringBuffer.append(' org.eclipse.swt.graphics.Image: ');
         stringBuffer.append(commonLabels_.WIDTH_LABEL);
@@ -352,6 +360,9 @@ begin
         stringBuffer.append(' Type: ');
         stringBuffer.appendint(Integer(TJava.ToIntegral(imageData_.type_)));
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTImageUtil: TObject;

@@ -538,7 +538,10 @@ var
   resourceStringArray: TArray<string>;
   size: Integer;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         gdResources_ := TGDResources.getInstance();
         resourceStringArray := gdResources_.resourceStringArray;
         size := System.Length(resourceStringArray);
@@ -547,8 +550,11 @@ begin
                 Exit(index);
             end;
         end;
-        Self.logUtil.putF(TStringMaker.Create().append('unable to find key: ').append(TStringUtil.getInstance().toString(key)).toString(), TJava.Box(Self), Self.commonStrings.RUN);
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('unable to find key: ').append(TStringUtil.getInstance().toString(key)).toString(), TJava.Box(Self), Self.commonStrings.RUN);
         raise SysUtils.Exception.Create('');
+    finally
+        abT1.Free;
+    end;
 end;
     
 

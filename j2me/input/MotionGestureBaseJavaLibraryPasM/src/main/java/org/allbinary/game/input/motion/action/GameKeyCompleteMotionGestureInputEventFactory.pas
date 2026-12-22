@@ -98,12 +98,18 @@ procedure TGameKeyCompleteMotionGestureInputEventFactory.updateAll;
 var
   gameKeyCompleteMotionGestureInputEvent_: TGameKeyCompleteMotionGestureInputEvent;
   index: Integer;
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().START_LABEL).appendint(Self.eventList.size()).toString(), TJava.Box(Self), 'updateAll');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().START_LABEL).appendint(Self.eventList.size()).toString(), TJava.Box(Self), 'updateAll');
         for index := (Self.eventList.size()) - (1) downto 0 do begin
             gameKeyCompleteMotionGestureInputEvent_ := TGameKeyCompleteMotionGestureInputEvent(TJava.ToObject(Self.eventList.objectArray[index]));
             gameKeyCompleteMotionGestureInputEvent_.update();
         end;
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTGameKeyCompleteMotionGestureInputEventFactory: TObject;

@@ -138,8 +138,10 @@ var
   stringBuffer: TStringMaker;
   health_: Integer;
 begin
+        stringBuffer := nil;
+    try
         if (ahealth) < (0) then begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append('******* Trying to heal when damaging. Damage: ');
             stringBuffer.appendint(ahealth);
             stringBuffer.append(TCommonSeps.getInstance().SPACE);
@@ -149,6 +151,9 @@ begin
         end;
         health_ := (Self.getHealth()) - (ahealth);
         Self.setHealth(health_);
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -205,12 +210,17 @@ function THealth.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(THealth.HEALTH_LABEL);
         stringBuffer.appendint(Self.health);
         stringBuffer.append(THealth.MAX_HEALTH_LABEL);
         stringBuffer.appendint(Self.maxHealth);
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

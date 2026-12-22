@@ -55,6 +55,7 @@ type
         procedure paint(graphics_: TGraphics); override;
         procedure onChangeEvent(layerManagerEvent: TViewPositionEvent); virtual;
         procedure paintThreed(graphics_: TGraphics); virtual;
+        procedure release; virtual;
         function getX2: Integer; virtual;
         function getY2: Integer; virtual;
         function getZ2: Integer; virtual;
@@ -205,6 +206,12 @@ end;
     
 
 procedure TAllBinaryLayer.paintThreed(graphics_: TGraphics);
+begin
+end;
+    
+
+// throws Exception
+procedure TAllBinaryLayer.release;
 begin
 end;
     

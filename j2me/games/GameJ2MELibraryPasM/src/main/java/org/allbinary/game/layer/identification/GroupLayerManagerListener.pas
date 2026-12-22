@@ -170,19 +170,25 @@ var
   size: Integer;
   groupSize: Integer;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         id := Integer(TJava.ToIntegral(groupInterface.getGroupId()));
         size := Self.list.size();
         for index := (size) - (1) downto 0 do begin
             if (id) <> (index) then begin
                 groupSize := Self.getGroupSizeById(index);
                 if (groupSize) <> (0) then begin
-                    Self.logUtil.putF(TStringMaker.Create().append('Group Size: ').appendint(groupSize).toString(), TJava.Box(Self), 'areAllOtherGroupsEmpty');
+                    Self.logUtil.putF(TJava.AssignFree<TStringMaker>(abT1, TStringMaker.Create()).append('Group Size: ').appendint(groupSize).toString(), TJava.Box(Self), 'areAllOtherGroupsEmpty');
                     Exit(False);
                 end;
             end;
         end;
         Exit(True);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -257,7 +263,10 @@ var
   id: Integer;
   groupList: TBasicArrayList;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         layerInterface := layerManagerEvent_.getLayerInterface();
         groupInterfaceArray := layerInterface.getGroupInterface();
         size := System.Length(groupInterfaceArray);
@@ -267,13 +276,16 @@ begin
             id := Integer(TJava.ToIntegral(groupInterfaceArray[index].getGroupId()));
             groupList := TBasicArrayList(TJava.ToObject(Self.list.objectArray[id]));
             if (groupList) = (nil) then begin
-                Self.logUtil.putF(TStringMaker.Create().append('id: ').appendint(id).toString(), TJava.Box(Self), 'onCreateLayerManagerEvent');
+                Self.logUtil.putF(TJava.AssignFree<TStringMaker>(abT1, TStringMaker.Create()).append('id: ').appendint(id).toString(), TJava.Box(Self), 'onCreateLayerManagerEvent');
             end;
             if not (groupList.contains(TJava.Box(layerInterface))) then begin
                 groupList.add(TJava.Box(layerInterface));
             end else begin
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -310,7 +322,9 @@ var
   groupList: TBasicArrayList;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         GROUP_ := 'Group: ';
         SPACE := TCommonSeps.getInstance().SPACE;
         TOTAL_LABEL := TCommonLabels.getInstance().TOTAL_LABEL;
@@ -325,6 +339,9 @@ begin
             stringBuffer.append(SPACE);
         end;
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'log');
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTGroupLayerManagerListener: TObject;

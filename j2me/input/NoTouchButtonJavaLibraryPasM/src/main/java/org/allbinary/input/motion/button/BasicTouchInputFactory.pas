@@ -128,12 +128,18 @@ procedure TBasicTouchInputFactory.updateAllList(list: TBasicArrayList; inputToGa
 var
   touchButtonInput_: TTouchButtonInput;
   index: Integer;
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().START).appendint(list.size()).toString(), TJava.Box(Self), 'updateAll');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().START).appendint(list.size()).toString(), TJava.Box(Self), 'updateAll');
         for index := (list.size()) - (1) downto 0 do begin
             touchButtonInput_ := TTouchButtonInput(TJava.ToObject(list.get(index)));
             touchButtonInput_.update(inputToGameKeyMapping_);
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

@@ -103,10 +103,16 @@ end;
 procedure TBaseResourceAnimationInterfaceFactoryInterfaceFactory.init(level: Integer);
 var
   commonStrings_: TCommonStrings;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         commonStrings_ := TCommonStrings.getInstance();
-        Self.logUtil.putF(TStringMaker.Create().append('Available List of Animations: ').append(Self.hashtable.toString()).toString(), TJava.Box(Self), commonStrings_.INIT);
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Available List of Animations: ').append(Self.hashtable.toString()).toString(), TJava.Box(Self), commonStrings_.INIT);
         Self.setInitialized(True);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -118,11 +124,18 @@ end;
 
 // throws Exception
 procedure TBaseResourceAnimationInterfaceFactoryInterfaceFactory.add(resource: string; animationInterfaceFactoryInterface: IBasicAnimationInterfaceFactoryInterface);
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         if Self.hashtable.containsKey(TJava.Box(TJava.Box(resource))) then begin
-            raise SysUtils.Exception.Create(TStringMaker.Create().append('Resource Already Created: ').append(resource).toString());
+            raise SysUtils.Exception.Create(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Resource Already Created: ').append(resource).toString());
         end;
         Self.hashtable.put(TJava.Box(resource), TJava.ToObject(animationInterfaceFactoryInterface));
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -202,8 +215,15 @@ end;
     
 
 function TBaseResourceAnimationInterfaceFactoryInterfaceFactory.toString: string;
+var
+  abT1: TStringMaker;
 begin
-        Exit(TStringMaker.Create().append(TJava.BinaryName(Self.ClassType)).append(TCommonSeps.getInstance().SEMICOLON).append(TCommonSeps.getInstance().SPACE).append(Self.name).toString());
+        abT1 := nil;
+    try
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TJava.BinaryName(Self.ClassType)).append(TCommonSeps.getInstance().SEMICOLON).append(TCommonSeps.getInstance().SPACE).append(Self.name).toString());
+    finally
+        abT1.Free;
+    end;
 end;
     
 

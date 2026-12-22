@@ -140,7 +140,9 @@ var
   stringBuffer: TStringMaker;
   stringUtil_: TStringUtil;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringUtil_ := TStringUtil.getInstance();
         stringBuffer.append('TouchButton: ');
         stringBuffer.append(stringUtil_.toString(Self.rectangle));
@@ -151,6 +153,9 @@ begin
         stringBuffer.append(' yBorder: ');
         stringBuffer.appendint(Self.yBorder);
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

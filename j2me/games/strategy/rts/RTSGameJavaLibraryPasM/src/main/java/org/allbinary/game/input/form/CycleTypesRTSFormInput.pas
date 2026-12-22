@@ -229,10 +229,16 @@ end;
 function TRTSFormInput.getItemAt(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; point: TGPoint): TABCustomItem;
 var
   scrollSelectionForm_: TScrollSelectionForm;
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append('Point: ').append(TStringUtil.getInstance().toString(point)).toString(), TJava.Box(Self), 'getItemAt');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Point: ').append(TStringUtil.getInstance().toString(point)).toString(), TJava.Box(Self), 'getItemAt');
         scrollSelectionForm_ := rtsPlayerLayerInterface_.getCurrentScrollSelectionForm();
         Exit(scrollSelectionForm_.getSelectedItem(point));
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -240,10 +246,16 @@ end;
 function TRTSFormInput.getIndexAt(rtsPlayerLayerInterface_: IRTSPlayerLayerInterface; point: TGPoint): Integer;
 var
   scrollSelectionForm_: TScrollSelectionForm;
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append('Point: ').append(TStringUtil.getInstance().toString(point)).toString(), TJava.Box(Self), 'getItemAt');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Point: ').append(TStringUtil.getInstance().toString(point)).toString(), TJava.Box(Self), 'getItemAt');
         scrollSelectionForm_ := rtsPlayerLayerInterface_.getCurrentScrollSelectionForm();
         Exit(scrollSelectionForm_.getSelectedIndexForPoint(point));
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -272,9 +284,16 @@ end;
     
 
 procedure TRTSFormInput.setSelectedGeographicCellPosition(selectedGeographicCellPosition: TGeographicMapCellPosition);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append('Selected GeographicMapCellPosition: ').append(selectedGeographicCellPosition.toString()).toString(), TJava.Box(Self), 'setSelectedGeographicCellPosition');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Selected GeographicMapCellPosition: ').append(selectedGeographicCellPosition.toString()).toString(), TJava.Box(Self), 'setSelectedGeographicCellPosition');
         Self.selectedGeographicCellPosition := selectedGeographicCellPosition;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

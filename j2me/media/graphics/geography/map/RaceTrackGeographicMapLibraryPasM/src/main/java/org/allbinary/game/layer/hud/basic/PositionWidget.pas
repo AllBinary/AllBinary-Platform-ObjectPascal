@@ -86,7 +86,9 @@ class function TPositionWidget.toString(position: Integer): string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(IntToStr(position));
         if (position) = (1) then begin
             stringBuffer.append('st');
@@ -98,6 +100,9 @@ begin
             stringBuffer.append('th');
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

@@ -476,10 +476,13 @@ var
   popupMenuRectangle: TRectangle;
   basicPopupMenuPaintable_: TBasicPopupMenuPaintable;
   popupMenuInputProcessor_: TPopupMenuInputProcessor;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             font_ := graphics_.getFont();
-            Self.logUtil.putF(TStringMaker.Create().append(Self.commonStrings.START).append(Self.canvasStrings.FD_WIDTH).appendint(Integer(TJava.ToIntegral(TMyFontProcessor.defaultCharWidth(font_)))).append(Self.canvasStrings.FD_HEIGHT).appendint(Integer(TJava.ToIntegral(font_.getHeight()))).toString(), TJava.Box(Self), Self.canvasStrings.UPDATE_MEASUREMENT);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonStrings.START).append(Self.canvasStrings.FD_WIDTH).appendint(Integer(TJava.ToIntegral(TMyFontProcessor.defaultCharWidth(font_)))).append(Self.canvasStrings.FD_HEIGHT).appendint(Integer(TJava.ToIntegral(font_.getHeight()))).toString(), TJava.Box(Self), Self.canvasStrings.UPDATE_MEASUREMENT);
             Self.fontHeightP := font_.getHeight();
             Self.myFormUtil.updateMeasurement(graphics_);
             popupMenuRectangle := Self.myFormUtil.getPopupMenuRectangle();
@@ -495,6 +498,9 @@ begin
             Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.canvasStrings.ON_DISPLAY_CHANGE_EVENT, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -521,9 +527,13 @@ end;
     
 
 procedure TAllBinaryGameCanvas.onDisplayChangeEvent(displayChangeEvent_: TDisplayChangeEvent);
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
-            Self.logUtil.putF(TStringMaker.Create().append(Self.commonStrings.START).append(TDisplayInfoSingleton.getInstance().toString()).toString(), TJava.Box(Self), Self.canvasStrings.UPDATE_MEASUREMENT);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonStrings.START).append(TDisplayInfoSingleton.getInstance().toString()).toString(), TJava.Box(Self), Self.canvasStrings.UPDATE_MEASUREMENT);
             Self.myFontProcessor := Self.updateMyFontProcessor;
             Self.menuBehavior.onDisplayChangeEvent(Self, displayChangeEvent_);
         except
@@ -531,6 +541,9 @@ begin
             Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.canvasStrings.ON_DISPLAY_CHANGE_EVENT, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -859,8 +872,11 @@ var
   features_: TFeatures;
   sensorFeatureFactory_: TSensorFeatureFactory;
   resourceLoadingLevelFactory_: TResourceLoadingLevelFactory;
+  abT1: TStringMaker;
 begin
     TJava.MonitorEnter(Self);
+    try
+        abT1 := nil;
     try
         progressCanvas_ := TProgressCanvasFactory.getInstance();
         progressCanvas_.addNormalPortion(50, 'Setting Configurables');
@@ -869,7 +885,7 @@ begin
         changedGameFeatureListener_ := TChangedGameFeatureListener.getInstance();
         if changedGameFeatureListener_.isChangedFeature(gameFeatureFactory_.SOUND) then begin
             features_ := TFeatures.getInstance();
-            Self.logUtil.putF(TStringMaker.Create().append('Sound Changing To: ').appendboolean(features_.isFeature(gameFeatureFactory_.SOUND)).toString(), TJava.Box(Self), 'initConfigurable');
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Sound Changing To: ').appendboolean(features_.isFeature(gameFeatureFactory_.SOUND)).toString(), TJava.Box(Self), 'initConfigurable');
             Self.mediaInit();
             changedGameFeatureListener_.remove(gameFeatureFactory_.SOUND);
         end;
@@ -881,6 +897,9 @@ begin
         end;
         resourceLoadingLevelFactory_ := TResourceLoadingLevelFactory.getInstance();
         Self.loadResourceLoadingLevel(resourceLoadingLevelFactory_.LOAD_GAME);
+    finally
+        abT1.Free;
+    end;
     finally
     TJava.MonitorExit(Self);
     end;
@@ -967,7 +986,10 @@ var
   gameCommandsFactory_: TGameCommandsFactory;
   myCommandsFactory_: TMyCommandsFactory;
   isOverScan: Boolean;
+  abT1: TInGameFeatures;
 begin
+        abT1 := nil;
+    try
         gameCommandsFactory_ := TGameCommandsFactory.getInstance();
         myCommandsFactory_ := TMyCommandsFactory.getInstance();
         if (TDebugFactory.getInstance()) <> (TNoDebug.getInstance()) then begin
@@ -980,12 +1002,15 @@ begin
         if TJ2MEUtil.isHTML() then begin
         end else if TSWTUtil.isSWT then begin
         end else if not (isOverScan) then begin
-            if (TTouchScreenFactory.getInstance().isTouch()) and (TInGameFeatures.Create().isAny()) then begin
+            if (TTouchScreenFactory.getInstance().isTouch()) and (TJava.Assign<TInGameFeatures>(abT1, TInGameFeatures.Create()).isAny()) then begin
                 Self.addCommand(TInGameOptionsForm.DISPLAY);
             end;
             Self.addCommand(gameCommandsFactory_.SAVE);
             Self.addCommand(gameCommandsFactory_.DISPLAY_LOAD_FORM);
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -993,10 +1018,13 @@ procedure TAllBinaryGameCanvas.itemStateChanged(item_: TItem);
 var
   itemLabel: string;
   gameFeatureUtil_: TGameFeatureUtil;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             itemLabel := item_.getLabel();
-            Self.logUtil.putF(TStringMaker.Create().append(Self.commonLabels.ITEM_LABEL).append(itemLabel).toString(), TJava.Box(Self), 'itemStateChanged');
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonLabels.ITEM_LABEL).append(itemLabel).toString(), TJava.Box(Self), 'itemStateChanged');
             if (TJava.ToObject(item_) is TChoiceGroup) then begin
                 gameFeatureUtil_ := TGameFeatureUtil.getInstance();
                 if gameFeatureUtil_.isExclusive(itemLabel) then begin
@@ -1014,6 +1042,9 @@ begin
             Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), 'itemStateChanged', TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -1095,12 +1126,19 @@ end;
 
 // throws Exception
 procedure TAllBinaryGameCanvas.setHighScoreSubmitted(highScoreSubmitted: Boolean);
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         Self.highScoreSubmitted := highScoreSubmitted;
         if highScoreSubmitted then begin
             Self.highScoresHelper.setSelectedHighScores(TNullHighScoresSingletonFactory.getInstance());
         end;
-        Self.logUtil.putF(TStringMaker.Create().append('isHighScoreSubmitted: ').appendboolean(highScoreSubmitted).toString(), TJava.Box(Self), 'setHighScoreSubmitted');
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('isHighScoreSubmitted: ').appendboolean(highScoreSubmitted).toString(), TJava.Box(Self), 'setHighScoreSubmitted');
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -1112,13 +1150,20 @@ end;
 
 // throws Exception
 procedure TAllBinaryGameCanvas.setGameState(gameState_: TGameState);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.gameStrings.GAME_STATE).append(Self.stringUtil.toString(gameState_)).toString(), TJava.Box(Self), Self.gameStrings.SET_GAME_STATE);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.gameStrings.GAME_STATE).append(Self.stringUtil.toString(gameState_)).toString(), TJava.Box(Self), Self.gameStrings.SET_GAME_STATE);
         Self.gameState := gameState_;
         Self.gameStateTimeHelper.setStartTimeTNT();
         Self.updateEndGameProcessor();
         Self.updateGameKeyEventProcessor();
         Self.gameBehavior.setGameState(Self);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -1293,15 +1338,24 @@ procedure TAllBinaryGameCanvas.buildGame2;
 var
   playerGameInput_: TPlayerGameInput;
   index: Integer;
+  abT1: TStringMaker;
+  abT2: TStringMaker;
 begin
-        TPreLogUtil.put(TStringMaker.Create().append(Self.gameInputStrings.ENABLE_PLAYER_GAME_INPUTS).appendint(Self.localPlayerGameInputList.size()).toString(), TJava.Box(Self), Self.BUILD_GAME);
+        abT1 := nil;
+        abT2 := nil;
+    try
+        TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.gameInputStrings.ENABLE_PLAYER_GAME_INPUTS).appendint(Self.localPlayerGameInputList.size()).toString(), TJava.Box(Self), Self.BUILD_GAME);
         
         for index := (Self.localPlayerGameInputList.size()) - (1) downto 0 do begin
             playerGameInput_ := TPlayerGameInput(TJava.ToObject(Self.localPlayerGameInputList.get(index)));
-            TPreLogUtil.put(TStringMaker.Create().append(Self.gameInputStrings.ENABLE_PLAYER_GAME_INPUT).append(playerGameInput_.toString()).toString(), TJava.Box(Self), Self.BUILD_GAME);
+            TPreLogUtil.put(TJava.AssignFree<TStringMaker>(abT2, TStringMaker.Create()).append(Self.gameInputStrings.ENABLE_PLAYER_GAME_INPUT).append(playerGameInput_.toString()).toString(), TJava.Box(Self), Self.BUILD_GAME);
             playerGameInput_.removeNonAIInputGameKeyEvents();
             Self.addKeyInputListener(playerGameInput_);
         end;
+    finally
+        abT1.Free;
+        abT2.Free;
+    end;
 end;
     
 
@@ -1338,16 +1392,30 @@ end;
 
 // throws Exception
 function TAllBinaryGameCanvas.getLoadStateHashtable: TABHashtable<TObject, TObject>;
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.commonLabels.START_LABEL).append(Self.stringUtil.toString(Self.hashtable)).toString(), TJava.Box(Self), 'getLoadStateHashtable');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonLabels.START_LABEL).append(Self.stringUtil.toString(Self.hashtable)).toString(), TJava.Box(Self), 'getLoadStateHashtable');
         Exit(Self.hashtable);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TAllBinaryGameCanvas.setLoadStateHashtable(hashtable: TABHashtable<TObject, TObject>);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.commonLabels.START_LABEL).append(Self.stringUtil.toString(hashtable)).toString(), TJava.Box(Self), 'setLoadStateHashtable');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonLabels.START_LABEL).append(Self.stringUtil.toString(hashtable)).toString(), TJava.Box(Self), 'setLoadStateHashtable');
         Self.hashtable := hashtable;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -1355,12 +1423,18 @@ function TAllBinaryGameCanvas.getCurrentStateHashtable: TABHashtable<TObject, TO
 var
   hashtable: TABHashtable<TObject, TObject>;
   level: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         hashtable := Self.stdUtil.createHashtable();
         level := Self.gameLayerManager.getGameInfo().getCurrentLevel();
         hashtable.put(TJava.Box(TJava.ToString(TGameInfo.LEVEL_NAME)), TJava.Box(IntToStr(level)));
-        Self.logUtil.putF(TStringMaker.Create().append('End: ').append(Self.stringUtil.toString(hashtable)).toString(), TJava.Box(Self), 'getCurrentStateHashtable');
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('End: ').append(Self.stringUtil.toString(hashtable)).toString(), TJava.Box(Self), 'getCurrentStateHashtable');
         Exit(hashtable);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -1651,14 +1725,21 @@ end;
 
 // throws Exception
 procedure TAllBinaryGameCanvas.end_;
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         Self.screenCapture.endRecording();
-        Self.baseGameStatistics.add(TStringMaker.Create().append(Self.baseGameStatistics.toString()).append(TCommonSeps.getInstance().NEW_LINE).toString());
+        Self.baseGameStatistics.add(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.baseGameStatistics.toString()).append(TCommonSeps.getInstance().NEW_LINE).toString());
         Self.baseGameStatistics.init();
         Self.gameKeyEventHandler.removeListener(Self.cheatProcessor);
         Self.close();
         Self.removeAllGameKeyInputListeners();
         Self.endGameThread();
+    finally
+        abT1.Free;
+    end;
 end;
     
 

@@ -255,15 +255,20 @@ var
   commonLabels_: TCommonLabels;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         commonSeps_ := TCommonSeps.getInstance();
         commonLabels_ := TCommonLabels.getInstance();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(inherited toString());
         stringBuffer.append(commonLabels_.HEIGHT_LABEL);
         stringBuffer.appendint(Integer(TJava.ToIntegral(Self.image.getHeight())));
         stringBuffer.append(commonSeps_.SPACE);
         stringBuffer.append(Self.animationFactoryInitializationVisitor.toString());
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 

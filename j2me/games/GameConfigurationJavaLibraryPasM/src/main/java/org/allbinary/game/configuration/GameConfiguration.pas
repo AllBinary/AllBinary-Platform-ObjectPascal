@@ -89,12 +89,18 @@ end;
 procedure TGameConfiguration.setValue(value: Integer);
 var
   oldValue: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         if (Self.value) <> (value) then begin
             oldValue := Self.value;
             Self.value := value;
-            TGameFeatureEventHandler.getInstance().fireEvent(TGameFeatureEvent.Create(TJava.Box(Self), TStringMaker.Create().append(Self.name).append(' value: from: ').appendint((oldValue)).append(' to ').appendint((Self.value)).toString()));
+            TGameFeatureEventHandler.getInstance().fireEvent(TGameFeatureEvent.Create(TJava.Box(Self), TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.name).append(' value: from: ').appendint((oldValue)).append(' to ').appendint((Self.value)).toString()));
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -163,7 +169,9 @@ function TGameConfiguration.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Name: ');
         stringBuffer.append(Self.name);
         stringBuffer.append(' Min: ');
@@ -177,6 +185,9 @@ begin
         stringBuffer.append(' Modifiable: ');
         stringBuffer.appendboolean((Self.isModifiable()));
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

@@ -155,7 +155,9 @@ function TApplicationConfiguration.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('isFullscreen: ');
         stringBuffer.appendboolean(Self.isFullscreen());
         stringBuffer.append(' isProgressBarView: ');
@@ -163,6 +165,9 @@ begin
         stringBuffer.append(' isShowTitleBar: ');
         stringBuffer.appendboolean(Self.isShowTitleBar());
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTApplicationConfiguration: TObject;

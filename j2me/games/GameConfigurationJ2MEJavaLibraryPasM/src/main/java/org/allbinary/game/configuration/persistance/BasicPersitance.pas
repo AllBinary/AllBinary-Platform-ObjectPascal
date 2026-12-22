@@ -101,11 +101,14 @@ end;
 procedure TBasicPersitance.delete_(abeClientInformation: IAbeClientInformationInterface; deleteId: Integer);
 var
   recordStore_: TRecordStore;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
         try
         try
-            Self.logUtil.putF(TStringMaker.Create().append(Self.persistanceStrings.DELETING_WITH_ID).appendint(deleteId).toString(), TJava.Box(Self), Self.commonStrings.delete_);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.persistanceStrings.DELETING_WITH_ID).appendint(deleteId).toString(), TJava.Box(Self), Self.commonStrings.delete_);
             recordStore_ := TRecordStore.openRecordStore(Self.getRecordId(abeClientInformation), True);
             recordStore_.deleteRecord(deleteId);
         except
@@ -119,6 +122,9 @@ begin
                 recordStore_.closeRecordStore();
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

@@ -89,15 +89,20 @@ var
   VERSION: string;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         NAME := 'Name: ';
         VERSION := 'Version: ';
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(NAME);
         stringBuffer.append(Self.getName());
         stringBuffer.append(TCommonSeps.getInstance().SPACE);
         stringBuffer.append(VERSION);
         stringBuffer.append(Self.getVersion());
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

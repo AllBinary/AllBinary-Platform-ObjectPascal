@@ -66,13 +66,16 @@ procedure TBasicGameResources.init(ROOT: string; SIZE: TArray<string>);
 var
   scale: Integer;
   commonStrings_: TCommonStrings;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             scale := TGameConfigurationCentral.getInstance().SCALE.getValue().intValue();
             if ((scale) > (1)) and (((scale) - (1)) < (System.Length(SIZE))) then begin
                 Self.append(ROOT, SIZE[(scale) - (1)]);
             end else begin
-                raise SysUtils.Exception.Create(TStringMaker.Create().append('Invalid Value: ').appendint(scale).toString());
+                raise SysUtils.Exception.Create(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Invalid Value: ').appendint(scale).toString());
             end;
         except
             on e: SysUtils.Exception do begin
@@ -80,6 +83,9 @@ begin
             Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.INIT, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

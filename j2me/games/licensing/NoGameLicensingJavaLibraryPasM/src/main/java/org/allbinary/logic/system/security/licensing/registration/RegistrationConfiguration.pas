@@ -105,8 +105,15 @@ end;
     
 
 function TRegistrationConfiguration.toString: string;
+var
+  abT1: TStringMaker;
 begin
-        Exit(TStringMaker.Create().append('Registration Code: ').append(Self.getRegistrationCode()).toString());
+        abT1 := nil;
+    try
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Registration Code: ').append(Self.getRegistrationCode()).toString());
+    finally
+        abT1.Free;
+    end;
 end;
     
 

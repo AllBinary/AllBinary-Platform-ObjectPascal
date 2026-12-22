@@ -80,7 +80,10 @@ var
   gameKey_: TGameKey;
   gameKeyEvent_: TGameKeyEvent;
   keyCodeAsInteger: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(Self.allBinaryGameCanvas, keyCode);
             if (gameKey_) <> (Self.NONE) then begin
@@ -88,7 +91,7 @@ begin
                 Self.downGameKeyEventHandler.fireEvent(gameKeyEvent_);
                 Self.downGameKeyEventHandler.getInstanceForDevice(deviceId).fireEvent(gameKeyEvent_);
             end else begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
+                Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
             end;
             keyCodeAsInteger := Self.smallIntegerSingletonFactory.getAtNoThrow(keyCode);
             Self.downKeyEventHandler.fireEventI(keyCodeAsInteger);
@@ -98,6 +101,9 @@ begin
             Self.logUtil.put('Key Event Error', TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -112,7 +118,10 @@ var
   gameKey_: TGameKey;
   gameKeyEventSourceInterface_: IGameKeyEventSourceInterface;
   gameKeyEvent_: TGameKeyEvent;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(canvas_, keyCode);
             if (gameKey_) <> (Self.NONE) then begin
@@ -121,13 +130,16 @@ begin
                 Self.upGameKeyEventHandler.fireEvent(gameKeyEvent_);
                 Self.upGameKeyEventHandler.getInstanceForDevice(deviceId).fireEvent(gameKeyEvent_);
             end else begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT);
+                Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT);
             end;
         except
             on e: SysUtils.Exception do begin
             Self.logUtil.put('Key Event Error', TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

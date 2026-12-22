@@ -159,8 +159,10 @@ var
   NEW_LINE: string;
   osBuffer: TStringMaker;
 begin
+        osBuffer := nil;
+    try
         NEW_LINE := TCommonSeps.getInstance().NEW_LINE;
-        osBuffer := TStringMaker.Create();
+        osBuffer.Free; osBuffer := nil; osBuffer := TStringMaker.Create();
         osBuffer.append('Operating System Info: '#10'');
         osBuffer.append(Self.getName());
         osBuffer.append(NEW_LINE);
@@ -171,6 +173,9 @@ begin
         osBuffer.append(TStringUtil.getInstance().toString(Self.getCharacterSet()));
         osBuffer.append(NEW_LINE);
         Exit(osBuffer.toString());
+    finally
+        osBuffer.Free;
+    end;
 end;
 
 function abConstructTGenericOperatingSystem: TObject;

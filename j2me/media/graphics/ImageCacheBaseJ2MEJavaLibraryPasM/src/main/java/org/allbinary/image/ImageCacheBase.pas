@@ -107,12 +107,18 @@ end;
 procedure TImageCacheBase.releaseAll;
 var
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         for index := (System.Length(Self.listOfList)) - (1) downto 0 do begin
             Self.availableListOfList[index].clear();
             Self.availableListOfList[index].addAllList(Self.listOfList[index]);
         end;
-        Self.logUtil.putF(TStringMaker.Create().append('ImageCache: ').append(Self.toString()).toString(), TJava.Box(Self), 'releaseAll');
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('ImageCache: ').append(Self.toString()).toString(), TJava.Box(Self), 'releaseAll');
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -185,7 +191,9 @@ var
   totalAvailable: Integer;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         for index := (Self.nextIndex) - (1) downto 0 do begin
             width := Self.widths[index];
             height := Self.heights[index];
@@ -202,6 +210,9 @@ begin
             stringBuffer.appendint(totalAvailable);
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

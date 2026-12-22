@@ -81,6 +81,8 @@ var
   value: Integer;
   gameActionInputIdAsString: string;
 begin
+        stringBuffer := nil;
+    try
         recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
         try
         try
@@ -92,7 +94,7 @@ begin
             
             
             gameKeyFactory := TGameKeyMappingFactory.getInstance();
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             inputFactory_ := TInputFactory.getInstance();
             smallIntegerSingletonFactory_ := TSmallIntegerSingletonFactory.getInstance();
             stdUtil_ := TStdUtil.getInstance();
@@ -155,6 +157,9 @@ begin
                 recordStore_.closeRecordStore();
             end;
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -178,10 +183,12 @@ var
   index2: Integer;
   index: Integer;
 begin
+        stringBuffer := nil;
+    try
         recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
         try
         try
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             TPreLogUtil.put(stringBuffer.append(Self.persistanceStrings.SAVING).append(TStringUtil.getInstance().toString(hashtable)).toString(), TJava.Box(Self), Self.commonStrings.SAVE);
             recordStore_ := TRecordStore.openRecordStore(Self.getRecordId(abeClientInformation), True);
             byteArrayOutputStream := TByteArrayOutputStream.Create;
@@ -219,6 +226,9 @@ begin
                 recordStore_.closeRecordStore();
             end;
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

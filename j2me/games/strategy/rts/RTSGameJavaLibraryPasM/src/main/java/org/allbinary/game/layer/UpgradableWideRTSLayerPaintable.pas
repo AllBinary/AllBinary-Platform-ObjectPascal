@@ -59,9 +59,16 @@ end;
     
 
 procedure TUpgradableWideRTSLayerPaintable.update(rtsLayer_: TRTSLayer);
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         inherited update(rtsLayer_);
-        Self.setCost(TStringMaker.Create().append(Self.getUpgradeCost()).append(TCommonSeps.getInstance().SPACE).append(Self.getDownGradeCost()).toString());
+        Self.setCost(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.getUpgradeCost()).append(TCommonSeps.getInstance().SPACE).append(Self.getDownGradeCost()).toString());
+    finally
+        abT1.Free;
+    end;
 end;
     
 

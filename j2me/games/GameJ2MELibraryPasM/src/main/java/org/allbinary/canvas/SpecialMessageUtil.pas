@@ -81,7 +81,9 @@ function TSpecialMessageUtil.get: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(TMemory.getInfo());
         stringBuffer.append(TCommonSeps.getInstance().SPACE);
         stringBuffer.append(TGameStatisticsFactory.getInstance().toString());
@@ -93,6 +95,9 @@ begin
             stringBuffer.append(TOpenGLFeatureFactory.getInstance().OPENGL_MINIMUM.getName());
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTSpecialMessageUtil: TObject;

@@ -99,7 +99,10 @@ var
   featureInterface: IFeatureResourceAnimationInterfaceFactoryInterface;
   rectangle_: TRectangle;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         pointFactory_ := TPointFactory.getInstance();
         list := Self.getList();
         scale := TGameConfigurationCentral.getInstance().SCALE.getValue().intValue();
@@ -113,7 +116,10 @@ begin
                 end;
             end;
         end;
-        raise SysUtils.Exception.Create(TStringMaker.Create().append('No rectangle available for current feature selection or Resource: ').append(resource).toString());
+        raise SysUtils.Exception.Create(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('No rectangle available for current feature selection or Resource: ').append(resource).toString());
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -149,6 +155,8 @@ var
   RESOURCES_LABEL: string;
   size2: Integer;
 begin
+        stringBuffer := nil;
+    try
         list := Self.getList();
         resourceTypeAvailableList := TBasicArrayListD.Create();
         size := Self.getList().size();
@@ -170,7 +178,7 @@ begin
             FOR_RESOURCE := ' for Resource: ';
             HAS_KEY := ' has: ';
             RESOURCES_LABEL := ' resources ';
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append(NO_ANIMATION_AVAILABLE_FROM);
             stringBuffer.appendint(resourceTypeAvailableList.size());
             stringBuffer.append(TCommonSeps.getInstance().FORWARD_SLASH);
@@ -195,7 +203,7 @@ begin
             end;
             raise SysUtils.Exception.Create(stringBuffer.toString());
         end else begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             for index := 0 to size - 1 do begin
                 featureInterface := (TJava.ToObject(list.objectArray[index]) as IFeatureResourceAnimationInterfaceFactoryInterface);
                 stringBuffer.append(TJava.ToString(TJava.ToObject(featureInterface)));
@@ -205,6 +213,9 @@ begin
             stringBuffer.delete_(0, stringBuffer.length());
             raise SysUtils.Exception.Create(stringBuffer.append('No feature resource type available for Resource: ').append(resource).append(' Resource Factories Available: ').append(result_).toString());
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTFeaturedAnimationInterfaceFactoryInterfaceFactory: TObject;

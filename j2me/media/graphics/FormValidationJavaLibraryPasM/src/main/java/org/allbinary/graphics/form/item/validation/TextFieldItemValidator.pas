@@ -96,7 +96,12 @@ var
   textLength: Integer;
   label_: string;
   name: string;
+  abT1: TStringMaker;
+  abT2: TStringMaker;
 begin
+        abT1 := nil;
+        abT2 := nil;
+    try
         list := TBasicArrayListD.Create();
         string_ := Self.textFieldItem.getString();
         textLength := System.Length(string_);
@@ -105,12 +110,16 @@ begin
             label_ := Self.textFieldItem.getLabel();
             name := System.Copy(label_, (0) + 1, ((System.Length(label_)) - (2)) - (0));
             if (textLength) < (Self.min) then begin
-                list.add(TJava.Box(TStringMaker.Create().append(name).append(' is to short').toString()));
+                list.add(TJava.Box(TJava.Assign<TStringMaker>(abT2, TStringMaker.Create()).append(name).append(' is to short').toString()));
             end else if (textLength) > (Self.max) then begin
-                list.add(TJava.Box(TStringMaker.Create().append(name).append(' is to long').toString()));
+                list.add(TJava.Box(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(name).append(' is to long').toString()));
             end;
         end;
         Exit(list);
+    finally
+        abT1.Free;
+        abT2.Free;
+    end;
 end;
 
 initialization

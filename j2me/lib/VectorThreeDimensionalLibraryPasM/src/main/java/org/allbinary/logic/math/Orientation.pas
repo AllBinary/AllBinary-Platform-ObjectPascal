@@ -78,7 +78,9 @@ function TOrientation.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Y: ');
         stringBuffer.append(Self.yaw.toString());
         stringBuffer.append(' P: ');
@@ -86,6 +88,9 @@ begin
         stringBuffer.append(' R: ');
         stringBuffer.append(Self.roll.toString());
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

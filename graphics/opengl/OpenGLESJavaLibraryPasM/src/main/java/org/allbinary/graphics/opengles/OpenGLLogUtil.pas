@@ -82,9 +82,11 @@ var
   stringBuffer: TStringMaker;
   maxTextureSize: TArray<Integer>;
 begin
+        stringBuffer := nil;
+    try
         error := gl.glGetError();
         if (error) <> (IGL10.GL_NO_ERROR) then begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append(TOpenGLStrings.getInstance().GL_ERROR_LABEL);
             stringBuffer.appendint(error);
             if (error) = (1281) then begin
@@ -99,6 +101,9 @@ begin
                 TForcedLogUtil.log(stringBuffer.toString(), TJava.Box(Self));
             end;
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -108,9 +113,11 @@ var
   stringBuffer: TStringMaker;
   maxTextureSize: TArray<Integer>;
 begin
+        stringBuffer := nil;
+    try
         error := gl.glGetError();
         if (error) <> (IGL10.GL_NO_ERROR) then begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append(TOpenGLStrings.getInstance().GL_ERROR_LABEL);
             stringBuffer.appendint(error);
             if (error) = (1281) then begin
@@ -123,6 +130,9 @@ begin
             stringBuffer.append(image_.toString());
             TPreLogUtil.put(stringBuffer.toString(), TJava.Box(Self), Self.LOG_ERROR);
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTOpenGLLogUtil: TObject;

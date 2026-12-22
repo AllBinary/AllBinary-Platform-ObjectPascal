@@ -205,15 +205,21 @@ var
   elapsed: Int64;
   commonLabels_: TCommonLabels;
   elapsedAsString: string;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         elapsed := Self.getElapsed(currentTime);
         if (elapsed) > (0) then begin
             commonLabels_ := TCommonLabels.getInstance();
             elapsedAsString := IntToStr(elapsed);
-            Exit(TStringMaker.Create().append(commonLabels_.START).appendlong(Self.startTime).append(commonLabels_.CURRENT).appendlong(currentTime).append(commonLabels_.ELAPSED).append(elapsedAsString).toString());
+            Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(commonLabels_.START).appendlong(Self.startTime).append(commonLabels_.CURRENT).appendlong(currentTime).append(commonLabels_.ELAPSED).append(elapsedAsString).toString());
         end else begin
             Exit(TStringUtil.getInstance().EMPTY_STRING);
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -223,16 +229,22 @@ var
   elapsed: Int64;
   commonLabels_: TCommonLabels;
   elapsedAsString: string;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         currentTime := TJava.CurrentTimeMillis();
         elapsed := Self.getElapsed(currentTime);
         if (elapsed) > (0) then begin
             commonLabels_ := TCommonLabels.getInstance();
             elapsedAsString := IntToStr(elapsed);
-            Exit(TStringMaker.Create().append(commonLabels_.START).appendlong(Self.startTime).append(commonLabels_.CURRENT).appendlong(currentTime).append(commonLabels_.ELAPSED).append(elapsedAsString).toString());
+            Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(commonLabels_.START).appendlong(Self.startTime).append(commonLabels_.CURRENT).appendlong(currentTime).append(commonLabels_.ELAPSED).append(elapsedAsString).toString());
         end else begin
             Exit(TStringUtil.getInstance().EMPTY_STRING);
         end;
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

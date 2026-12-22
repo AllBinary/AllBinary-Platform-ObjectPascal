@@ -64,7 +64,9 @@ var
   stringBuffer: TStringMaker;
   positionStrings_: TPositionStrings;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         positionStrings_ := TPositionStrings.getInstance();
         stringBuffer.append(positionStrings_.X_LABEL);
         stringBuffer.append(Self.x.toString());
@@ -75,6 +77,9 @@ begin
         stringBuffer.append(positionStrings_.Z_LABEL);
         stringBuffer.append(Self.z.toString());
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTVertex: TObject;

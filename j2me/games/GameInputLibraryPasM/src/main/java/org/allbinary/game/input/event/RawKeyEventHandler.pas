@@ -193,7 +193,9 @@ var
   index: Integer;
   commonStrings_: TCommonStrings;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(TRawKeyEventHandler.TOTAL_LISTENERS);
         stringBuffer.appendint(Self.eventListenerInterfaceList.size());
         
@@ -212,6 +214,9 @@ begin
             Inc(index);
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTRawKeyEventHandler: TObject;

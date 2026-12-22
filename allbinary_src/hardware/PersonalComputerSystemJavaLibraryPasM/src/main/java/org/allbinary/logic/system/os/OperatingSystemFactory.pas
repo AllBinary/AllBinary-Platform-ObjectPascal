@@ -100,8 +100,13 @@ var
   osArch: string;
   osVersion: string;
   log_: TLog;
+  abT1: TStringMaker;
+  abT2: TStringMaker;
 begin
     TJava.MonitorEnter(Self);
+    try
+        abT1 := nil;
+        abT2 := nil;
     try
         try
             operatingSystems_ := TOperatingSystems.getInstance();
@@ -128,9 +133,9 @@ begin
                     end;
                     Self.genericOperatingSystem := TSolarisOperatingSystemFactory.getInstance().getOperatingSystemInstance();
                 end else begin
-                    raise SysUtils.Exception.Create(TStringMaker.Create().append('OS Not Supported: ').append(osName).toString());
+                    raise SysUtils.Exception.Create(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('OS Not Supported: ').append(osName).toString());
                 end;
-                log_ := TLogFactory.getInstanceF(TStringMaker.Create().append('OperatingSystem Info: ').append(TStringUtil.getInstance().toString(Self.genericOperatingSystem)).toString(), TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
+                log_ := TLogFactory.getInstanceF(TJava.Assign<TStringMaker>(abT2, TStringMaker.Create()).append('OperatingSystem Info: ').append(TStringUtil.getInstance().toString(Self.genericOperatingSystem)).toString(), TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
                 WriteLn(log_.toString());
                 Self.logUtil.putL(log_);
             end;
@@ -143,6 +148,10 @@ begin
             Exit(TNoOperatingSystem.NO_OPERATING_SYSTEM);
             end;
         end;
+    finally
+        abT1.Free;
+        abT2.Free;
+    end;
     finally
     TJava.MonitorExit(Self);
     end;

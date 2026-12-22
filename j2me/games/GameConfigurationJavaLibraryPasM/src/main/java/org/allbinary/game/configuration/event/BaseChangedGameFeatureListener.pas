@@ -79,10 +79,17 @@ end;
     
 
 procedure TBaseChangedGameFeatureListener.onGameFeatureChange(gameFeatureEvent_: TGameFeatureEvent);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.gameFeatureUtil.GAME_FEATURE_CHANGED).append(gameFeatureEvent_.getWhatChanged()).toString(), TJava.Box(Self), Self.gameFeatureUtil.ON_GAME_FEATURE_CHANGE);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.gameFeatureUtil.GAME_FEATURE_CHANGED).append(gameFeatureEvent_.getWhatChanged()).toString(), TJava.Box(Self), Self.gameFeatureUtil.ON_GAME_FEATURE_CHANGE);
         Self.list.add(TJava.Box(gameFeatureEvent_.getGameOption()));
         Self.setChanged(True);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -112,8 +119,10 @@ var
   isChanged: Boolean;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         isChanged := Self.list.contains(TJava.Box(gameFeature));
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('GameFeature: ');
         stringBuffer.append(TStringUtil.getInstance().toString(gameFeature));
         stringBuffer.append(' isFeature: ');
@@ -122,6 +131,9 @@ begin
         stringBuffer.appendboolean(isChanged);
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'isChanged');
         Exit(isChanged);
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

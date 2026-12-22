@@ -56,13 +56,18 @@ var
   width: Integer;
   menuRectangle: TRectangle;
 begin
+        touchButtonLocationHelper_ := nil;
+    try
         basicColorFactory_ := TBasicColorFactory.getInstance();
-        touchButtonLocationHelper_ := TTouchButtonLocationHelper.Create();
+        touchButtonLocationHelper_.Free; touchButtonLocationHelper_ := nil; touchButtonLocationHelper_ := TTouchButtonLocationHelper.Create();
         displayInfo := TDisplayInfoSingleton.getInstance();
         menuX := (TCommonButtons.getInstance().STANDARD_BUTTON_SIZE) + (touchButtonLocationHelper_.getColumnsRemainderHalf());
         width := (displayInfo.getLastWidth()) - (((menuX) * (2)));
         menuRectangle := TRectangle.Create(TPointFactory.getInstance().createXY(menuX, 16), width, TCommonButtons.getInstance().STANDARD_BUTTON_SIZE);
         Exit(TMultipleScrollSelectionHorizontalForm.createForm(formLabel, items, menuRectangle, TFormTypeFactory.getInstance().HORIZONTAL_FORM, 0, basicColorFactory_.BLACK, basicColorFactory_.WHITE));
+    finally
+        touchButtonLocationHelper_.Free;
+    end;
 end;
 
 function abConstructTRTSScrollSelectionFormFactory: TObject;

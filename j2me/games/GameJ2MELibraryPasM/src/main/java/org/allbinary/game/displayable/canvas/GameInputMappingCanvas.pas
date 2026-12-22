@@ -185,9 +185,12 @@ procedure TGameInputMappingCanvas.addGameKey(keyCode: Integer; repeated: Boolean
 var
   gameKey_: TGameKey;
   input_: TInput;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
-            Self.logUtil.putF(TStringMaker.Create().append('Raw Device Key Code: ').append(TJava.IntToHexString(keyCode)).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Raw Device Key Code: ').append(TJava.IntToHexString(keyCode)).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
             gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(Self, keyCode);
             input_ := Self.inputFactory.getInstanceById(keyCode);
             Self.processInputMapping(gameKey_, input_);
@@ -196,6 +199,9 @@ begin
             Self.logUtil.put('Key Event Error', TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -204,7 +210,9 @@ procedure TGameInputMappingCanvas.processInputMapping(gameKey_: TGameKey; input_
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Start Passed GameKey: ');
         stringBuffer.append(Self.stringUtil.toString(gameKey_));
         stringBuffer.append(' Input: ');
@@ -215,16 +223,26 @@ begin
         end else begin
             Self.setSelectedAction(gameKey_);
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
 procedure TGameInputMappingCanvas.setSelectedAction(gameKey_: TGameKey);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append('Selected GameKey: ').append(Self.stringUtil.toString(gameKey_)).toString(), TJava.Box(Self), 'setSelectedAction');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Selected GameKey: ').append(Self.stringUtil.toString(gameKey_)).toString(), TJava.Box(Self), 'setSelectedAction');
         Self.selectedGameKey := gameKey_;
         Self.selectedInput := Self.NONE;
         Self.helpPaintable.update(Self.selectedGameKey, Self.selectedInput);
         Self.repaintBehavior.onChangeRepaint(Self);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -234,8 +252,12 @@ var
   stringBuffer: TStringMaker;
   list: TBasicArrayList;
   isInputAlreadyMappedToSelectedAction: Boolean;
+  abT1: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+        abT1 := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Start GameKey: ');
         stringBuffer.append(Self.stringUtil.toString(Self.selectedGameKey));
         stringBuffer.append(' Input: ');
@@ -245,7 +267,7 @@ begin
             list := Self.inputMapping.getInputMapping().getMappedInput(Self.selectedGameKey);
             isInputAlreadyMappedToSelectedAction := list.contains(TJava.Box(input_));
             if isInputAlreadyMappedToSelectedAction then begin
-                Self.logUtil.putF(TStringMaker.Create().append('Already Mapped Input: ').append(Self.stringUtil.toString(input_)).toString(), TJava.Box(Self), 'gameActionCrud');
+                Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Already Mapped Input: ').append(Self.stringUtil.toString(input_)).toString(), TJava.Box(Self), 'gameActionCrud');
                 Self.selectedInput := input_;
                 Self.helpPaintable.update(Self.selectedGameKey, Self.selectedInput);
                 Self.repaintBehavior.onChangeRepaint(Self);
@@ -257,6 +279,10 @@ begin
         end else begin
             Self.setSelectedAction(gameKey_);
         end;
+    finally
+        stringBuffer.Free;
+        abT1.Free;
+    end;
 end;
     
 
@@ -267,11 +293,13 @@ var
   isInputAlreadyMapped: Boolean;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         METHOD_NAME := 'addNewMapping';
         Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), METHOD_NAME);
         isInputAlreadyMapped := Self.inputMapping.getInputMapping().isMapped(input_);
         if (not (isInputAlreadyMapped)) and (not (Self.inputMapping.isSystemInput(input_))) then begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append('Add Key Mapping : GameKey: ');
             stringBuffer.append(Self.stringUtil.toString(Self.selectedGameKey));
             stringBuffer.append(' Input: ');
@@ -284,6 +312,9 @@ begin
             Self.logUtil.putF('Unable to add Mapping since one already exists or is MENU, HOME, or BACK key and setting selected action to what it is already mapped to', TJava.Box(Self), METHOD_NAME);
             Self.setSelectedAction(gameKey_);
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -294,10 +325,12 @@ var
   list: TBasicArrayList;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         METHOD_NAME := 'deleteCurrentMapping';
         list := Self.inputMapping.getInputMapping().getMappedInput(Self.selectedGameKey);
         if (list.size()) > (1) then begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append('Start GameKey: ');
             stringBuffer.append('Remove Key Mapping: GameKey: ');
             stringBuffer.append(Self.stringUtil.toString(Self.selectedGameKey));
@@ -310,6 +343,9 @@ begin
         end else begin
             Self.logUtil.putF('Can''t Remove Last Key Mapping', TJava.Box(Self), METHOD_NAME);
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

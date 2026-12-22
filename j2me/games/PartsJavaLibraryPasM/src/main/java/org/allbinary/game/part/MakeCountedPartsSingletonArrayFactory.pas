@@ -99,6 +99,8 @@ var
   newPartInterfaceArray: TArray<IPartInterface>;
   newSize: Integer;
 begin
+        stringBuffer := nil;
+    try
         Self.list := TBasicArrayListD.Create();
         for index := 0 to System.Length(partInterfaceArray) - 1 do begin
             Self.list.add(TJava.ToObject(partInterfaceArray[index]));
@@ -110,7 +112,7 @@ begin
             layerInterfaceFactoryInterface := TCountedPickedUpLayerInterfaceFactory(TJava.ToObject(countedBasicArrayList.objectArray[index]));
             Self.list.add(TJava.Box(TCountedLayerInterfaceFactoryPart.Create(0, layerInterfaceFactoryInterface)));
         end;
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Total Parts: ');
         stringBuffer.appendint(Self.list.size());
         stringBuffer.append(' Counted: ');
@@ -123,6 +125,9 @@ begin
             newPartInterfaceArray[index] := (TJava.ToObject(Self.list.get(index)) as IPartInterface);
         end;
         Exit(newPartInterfaceArray);
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTMakeCountedPartsSingletonArrayFactory: TObject;

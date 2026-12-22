@@ -224,7 +224,9 @@ function TAdvancedPlayerOwnedRTSLayers.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(inherited toString());
         stringBuffer.append(' Bases: ');
         stringBuffer.appendint(Self.getBaseList().size());
@@ -241,6 +243,9 @@ begin
         stringBuffer.append(' Units: ');
         stringBuffer.appendint(Self.getUnitsList().size());
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

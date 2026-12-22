@@ -99,7 +99,10 @@ var
   resourceStringArray: TArray<string>;
   size: Integer;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         gdResources_ := TGDResources.getInstance();
         resourceStringArray := gdResources_.resourceStringArray;
         size := System.Length(resourceStringArray);
@@ -108,8 +111,11 @@ begin
                 Exit(index);
             end;
         end;
-        Self.logUtil.putF(TStringMaker.Create().append('unable to find key: ').append(TStringUtil.getInstance().toString(key)).toString(), TJava.Box(Self), Self.commonStrings.RUN);
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('unable to find key: ').append(TStringUtil.getInstance().toString(key)).toString(), TJava.Box(Self), Self.commonStrings.RUN);
         raise SysUtils.Exception.Create('');
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -150,13 +156,16 @@ var
   image_: TImage;
   resourceUtil_: TResourceUtil;
   resourceInputStream: TInputStream;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         image_ := Self.getImage(key);
         if (image_) = (TNullImage.NULL_IMAGE) then begin
             resourceUtil_ := TResourceUtil.getInstance();
             resourceInputStream := resourceUtil_.getResourceAsStream(TJava.UnboxString(TJava.ToObject(key)));
             if (resourceInputStream) = (nil) then begin
-                raise SysUtils.Exception.Create(TStringMaker.Create().append('Image resource is not available for key: ').append(TStringUtil.getInstance().toString(key)).toString());
+                raise SysUtils.Exception.Create(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Image resource is not available for key: ').append(TStringUtil.getInstance().toString(key)).toString());
             end;
             try
                 image_ := Self.createImageFromInputStream(TJava.Box(key), resourceInputStream);
@@ -178,6 +187,9 @@ begin
             Self.hashtable.put(TJava.Box(key), TJava.Box(image_));
         end;
         Exit(image_);
+    finally
+        abT1.Free;
+    end;
 end;
     
 

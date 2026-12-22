@@ -85,9 +85,11 @@ var
   cost: Integer;
   capital_: TCapital;
 begin
+        stringMaker_ := nil;
+    try
         inherited process(layerManager);
         commonStrings_ := TCommonStrings.getInstance();
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         technologyRTSInterfaceImageItem_ := TTechnologyRTSInterfaceImageItem(TJava.ToObject(item));
         rtsInterface_ := technologyRTSInterfaceImageItem_.getRtsInterface();
         Self.logUtil.putF(stringMaker_.append('isUpgradeable: ').appendboolean(rtsInterface_.isUpgradeable()).toString(), TJava.Box(Self), commonStrings_.PROCESS);
@@ -109,6 +111,9 @@ begin
                 end;
             end;
         end;
+    finally
+        stringMaker_.Free;
+    end;
 end;
 
 initialization

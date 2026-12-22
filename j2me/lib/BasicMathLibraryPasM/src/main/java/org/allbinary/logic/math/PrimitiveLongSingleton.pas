@@ -98,14 +98,20 @@ function TPrimitiveLongSingleton.getNumberFromChar(numberAsChar: WideChar): Shor
 var
   size: Integer;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         size := System.Length(Self.NUMBER_CHAR_ARRAY);
         for index := 0 to size - 1 do begin
             if (Self.NUMBER_CHAR_ARRAY[index]) = (numberAsChar) then begin
                 Exit(Self.NUMBER_ARRAY[index]);
             end;
         end;
-        raise SysUtils.Exception.Create(TStringMaker.Create().append('numberAsChar was not in array: ').appendchar(numberAsChar).toString());
+        raise SysUtils.Exception.Create(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('numberAsChar was not in array: ').appendchar(numberAsChar).toString());
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTPrimitiveLongSingleton: TObject;

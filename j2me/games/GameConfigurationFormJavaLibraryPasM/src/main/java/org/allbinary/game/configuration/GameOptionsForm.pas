@@ -133,11 +133,13 @@ var
   gauge: TGameConfigurationGauge;
   index: Integer;
 begin
+        stringMaker_ := nil;
+    try
         METHOD_NAME := 'addConfiguration';
         NAME := 'Name: ';
         list := TGameConfigurationSingleton.getInstance().getOptionsBasicArrayList();
         GAUGE_CHANGE := TMyCommandsFactory.getInstance().GAUGE_CHANGE;
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         size := list.size();
         
         
@@ -150,6 +152,9 @@ begin
             gauge.setItemCommandListener(TGameFeatureItemCommandListener.Create(Self));
             Self.meUtil.appendItem(Self, gauge);
         end;
+    finally
+        stringMaker_.Free;
+    end;
 end;
     
 

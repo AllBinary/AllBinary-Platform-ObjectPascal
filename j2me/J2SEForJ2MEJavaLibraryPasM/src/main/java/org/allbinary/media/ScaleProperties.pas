@@ -87,8 +87,15 @@ end;
     
 
 function TScaleProperties.toString: string;
+var
+  abT1: TStringMaker;
 begin
-        Exit(TStringMaker.Create().append(TCommonLabels.getInstance().COLON_SEP).appendboolean(Self.shouldScale).append('scaleX: ').appendfloat(Self.scaleX).append('scaleY: ').appendfloat(Self.scaleY).append('scaleWidth: ').appendint(Self.scaleWidth).append('scaleHeight: ').appendint(Self.scaleHeight).toString());
+        abT1 := nil;
+    try
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().COLON_SEP).appendboolean(Self.shouldScale).append('scaleX: ').appendfloat(Self.scaleX).append('scaleY: ').appendfloat(Self.scaleY).append('scaleWidth: ').appendint(Self.scaleWidth).append('scaleHeight: ').appendint(Self.scaleHeight).toString());
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTScaleProperties: TObject;

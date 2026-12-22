@@ -366,9 +366,11 @@ var
   index2: Integer;
   index: Integer;
 begin
+        stringBuilder := nil;
+    try
         svgAsJson := '{"svg": {'#10'' + '    "rect": {'#10'' + '        "width": 20,'#10'' + '        "fill": "#008c00",'#10'' + '        "height": 20'#10'' + '    },'#10'' + '    "xmlns": "http://www.w3.org/2000/svg",'#10'' + '    "width": 20,'#10'' + '    "height": 20'#10'' + '}}'#10'';
         points := TSVGAsJSONSimpleLoader.getInstance().load(svgAsJson);
-        stringBuilder := TStringMaker.Create();
+        stringBuilder.Free; stringBuilder := nil; stringBuilder := TStringMaker.Create();
         size := System.Length(points);
         for index := 0 to size - 1 do begin
             size2 := System.Length(points[index]);
@@ -378,6 +380,9 @@ begin
             end;
         end;
         WriteLn(stringBuilder.toString());
+    finally
+        stringBuilder.Free;
+    end;
 end;
 
 function abConstructTSVGAsJSONSimpleLoader: TObject;

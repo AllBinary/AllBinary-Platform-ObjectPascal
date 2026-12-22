@@ -74,11 +74,17 @@ class function TPropertyInitUtil.getInstance(value: Integer): TPropertyInitUtil;
 var
   commonStrings_: TCommonStrings;
   logUtil_: TLogUtil;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         commonStrings_ := TCommonStrings.getInstance();
         logUtil_ := TLogUtil.getInstance();
-        logUtil_.putF(TStringMaker.Create().append('PropertyInitUtil: ').appendint(value).toString(), TJava.Box(logUtil_), commonStrings_.CONSTRUCTOR_);
+        logUtil_.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('PropertyInitUtil: ').appendint(value).toString(), TJava.Box(logUtil_), commonStrings_.CONSTRUCTOR_);
         Exit(TPropertyInitUtil.instance);
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTPropertyInitUtil: TObject;

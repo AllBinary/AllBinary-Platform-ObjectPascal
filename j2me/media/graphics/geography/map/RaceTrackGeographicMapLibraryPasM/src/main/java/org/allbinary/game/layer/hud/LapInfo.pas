@@ -95,7 +95,9 @@ function TLapInfo.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('isDone: ');
         stringBuffer.appendboolean(Self.isDone());
         stringBuffer.append(' CurrentLap: ');
@@ -103,6 +105,9 @@ begin
         stringBuffer.append(' Total Laps: ');
         stringBuffer.appendint(Self.getTotalLaps());
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

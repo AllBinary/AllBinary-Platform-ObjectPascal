@@ -143,12 +143,18 @@ procedure TStartIntermissionPaintable.update;
 var
   level: Integer;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         level := Self.gameCanvas.getLayerManager().getGameInfo().getCurrentLevel();
-        Self.stringArray[0] := TStringMaker.Create().append(Self.BEGIN_LEVEL).appendint(level).toString();
+        Self.stringArray[0] := TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.BEGIN_LEVEL).appendint(level).toString();
         for index := (System.Length(Self.stringArray)) - (1) downto 1 do begin
             Self.stringArray[index] := Self.EMPTY_STRING;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

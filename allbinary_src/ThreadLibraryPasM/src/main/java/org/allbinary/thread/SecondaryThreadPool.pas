@@ -82,21 +82,42 @@ end;
     
 
 procedure TSecondaryThreadPool.runTask(task: IRunnable);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(TJava.CurrentTimeMillis()))).toString(), TJava.Box(Self), Self.threadPoolStrings.ADD_TASK);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(TJava.CurrentTimeMillis()))).toString(), TJava.Box(Self), Self.threadPoolStrings.ADD_TASK);
         inherited runTask(task);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TSecondaryThreadPool.startTask(task: IRunnable);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.threadPoolStrings.START_TASK).append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(TJava.CurrentTimeMillis()))).toString(), TJava.Box(Self), Self.commonStrings.RUN);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.threadPoolStrings.START_TASK).append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(TJava.CurrentTimeMillis()))).toString(), TJava.Box(Self), Self.commonStrings.RUN);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TSecondaryThreadPool.completedTask(task: IRunnable);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.threadPoolStrings.COMPLETE_TASK).append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(TJava.CurrentTimeMillis()))).toString(), TJava.Box(Self), Self.commonStrings.RUN);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.threadPoolStrings.COMPLETE_TASK).append(TStringUtil.getInstance().toString(TJava.ToObject(task))).appendlong(Int64(TJava.ToIntegral(TJava.CurrentTimeMillis()))).toString(), TJava.Box(Self), Self.commonStrings.RUN);
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

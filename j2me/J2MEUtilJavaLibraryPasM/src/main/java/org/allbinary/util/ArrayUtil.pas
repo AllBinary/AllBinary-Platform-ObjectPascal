@@ -233,7 +233,9 @@ var
   index2: Integer;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         commonSeps_ := TCommonSeps.getInstance();
         endIndex := System.Length(twoDimensionalIntArray);
         endIndex2 := System.Length(twoDimensionalIntArray[0]);
@@ -247,6 +249,9 @@ begin
             stringBuffer.append(commonSeps_.NEW_LINE);
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -256,13 +261,18 @@ var
   commonSeps_: TCommonSeps;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         commonSeps_ := TCommonSeps.getInstance();
         for index := 0 to System.Length(objectArray) - 1 do begin
             stringBuffer.append(TStringUtil.getInstance().toString(objectArray[index]));
             stringBuffer.append(commonSeps_.COMMA_SEP);
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -272,13 +282,18 @@ var
   commonSeps_: TCommonSeps;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         commonSeps_ := TCommonSeps.getInstance();
         for index := 0 to System.Length(byteArray) - 1 do begin
             stringBuffer.appendbyte(byteArray[index]);
             stringBuffer.append(commonSeps_.COMMA_SEP);
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTArrayUtil: TObject;

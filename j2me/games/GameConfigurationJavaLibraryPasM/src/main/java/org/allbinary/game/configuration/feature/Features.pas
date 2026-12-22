@@ -94,21 +94,35 @@ end;
 
 // throws Exception
 procedure TFeatures.add(gameFeature: TFeature);
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         if not (Self.list.contains(TJava.Box(gameFeature))) then begin
-            Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().START_LABEL).append(gameFeature.toString()).toString(), TJava.Box(Self), Self.commonStrings.ADD);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().START_LABEL).append(gameFeature.toString()).toString(), TJava.Box(Self), Self.commonStrings.ADD);
             Self.list.add(TJava.Box(gameFeature));
             TGameFeatureEventHandler.getInstance().fireEvent(TGameFeatureEvent.Create(TJava.Box(gameFeature), gameFeature.toString()));
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 // throws Exception
 procedure TFeatures.removeDefault(gameFeature: TFeature);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().START_LABEL).append(gameFeature.toString()).toString(), TJava.Box(Self), 'removeDefault');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().START_LABEL).append(gameFeature.toString()).toString(), TJava.Box(Self), 'removeDefault');
         Self.remove(gameFeature);
         Self.defaultList.remove(gameFeature);
+    finally
+        abT1.Free;
+    end;
 end;
     
 

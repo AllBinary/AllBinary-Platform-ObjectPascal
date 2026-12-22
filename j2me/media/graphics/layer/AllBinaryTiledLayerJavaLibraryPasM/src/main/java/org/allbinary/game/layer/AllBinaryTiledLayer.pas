@@ -111,7 +111,9 @@ var
   row: Integer;
   col: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Start: r: ');
         stringBuffer.appendint(System.Length(mapTwoDArray));
         stringBuffer.append(' c: ');
@@ -128,6 +130,9 @@ begin
                 Self.setCell(col, row, mapTwoDArray[row][col]);
             end;
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

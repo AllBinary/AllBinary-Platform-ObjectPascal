@@ -103,12 +103,17 @@ function TAngleInfo.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(TAngleInfo.ANGLE_);
         stringBuffer.appendshort(Self.angle);
         stringBuffer.append(TCommonSeps.getInstance().SPACE);
         stringBuffer.append(TStringUtil.getInstance().toString(Self.getAngleIncrementInfo()));
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

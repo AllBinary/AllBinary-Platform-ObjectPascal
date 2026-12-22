@@ -124,7 +124,9 @@ var
   stringBuffer: TStringMaker;
   positionStrings_: TPositionStrings;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         positionStrings_ := TPositionStrings.getInstance();
         stringBuffer.append(TGPoint.POINT_LABEL);
         stringBuffer.append(positionStrings_.X_LABEL);
@@ -136,6 +138,9 @@ begin
         stringBuffer.append(positionStrings_.Z_LABEL);
         stringBuffer.appendint(z);
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

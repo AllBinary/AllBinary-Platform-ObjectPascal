@@ -54,13 +54,18 @@ var
   y: Integer;
   graphicsPipe: TBasicGraphicsPipeline;
 begin
+        graphicsPipe := nil;
+    try
         myRandomFactory_ := TMyRandomFactory.getInstance();
         x := -myRandomFactory_.getNextInt(howMuch);
         y := myRandomFactory_.getNextInt(howMuch);
-        graphicsPipe := TBasicGraphicsPipeline.Create(vector);
+        graphicsPipe.Free; graphicsPipe := nil; graphicsPipe := TBasicGraphicsPipeline.Create(vector);
         graphicsPipe.createMatrix();
         graphicsPipe.translate(x, y);
         Exit(graphicsPipe.getMatrix());
+    finally
+        graphicsPipe.Free;
+    end;
 end;
 
 function abConstructTRandomTranslation: TObject;

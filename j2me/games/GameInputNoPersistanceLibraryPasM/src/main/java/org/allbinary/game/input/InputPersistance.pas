@@ -67,10 +67,12 @@ var
   smallIntegerSingletonFactory_: TSmallIntegerSingletonFactory;
   id: Integer;
 begin
+        stringBuffer := nil;
+    try
         recordStore_ := TRecordStore.openRecordStore(Self.getRecordId(abeClientInformation), True);
         recordEnum := recordStore_.enumerateRecords(TNullRecordFilter.NULL_RECORD_FILTER, TNullRecordComparator.NULL_RECORD_COMPARATOR, True);
         
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         smallIntegerSingletonFactory_ := TSmallIntegerSingletonFactory.getInstance();
         
         while recordEnum.hasNextElement() do begin
@@ -82,6 +84,9 @@ begin
             Self.idList.add(TJava.Box(smallIntegerSingletonFactory_.getAt(id)));
         end;
         recordStore_.closeRecordStore();
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -96,8 +101,11 @@ var
   size: Integer;
   index2: Integer;
   index: Integer;
+  abT1: TStringMaker;
 begin
-        TPreLogUtil.put(TStringMaker.Create().append(Self.persistanceStrings.NOT_SAVING).append(TStringUtil.getInstance().toString(hashtable)).toString(), TJava.Box(Self), Self.commonStrings.SAVE);
+        abT1 := nil;
+    try
+        TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.persistanceStrings.NOT_SAVING).append(TStringUtil.getInstance().toString(hashtable)).toString(), TJava.Box(Self), Self.commonStrings.SAVE);
         recordStore_ := TRecordStore.openRecordStore(Self.getRecordId(abeClientInformation), True);
         
         
@@ -112,6 +120,9 @@ begin
             end;
         end;
         recordStore_.closeRecordStore();
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

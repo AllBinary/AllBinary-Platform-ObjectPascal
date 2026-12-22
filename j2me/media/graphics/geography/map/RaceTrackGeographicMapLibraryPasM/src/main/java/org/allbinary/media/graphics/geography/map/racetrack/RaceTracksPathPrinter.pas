@@ -52,12 +52,18 @@ var
   size: Integer;
   anyType: TObject;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         size := list.size();
         for index := 0 to size - 1 do begin
             anyType := TJava.Box(list.get(index));
-            TPreLogUtil.put(TStringMaker.Create().append('pathList.add(cellPositionFactory.getInstance').append(anyType.toString()).append(');').toString(), TJava.Box(Self), 'printPath');
+            TPreLogUtil.put(TJava.AssignFree<TStringMaker>(abT1, TStringMaker.Create()).append('pathList.add(cellPositionFactory.getInstance').append(anyType.toString()).append(');').toString(), TJava.Box(Self), 'printPath');
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -65,12 +71,18 @@ procedure TRaceTracksPathPrinter.printPaths(list: TBasicArrayList);
 var
   size: Integer;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         size := list.size();
         for index := 0 to size - 1 do begin
-            WriteLn(TStringMaker.Create().append(' Path ').appendint(index).append(TCommonLabels.getInstance().COLON_SEP).toString());
+            WriteLn(TJava.AssignFree<TStringMaker>(abT1, TStringMaker.Create()).append(' Path ').appendint(index).append(TCommonLabels.getInstance().COLON_SEP).toString());
             Self.printPath(TBasicArrayList(TJava.ToObject(list.get(index))));
         end;
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTRaceTracksPathPrinter: TObject;

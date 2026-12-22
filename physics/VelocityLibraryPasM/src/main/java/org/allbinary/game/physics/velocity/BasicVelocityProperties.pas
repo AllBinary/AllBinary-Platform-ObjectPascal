@@ -225,9 +225,11 @@ var
   stringBuffer: TStringMaker;
   stringUtil_: TStringUtil;
 begin
+        stringBuffer := nil;
+    try
         commonSeps_ := TCommonSeps.getInstance();
         positionStrings_ := TPositionStrings.getInstance();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringUtil_ := TStringUtil.getInstance();
         stringBuffer.append('Velocity ');
         stringBuffer.append(positionStrings_.X_LABEL);
@@ -239,6 +241,9 @@ begin
         stringBuffer.append(positionStrings_.Z_LABEL);
         stringBuffer.append(stringUtil_.toString(Self.velocityZBasicDecimal));
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTBasicVelocityProperties: TObject;

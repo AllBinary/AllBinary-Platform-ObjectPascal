@@ -90,6 +90,8 @@ var
   stringBuffer: TStringMaker;
   rootName: string;
 begin
+        stringBuffer := nil;
+    try
         Self.clear();
         size := list.size();
         Self.totalCharArray := Self.getPrimitiveLongUtil().getCharArray(size);
@@ -100,7 +102,7 @@ begin
             end;
         end;
         COMMA_SEP := TCommonSeps.getInstance().COMMA_SEP;
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         for index := (Self.rootNameList.size()) - (1) downto 0 do begin
             rootName := TJava.UnboxString(TJava.ToObject(Self.rootNameList.get(index)));
             stringBuffer.append(rootName);
@@ -109,6 +111,9 @@ begin
             end;
         end;
         Self.rootNamesString := stringBuffer.toString();
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

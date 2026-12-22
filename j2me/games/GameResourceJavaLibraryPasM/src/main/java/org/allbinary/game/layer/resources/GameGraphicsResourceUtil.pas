@@ -114,7 +114,9 @@ var
   graphicsFeatureFactory_: TGraphicsFeatureFactory;
   features_: TFeatures;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         graphicsFeatureFactory_ := TGraphicsFeatureFactory.getInstance();
         stringBuffer.delete_(0, stringBuffer.length());
         features_ := TFeatures.getInstance();
@@ -135,6 +137,9 @@ begin
             raise SysUtils.Exception.Create('None/Unknown Main Image Resource Type Specified');
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

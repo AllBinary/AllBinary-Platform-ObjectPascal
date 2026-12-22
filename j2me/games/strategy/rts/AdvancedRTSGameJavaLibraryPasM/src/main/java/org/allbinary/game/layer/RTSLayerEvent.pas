@@ -60,11 +60,16 @@ function TRTSLayerEvent.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('RTSLayerEvent: '#10'');
         stringBuffer.append('RTSLayer: ');
         stringBuffer.append(TJava.ToString(TJava.ToObject(Self.getRtsLayer())));
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

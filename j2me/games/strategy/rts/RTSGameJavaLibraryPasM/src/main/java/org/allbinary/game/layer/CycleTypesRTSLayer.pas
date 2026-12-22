@@ -979,7 +979,10 @@ var
   downgradeWeaponCost: Integer;
   currentWeaponCost: Integer;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         partInterfaceArray := rtsLayer_.getPartInterfaceArray();
         size := System.Length(partInterfaceArray);
         downgradeCost := 0;
@@ -995,8 +998,11 @@ begin
             downgradeCost := (downgradeCost) + (((currentWeaponCost) - (downgradeWeaponCost)));
         end;
         downgradeCost := ((downgradeCost) * (9)) div (10);
-        Self.logUtil.putF(TStringMaker.Create().append('Total Cost: ').appendint(downgradeCost).toString(), TJava.Box(Self), 'getDowngradeCost');
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Total Cost: ').appendint(downgradeCost).toString(), TJava.Box(Self), 'getDowngradeCost');
         Exit(downgradeCost);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -1010,7 +1016,10 @@ var
   upgradedWeaponCost: Integer;
   currentWeaponCost: Integer;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         upgradeCost := 0;
         partInterfaceArray := rtsLayer_.getPartInterfaceArray();
         size := System.Length(partInterfaceArray);
@@ -1025,8 +1034,11 @@ begin
             currentWeaponCost := Self.getWeaponPropertiesCost(weaponProperties_);
             upgradeCost := (upgradeCost) + (((upgradedWeaponCost) - (currentWeaponCost)));
         end;
-        Self.logUtil.putF(TStringMaker.Create().append('Total Cost: ').appendint(upgradeCost).toString(), TJava.Box(Self), 'getUpgradeCost');
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Total Cost: ').appendint(upgradeCost).toString(), TJava.Box(Self), 'getUpgradeCost');
         Exit(upgradeCost);
+    finally
+        abT1.Free;
+    end;
 end;
     
 

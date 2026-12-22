@@ -128,7 +128,9 @@ function TBasicColor.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('BasicColor: ');
         stringBuffer.append('Alpha: ');
         stringBuffer.appendshort(Self.alpha);
@@ -141,6 +143,9 @@ begin
         stringBuffer.append(' Value: ');
         stringBuffer.appendint(Self.value);
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

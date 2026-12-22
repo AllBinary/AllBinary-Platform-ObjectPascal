@@ -149,7 +149,10 @@ var
   dy: Integer;
   item: TABCustomItem;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             Self.myFontProcessor.process(graphics_);
             start := Self.getStartIndex();
@@ -165,7 +168,7 @@ begin
                     if Self.logged then begin
                     end else begin
                         Self.logged := True;
-                        TPreLogUtil.put(TStringMaker.Create().append('painting beyond maxx: ').appendint(Integer(TJava.ToIntegral(Self.rectangle.getMaxX()))).toString(), TJava.Box(Self), Self.canvasStrings.PAINT);
+                        TPreLogUtil.put(TJava.AssignFree<TStringMaker>(abT1, TStringMaker.Create()).append('painting beyond maxx: ').appendint(Integer(TJava.ToIntegral(Self.rectangle.getMaxX()))).toString(), TJava.Box(Self), Self.canvasStrings.PAINT);
                     end;
                 end;
                 dx := Self.multipleScrollSelectionHorizontalFormTypeItemIndexPaintable.paint(graphics_, index, item, dx, dy);
@@ -175,6 +178,9 @@ begin
             TPreLogUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.canvasStrings.PAINT);
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

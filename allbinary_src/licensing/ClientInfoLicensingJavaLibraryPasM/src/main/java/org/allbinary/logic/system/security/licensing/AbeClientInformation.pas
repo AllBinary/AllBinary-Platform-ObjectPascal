@@ -63,7 +63,10 @@ var
   NONE: string;
   commonStrings_: TCommonStrings;
   logUtil_: TLogUtil;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             Self.setOperatingSystemInterface(TOperatingSystemFactory.getInstance().getOperatingSystemInstance());
             licenseInitInfo_ := TLicenseInitInfoUtil.getInstance().read();
@@ -75,7 +78,7 @@ begin
                 Self.setLicenseId(NONE);
             end;
             commonStrings_ := TCommonStrings.getInstance();
-            TPreLogUtil.put(TStringMaker.Create().append('Special Name: ').append(Self.getSpecialName()).toString(), TJava.Box(Self), commonStrings_.CONSTRUCTOR_);
+            TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Special Name: ').append(Self.getSpecialName()).toString(), TJava.Box(Self), commonStrings_.CONSTRUCTOR_);
         except
             on e: SysUtils.Exception do begin
             logUtil_ := TLogUtil.getInstance();
@@ -83,6 +86,9 @@ begin
             logUtil_.put(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.CONSTRUCTOR_, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

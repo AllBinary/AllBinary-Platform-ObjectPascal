@@ -96,7 +96,10 @@ var
   gameKeyCompleteMotionGestureInputEvent_: TGameKeyCompleteMotionGestureInputEvent;
   gameKey_: TGameKey;
   motionGestureInput_: TMotionGestureInput;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), 'onCompleteMotionGestureInputEvent');
             touchMotionGestureFactory_ := TTouchMotionGestureFactory.getInstance();
@@ -117,13 +120,16 @@ begin
                 Exit;
             end;
             Self.released := False;
-            Self.logUtil.putF(TStringMaker.Create().append('GameKey: ').append(TStringUtil.getInstance().toString(gameKey_)).append(' MotionGestureInput: ').append(TStringUtil.getInstance().toString(motionGestureInput_)).toString(), TJava.Box(Self), Self.METHOD_NAME);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('GameKey: ').append(TStringUtil.getInstance().toString(gameKey_)).append(' MotionGestureInput: ').append(TStringUtil.getInstance().toString(motionGestureInput_)).toString(), TJava.Box(Self), Self.METHOD_NAME);
             Self.inputMappingInterface.processInputMapping(gameKey_, motionGestureInput_);
         except
             on e: SysUtils.Exception do begin
             Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.METHOD_NAME, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

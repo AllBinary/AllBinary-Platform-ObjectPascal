@@ -124,14 +124,19 @@ var
   touchButtonLocationHelper_: TTouchButtonLocationHelper;
   displayInfoSingleton_: TDisplayInfoSingleton;
 begin
+        touchButtonLocationHelper_ := nil;
+    try
         commonButtons_ := TCommonButtons.getInstance();
-        touchButtonLocationHelper_ := TTouchButtonLocationHelper.Create();
+        touchButtonLocationHelper_.Free; touchButtonLocationHelper_ := nil; touchButtonLocationHelper_ := TTouchButtonLocationHelper.Create();
         displayInfoSingleton_ := TDisplayInfoSingleton.getInstance();
         Self.x := (commonButtons_.STANDARD_BUTTON_SIZE) + (touchButtonLocationHelper_.getColumnsRemainderHalf());
         Self.textX := (Self.getX()) + (4);
         Self.width := (displayInfoSingleton_.getLastWidth()) - ((Self.getX()) * (2));
         Self.imageX := ((Self.getWidth()) + (touchButtonLocationHelper_.getColumnsRemainderHalf())) - (10);
         Self.myFontProcessor := Self.updateMyFontProcessor;
+    finally
+        touchButtonLocationHelper_.Free;
+    end;
 end;
     
 

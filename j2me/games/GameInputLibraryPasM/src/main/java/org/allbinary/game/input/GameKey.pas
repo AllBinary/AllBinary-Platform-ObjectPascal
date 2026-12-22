@@ -72,8 +72,15 @@ end;
     
 
 function TGameKey.toString: string;
+var
+  abT1: TStringMaker;
 begin
-        Exit(TStringMaker.Create().append('GameKey ').append(inherited toString()).toString());
+        abT1 := nil;
+    try
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('GameKey ').append(inherited toString()).toString());
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

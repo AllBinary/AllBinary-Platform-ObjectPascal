@@ -110,7 +110,9 @@ procedure TRTSLayerSelectedLogHelper.setClosestGeographicMapCellHistory(associat
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(Self.commonSeps.SPACE);
         stringBuffer.append(TCommonLabels.getInstance().START);
@@ -118,6 +120,9 @@ begin
         stringBuffer.append(' -> ');
         stringBuffer.append(TStringUtil.getInstance().toString(pathsList));
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: setClosestGeographicMapCellHistory');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -125,7 +130,9 @@ procedure TRTSLayerSelectedLogHelper.trackTo(associatedAdvancedRTSGameLayer: IPa
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(Self.commonSeps.SPACE);
         stringBuffer.append(TStringUtil.getInstance().toString(nextUnvisitedPathGeographicMapCellPosition));
@@ -137,6 +144,9 @@ begin
         stringBuffer.append(Self.commonSeps.SPACE);
         stringBuffer.append(reason);
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: trackTo');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -145,7 +155,9 @@ var
   stringBuffer: TStringMaker;
   angleIncrement: SmallInt;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(' steering - ');
         stringBuffer.append(Self.positionStrings.DX_LABEL);
@@ -167,87 +179,180 @@ begin
         stringBuffer.append(' Evading: ');
         stringBuffer.appendboolean(evading);
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
 procedure TRTSLayerSelectedLogHelper.doneMoving(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' steering - done moving 0,0').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' steering - done moving 0,0').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayerSelectedLogHelper.closeEnough(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' steering - close enough').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' steering - close enough').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayerSelectedLogHelper.movingLeft(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' steering - allow movingLeft').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' steering - allow movingLeft').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayerSelectedLogHelper.movingRight(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' steering - allow movingRight').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' steering - allow movingRight').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayerSelectedLogHelper.movingUp(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' steering - allow movingUp').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' steering - allow movingUp').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayerSelectedLogHelper.movingDown(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' steering - allow movingDown').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' steering - allow movingDown').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayerSelectedLogHelper.currentMoveEnded(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' steering - correct angle, but movement not needed for current deltas so reseting movement angle').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' steering - correct angle, but movement not needed for current deltas so reseting movement angle').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayerSelectedLogHelper.evade(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' steering - evade').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' steering - evade').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayerSelectedLogHelper.rotateLeft(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' steering - rotating left').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' steering - rotating left').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayerSelectedLogHelper.rotateRight(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' steering - rotating right').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' steering - rotating right').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayerSelectedLogHelper.handle(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; movementAngle: TNamedAngle);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' steering - movementAngle: ').append(movementAngle.name).append(Self.commonSeps.FORWARD_SLASH).appendshort(SmallInt(TJava.ToIntegral(movementAngle.getValue()))).toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' steering - movementAngle: ').append(movementAngle.name).append(Self.commonSeps.FORWARD_SLASH).appendshort(SmallInt(TJava.ToIntegral(movementAngle.getValue()))).toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayerSelectedLogHelper.noRotation(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' steering - Do not rotate').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' steering - Do not rotate').toString(), TJava.Box(Self), Self.TRACKTO_TURNTO);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayerSelectedLogHelper.notOnPath(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; geographicMapCellHistory_: TGeographicMapCellHistory; currentGeographicMapCellPosition: TGeographicMapCellPosition; pathList: TBasicArrayList);
 var
   stringUtil_: TStringUtil;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         stringUtil_ := TStringUtil.getInstance();
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(TCommonSeps.getInstance().SPACE).appendint(Integer(TJava.ToIntegral(geographicMapCellHistory_.getTotalVisited()))).append(TCommonSeps.getInstance().SPACE).append(stringUtil_.toString(currentGeographicMapCellPosition)).append(' - trying to move but not on path: ').append(stringUtil_.toString(pathList)).toString(), TJava.Box(Self), 'turnTo');
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(TCommonSeps.getInstance().SPACE).appendint(Integer(TJava.ToIntegral(geographicMapCellHistory_.getTotalVisited()))).append(TCommonSeps.getInstance().SPACE).append(stringUtil_.toString(currentGeographicMapCellPosition)).append(' - trying to move but not on path: ').append(stringUtil_.toString(pathList)).toString(), TJava.Box(Self), 'turnTo');
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTRTSLayerSelectedLogHelper: TObject;

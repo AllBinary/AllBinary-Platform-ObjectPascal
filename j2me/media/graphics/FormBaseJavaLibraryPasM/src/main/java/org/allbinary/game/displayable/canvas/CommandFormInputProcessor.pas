@@ -219,8 +219,15 @@ end;
     
 
 function TCommandFormInputProcessor.toString: string;
+var
+  abT1: TStringMaker;
 begin
-        Exit(TStringMaker.Create().append(inherited toString()).append(Self.NAME_LABEL).append(Self.form.toString()).toString());
+        abT1 := nil;
+    try
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(inherited toString()).append(Self.NAME_LABEL).append(Self.form.toString()).toString());
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

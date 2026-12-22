@@ -132,12 +132,17 @@ var
   size: Integer;
   index: Integer;
 begin
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_ := nil;
+    try
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         size := System.Length(booleanArray);
         for index := 0 to size - 1 do begin
             stringMaker_.appendboolean(booleanArray[index]);
         end;
         Exit(stringMaker_.toString());
+    finally
+        stringMaker_.Free;
+    end;
 end;
 
 function abConstructTBooleanUtil: TObject;

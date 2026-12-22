@@ -81,7 +81,9 @@ var
   stringBuffer: TStringMaker;
   pathFindingNode_: TPathFindingNode;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(TJava.BinaryName(Self.ClassType));
         stringBuffer.append(TCommonLabels.getInstance().COLON_SEP);
         stringBuffer.append(' Path: ');
@@ -93,6 +95,9 @@ begin
             pathFindingNode_ := pathFindingNode_.getParentP();
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

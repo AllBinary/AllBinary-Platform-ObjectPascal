@@ -130,12 +130,17 @@ var
   size: Integer;
   index: Integer;
 begin
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_ := nil;
+    try
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         size := System.Length(Self.types);
         for index := 0 to size - 1 do begin
             stringMaker_.appendint(Self.types[index]).append(TCommonSeps.getInstance().COMMA);
         end;
         Exit(stringMaker_.toString());
+    finally
+        stringMaker_.Free;
+    end;
 end;
 
 initialization

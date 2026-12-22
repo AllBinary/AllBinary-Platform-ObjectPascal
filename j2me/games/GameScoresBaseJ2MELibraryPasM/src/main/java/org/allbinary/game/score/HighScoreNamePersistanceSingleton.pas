@@ -135,11 +135,14 @@ end;
 procedure THighScoreNamePersistanceSingleton.delete_(abeClientInformation: IAbeClientInformationInterface; gameInfo_: TGameInfo; deleteId: Integer);
 var
   recordStore_: TRecordStore;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
         try
         try
-            Self.logUtil.putF(TStringMaker.Create().append('Deleting: ').appendint(deleteId).toString(), TJava.Box(Self), Self.commonStrings.delete_);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Deleting: ').appendint(deleteId).toString(), TJava.Box(Self), Self.commonStrings.delete_);
             recordStore_ := TRecordStore.openRecordStore(Self.getRecordId(abeClientInformation), True);
             recordStore_.deleteRecord(deleteId);
         except
@@ -153,6 +156,9 @@ begin
                 recordStore_.closeRecordStore();
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -172,7 +178,10 @@ var
   byteArrayInputStream_: TByteArrayInputStream;
   inputStream: TDataInputStream;
   id: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
         try
         try
@@ -186,7 +195,7 @@ begin
                 
                 while recordEnum.hasNextElement() do begin
                     id := recordEnum.nextRecordId();
-                    Self.logUtil.putF(TStringMaker.Create().append(LOADING_ID).appendint(id).toString(), TJava.Box(Self), Self.commonStrings.LOAD);
+                    Self.logUtil.putF(TJava.AssignFree<TStringMaker>(abT1, TStringMaker.Create()).append(LOADING_ID).appendint(id).toString(), TJava.Box(Self), Self.commonStrings.LOAD);
                     recordAsBytes := Self.tsUtil.getRecord(TJava.Box(recordStore_), id);
                     byteArrayInputStream_ := TByteArrayInputStream.Create(recordAsBytes);
                     inputStream := TDataInputStream.Create(byteArrayInputStream_);
@@ -215,6 +224,9 @@ begin
             end;
         end;
         Exit(Self.name);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -224,11 +236,14 @@ var
   byteArrayOutputStream: TByteArrayOutputStream;
   outputStream: TDataOutputStream;
   savedGameBytes: TArray<ShortInt>;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
         try
         try
-            Self.logUtil.putF(TStringMaker.Create().append('Saving: ').append(name).toString(), TJava.Box(Self), Self.commonStrings.SAVE);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Saving: ').append(name).toString(), TJava.Box(Self), Self.commonStrings.SAVE);
             recordStore_ := TRecordStore.openRecordStore(Self.getRecordId(abeClientInformation), True);
             byteArrayOutputStream := TByteArrayOutputStream.Create;
             outputStream := TDataOutputStream.Create(byteArrayOutputStream);
@@ -253,6 +268,9 @@ begin
                 end;
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTHighScoreNamePersistanceSingleton: TObject;

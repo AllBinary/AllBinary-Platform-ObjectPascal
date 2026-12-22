@@ -116,27 +116,55 @@ end;
 procedure TCurrentlyPressedTouchButtonSingletonDebug.appendTouchButtonInput(append: string; touchButtonInput_: TTouchButtonInput);
 var
   stringBuffer: TStringMaker;
+  abT1: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+        abT1 := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(touchButtonInput_.toString());
         stringBuffer.append(TCommonSeps.getInstance().SPACE);
         stringBuffer.append(append);
         Self.appendText := stringBuffer.toString();
-        Self.string_ := TStringMaker.Create().append(Self.listString).append(Self.appendText).toString();
+        Self.string_ := TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.listString).append(Self.appendText).toString();
+    finally
+        stringBuffer.Free;
+        abT1.Free;
+    end;
 end;
     
 
 procedure TCurrentlyPressedTouchButtonSingletonDebug.append(append: string);
+var
+  abT1: TStringMaker;
+  abT2: TStringMaker;
 begin
-        Self.appendText := TStringMaker.Create().append(Self.appendText).append(append).toString();
-        Self.string_ := TStringMaker.Create().append(Self.listString).append(Self.appendText).toString();
+        abT1 := nil;
+        abT2 := nil;
+    try
+        Self.appendText := TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.appendText).append(append).toString();
+        Self.string_ := TJava.Assign<TStringMaker>(abT2, TStringMaker.Create()).append(Self.listString).append(Self.appendText).toString();
+    finally
+        abT1.Free;
+        abT2.Free;
+    end;
 end;
     
 
 procedure TCurrentlyPressedTouchButtonSingletonDebug.clearLog(x: Integer; y: Integer);
+var
+  abT1: TStringMaker;
+  abT2: TStringMaker;
 begin
-        Self.appendText := TStringMaker.Create().append(TGPoint.toStringStatic(x, y, 0)).append(TCommonSeps.getInstance().SPACE).toString();
-        Self.string_ := TStringMaker.Create().append(Self.listString).append(Self.appendText).toString();
+        abT1 := nil;
+        abT2 := nil;
+    try
+        Self.appendText := TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TGPoint.toStringStatic(x, y, 0)).append(TCommonSeps.getInstance().SPACE).toString();
+        Self.string_ := TJava.Assign<TStringMaker>(abT2, TStringMaker.Create()).append(Self.listString).append(Self.appendText).toString();
+    finally
+        abT1.Free;
+        abT2.Free;
+    end;
 end;
     
 
@@ -179,30 +207,49 @@ end;
 function TCurrentlyPressedTouchButtonSingletonDebug.removeAt(index: Integer): TTouchButtonInput;
 var
   touchButtonInput_: TTouchButtonInput;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         touchButtonInput_ := inherited removeAt(index);
         Self.listString := Self.list.toString();
-        Self.string_ := TStringMaker.Create().append(Self.listString).append(Self.appendText).toString();
+        Self.string_ := TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.listString).append(Self.appendText).toString();
         Exit(touchButtonInput_);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 function TCurrentlyPressedTouchButtonSingletonDebug.remove(touchButtonInput_: TTouchButtonInput): Boolean;
 var
   isRemoved: Boolean;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         isRemoved := inherited remove(touchButtonInput_);
         Self.listString := Self.list.toString();
-        Self.string_ := TStringMaker.Create().append(Self.listString).append(Self.appendText).toString();
+        Self.string_ := TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.listString).append(Self.appendText).toString();
         Exit(isRemoved);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TCurrentlyPressedTouchButtonSingletonDebug.add(touchButtonInput_: TTouchButtonInput);
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         inherited add(touchButtonInput_);
         Self.listString := Self.list.toString();
-        Self.string_ := TStringMaker.Create().append(Self.listString).append(Self.appendText).toString();
+        Self.string_ := TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.listString).append(Self.appendText).toString();
+    finally
+        abT1.Free;
+    end;
 end;
     
 

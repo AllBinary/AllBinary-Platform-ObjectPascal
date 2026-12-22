@@ -102,6 +102,8 @@ var
   stringBuilder: TStringMaker;
   result_: Boolean;
 begin
+        stringBuilder := nil;
+    try
         abFile_ := TAbFile.createAbFile(path);
         if abFile_.exists() then begin
             Self.logUtil.putF(Self.REMOVING_OLD + path, TJava.Box(Self), Self.commonStrings.CREATE_);
@@ -111,7 +113,7 @@ begin
             abFileDirectory := TAbFile.createAbFile(name);
             if abFileDirectory.exists() then begin
             end else begin
-                stringBuilder := TStringMaker.Create();
+                stringBuilder.Free; stringBuilder := nil; stringBuilder := TStringMaker.Create();
                 Self.logUtil.putF(stringBuilder.append(Self.commonStrings.CREATE_).append(Self.commonLabels.COLON_SEP).append(name).toString(), TJava.Box(Self), Self.commonStrings.CREATE_);
                 result_ := abFileDirectory.mkdirs();
                 stringBuilder.delete_(0, stringBuilder.length());
@@ -119,6 +121,9 @@ begin
             end;
         end;
         Self.write(abFile_, data);
+    finally
+        stringBuilder.Free;
+    end;
 end;
     
 
@@ -130,6 +135,8 @@ var
   stringBuilder: TStringMaker;
   result_: Boolean;
 begin
+        stringBuilder := nil;
+    try
         if abFile_.exists() then begin
             Self.logUtil.putF(Self.REMOVING_OLD + TJava.ToString(abFile_.getPath()), TJava.Box(Self), Self.commonStrings.CREATE_);
             abFile_.delete_();
@@ -138,7 +145,7 @@ begin
             abFileDirectory := TAbFile.createAbFile(name);
             if abFileDirectory.exists() then begin
             end else begin
-                stringBuilder := TStringMaker.Create();
+                stringBuilder.Free; stringBuilder := nil; stringBuilder := TStringMaker.Create();
                 Self.logUtil.putF(stringBuilder.append(Self.commonStrings.CREATE_).append(Self.commonLabels.COLON_SEP).append(name).toString(), TJava.Box(Self), Self.commonStrings.CREATE_);
                 result_ := abFileDirectory.mkdirs();
                 stringBuilder.delete_(0, stringBuilder.length());
@@ -146,6 +153,9 @@ begin
             end;
         end;
         Self.write(abFile_, data);
+    finally
+        stringBuilder.Free;
+    end;
 end;
     
 

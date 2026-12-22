@@ -135,7 +135,9 @@ var
   size: Integer;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(inherited toString());
         stringBuffer.append(TDownGameKeyEventHandlerBase.TOTAL_LISTENERS);
         stringBuffer.appendint(Self.list.size());
@@ -155,6 +157,9 @@ begin
             Inc(index);
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTDownGameKeyEventHandlerBase: TObject;

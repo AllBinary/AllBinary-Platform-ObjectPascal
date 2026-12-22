@@ -447,10 +447,16 @@ function TLazyImageRotationAnimation.toString: string;
 var
   commonSeps_: TCommonSeps;
   image_: TImage;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         commonSeps_ := TCommonSeps.getInstance();
         image_ := Self.animationInterfaceFactoryInterface.getImage();
-        Exit(TStringMaker.Create().append(inherited toString()).append(commonSeps_.SPACE).append(image_.getName()).append(commonSeps_.SPACE).appendint(Integer(TJava.ToIntegral(image_.getWidth()))).append(commonSeps_.SPACE).appendint(Integer(TJava.ToIntegral(image_.getHeight()))).toString());
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(inherited toString()).append(commonSeps_.SPACE).append(image_.getName()).append(commonSeps_.SPACE).appendint(Integer(TJava.ToIntegral(image_.getWidth()))).append(commonSeps_.SPACE).appendint(Integer(TJava.ToIntegral(image_.getHeight()))).toString());
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

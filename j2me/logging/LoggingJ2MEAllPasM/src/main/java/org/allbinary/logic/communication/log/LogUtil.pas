@@ -111,14 +111,20 @@ procedure TLogUtil.putF(specialMessage: string; anyType: TObject; functionName: 
 var
   className: string;
   message: string;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         className := TCommonStrings.getInstance().EMPTY;
         if (TJava.BinaryName(TJava.ToObject(anyType).ClassType)) <> ('') then begin
-            className := TJava.NewString(TStringMaker.Create().append(TJava.BinaryName(TJava.ToObject(anyType).ClassType)).append(TCommonSeps.getInstance().COLON).append(TJava.IntToHexString(TTsUtil.getInstance().hashCode(TJava.Box(anyType)))).toString());
+            className := TJava.NewString(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TJava.BinaryName(TJava.ToObject(anyType).ClassType)).append(TCommonSeps.getInstance().COLON).append(TJava.IntToHexString(TTsUtil.getInstance().hashCode(TJava.Box(anyType)))).toString());
         end;
         message := Self.logFormatUtil.getS(className, functionName, specialMessage);
         Write(Self.LOG_SUCCESS);
         WriteLn(message);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -138,16 +144,22 @@ var
   hashCodeValue: Integer;
   hexString: string;
   message: string;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         className := TCommonStrings.getInstance().EMPTY;
         if (TJava.BinaryName(TJava.ToObject(anyType).ClassType)) <> ('') then begin
             hashCodeValue := TTsUtil.getInstance().hashCode(TJava.Box(anyType));
             hexString := TJava.IntToHexString(hashCodeValue);
-            className := TJava.NewString(TStringMaker.Create().append(TJava.BinaryName(TJava.ToObject(anyType).ClassType)).append(TCommonSeps.getInstance().COLON).append(hexString).toString());
+            className := TJava.NewString(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TJava.BinaryName(TJava.ToObject(anyType).ClassType)).append(TCommonSeps.getInstance().COLON).append(hexString).toString());
         end;
         message := Self.logFormatUtil.get(className, functionName, specialMessage, TJava.Box(exception));
         Write(Self.LOG_SUCCESS);
         WriteLn(message);
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTLogUtil: TObject;

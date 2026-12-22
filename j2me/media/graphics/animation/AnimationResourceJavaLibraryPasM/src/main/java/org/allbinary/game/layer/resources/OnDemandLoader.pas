@@ -113,12 +113,15 @@ var
   onDemandArray: TArray<Integer>;
   onDemandResources_: TOnDemandResources;
   onDemandIndex: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         commonStrings_ := TCommonStrings.getInstance();
         portion := 120;
         index := 0;
         onDemandArray := layerPlacementInterfaceBasicArrayListFactoryInterface_.getOnDemandResources();
-        TPreLogUtil.put(TStringMaker.Create().append(commonStrings_.START).appendint(System.Length(onDemandArray)).toString(), TJava.Box(Self), 'initLevel');
+        TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(commonStrings_.START).appendint(System.Length(onDemandArray)).toString(), TJava.Box(Self), 'initLevel');
         
         onDemandIndex := System.Length(onDemandArray);
         while (TJava.PreDec(onDemandIndex)) >= (0) do begin
@@ -127,6 +130,9 @@ begin
                 index := onDemandResources_.initAt(imageCache_, Self.resourceAnimationInterfaceFactoryInterfaceFactory, portion, loadingString, index);
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

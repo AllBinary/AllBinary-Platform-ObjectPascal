@@ -139,10 +139,13 @@ procedure TGameCommandCanvas.updateMeasurement(graphics_: TGraphics);
 var
   font_: TFont;
   rectangle_: TRectangle;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             font_ := graphics_.getFont();
-            Self.logUtil.putF(TStringMaker.Create().append(Self.commonStrings.START).append(Self.canvasStrings.FD_WIDTH).appendint(Integer(TJava.ToIntegral(TMyFontProcessor.defaultCharWidth(font_)))).append(Self.canvasStrings.FD_HEIGHT).appendint(Integer(TJava.ToIntegral(font_.getHeight()))).toString(), TJava.Box(Self), Self.canvasStrings.UPDATE_MEASUREMENT);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonStrings.START).append(Self.canvasStrings.FD_WIDTH).appendint(Integer(TJava.ToIntegral(TMyFontProcessor.defaultCharWidth(font_)))).append(Self.canvasStrings.FD_HEIGHT).appendint(Integer(TJava.ToIntegral(font_.getHeight()))).toString(), TJava.Box(Self), Self.canvasStrings.UPDATE_MEASUREMENT);
             Self.fontHeight := font_.getHeight();
             rectangle_ := Self.createRectangle(Self.menuForm.size());
             Self.menuForm.init(rectangle_, TFormTypeFactory.getInstance().VERTICAL_CENTER_FORM);
@@ -153,6 +156,9 @@ begin
             end;
         end;
         Self.myFontProcessor := TMyFontProcessor.getInstance();
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -163,9 +169,16 @@ end;
     
 
 procedure TGameCommandCanvas.onDisplayChangeEvent(displayChangeEvent_: TDisplayChangeEvent);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.commonStrings.START).append(TDisplayInfoSingleton.getInstance().toString()).toString(), TJava.Box(Self), Self.canvasStrings.ON_DISPLAY_CHANGE_EVENT);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonStrings.START).append(TDisplayInfoSingleton.getInstance().toString()).toString(), TJava.Box(Self), Self.canvasStrings.ON_DISPLAY_CHANGE_EVENT);
         Self.myFontProcessor := Self.updateMyFontProcessor;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -276,9 +289,16 @@ end;
     
 
 procedure TGameCommandCanvas.keyPressedByDevice(keyCode: Integer; deviceId: Integer);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonSeps.getInstance().SPACE).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.KEY_PRESSED);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonSeps.getInstance().SPACE).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.KEY_PRESSED);
         Self.addGameKeyEvent(keyCode, 0, False);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -300,7 +320,10 @@ procedure TGameCommandCanvas.addGameKeyEvent(keyCode: Integer; deviceId: Integer
 var
   gameKey_: TGameKey;
   gameKeyEvent_: TGameKeyEvent;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(Self, keyCode);
             if (gameKey_) <> (Self.gameKeyFactory.NONE) then begin
@@ -308,13 +331,16 @@ begin
                 Self.downGameKeyEventHandler.fireEvent(gameKeyEvent_);
                 Self.downGameKeyEventHandler.getInstanceForDevice(deviceId).fireEvent(gameKeyEvent_);
             end else begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
+                Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT);
             end;
         except
             on e: SysUtils.Exception do begin
             Self.logUtil.put('Key Event Error', TJava.Box(Self), Self.gameInputStrings.ADD_KEY_EVENT, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -322,7 +348,10 @@ procedure TGameCommandCanvas.removeGameKeyEvent(keyCode: Integer; deviceId: Inte
 var
   gameKey_: TGameKey;
   gameKeyEvent_: TGameKeyEvent;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             gameKey_ := Self.inputToGameKeyMapping.getInstanceForCanvas(Self, keyCode);
             if (gameKey_) <> (Self.gameKeyFactory.NONE) then begin
@@ -330,13 +359,16 @@ begin
                 Self.upGameKeyEventHandler.fireEvent(gameKeyEvent_);
                 Self.upGameKeyEventHandler.getInstanceForDevice(deviceId).fireEvent(gameKeyEvent_);
             end else begin
-                Self.logUtil.putF(TStringMaker.Create().append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT);
+                Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.gameInputStrings.NO_KEY).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT);
             end;
         except
             on e: SysUtils.Exception do begin
             Self.logUtil.put('Key Event Error', TJava.Box(Self), Self.gameInputStrings.REMOVE_KEY_EVENT, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

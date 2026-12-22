@@ -119,7 +119,12 @@ function TLocalPlayerInputIdFactory.getPlayerForDevice(deviceId: Integer): Integ
 var
   index: Integer;
   playerInputId: Integer;
+  abT1: TStringMaker;
+  abT2: TStringMaker;
 begin
+        abT1 := nil;
+        abT2 := nil;
+    try
         
         if (deviceId) < (Self.MAX_FAST_DEVICEID) then begin
             playerInputId := Self.deviceIdToplayerId[deviceId];
@@ -137,13 +142,17 @@ begin
         if (deviceId) < (Self.MAX_FAST_DEVICEID) then begin
             Self.deviceIdToplayerId[deviceId] := index;
         end else begin
-            Self.logUtil.putF(TStringMaker.Create().append('Added DeviceId: ').appendint(deviceId).append(' beyond fast Id list').toString(), TJava.Box(Self), 'getPlayerForDevice');
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Added DeviceId: ').appendint(deviceId).append(' beyond fast Id list').toString(), TJava.Box(Self), 'getPlayerForDevice');
         end;
         Self.playerIdToDeviceId[index] := deviceId;
         TAnalogLocationInputFactory.getInstance().addPlayer(Self.totalDevicesMapped);
         Inc(Self.totalDevicesMapped);
-        Self.logUtil.putF(TStringMaker.Create().append('Added DeviceId: ').appendint(deviceId).append(' at: ').appendint(index).append(' Total: ').appendint(Self.totalDevicesMapped).toString(), TJava.Box(Self), 'getPlayerForDevice');
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT2, TStringMaker.Create()).append('Added DeviceId: ').appendint(deviceId).append(' at: ').appendint(index).append(' Total: ').appendint(Self.totalDevicesMapped).toString(), TJava.Box(Self), 'getPlayerForDevice');
         Exit(index);
+    finally
+        abT1.Free;
+        abT2.Free;
+    end;
 end;
     
 
@@ -169,16 +178,30 @@ end;
     
 
 procedure TLocalPlayerInputIdFactory.setPlayerInPlay(playerInputId: Integer);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append('Setting PlayerInPlay with playerInputId: ').appendint(playerInputId).toString(), TJava.Box(Self), 'setPlayerInPlay');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Setting PlayerInPlay with playerInputId: ').appendint(playerInputId).toString(), TJava.Box(Self), 'setPlayerInPlay');
         Self.playersInPlay[playerInputId] := True;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TLocalPlayerInputIdFactory.setPlayerOutOfPlay(playerInputId: Integer);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append('Setting PlayerOutOfPlay with playerInputId: ').appendint(playerInputId).toString(), TJava.Box(Self), 'setPlayerOutOfPlay');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Setting PlayerOutOfPlay with playerInputId: ').appendint(playerInputId).toString(), TJava.Box(Self), 'setPlayerOutOfPlay');
         Self.playersInPlay[playerInputId] := False;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

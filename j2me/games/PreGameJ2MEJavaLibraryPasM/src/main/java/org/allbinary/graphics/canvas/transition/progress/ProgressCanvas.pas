@@ -263,17 +263,31 @@ end;
     
 
 procedure TProgressCanvas.addEarlyPortion(value: Integer; text: string; index: Integer);
+var
+  abT1: TStringMaker;
 begin
-        Self.setText(TStringMaker.Create().append(text).append(TSmallIntegerSingletonFactory.getInstance().getAt(index).toString()).toString());
+        abT1 := nil;
+    try
+        Self.setText(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(text).append(TSmallIntegerSingletonFactory.getInstance().getAt(index).toString()).toString());
         Self.gauge.setValue((Self.gauge.getValue()) + ((Self.getMaxValue()) / (value)));
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TProgressCanvas.addPortion(value: Integer; text: string; index: Integer);
+var
+  abT1: TStringMaker;
 begin
-        Self.setText(TStringMaker.Create().append(text).append(TSmallIntegerSingletonFactory.getInstance().getAt(index).toString()).toString());
+        abT1 := nil;
+    try
+        Self.setText(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(text).append(TSmallIntegerSingletonFactory.getInstance().getAt(index).toString()).toString());
         TPreLogUtil.put(Self.text, TJava.Box(Self), Self.ADD_PORTION);
         Self.gauge.setValue((Self.gauge.getValue()) + ((Self.getMaxValue()) / (value)));
+    finally
+        abT1.Free;
+    end;
 end;
     
 

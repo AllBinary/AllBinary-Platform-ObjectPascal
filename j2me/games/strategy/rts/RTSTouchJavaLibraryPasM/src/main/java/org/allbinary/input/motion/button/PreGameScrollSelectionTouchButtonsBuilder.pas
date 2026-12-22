@@ -64,10 +64,12 @@ var
   RIGHT: TTouchButton;
   START: TTouchButton;
 begin
+        touchButtonLocationHelper_ := nil;
+    try
         try
             Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.GET_LIST);
             list := TBasicArrayListD.Create();
-            touchButtonLocationHelper_ := TTouchButtonLocationHelper.Create();
+            touchButtonLocationHelper_.Free; touchButtonLocationHelper_ := nil; touchButtonLocationHelper_ := TTouchButtonLocationHelper.Create();
             commonButtons_ := TCommonButtons.getInstance();
             basicTouchButtonCellPositionFactory_ := TBasicTouchButtonCellPositionFactory.Create();
             LEFT := TTouchButton.createButton(TBasicTouchInputFactory.getInstance().LEFT, TTouchButtonStrafeLeftResource.getInstance(), commonButtons_.NORMAL_BUTTON, basicTouchButtonCellPositionFactory_.TOP_LEFT, touchButtonLocationHelper_.getColumnsRemainderHalf(), touchButtonLocationHelper_.getRowsRemainderHalf());
@@ -83,6 +85,9 @@ begin
             Exit(TBasicArrayListUtil.getInstance().getImmutableInstance());
             end;
         end;
+    finally
+        touchButtonLocationHelper_.Free;
+    end;
 end;
 
 function abConstructTPreGameScrollSelectionTouchButtonsBuilder: TObject;

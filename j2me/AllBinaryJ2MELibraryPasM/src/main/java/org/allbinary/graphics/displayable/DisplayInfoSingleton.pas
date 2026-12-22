@@ -251,7 +251,9 @@ var
   aFullHeight: Integer;
   operatingSystemInterface: TGenericOperatingSystem;
 begin
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_ := nil;
+    try
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         Self.logUtil.putF(stringMaker_.append(TCommonLabels.getInstance().START_LABEL).append(reason).toString(), TJava.Box(Self), Self.SET_LAST_SIZE_METHOD_NAME);
         aFullWidth := aLastWidth;
         aFullHeight := aLastHeight;
@@ -305,6 +307,9 @@ begin
         Self.lastHalf[Self.HEIGHT] := (TJava.SignedRightShift(Self.last[Self.HEIGHT], 1));
         TSWTJOGLProcessor.getInstance().setCustom(aLastWidth, aLastHeight, Self.ratio);
         Self.add(Self.SET_LAST_SIZE_METHOD_NAME);
+    finally
+        stringMaker_.Free;
+    end;
 end;
     
 
@@ -380,11 +385,13 @@ var
   openGLFeatureFactory_: TOpenGLFeatureFactory;
   operatingSystemInterface: TGenericOperatingSystem;
 begin
+        stringMaker_ := nil;
+    try
         aLastWidth := displayable_.getWidth();
         aLastHeight := displayable_.getHeight();
         aFullWidth := aLastWidth;
         aFullHeight := aLastHeight;
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         Self.logUtil.putF(stringMaker_.append(TCommonLabels.getInstance().START_LABEL).append(reason).append(Self.LAST_WIDTH).appendint(aLastWidth).append(Self.LAST_HEIGHT).appendint(aLastHeight).append(Self.commonSeps.SPACE).append(Self.toString()).toString(), TJava.Box(Self), Self.commonStrings.UPDATE);
         if ((aLastWidth) > (0)) and ((aLastHeight) > (0)) then begin
             features_ := TFeatures.getInstance();
@@ -442,6 +449,9 @@ begin
                 Self.add(Self.commonStrings.UPDATE);
             end;
         end;
+    finally
+        stringMaker_.Free;
+    end;
 end;
     
 

@@ -90,10 +90,13 @@ var
   itemLabel: string;
   gameFeatureUtil_: TGameFeatureUtil;
   commonStrings_: TCommonStrings;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
             itemLabel := item_.getLabel();
-            Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().ITEM_LABEL).append(itemLabel).toString(), TJava.Box(Self), 'itemStateChanged');
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().ITEM_LABEL).append(itemLabel).toString(), TJava.Box(Self), 'itemStateChanged');
             if (TJava.ToObject(item_) is TGameConfigurationGauge) then begin
                 TGameConfigurationUtil.getInstance().change(Self.gameOptionsForm, TGameConfigurationGauge(TJava.ToObject(item_)));
             end else if (TJava.ToObject(item_) is TChoiceGroup) then begin
@@ -110,6 +113,9 @@ begin
             Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), 'itemStateChanged', TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

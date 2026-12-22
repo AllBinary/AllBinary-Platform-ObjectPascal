@@ -122,7 +122,9 @@ function TRectangle.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(Self.getPoint().toString());
         stringBuffer.append(TCommonSeps.getInstance().SPACE);
         stringBuffer.append(TCommonLabels.getInstance().WIDTH_LABEL);
@@ -135,6 +137,9 @@ begin
         stringBuffer.append(' MaxY: ');
         stringBuffer.appendint(Self.getMaxY());
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

@@ -151,7 +151,11 @@ end;
     
 
 procedure TRunnableCanvas.setRunning(running: Boolean);
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         Self.running := running;
         if not (Self.running) then begin
             Self.thread := TNullThread.NULL_THREAD;
@@ -162,7 +166,10 @@ begin
                 TJava.MonitorExit(Self);
             end;
         end;
-        Self.logUtil.putF(TStringMaker.Create().append(Self.IS_RUNNING).appendboolean(Self.running).toString(), TJava.Box(Self), Self.SET_RUNNING);
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.IS_RUNNING).appendboolean(Self.running).toString(), TJava.Box(Self), Self.SET_RUNNING);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -172,10 +179,12 @@ var
 begin
     TJava.MonitorEnter(Self);
     try
+        stringBuffer := nil;
+    try
         if (Self.thread) = (Self.currentThread) then begin
             Exit(Self.running);
         end else begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append(Self.THREAD_);
             if (Self.thread) <> (nil) then begin
                 stringBuffer.append(Self.thread.toString());
@@ -187,6 +196,9 @@ begin
             Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.IS_RUNNING);
             Exit(False);
         end;
+    finally
+        stringBuffer.Free;
+    end;
     finally
     TJava.MonitorExit(Self);
     end;
@@ -200,10 +212,17 @@ end;
     
 
 procedure TRunnableCanvas.setWait(wait: Integer);
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         Self.loopTimeHelper.delay := wait;
         Self.pauseWait := (Int64(wait)) * (3);
-        Self.logUtil.putF(TStringMaker.Create().append('setWait - delay: ').appendint(Integer(TJava.ToIntegral(Self.loopTimeHelper.delay))).toString(), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('setWait - delay: ').appendint(Integer(TJava.ToIntegral(Self.loopTimeHelper.delay))).toString(), TJava.Box(Self), Self.commonStrings.CONSTRUCTOR_);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -297,9 +316,11 @@ var
   elapsedTime: Int64;
   wait: Int64;
 begin
+        stringMaker_ := nil;
+    try
         Self.runnableCanvasRefreshHelper.process();
         if Self.isPaused() then begin
-            stringMaker_ := TStringMaker.Create();
+            stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
             if (Self.isRunning()) and (not (Self.isSingleThread())) then begin
                 stringMaker_.delete_(0, stringMaker_.length());
                 currentTimeMillis := Self.systemWrapper.currentTimeMillis();
@@ -321,6 +342,9 @@ begin
         end else begin
             Self.processGameSleep((wait) - (elapsedTime));
         end;
+    finally
+        stringMaker_.Free;
+    end;
 end;
     
 

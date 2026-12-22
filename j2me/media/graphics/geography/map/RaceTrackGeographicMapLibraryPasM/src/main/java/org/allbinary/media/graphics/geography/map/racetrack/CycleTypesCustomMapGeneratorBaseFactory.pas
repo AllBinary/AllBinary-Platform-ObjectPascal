@@ -132,9 +132,11 @@ var
   customMapArray: TArray<TArray<Integer>>;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         customMapArray := Self.customMapGenerator.getCustomMapArray();
         if (geographicMapCellPosition_.getColumn()) >= (System.Length(customMapArray[0])) then begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append('Column: ');
             stringBuffer.appendint(Integer(TJava.ToIntegral(geographicMapCellPosition_.getColumn())));
             stringBuffer.append(' not in: ');
@@ -146,7 +148,7 @@ begin
                 Exit(False);
             end;
         end else if (geographicMapCellPosition_.getRow()) > (System.Length(customMapArray)) then begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append('Row: ');
             stringBuffer.appendint(Integer(TJava.ToIntegral(geographicMapCellPosition_.getRow())));
             stringBuffer.append(' not in: ');
@@ -159,6 +161,9 @@ begin
             end;
         end;
         Exit(True);
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 

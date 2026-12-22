@@ -115,7 +115,9 @@ var
   stringBuffer: TStringMaker;
   stringUtil_: TStringUtil;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringUtil_ := TStringUtil.getInstance();
         stringBuffer.append(stringUtil_.toString(Self.motionGesture));
         stringBuffer.append(Self.commonLabels.CURRENT);
@@ -125,6 +127,9 @@ begin
         stringBuffer.append(TMotionGestureEvent.HASHCODE);
         stringBuffer.appendint(Integer(TJava.ToIntegral(TTsUtil.getInstance().hashCode(TJava.Box(Self)))));
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

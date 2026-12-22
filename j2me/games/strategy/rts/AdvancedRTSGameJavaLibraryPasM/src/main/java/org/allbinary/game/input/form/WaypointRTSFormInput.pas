@@ -194,6 +194,8 @@ var
   advancedRTSPlayerLayerInterface_: IAdvancedRTSPlayerLayerInterface;
   waypointAvancedRTSGameLayer: TAdvancedRTSGameLayer;
 begin
+        stringBuffer := nil;
+    try
         Self.logUtil.putF('Layer: ' + TJava.ToString(layerInterface), TJava.Box(Self), 'attemptBuild');
         if (layerInterface) = (nil) then begin
             Self.logUtil.put('Layer was null', TJava.Box(Self), 'attemptBuild', TJava.Box(SysUtils.Exception.Create('')));
@@ -225,7 +227,7 @@ begin
         end;
         cost := layerInterface.getCost();
         capital_ := rtsPlayerLayerInterface_.getCapital();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Trying to Build: ');
         stringBuffer.append(layerInterface.getName());
         stringBuffer.append(' for: $');
@@ -259,6 +261,9 @@ begin
             end;
             Exit(False);
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

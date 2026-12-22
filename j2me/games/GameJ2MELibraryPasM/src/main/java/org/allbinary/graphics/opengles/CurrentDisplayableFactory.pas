@@ -127,14 +127,21 @@ end;
     
 
 procedure TCurrentDisplayableFactory.setMyCanvas(displayable_: TMyCanvas);
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         if (TJava.ToObject(Self.displayable) is TMyCanvas) then begin
             if displayable_.hasChild(TMyCanvas(TJava.ToObject(Self.displayable))) then begin
-                TPreLogUtil.put(TStringMaker.Create().append('Child Displayable is already set for: ').append(Self.stringUtil.toString(displayable_)).toString(), TJava.Box(Self), Self.SET_DISPLAYABLE);
+                TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Child Displayable is already set for: ').append(Self.stringUtil.toString(displayable_)).toString(), TJava.Box(Self), Self.SET_DISPLAYABLE);
                 Exit;
             end;
         end;
         Self.setDisplayable(displayable_);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -159,21 +166,38 @@ end;
     
 
 procedure TCurrentDisplayableFactory.setRunnable(runnable: TGameRunnable);
+var
+  abT1: TStringMaker;
+  abT2: TStringMaker;
 begin
-        TPreLogUtil.put(TStringMaker.Create().append(Self.RUNNABLE_).append(Self.stringUtil.toString(runnable)).toString(), TJava.Box(Self), Self.SET_RUNNABLE);
+        abT1 := nil;
+        abT2 := nil;
+    try
+        TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.RUNNABLE_).append(Self.stringUtil.toString(runnable)).toString(), TJava.Box(Self), Self.SET_RUNNABLE);
         Self.runnable := runnable;
         if (Self.usedRunnable) <> (Self.runnable) then begin
             Self.update();
         end else begin
-            TPreLogUtil.put(TStringMaker.Create().append(Self.RUNNABLE_WAS_ALREADY_IN_USE).append(Self.stringUtil.toString(runnable)).toString(), TJava.Box(Self), Self.SET_RUNNABLE);
+            TPreLogUtil.put(TJava.Assign<TStringMaker>(abT2, TStringMaker.Create()).append(Self.RUNNABLE_WAS_ALREADY_IN_USE).append(Self.stringUtil.toString(runnable)).toString(), TJava.Box(Self), Self.SET_RUNNABLE);
         end;
+    finally
+        abT1.Free;
+        abT2.Free;
+    end;
 end;
     
 
 procedure TCurrentDisplayableFactory.clearRunnable;
+var
+  abT1: TStringMaker;
 begin
-        TPreLogUtil.put(TStringMaker.Create().append(Self.RUNNABLE_).append(Self.stringUtil.toString(TNullRunnable.getInstance())).toString(), TJava.Box(Self), Self.CLEAR_RUNNABLE);
+        abT1 := nil;
+    try
+        TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.RUNNABLE_).append(Self.stringUtil.toString(TNullRunnable.getInstance())).toString(), TJava.Box(Self), Self.CLEAR_RUNNABLE);
         Self.setUsedRunnable(TNullWaitGameRunnable.getInstance());
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -183,11 +207,13 @@ var
   features_: TFeatures;
   stringMaker_: TStringMaker;
 begin
+        stringMaker_ := nil;
+    try
         TJava.MonitorEnter(Self);
         try
             commonSeps_ := TCommonSeps.getInstance();
             features_ := TFeatures.getInstance();
-            stringMaker_ := TStringMaker.Create();
+            stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
             stringMaker_.append(Self.stringUtil.toString(Self.openGlReadydisplayable));
             if (TSWTUtil.isSWT) and (not (features_.isDefault(TOpenGLFeatureFactory.getInstance().OPENGL))) then begin
                 TPreLogUtil.put(stringMaker_.append(commonSeps_.SPACE).append(TSWTUtil.SWT).append(commonSeps_.SPACE).append(Self.RUNNABLE_).append(Self.stringUtil.toString(TNullRunnable.getInstance())).toString(), TJava.Box(Self), Self.commonStrings.UPDATE);
@@ -205,6 +231,9 @@ begin
         finally
             TJava.MonitorExit(Self);
         end;
+    finally
+        stringMaker_.Free;
+    end;
 end;
     
 
@@ -221,9 +250,16 @@ end;
     
 
 procedure TCurrentDisplayableFactory.setUsedRunnable(usedRunnable: TGameRunnable);
+var
+  abT1: TStringMaker;
 begin
-        TPreLogUtil.put(TStringMaker.Create().append(Self.RUNNABLE_).append(Self.stringUtil.toString(Self.runnable)).append(TCommonSeps.getInstance().COLON_SEP).append(Self.stringUtil.toString(usedRunnable)).toString(), TJava.Box(Self), Self.SET_USED_RUNNABLE);
+        abT1 := nil;
+    try
+        TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.RUNNABLE_).append(Self.stringUtil.toString(Self.runnable)).append(TCommonSeps.getInstance().COLON_SEP).append(Self.stringUtil.toString(usedRunnable)).toString(), TJava.Box(Self), Self.SET_USED_RUNNABLE);
         Self.usedRunnable := usedRunnable;
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTCurrentDisplayableFactory: TObject;

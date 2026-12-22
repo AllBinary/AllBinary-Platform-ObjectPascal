@@ -380,7 +380,9 @@ var
   stringBuffer: TStringMaker;
   stringUtil_: TStringUtil;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringUtil_ := TStringUtil.getInstance();
         stringBuffer.append(' isOpenGL: ');
         stringBuffer.appendboolean(Self.isOpenGL());
@@ -393,6 +395,9 @@ begin
         stringBuffer.append(' Color: ');
         stringBuffer.append(stringUtil_.toString(Self.getColor()));
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTOpenGLConfiguration: TObject;

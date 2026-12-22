@@ -51,7 +51,9 @@ class function TMemory.getInfo: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Memory: Free: ');
         stringBuffer.appendlong(Int64(TJava.ToIntegral(TJava.FreeMemory)));
         stringBuffer.append(' Max: ');
@@ -59,6 +61,9 @@ begin
         stringBuffer.append(' Total: ');
         stringBuffer.appendlong(Int64(TJava.ToIntegral(TJava.TotalMemory)));
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTMemory: TObject;

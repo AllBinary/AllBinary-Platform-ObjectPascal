@@ -150,6 +150,8 @@ var
   index: Integer;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         Self.logUtil.putF(Self.commonStrings.START, TJava.Box(Self), Self.commonStrings.INIT);
         try
             Self.inputPersistance.loadAll(abeClientInformation);
@@ -178,12 +180,15 @@ begin
                 Self.getInputMapping().add(gameActionInput, mappedToInput);
             end;
         end;
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('End - Total Loaded Keys Mapped: ');
         stringBuffer.appendint(Self.getTotalMapped());
         stringBuffer.append(' to: ');
         stringBuffer.appendint(totalMappedTo);
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.commonStrings.INIT);
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

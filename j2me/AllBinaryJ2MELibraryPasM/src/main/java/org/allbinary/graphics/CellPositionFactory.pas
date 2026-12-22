@@ -105,8 +105,10 @@ var
   row: Integer;
   column: Integer;
 begin
+        stringBuffer := nil;
+    try
         commonStrings_ := TCommonStrings.getInstance();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Init: columns: ');
         stringBuffer.appendint(columns);
         stringBuffer.append(' rows: ');
@@ -120,6 +122,9 @@ begin
                 Self.createInstance(column, row);
             end;
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

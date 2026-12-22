@@ -93,15 +93,22 @@ end;
     
 
 function TInputFactory.getInstanceById(id: Integer): TInput;
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         if (id) < (0) then begin
             id := -id;
         end;
         if (id) > (System.Length(Self.inputIntegerArray)) then begin
-            Self.logUtil.putF(TStringMaker.Create().append('Warning id: ').appendint(id).toString(), TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Warning id: ').appendint(id).toString(), TJava.Box(Self), Self.commonStrings.GET_INSTANCE);
             Exit(Self.NO_INPUT);
         end;
         Exit(Self.inputIntegerArray[id]);
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTInputFactory: TObject;

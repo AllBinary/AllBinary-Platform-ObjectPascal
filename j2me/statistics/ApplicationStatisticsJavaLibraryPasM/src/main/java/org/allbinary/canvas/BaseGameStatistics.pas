@@ -213,7 +213,9 @@ function TBaseGameStatistics.toStringAt(totalTime: Int64): string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(Self.STRING_ARRAY[0]);
         stringBuffer.appendlong(totalTime);
         stringBuffer.append(Self.STRING_ARRAY[2]);
@@ -228,6 +230,9 @@ begin
             stringBuffer.append(TCommonSeps.getInstance().NEW_LINE);
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

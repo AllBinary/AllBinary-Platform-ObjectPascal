@@ -66,6 +66,7 @@ var
   numberOnSameTeam: TArray<Integer>;
   abT1: TNumberInSameGroupSequence;
 begin
+        stringBuffer := nil;
         abT1 := nil;
     try
         integerArray := TJava.Assign<TNumberInSameGroupSequence>(abT1, TNumberInSameGroupSequence.getInstance()).NUMBER_ON_SAME_TEAM_SEQUENCE;
@@ -77,7 +78,7 @@ begin
             end;
             list.add(TJava.Box(integerCanBeNull));
         end;
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Total AI Properties: ');
         stringBuffer.appendint(list.size());
         stringBuffer.append(' == Total AI: ');
@@ -97,6 +98,7 @@ begin
         end;
         Exit(TNumberOnOwnGroupSequenceAI.Create(numberOnSameTeam, artificialIntelligenceInterface_, ownerLayerInterface, gameInput_));
     finally
+        stringBuffer.Free;
         abT1.Free;
     end;
 end;

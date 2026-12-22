@@ -108,17 +108,27 @@ end;
     
 
 procedure TRTSLayerCompositePaintable.update(rtsLayer_: TRTSLayer);
+var
+  abT1: TStringMaker;
+  abT2: TStringMaker;
 begin
+        abT1 := nil;
+        abT2 := nil;
+    try
         if rtsLayer_.isUpgradeable() then begin
-            Self.setUpgradeCost(TStringMaker.Create().append(Self.UPGRADE).appendint(Integer(TJava.ToIntegral(rtsLayer_.getUpgradeCost()))).toString());
+            Self.setUpgradeCost(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.UPGRADE).appendint(Integer(TJava.ToIntegral(rtsLayer_.getUpgradeCost()))).toString());
         end else begin
             Self.setUpgradeCost(TStringUtil.getInstance().EMPTY_STRING);
         end;
         if rtsLayer_.isDowngradeable() then begin
-            Self.setDownGradeCost(TStringMaker.Create().append(Self.DOWNGRADE).appendint(Integer(TJava.ToIntegral(rtsLayer_.getDowngradeCost()))).toString());
+            Self.setDownGradeCost(TJava.Assign<TStringMaker>(abT2, TStringMaker.Create()).append(Self.DOWNGRADE).appendint(Integer(TJava.ToIntegral(rtsLayer_.getDowngradeCost()))).toString());
         end else begin
             Self.setDownGradeCost(TStringUtil.getInstance().EMPTY_STRING);
         end;
+    finally
+        abT1.Free;
+        abT2.Free;
+    end;
 end;
     
 

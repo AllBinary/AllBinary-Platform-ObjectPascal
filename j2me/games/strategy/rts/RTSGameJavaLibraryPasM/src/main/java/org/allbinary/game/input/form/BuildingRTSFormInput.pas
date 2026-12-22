@@ -223,8 +223,12 @@ var
   cost: Integer;
   capital_: TCapital;
   stringBuffer: TStringMaker;
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append('Layer: ').append(TStringUtil.getInstance().toString(layerInterface)).toString(), TJava.Box(Self), 'attemptBuild');
+        stringBuffer := nil;
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Layer: ').append(TStringUtil.getInstance().toString(layerInterface)).toString(), TJava.Box(Self), 'attemptBuild');
         geographicMapCellPositionArea := layerInterface.geographicMapCellPositionAreaBase;
         occupyList := geographicMapCellPositionArea.getOccupyingGeographicMapCellPositionList();
         if not (Self.isBuildAttemptValid(rtsPlayerLayerInterface_, layerInterface)) then begin
@@ -246,7 +250,7 @@ begin
         end;
         cost := layerInterface.getCost();
         capital_ := rtsPlayerLayerInterface_.getCapital();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Trying to Build: ');
         stringBuffer.append(layerInterface.getName());
         stringBuffer.append(' for: $');
@@ -267,6 +271,10 @@ begin
             end;
             Exit(False);
         end;
+    finally
+        stringBuffer.Free;
+        abT1.Free;
+    end;
 end;
     
 
@@ -334,12 +342,14 @@ var
   stringBuffer: TStringMaker;
   isSurroundOffMap: Boolean;
 begin
+        stringBuffer := nil;
+    try
         geographicMapCellPositionArea := layerInterface.geographicMapCellPositionAreaBase;
         occupyList := geographicMapCellPositionArea.getOccupyingGeographicMapCellPositionList();
         surroundList := geographicMapCellPositionArea.getSurroundingGeographicMapCellPositionList();
         occupySize := occupyList.size();
         surroundSize := surroundList.size();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('occupySize: ');
         stringBuffer.appendint(occupySize);
         stringBuffer.append(' surroundSize: ');
@@ -358,6 +368,9 @@ begin
         end else begin
             Exit(False);
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

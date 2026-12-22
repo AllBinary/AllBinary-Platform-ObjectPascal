@@ -81,11 +81,16 @@ function TGeographicMapCellPositionEvent.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('CellPositionEvent: ');
         stringBuffer.append(''#10'GeographicMapCellPosition: ');
         stringBuffer.append(TStringUtil.getInstance().toString(Self.getGeographicMapCellPosition()));
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

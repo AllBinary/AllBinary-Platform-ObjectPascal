@@ -106,16 +106,21 @@ var
   primaryThreadPool_: TThreadPool;
   demoGameSingleThreadStartRunnable: TRunnableCanvasSingleThreadStartRunnable;
   thread: TThread;
+  abT1: TStringMaker;
+  abT2: TStringMaker;
 begin
+        abT1 := nil;
+        abT2 := nil;
+    try
         commonStrings_ := TCommonStrings.getInstance();
         if TJ2MEUtil.isHTML() then begin
             if ((type_) = (TDemoCanvas.TYPE_)) or ((type_) = (TAllBinaryGameCanvas.TYPE_)) then begin
                 demoGameSingleThreadStartRunnable := TRunnableCanvasSingleThreadStartRunnable.Create(TRunnableCanvas(TJava.ToObject(runnable)));
-                TPreLogUtil.put(TStringMaker.Create().append('Using Pseudo Thread for DemoCanvas/AllBinaryGameCanvas under PlayN/HTML5: ').append(TStringUtil.getInstance().toString(TJava.ToObject(runnable))).toString(), TJava.Box(Self), commonStrings_.CONSTRUCTOR_);
+                TPreLogUtil.put(TJava.Assign<TStringMaker>(abT2, TStringMaker.Create()).append('Using Pseudo Thread for DemoCanvas/AllBinaryGameCanvas under PlayN/HTML5: ').append(TStringUtil.getInstance().toString(TJava.ToObject(runnable))).toString(), TJava.Box(Self), commonStrings_.CONSTRUCTOR_);
                 primaryThreadPool_ := TPrimaryThreadPool.getInstance();
                 primaryThreadPool_.runTask(demoGameSingleThreadStartRunnable);
             end else begin
-                TPreLogUtil.put(TStringMaker.Create().append('Using Pseudo Thread for Runnable under PlayN/HTML5: ').append(TStringUtil.getInstance().toString(TJava.ToObject(runnable))).toString(), TJava.Box(Self), commonStrings_.CONSTRUCTOR_);
+                TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Using Pseudo Thread for Runnable under PlayN/HTML5: ').append(TStringUtil.getInstance().toString(TJava.ToObject(runnable))).toString(), TJava.Box(Self), commonStrings_.CONSTRUCTOR_);
                 primaryThreadPool_ := TPrimaryThreadPool.getInstance();
                 primaryThreadPool_.runTask(runnable);
             end;
@@ -123,6 +128,10 @@ begin
         thread := TThread.CreateTargetName(runnable, TJava.ToString(TJava.ToObject(runnable)));
         Self.logUtil.putF(thread.toString(), TJava.Box(Self), commonStrings_.CONSTRUCTOR_);
         Exit(thread);
+    finally
+        abT1.Free;
+        abT2.Free;
+    end;
 end;
     
 

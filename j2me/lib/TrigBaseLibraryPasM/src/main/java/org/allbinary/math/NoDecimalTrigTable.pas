@@ -1215,6 +1215,8 @@ var
   index: Integer;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         MAX_VALUE := (Int64(High(Integer)));
         MIN_VALUE := (Int64(Low(Integer)));
         ratio := ((MAX_VALUE) - (1));
@@ -1258,7 +1260,7 @@ begin
                 end;
             end;
         end;
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Invalid Ratio: ');
         stringBuffer.appendlong(ratio);
         stringBuffer.append(TCommonSeps.getInstance().SPACE);
@@ -1268,6 +1270,9 @@ begin
         stringBuffer.append(TPositionStrings.getInstance().DX_LABEL);
         stringBuffer.appendint(dy);
         raise SysUtils.Exception.Create(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -1289,9 +1294,11 @@ var
   index2: Integer;
   index: Integer;
 begin
+        stringMaker_ := nil;
+    try
         METHOD_NAME := 'antiTanDebug';
         TARGET_ANGLE := ' Targeting angle: ';
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         TPreLogUtil.put(stringMaker_.append('screenX: ').appendint(screenX).append(' screenY: ').appendint(screenY).append(' targetX: ').appendint(targetX).append(' targetY: ').appendint(targetY).toString(), TJava.Box(Self), METHOD_NAME);
         targetX2 := -targetX;
         targetY2 := -targetY;
@@ -1320,6 +1327,9 @@ begin
         end;
         angleOfTarget := Self.antiTan(dx[0], dy[0]);
         Exit(angleOfTarget);
+    finally
+        stringMaker_.Free;
+    end;
 end;
 
 function abConstructTNoDecimalTrigTable: TObject;

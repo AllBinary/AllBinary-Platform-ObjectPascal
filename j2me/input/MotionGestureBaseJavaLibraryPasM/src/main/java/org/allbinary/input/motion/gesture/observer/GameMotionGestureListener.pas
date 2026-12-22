@@ -147,18 +147,23 @@ procedure TGameMotionGestureListener.released(ev: TMotionGestureEvent);
 var
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         try
             Self.touchGestureCollection.add(TJava.Box(ev.getMotionGesture()));
             Self.signed.onMotionGestureCompleted(Self.touchGestureCollection);
             Self.touchGestureCollection.clear();
         except
             on e: SysUtils.Exception do begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append(Self.commonStrings.EXCEPTION_LABEL);
             stringBuffer.append(TStringUtil.getInstance().toString(ev.getMotionGesture()));
             Self.logUtil.put(stringBuffer.toString(), TJava.Box(Self), 'release', TJava.Box(e));
             end;
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -172,6 +177,8 @@ var
   motionGestureInput_: TMotionGestureInput;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         try
             motionGestureInput_ := ev.getMotionGesture();
             if (motionGestureInput_) = (TTouchMotionGestureFactory.getInstance().PRESSED) then begin
@@ -186,12 +193,15 @@ begin
             end;
         except
             on e: SysUtils.Exception do begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append(Self.commonStrings.EXCEPTION_LABEL);
             stringBuffer.append(TStringUtil.getInstance().toString(ev.getMotionGesture()));
             Self.logUtil.put(stringBuffer.toString(), TJava.Box(Self), 'onMotionGestureEvent', TJava.Box(e));
             end;
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

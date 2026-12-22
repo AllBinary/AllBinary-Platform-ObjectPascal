@@ -76,9 +76,11 @@ var
   commonLabels_: TCommonLabels;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         commonSeps_ := TCommonSeps.getInstance();
         commonLabels_ := TCommonLabels.getInstance();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(TPositionStrings.getInstance().DX_LABEL).appendfloat(Self.dx);
         stringBuffer.append(TPositionStrings.getInstance().DY_LABEL).appendfloat(Self.dy);
         stringBuffer.append(commonLabels_.WIDTH_LABEL);
@@ -87,6 +89,9 @@ begin
         stringBuffer.append(commonLabels_.HEIGHT_LABEL);
         stringBuffer.appendint(Self.height);
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTAnimationFactoryInitializationVisitor: TObject;

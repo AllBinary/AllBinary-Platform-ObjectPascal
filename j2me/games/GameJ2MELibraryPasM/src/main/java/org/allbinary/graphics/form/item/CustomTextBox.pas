@@ -86,9 +86,16 @@ end;
     
 
 procedure TCustomTextBox.onEventRaw(keyCode: Integer; deviceId: Integer; repeated: Boolean);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(Self.commonStrings.START).appendint(keyCode).toString(), TJava.Box(Self), 'onEvent');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.commonStrings.START).appendint(keyCode).toString(), TJava.Box(Self), 'onEvent');
         Self.keyPressedByDevice(keyCode, deviceId);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -114,9 +121,12 @@ procedure TCustomTextBox.keyPressedByDevice(keyCode: Integer; deviceId: Integer)
 var
   platformKeyFactory_: TPlatformKeyFactory;
   input_: TInput;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         try
-            Self.logUtil.putF(TStringMaker.Create().append(TCommonSeps.getInstance().SPACE).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.KEY_PRESSED);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonSeps.getInstance().SPACE).appendint(keyCode).toString(), TJava.Box(Self), Self.gameInputStrings.KEY_PRESSED);
             platformKeyFactory_ := TPlatformKeyFactory.getInstance();
             input_ := Self.inputFactory.getInstanceById(keyCode);
             if platformKeyFactory_.isSubmission(input_) then begin
@@ -129,6 +139,9 @@ begin
             Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.gameInputStrings.KEY_PRESSED, TJava.Box(e));
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

@@ -97,6 +97,8 @@ var
   columnIndex: Integer;
   rowIndex: Integer;
 begin
+        stringMaker_ := nil;
+    try
         font_ := graphics_.getFont();
         graphics_.setFont(Self.font2);
         graphics_.setColor(Self.debugColor);
@@ -111,7 +113,7 @@ begin
         tileHeight := Self.tiledLayerP.getCellHeight();
         tileWidth := Self.tiledLayerP.getCellWidth();
         commonSeps_ := TCommonSeps.getInstance();
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         rowIndex := firstRow;
         while (rowIndex) < (totalRows) do begin
             x := x0;
@@ -134,6 +136,9 @@ begin
             y := (y) + (tileHeight);
         end;
         graphics_.setFont(font_);
+    finally
+        stringMaker_.Free;
+    end;
 end;
     
 

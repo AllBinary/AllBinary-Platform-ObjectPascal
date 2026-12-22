@@ -169,7 +169,9 @@ var
   stringBuffer: TStringMaker;
   commonStrings_: TCommonSeps;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         commonStrings_ := TCommonSeps.getInstance();
         stringBuffer.append(commonStrings_.COMMA_SEP);
         stringBuffer.append(Self.SCALE.getName());
@@ -224,6 +226,9 @@ begin
         stringBuffer.append(commonStrings_.EQUALS);
         stringBuffer.appendint((Self.MAX_LAYERS.getValue()));
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTGameConfigurationCentral: TObject;

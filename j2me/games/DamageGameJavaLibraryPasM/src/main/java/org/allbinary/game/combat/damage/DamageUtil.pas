@@ -103,10 +103,12 @@ var
   damage: Integer;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         collidableDestroyableDamageableLayer_ := TCollidableDestroyableDamageableLayer(TJava.ToObject(collidableInterfaceCompositeInterface));
         damage := collidableDestroyableDamageableLayer_.getDamage(0);
         if (damage) > (20000) then begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append('Collision ');
             stringBuffer.append(collidableInterfaceCompositeInterface1.toString());
             stringBuffer.append(' with: ');
@@ -115,6 +117,9 @@ begin
             stringBuffer.appendint(damage);
             Self.logUtil.putF(stringBuffer.toString(), TJava.Box(collidableInterfaceCompositeInterface1), Self.COLLIDE);
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTDamageUtil: TObject;

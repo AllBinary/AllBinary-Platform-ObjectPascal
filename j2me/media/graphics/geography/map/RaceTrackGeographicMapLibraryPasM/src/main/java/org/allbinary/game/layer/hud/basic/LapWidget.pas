@@ -66,13 +66,18 @@ procedure TLapWidget.update(lapInfo_: TLapInfo);
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.delete_(0, stringBuffer.length());
         stringBuffer.append(Self.LAP_STR);
         stringBuffer.appendint(Integer(TJava.ToIntegral(lapInfo_.getCurrentLap())));
         stringBuffer.append(Self.OF_STR);
         stringBuffer.appendint(Integer(TJava.ToIntegral(lapInfo_.getTotalLaps())));
         Self.string_ := stringBuffer.toString();
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

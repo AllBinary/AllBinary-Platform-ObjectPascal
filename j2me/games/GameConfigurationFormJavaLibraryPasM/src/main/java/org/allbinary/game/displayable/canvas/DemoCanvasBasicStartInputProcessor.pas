@@ -54,16 +54,22 @@ var
   size: Integer;
   gameKeyEvent_: TGameKeyEvent;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         list := Self.getGameKeyEventList();
         size := list.size();
         
         for index := 0 to size - 1 do begin
             gameKeyEvent_ := TGameKeyEvent(TJava.ToObject(list.objectArray[index]));
-            Self.logUtil.putF(TStringMaker.Create().append('Start GameKey: ').append(TStringUtil.getInstance().toString(gameKeyEvent_)).toString(), TJava.Box(Self), TGameInputStrings.getInstance().PROCESS_INPUT);
+            Self.logUtil.putF(TJava.AssignFree<TStringMaker>(abT1, TStringMaker.Create()).append('Start GameKey: ').append(TStringUtil.getInstance().toString(gameKeyEvent_)).toString(), TJava.Box(Self), TGameInputStrings.getInstance().PROCESS_INPUT);
         end;
         Self.getCanvas().getCustomCommandListener().commandAction(TGameCommandsFactory.getInstance().START_COMMAND, TNullCanvas.NULL_CANVAS);
         Exit(size);
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

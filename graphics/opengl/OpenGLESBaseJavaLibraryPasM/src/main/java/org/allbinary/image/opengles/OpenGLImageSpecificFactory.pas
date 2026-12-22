@@ -89,9 +89,16 @@ end;
     
 
 procedure TOpenGLImageSpecificFactory.setImageFactory(imageFactory: TOpenGLImageFactory);
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         Self.imageFactory := imageFactory;
-        TPreLogUtil.put(TStringMaker.Create().append('Selected Image Factory: ').append(TStringUtil.getInstance().toString(Self.imageFactory)).toString(), TJava.Box(Self), 'setImageFactory');
+        TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Selected Image Factory: ').append(TStringUtil.getInstance().toString(Self.imageFactory)).toString(), TJava.Box(Self), 'setImageFactory');
+    finally
+        abT1.Free;
+    end;
 end;
     
 

@@ -165,7 +165,9 @@ function TTouchScreenFactory.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('TouchScreen: ');
         stringBuffer.appendboolean(Self.isTouch());
         stringBuffer.append(' MultiTouch: ');
@@ -175,6 +177,9 @@ begin
         stringBuffer.append(' TouchScreenType: ');
         stringBuffer.append(TStringUtil.getInstance().toString(Self.getTouchScreenType()));
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTTouchScreenFactory: TObject;

@@ -65,14 +65,21 @@ var
   tookTooLong: Boolean;
   WAITING_FOR: string;
   index: Integer;
+  abT1: TStringMaker;
+  abT2: TStringMaker;
+  abT3: TStringMaker;
 begin
+        abT1 := nil;
+        abT2 := nil;
+        abT3 := nil;
+    try
         tookTooLong := False;
         WAITING_FOR := 'Waiting for: ';
-        TPreLogUtil.put(TStringMaker.Create().append(WAITING_FOR).append(TStringUtil.getInstance().toString(visitorInterface)).toString(), TJava.Box(Self), Self.commonStrings.VISIT);
+        TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(WAITING_FOR).append(TStringUtil.getInstance().toString(visitorInterface)).toString(), TJava.Box(Self), Self.commonStrings.VISIT);
         index := 0;
         while Self.visitBool(visitorInterface) do begin
             if ((index) mod (10)) = (0) then begin
-                TPreLogUtil.put(TStringMaker.Create().append(WAITING_FOR).appendint(index).toString(), TJava.Box(Self), Self.commonStrings.VISIT);
+                TPreLogUtil.put(TJava.AssignFree<TStringMaker>(abT2, TStringMaker.Create()).append(WAITING_FOR).appendint(index).toString(), TJava.Box(Self), Self.commonStrings.VISIT);
             end;
             Inc(index);
             TJava.MonitorEnter(Self);
@@ -87,10 +94,15 @@ begin
             end;
         end;
         if tookTooLong then begin
-            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.VISIT, TJava.Box(SysUtils.Exception.Create(TStringMaker.Create().append('Took Too Long: ').append(TStringUtil.getInstance().toString(visitorInterface)).toString())));
+            Self.logUtil.put(Self.commonStrings.EXCEPTION, TJava.Box(Self), Self.commonStrings.VISIT, TJava.Box(SysUtils.Exception.Create(TJava.Assign<TStringMaker>(abT3, TStringMaker.Create()).append('Took Too Long: ').append(TStringUtil.getInstance().toString(visitorInterface)).toString())));
         end else begin
             TPreLogUtil.put(timeDelayHelper_.toString(), TJava.Box(Self), Self.commonStrings.VISIT);
         end;
+    finally
+        abT1.Free;
+        abT2.Free;
+        abT3.Free;
+    end;
 end;
     
 

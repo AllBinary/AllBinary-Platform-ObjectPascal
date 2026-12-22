@@ -66,6 +66,8 @@ var
   systemWrapper: TABSystemWrapper;
   currentTimeMillis: Int64;
 begin
+        stringMaker_ := nil;
+    try
         commonStrings_ := TCommonStrings.getInstance();
         logUtil_ := TLogUtil.getInstance();
         highScoresCanvas_ := Self.highScoresCanvas;
@@ -76,7 +78,7 @@ begin
                 end;
                 highScoresCanvas_.hasPainted := False;
             end;
-            stringMaker_ := TStringMaker.Create();
+            stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
             systemWrapper := TABSystemWrapper.getInstance();
             currentTimeMillis := systemWrapper.currentTimeMillis();
             logUtil_.putF(stringMaker_.append('HighScoresCanvas - Request repaint to be sure: ').appendlong(currentTimeMillis).toString(), TJava.Box(Self), commonStrings_.RUN);
@@ -93,6 +95,9 @@ begin
             logUtil_.put(commonStrings_.EXCEPTION, TJava.Box(Self), commonStrings_.RUN, TJava.Box(e));
             end;
         end;
+    finally
+        stringMaker_.Free;
+    end;
 end;
 
 initialization

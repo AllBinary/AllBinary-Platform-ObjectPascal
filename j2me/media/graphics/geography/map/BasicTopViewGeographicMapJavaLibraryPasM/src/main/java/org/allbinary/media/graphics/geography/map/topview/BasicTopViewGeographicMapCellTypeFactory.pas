@@ -186,8 +186,15 @@ end;
     
 
 function TBasicTopViewGeographicMapCellTypeFactory.toString: string;
+var
+  abT1: TStringMaker;
 begin
-        Exit(TStringMaker.Create().append('key: WALL/BLOCK_CELL_TYPE: ').append(Self.BLOCK_CELL_TYPE.toString()).append('key: FLOOR_CELL_TYPE: ').append(Self.FLOOR_CELL_TYPE.toString()).append('key: OTHER_CELL_TYPE: ').append(Self.OTHER_CELL_TYPE.toString()).append('key: OFF_MAP_CELL_TYPE: ').append(Self.OFF_MAP_CELL_TYPE.toString()).append('key: DOOR_CELL_TYPE: ').append(Self.DOOR_CELL_TYPE.toString()).append('key: STAIRS_DOWN_CELL_TYPE: ').append(Self.STAIRS_DOWN_CELL_TYPE.toString()).append('key: STAIRS_UP_CELL_TYPE: ').append(Self.STAIRS_UP_CELL_TYPE.toString()).toString());
+        abT1 := nil;
+    try
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('key: WALL/BLOCK_CELL_TYPE: ').append(Self.BLOCK_CELL_TYPE.toString()).append('key: FLOOR_CELL_TYPE: ').append(Self.FLOOR_CELL_TYPE.toString()).append('key: OTHER_CELL_TYPE: ').append(Self.OTHER_CELL_TYPE.toString()).append('key: OFF_MAP_CELL_TYPE: ').append(Self.OFF_MAP_CELL_TYPE.toString()).append('key: DOOR_CELL_TYPE: ').append(Self.DOOR_CELL_TYPE.toString()).append('key: STAIRS_DOWN_CELL_TYPE: ').append(Self.STAIRS_DOWN_CELL_TYPE.toString()).append('key: STAIRS_UP_CELL_TYPE: ').append(Self.STAIRS_UP_CELL_TYPE.toString()).toString());
+    finally
+        abT1.Free;
+    end;
 end;
 
 initialization

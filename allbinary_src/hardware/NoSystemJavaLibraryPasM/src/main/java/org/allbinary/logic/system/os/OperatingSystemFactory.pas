@@ -92,12 +92,15 @@ function TOperatingSystemFactory.getOperatingSystemInstance: TGenericOperatingSy
 var
   commonStrings_: TCommonStrings;
   osString: string;
+  abT1: TStringMaker;
 begin
     TJava.MonitorEnter(Self);
     try
+        abT1 := nil;
+    try
         commonStrings_ := TCommonStrings.getInstance();
         try
-            osString := TStringMaker.Create().append('OperatingSystem Info: ').append(Self.genericOperatingSystem.toString()).toString();
+            osString := TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('OperatingSystem Info: ').append(Self.genericOperatingSystem.toString()).toString();
             WriteLn(osString);
             Self.logUtil.putF(osString, TJava.Box(Self), commonStrings_.GET_INSTANCE);
         except
@@ -106,6 +109,9 @@ begin
             end;
         end;
         Exit(Self.genericOperatingSystem);
+    finally
+        abT1.Free;
+    end;
     finally
     TJava.MonitorExit(Self);
     end;

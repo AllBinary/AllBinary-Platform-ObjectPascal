@@ -138,9 +138,11 @@ var
   usedList: TBasicArrayList;
   index: Integer;
 begin
+        stringBuffer := nil;
+    try
         S_LABEL := ' s: ';
         size := list.size();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(TCommonLabels.getInstance().TOTAL_LABEL);
         stringBuffer.appendint(size);
         for index := (size) - (1) downto 0 do begin
@@ -149,6 +151,9 @@ begin
             stringBuffer.appendint(usedList.size());
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

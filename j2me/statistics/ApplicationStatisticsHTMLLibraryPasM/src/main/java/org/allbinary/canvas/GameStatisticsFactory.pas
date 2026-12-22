@@ -95,8 +95,15 @@ end;
     
 
 function TGameStatisticsFactory.toString: string;
+var
+  abT1: TStringMaker;
 begin
-        Exit(TStringMaker.Create().append(inherited toString()).append(Self.stringBuffer.toString()).toString());
+        abT1 := nil;
+    try
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(inherited toString()).append(Self.stringBuffer.toString()).toString());
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTGameStatisticsFactory: TObject;

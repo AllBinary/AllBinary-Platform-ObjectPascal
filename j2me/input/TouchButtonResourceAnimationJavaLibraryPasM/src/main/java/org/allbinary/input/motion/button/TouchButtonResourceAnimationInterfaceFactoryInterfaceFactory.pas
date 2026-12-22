@@ -92,12 +92,15 @@ var
   nullAnimationFactory_: TNullAnimationFactory;
   imageCompleteUtil_: TImageCompleteUtil;
   touchButtonStartHintResource: TImage;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         if Self.isInitialized() then begin
             Exit;
         end;
         portion := 140;
-        loadingString := TStringMaker.Create().append(Self.toString()).append(' Loading: ').toString();
+        loadingString := TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.toString()).append(' Loading: ').toString();
         index := 0;
         progressCanvas_ := TProgressCanvasFactory.getInstance();
         progressCanvas_.addPortion(portion, loadingString, TJava.PostInc(index));
@@ -167,6 +170,9 @@ begin
             Self.add(touchButtonStartResource_.HINT, nullAnimationFactory_);
         end;
         inherited init(level);
+    finally
+        abT1.Free;
+    end;
 end;
     
 

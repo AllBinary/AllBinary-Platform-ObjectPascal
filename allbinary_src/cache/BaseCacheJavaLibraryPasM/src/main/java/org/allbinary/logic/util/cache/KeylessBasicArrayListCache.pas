@@ -99,7 +99,9 @@ var
   basicArrayList_: TBasicArrayList;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('S: ');
         stringBuffer.appendint(Self.list.size());
         S_LABEL := ' s: ';
@@ -110,6 +112,9 @@ begin
             stringBuffer.appendint(basicArrayList_.size());
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTKeylessBasicArrayListCache: TObject;

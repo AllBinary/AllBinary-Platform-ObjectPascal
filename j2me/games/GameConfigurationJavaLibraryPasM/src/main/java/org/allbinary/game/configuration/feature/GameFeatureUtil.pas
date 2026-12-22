@@ -113,7 +113,9 @@ var
   gameFeature: TFeature;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         METHOD_NAME := 'setDefault';
         SELECTED_ARRAY_RETURN := 'selectedArray_return[';
         SELECTED_SEP := '] = ';
@@ -141,6 +143,9 @@ begin
                 choiceGroup_.setSelectedIndex(index, False);
             end;
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -159,7 +164,9 @@ var
   gameFeature: TFeature;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         METHOD_NAME := 'updateMultiple';
         SELECTED_ARRAY_RETURN := 'selectedArray_return[';
         SELECTED_SEP := '] = ';
@@ -185,6 +192,9 @@ begin
                 features_.add(gameFeature);
             end;
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -201,7 +211,9 @@ var
   selectedChoiceLabel: string;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         METHOD_NAME := 'updateExclusive';
         SELECTED_ARRAY_RETURN := 'selectedArray_return[';
         SELECTED_SEP := '] = ';
@@ -223,6 +235,9 @@ begin
                 Self.updateExclusive(selectedChoiceLabel);
             end;
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -253,8 +268,11 @@ var
   anyType: TObject;
   size: Integer;
   index: Integer;
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().ITEM_LABEL).append(selectedChoiceLabel).toString(), TJava.Box(Self), 'updateExclusive');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().ITEM_LABEL).append(selectedChoiceLabel).toString(), TJava.Box(Self), 'updateExclusive');
         gameFeature := TFeature.getInstance(selectedChoiceLabel);
         hashtable := TGameFeatureChoiceGroups.getExclusiveInstance().get();
         objectArray := THashtableUtil.getInstance().getKeysAsArray(hashtable);
@@ -266,6 +284,9 @@ begin
             basicArrayList_ := TBasicArrayList(TJava.ToObject(hashtable.get(TJava.Box(anyType))));
             Self.updateExclusiveList(gameFeature, basicArrayList_);
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

@@ -91,12 +91,17 @@ function TInput.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Name: ');
         stringBuffer.append(Self.getName());
         stringBuffer.append(' Id: ');
         stringBuffer.appendint(Self.getId());
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

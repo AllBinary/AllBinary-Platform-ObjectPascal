@@ -64,14 +64,29 @@ done
 
 compiled=0
 failures=()
+unit_log="$output_dir/unit-compile.log"
 
+# Object Pascal memory pass 2026-12-21: fpc 3.2.4 can crash ("Compilation raised exception internally", EListError List
+# index exceeds bounds (0)) when a unit of a ring of units that use each other in their implementation is recompiled
+# because another unit of the ring changed in an earlier session of this unit-by-unit pass: it force-reloads the ring
+# (microemu-javase-swt: SwtFontManager, SwtDisplayGraphics, SwtDisplayComponent, SwtDeviceDisplay, SwtDeviceComponent).
+# The same unit compiles with -B, which compiles every unit it uses in that ONE session, so the unit is retried once with -B.
+compile_unit() {
+    "$fpc" "$@" "${compiler_flags[@]}" "-FU$(cygpath -m "$output_dir")" "@$(cygpath -m "$unit_paths_file")" "$(cygpath -m "$source")" > "$unit_log" 2>&1
+    local status=$?
+    cat "$unit_log"
+    return $status
+}
 while IFS= read -r -d '' source; do
-    if "$fpc" "${compiler_flags[@]}" "-FU$(cygpath -m "$output_dir")" "@$(cygpath -m "$unit_paths_file")" "$(cygpath -m "$source")"; then
+    if compile_unit; then
+        compiled=$((compiled + 1))
+    elif grep -q 'Compilation raised exception internally' "$unit_log" && echo "Object Pascal compiler crashed internally, compiling once more with -B: $source" && compile_unit -B; then
         compiled=$((compiled + 1))
     else
         failures+=("$source")
     fi
 done < <(find "$source_dir" -type f -name '*.pas' -print0 | sort -z)
+rm -f "$unit_log"
 
 echo "Object Pascal units compiled: $compiled"
 if [ "${#failures[@]}" -gt 0 ]; then

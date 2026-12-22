@@ -360,6 +360,7 @@ begin
         if (Self.getOwnerLayerInterface()) = (destroyedEvent_.getLayerInterface()) then begin
             TTrackingEventHandler.getInstance().removeListener(Self);
             TDestroyedEventHandler.getInstance().removeListener(Self);
+            Self.list.clear();
         end;
 end;
     
@@ -401,11 +402,16 @@ function TDiveAndDirectionalTrackingAI.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(inherited toString());
         stringBuffer.append(' LastDirection: ');
         stringBuffer.append(TStringUtil.getInstance().toString(Self.getLastDirection()));
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

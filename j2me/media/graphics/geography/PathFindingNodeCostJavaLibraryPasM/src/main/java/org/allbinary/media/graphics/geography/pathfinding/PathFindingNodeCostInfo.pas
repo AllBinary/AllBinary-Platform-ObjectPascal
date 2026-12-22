@@ -126,7 +126,9 @@ function TPathFindingNodeCostInfo.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(TJava.BinaryName(Self.ClassType));
         stringBuffer.append(TCommonLabels.getInstance().COLON_SEP);
         stringBuffer.append('CostFromStart: ');
@@ -136,6 +138,9 @@ begin
         stringBuffer.append(' TotalCost: ');
         stringBuffer.appendlong(Self.totalCostP);
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

@@ -58,15 +58,24 @@ var
   visitorCanBeNull: TObject;
   hashtable2: TABHashtable<TObject, TObject>;
   artificialIntelligenceInterface_: IArtificialIntelligenceInterface;
+  abT1: TBasicProbabilityAIDataFactory;
+  abT2: TBasicRandomAIFactory;
 begin
+        abT1 := nil;
+        abT2 := nil;
+    try
         visitorCanBeNull := TJava.Box(hashtable.get(TJava.Box(TJava.Box(TBasicAI.AI_VISITOR))));
         if (visitorCanBeNull) = (nil) then begin
             visitorCanBeNull := TJava.Box(TThrustAIVisitorFactory.getInstance());
         end;
-        hashtable2 := TBasicProbabilityAIDataFactory.Create().getInstance();
+        hashtable2 := TJava.Assign<TBasicProbabilityAIDataFactory>(abT1, TBasicProbabilityAIDataFactory.Create()).getInstance();
         hashtable2.put(TJava.Box(TBasicAI.AI_VISITOR), TJava.Box(TLastKeyAIVisitorFactory.getInstance()));
-        artificialIntelligenceInterface_ := TBasicRandomAIFactory.Create().getInstance(hashtable2, ownerLayerInterface, gameInput_);
+        artificialIntelligenceInterface_ := TJava.Assign<TBasicRandomAIFactory>(abT2, TBasicRandomAIFactory.Create()).getInstance(hashtable2, ownerLayerInterface, gameInput_);
         Exit(TDiveAndDirectionalTrackingAI.Create(ownerLayerInterface, artificialIntelligenceInterface_, gameInput_, TVisitor(TJava.ToObject(visitorCanBeNull))));
+    finally
+        abT1.Free;
+        abT2.Free;
+    end;
 end;
 
 function abConstructTDiveAndDirectionalTrackingAIFactory: TObject;

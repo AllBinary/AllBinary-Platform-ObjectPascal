@@ -101,7 +101,9 @@ var
   gameFeature: TFeature;
   index: Integer;
 begin
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_ := nil;
+    try
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         choiceGroup_ := TChoiceGroup.Create(name, option, TStringUtil.getInstance().getArrayInstance(), TNullImage.NULL_IMAGE_ARRAY);
         list := TBasicArrayList(TJava.ToObject(hashtable.get(TJava.Box(TJava.Box(name)))));
         features_ := TFeatures.getInstance();
@@ -118,6 +120,9 @@ begin
             end;
         end;
         Exit(choiceGroup_);
+    finally
+        stringMaker_.Free;
+    end;
 end;
     
 
@@ -131,7 +136,9 @@ var
   name: string;
   index: Integer;
 begin
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_ := nil;
+    try
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         ADDING_CHOICE_GROUP := 'Adding Choice Group: ';
         ADD_CHOICE_GROUP := 'addChoiceGroup';
         size := hashtable.size();
@@ -143,6 +150,9 @@ begin
             Self.logUtil.putF(stringMaker_.append(ADDING_CHOICE_GROUP).append(name).toString(), TJava.Box(Self), ADD_CHOICE_GROUP);
             Self.meUtil.appendItem(form, Self.getChoiceGroup(hashtable, name, option));
         end;
+    finally
+        stringMaker_.Free;
+    end;
 end;
     
 

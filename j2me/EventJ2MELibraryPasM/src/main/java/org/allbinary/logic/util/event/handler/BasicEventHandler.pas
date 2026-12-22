@@ -183,7 +183,9 @@ var
   eventListenerInterface_: IEventListenerInterface;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(Self.eventStrings.TOTAL_LISTENERS);
         stringBuffer.appendint(Self.eventListenerInterfaceList.size());
         
@@ -201,6 +203,9 @@ begin
             Inc(index);
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTBasicEventHandler: TObject;

@@ -93,10 +93,15 @@ function TRandomRotationFactory.getInstanceList(vector: TBasicArrayList; howMuch
 var
   graphicsPipe: TBasicGraphicsPipeline;
 begin
-        graphicsPipe := TBasicGraphicsPipeline.Create(vector);
+        graphicsPipe := nil;
+    try
+        graphicsPipe.Free; graphicsPipe := nil; graphicsPipe := TBasicGraphicsPipeline.Create(vector);
         graphicsPipe.createMatrix();
         graphicsPipe.rotateToAngle(Self.angleFactory.getAt(Self.getNextRandomAngle(howMuch)));
         Exit(graphicsPipe.getMatrix());
+    finally
+        graphicsPipe.Free;
+    end;
 end;
     
 

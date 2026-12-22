@@ -73,8 +73,10 @@ procedure TBasicArrayList.addAt(index: Integer; element: TObject);
 var
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         if ((index) > (Self.currentIndex)) or ((index) < (0)) then begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append(TCommonLabels.getInstance().INDEX_LABEL);
             stringBuffer.appendint(index);
             stringBuffer.append(TBasicArrayList.SIZE_);
@@ -85,6 +87,9 @@ begin
         TJava.ArrayCopy<TObject >(Self.objectArray, index, Self.objectArray, (index) + (1), (Self.currentIndex) - (index));
         Self.objectArray[index] := element;
         Inc(Self.currentIndex);
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -102,8 +107,10 @@ var
   oldValue: TObject;
   numMoved: Integer;
 begin
+        stringBuffer := nil;
+    try
         if (index) >= (Self.currentIndex) then begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append(TCommonLabels.getInstance().INDEX_LABEL);
             stringBuffer.appendint(index);
             stringBuffer.append(TBasicArrayList.SIZE_);
@@ -117,6 +124,9 @@ begin
         end;
         Self.objectArray[TJava.PreDec(Self.currentIndex)] := nil;
         Exit(TJava.Box(oldValue));
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -278,8 +288,10 @@ function TBasicArrayList.get(index: Integer): TObject;
 var
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         if (index) >= (Self.currentIndex) then begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append(TCommonLabels.getInstance().INDEX_LABEL);
             stringBuffer.appendint(index);
             stringBuffer.append(TBasicArrayList.SIZE_);
@@ -287,6 +299,9 @@ begin
             raise SysUtils.Exception.Create(stringBuffer.toString());
         end;
         Exit(TJava.Box(Self.objectArray[index]));
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -295,8 +310,10 @@ var
   stringBuffer: TStringMaker;
   oldValue: TObject;
 begin
+        stringBuffer := nil;
+    try
         if (index) >= (Self.currentIndex) then begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append(TCommonLabels.getInstance().INDEX_LABEL);
             stringBuffer.appendint(index);
             stringBuffer.append(TBasicArrayList.SIZE_);
@@ -306,6 +323,9 @@ begin
         oldValue := TJava.Box(Self.objectArray[index]);
         Self.objectArray[index] := element;
         Exit(TJava.Box(oldValue));
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -381,13 +401,18 @@ var
   stringBuffer: TStringMaker;
   index: Integer;
 begin
+        stringBuffer := nil;
+    try
         COMMA_SEP := TCommonSeps.getInstance().COMMA_SEP;
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         for index := 0 to Self.currentIndex - 1 do begin
             stringBuffer.append(Self.objectArray[index].toString());
             stringBuffer.append(COMMA_SEP);
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

@@ -112,8 +112,10 @@ var
   systemHardwareFactory_: TSystemHardwareFactory;
   osBuffer: TStringMaker;
 begin
+        osBuffer := nil;
+    try
         systemHardwareFactory_ := TSystemHardwareFactory.getInstance();
-        osBuffer := TStringMaker.Create();
+        osBuffer.Free; osBuffer := nil; osBuffer := TStringMaker.Create();
         osBuffer.append('Hardware Info: '#10'');
         if (systemHardwareFactory_.hardwareInterface) <> (nil) then begin
             osBuffer.append(systemHardwareFactory_.hardwareInterface.toString());
@@ -121,6 +123,9 @@ begin
             osBuffer.append(TStringUtil.getInstance().NULL_STRING);
         end;
         Exit(osBuffer.toString());
+    finally
+        osBuffer.Free;
+    end;
 end;
 
 function abConstructTSystemHardwareFactory: TObject;

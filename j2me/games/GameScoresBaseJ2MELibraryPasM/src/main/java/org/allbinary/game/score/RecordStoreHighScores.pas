@@ -104,8 +104,15 @@ end;
     
 
 function TRecordStoreHighScores.getRecordId(abeClientInformation: IAbeClientInformationInterface): string;
+var
+  abT1: TStringMaker;
 begin
-        Exit(Self.platformRecordIdUtil.getRecordId(abeClientInformation, TStringMaker.Create().append(TCommonSeps.getInstance().UNDERSCORE).append(Self.getName()).append(Self.RECORD_ID).toString()));
+        abT1 := nil;
+    try
+        Exit(Self.platformRecordIdUtil.getRecordId(abeClientInformation, TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonSeps.getInstance().UNDERSCORE).append(Self.getName()).append(Self.RECORD_ID).toString()));
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -114,13 +121,16 @@ var
   recordStore_: TRecordStore;
   highScoreBytes: TArray<ShortInt>;
   recordId: Integer;
+  abT1: TStringMaker;
 begin
     TJava.MonitorEnter(Self);
+    try
+        abT1 := nil;
     try
         recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
         try
         try
-            Self.logUtil.putF(TStringMaker.Create().append('Adding HighScore: ').appendlong(Int64(TJava.ToIntegral(newHighScore.getScore()))).toString(), TJava.Box(Self), Self.commonStrings.ADD);
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Adding HighScore: ').appendlong(Int64(TJava.ToIntegral(newHighScore.getScore()))).toString(), TJava.Box(Self), Self.commonStrings.ADD);
             if Self.isTooManyHighScores() then begin
                 Self.logUtil.putF('Removing Lowest Score', TJava.Box(Self), Self.commonStrings.ADD);
                 Self.removeLowestHighScore();
@@ -153,6 +163,9 @@ begin
             end;
         end;
     finally
+        abT1.Free;
+    end;
+    finally
     TJava.MonitorExit(Self);
     end;
 end;
@@ -171,7 +184,10 @@ var
   name: string;
   nextScore: Int64;
   nextCurrentHighScore: THighScore;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         recordStore_ := TNullRecordStore.NULL_RECORD_STORE;
         try
         try
@@ -197,7 +213,7 @@ begin
                 end;
             end;
             if (bestHighScore.getId()) <> (-1) then begin
-                Self.logUtil.putF(TStringMaker.Create().append('Removing Lowest HighScore: ').appendlong(Int64(TJava.ToIntegral(bestHighScore.getScore()))).toString(), TJava.Box(Self), Self.commonStrings.LOAD);
+                Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Removing Lowest HighScore: ').appendlong(Int64(TJava.ToIntegral(bestHighScore.getScore()))).toString(), TJava.Box(Self), Self.commonStrings.LOAD);
                 recordStore_.deleteRecord(bestHighScore.getId());
             end;
         except
@@ -220,6 +236,9 @@ begin
                 end;
             end;
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -308,13 +327,20 @@ end;
     
 
 function TRecordStoreHighScores.isTooManyHighScores: Boolean;
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         if (not TJava.IsNull(Self.getList())) and ((Self.getList().size()) < (Self.MAXHIGHSCORES)) then begin
             Exit(False);
         end else begin
-            Self.logUtil.putF(TStringMaker.Create().append('HighScores RecordStore Max Reached: ').appendint(Self.MAXHIGHSCORES).toString(), TJava.Box(Self), 'isTooManyHighScores');
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('HighScores RecordStore Max Reached: ').appendint(Self.MAXHIGHSCORES).toString(), TJava.Box(Self), 'isTooManyHighScores');
             Exit(True);
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -365,7 +391,9 @@ var
   highScore_: THighScore;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(inherited toString());
         list := Self.getList();
         size := list.size();
@@ -375,6 +403,9 @@ begin
             stringBuffer.append(TCommonSeps.getInstance().COMMA_SEP);
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

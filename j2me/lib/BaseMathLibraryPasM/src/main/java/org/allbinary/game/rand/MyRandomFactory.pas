@@ -203,8 +203,10 @@ var
   found: Boolean;
   index2: Integer;
 begin
+        stringBuilder := nil;
+    try
         randomFactory := TMyRandomFactory.getInstance();
-        stringBuilder := TStringMaker.Create();
+        stringBuilder.Free; stringBuilder := nil; stringBuilder := TStringMaker.Create();
         commonSeps_ := TCommonSeps.getInstance();
         size2 := 100;
         for index := 0 to size2 - 1 do begin
@@ -241,6 +243,9 @@ begin
                 raise SysUtils.Exception.Create('');
             end;
         end;
+    finally
+        stringBuilder.Free;
+    end;
 end;
 
 function abConstructTMyRandomFactory: TObject;

@@ -81,7 +81,9 @@ var
   index: Integer;
   commonStrings_: TCommonStrings;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         LISTENER := ' Listener: ';
         stringBuffer.append('Total Listeners: ');
         stringBuffer.appendint(Self.eventListenerInterfaceList.size());
@@ -101,6 +103,9 @@ begin
             Inc(index);
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

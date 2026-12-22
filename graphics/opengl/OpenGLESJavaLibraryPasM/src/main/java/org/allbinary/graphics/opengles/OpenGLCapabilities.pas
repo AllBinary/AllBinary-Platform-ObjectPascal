@@ -181,13 +181,17 @@ var
   commonStrings_: TCommonStrings;
   stringUtil_: TStringUtil;
   maxTextureSizeArray: TArray<Integer>;
+  abT1: TStringMaker;
 begin
+        stringBuffer := nil;
+        abT1 := nil;
+    try
         METHOD_NAME := 'initGLCapabilities';
         try
             features_ := TFeatures.getInstance();
             openGLFeatureFactory_ := TOpenGLFeatureFactory.getInstance();
             openGLImageSpecificFactory_ := TOpenGLImageSpecificFactory.getInstance();
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             Self.glVersionString := gl.glGetString(IGL10.GL_VERSION);
             GL_SHADING_LANGUAGE_VERSION := $8b8c;
             Self.glShaderVersionString := gl.glGetString(GL_SHADING_LANGUAGE_VERSION);
@@ -254,7 +258,7 @@ begin
                 Self.glExtensions := Self.stringUtil.EMPTY_STRING;
             end;
             if Self.possiblyAccelerated then begin
-                TPreLogUtil.put(TStringMaker.Create().append('VBO:?').appendboolean(((Self.glInstanceVersion) = (Self.VERSION_1_1))).append('||').appendboolean(Self.isExtension(openGLFeatureFactory_.OPENGL_VERTEX_BUFFER_OBJECT)).toString(), TJava.Box(Self), METHOD_NAME);
+                TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('VBO:?').appendboolean(((Self.glInstanceVersion) = (Self.VERSION_1_1))).append('||').appendboolean(Self.isExtension(openGLFeatureFactory_.OPENGL_VERTEX_BUFFER_OBJECT)).toString(), TJava.Box(Self), METHOD_NAME);
                 if (((Self.glInstanceVersion) = (Self.VERSION_1_1)) or (Self.isExtension(openGLFeatureFactory_.OPENGL_VERTEX_BUFFER_OBJECT))) then begin
                     if TAndroidUtil.isAndroid() then begin
                         TPreLogUtil.put('VBO implementation was detected, but disabled by default for Android', TJava.Box(Self), METHOD_NAME);
@@ -290,6 +294,10 @@ begin
             Self.logUtil.put(commonStrings_.EXCEPTION, TJava.Box(Self), METHOD_NAME, TJava.Box(e));
             end;
         end;
+    finally
+        stringBuffer.Free;
+        abT1.Free;
+    end;
 end;
     
 
@@ -388,8 +396,11 @@ var
   index: Integer;
   commonStrings_: TCommonStrings;
 begin
+        stringBuffer := nil;
+        tokenizer_ := nil;
+    try
         commonSeps_ := TCommonSeps.getInstance();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('GL_VERSION: ');
         stringBuffer.append(Self.glVersionString);
         stringBuffer.append(' GL_SHADING_LANGUAGE_VERSION: ');
@@ -410,7 +421,7 @@ begin
         stringBuffer.append(commonSeps_.NEW_LINE);
         stringBuffer.append(' GL_EXTENSIONS: ');
         try
-            tokenizer_ := TTokenizer.Create(commonSeps_.SPACE);
+            tokenizer_.Free; tokenizer_ := nil; tokenizer_ := TTokenizer.Create(commonSeps_.SPACE);
             list := tokenizer_.getTokensFromString(Self.glExtensions, TBasicArrayListD.Create());
             size := list.size();
             for index := 0 to size - 1 do begin
@@ -424,6 +435,10 @@ begin
             end;
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+        tokenizer_.Free;
+    end;
 end;
 
 function abConstructTOpenGLCapabilities: TObject;

@@ -142,12 +142,17 @@ function TVectorRotationGenerator.getListAtAngle(width: Integer; height: Integer
 var
   graphicsPipe: TBasicGraphicsPipeline;
 begin
-        graphicsPipe := TBasicGraphicsPipeline.Create(pointBasicArrayList);
+        graphicsPipe := nil;
+    try
+        graphicsPipe.Free; graphicsPipe := nil; graphicsPipe := TBasicGraphicsPipeline.Create(pointBasicArrayList);
         graphicsPipe.createMatrix();
         graphicsPipe.translate(-(TJava.SignedRightShift(width, 1)), -(TJava.SignedRightShift(height, 1)));
         graphicsPipe.rotateToAngle(angle_);
         graphicsPipe.translate((TJava.SignedRightShift(width, 1)), (TJava.SignedRightShift(height, 1)));
         Exit(graphicsPipe.getMatrix());
+    finally
+        graphicsPipe.Free;
+    end;
 end;
 
 function abConstructTVectorRotationGenerator: TObject;

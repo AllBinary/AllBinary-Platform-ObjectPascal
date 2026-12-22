@@ -96,7 +96,9 @@ var
   stringBuffer: TStringMaker;
   commonSeps_: TCommonSeps;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         commonSeps_ := TCommonSeps.getInstance();
         stringBuffer.append(commonSeps_.PARENTHESIS_OPEN);
         stringBuffer.appendint(i_column);
@@ -104,6 +106,9 @@ begin
         stringBuffer.appendint(i_row);
         stringBuffer.append(commonSeps_.PARENTHESIS_CLOSE);
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

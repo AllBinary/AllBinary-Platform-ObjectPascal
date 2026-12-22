@@ -131,13 +131,18 @@ procedure TWaypoint2SelectedLogHelper.initRange(associatedAdvancedRTSGameLayer: 
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(Self.CLOSE_RANGE);
         stringBuffer.appendint(closeRange);
         stringBuffer.append(Self.SENSOR_RANGE);
         stringBuffer.appendint(sensorRange);
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: initRange');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -145,8 +150,10 @@ procedure TWaypoint2SelectedLogHelper.processPossibleTarget(associatedAdvancedRT
 var
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         if (waypointBehaviorBase_.isWaypointListEmptyOrOnlyTargets()) and (waypointBehaviorBase_.isInSensorRange(TCollidableDestroyableDamageableLayer(TJava.ToObject(layerInterface)), anotherTargetDistance)) then begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
             stringBuffer.append(Self.ONLY_TARGETS);
             stringBuffer.appendboolean(waypointBehaviorBase_.isWaypointListEmptyOrOnlyTargets());
@@ -158,6 +165,9 @@ begin
             stringBuffer.appendboolean((TJava.IsNull(waypointBehaviorBase_.getCurrentTargetLayerInterface())));
             Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.PROCESS_POSSIBLE_TARGET);
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -165,7 +175,9 @@ procedure TWaypoint2SelectedLogHelper.processSetTarget(associatedAdvancedRTSGame
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(Self.commonSeps.SPACE);
         stringBuffer.append(waypointBehaviorBase_.getCurrentTargetingStateString());
@@ -174,6 +186,9 @@ begin
         stringBuffer.append(' anotherTargetDistance: ');
         stringBuffer.appendint(anotherTargetDistance);
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: processPossibleTarget2');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -181,7 +196,9 @@ procedure TWaypoint2SelectedLogHelper.processPossibleTargetCloser(associatedAdva
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(Self.commonSeps.SPACE);
         stringBuffer.append(waypointBehaviorBase_.getCurrentTargetingStateString());
@@ -190,6 +207,9 @@ begin
         stringBuffer.append(' anotherTargetDistance: ');
         stringBuffer.appendint(anotherTargetDistance);
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: processPossibleTarget3');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -197,7 +217,9 @@ procedure TWaypoint2SelectedLogHelper.setTarget(associatedAdvancedRTSGameLayer: 
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(Self.commonSeps.SPACE);
         stringBuffer.append(waypointBehaviorBase_.getName());
@@ -208,6 +230,9 @@ begin
         stringBuffer.append(' instead of: ');
         stringBuffer.append(waypointBehaviorBase_.getCurrentTargetingStateString());
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: setTarget');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -221,13 +246,18 @@ procedure TWaypoint2SelectedLogHelper.setTargetPathIgnoreNewPath(associatedAdvan
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(' Set Path To Target: ');
         stringBuffer.append(waypointBehaviorBase_.getCurrentTargetLayerInterface().getName());
         stringBuffer.append(Self.commonSeps.SPACE);
         stringBuffer.append(Self.stringUtil.toString(waypointBehaviorBase_.getCurrentTargetLayerInterface()));
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: setTargetPath');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -235,7 +265,9 @@ procedure TWaypoint2SelectedLogHelper.processWaypoint(associatedAdvancedRTSGameL
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(' Size: ');
         stringBuffer.appendint(size);
@@ -248,6 +280,9 @@ begin
         stringBuffer.append(' WaypointOverridesAttacking: ');
         stringBuffer.appendboolean(waypointBehaviorBase_.isWaypointOverridesAttacking());
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: processWaypoint');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -255,7 +290,9 @@ procedure TWaypoint2SelectedLogHelper.processWaypointTracked(associatedAdvancedR
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(' currentPathGeographicMapCellPosition: ');
         stringBuffer.append(Self.stringUtil.toString(waypointBehaviorBase_.getCurrentPathGeographicMapCellPosition()));
@@ -264,6 +301,9 @@ begin
         stringBuffer.append(' Tracked: ');
         stringBuffer.append(Self.stringUtil.toString(waypointBehaviorBase_.getCurrentGeographicMapCellHistory().getTracked()));
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: processWaypoint');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -271,17 +311,29 @@ procedure TWaypoint2SelectedLogHelper.processWaypointTrackedVisit(associatedAdva
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(' Visited: ');
         stringBuffer.append(Self.stringUtil.toString(geographicMapCellPosition_));
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: processWaypoint');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
 procedure TWaypoint2SelectedLogHelper.processWaypointTrackedWithoutProgress(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface; reason: string);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(reason).toString(), TJava.Box(Self), 'turnTo');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(reason).toString(), TJava.Box(Self), 'turnTo');
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -292,8 +344,15 @@ end;
     
 
 procedure TWaypoint2SelectedLogHelper.targetDestroyed(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' Target Destroyed').toString(), TJava.Box(Self), 'selected: processTargeting');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' Target Destroyed').toString(), TJava.Box(Self), 'selected: processTargeting');
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -301,7 +360,9 @@ procedure TWaypoint2SelectedLogHelper.processTargeting(associatedAdvancedRTSGame
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(Self.commonSeps.SPACE);
         stringBuffer.append(Self.positionStrings.DX_LABEL);
@@ -310,6 +371,9 @@ begin
         stringBuffer.append(Self.positionStrings.DY_LABEL);
         stringBuffer.appendint(dy);
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: processTargeting');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -317,7 +381,9 @@ procedure TWaypoint2SelectedLogHelper.processTargetingNonWayPoint(associatedAdva
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(' Targeting Non Waypoint ');
         stringBuffer.append(Self.positionStrings.DX_LABEL);
@@ -326,6 +392,9 @@ begin
         stringBuffer.append(Self.positionStrings.DY_LABEL);
         stringBuffer.appendint(dy);
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: processTargeting');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -333,7 +402,9 @@ procedure TWaypoint2SelectedLogHelper.removeWaypoint(associatedAdvancedRTSGameLa
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(Self.commonSeps.SPACE);
         stringBuffer.append(unitWaypointBehavior2.getName());
@@ -342,6 +413,9 @@ begin
         stringBuffer.append(' because: ');
         stringBuffer.append(reason);
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: removeWaypoint');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -349,25 +423,44 @@ procedure TWaypoint2SelectedLogHelper.removeWaypointList(associatedAdvancedRTSGa
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(Self.commonSeps.SPACE);
         stringBuffer.append(unitWaypointBehavior2.getName());
         stringBuffer.append(' Waypoints: ');
         stringBuffer.append(Self.stringUtil.toString(list));
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: removeWaypoint');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
 procedure TWaypoint2SelectedLogHelper.removeWaypointClear(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' Clearing removed waypoint').toString(), TJava.Box(Self), 'selected: removeWaypoint');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' Clearing removed waypoint').toString(), TJava.Box(Self), 'selected: removeWaypoint');
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TWaypoint2SelectedLogHelper.clearTarget(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' Cleared Target').toString(), TJava.Box(Self), 'selected: clearTarget');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' Cleared Target').toString(), TJava.Box(Self), 'selected: clearTarget');
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -375,7 +468,9 @@ procedure TWaypoint2SelectedLogHelper.addWaypointFromUser(associatedAdvancedRTSG
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(associatedAdvancedRTSGameLayer.getName());
         stringBuffer.append(' Adding Waypoint to Selected: ');
         stringBuffer.append(advancedRTSGameLayer.getName());
@@ -384,12 +479,22 @@ begin
             stringBuffer.append(advancedRTSGameLayer.getParentLayer().getName());
         end;
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'selected: onWaypointEvent');
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
 procedure TWaypoint2SelectedLogHelper.targetMovedSoRetarget(associatedAdvancedRTSGameLayer: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(associatedAdvancedRTSGameLayer.getName()).append(' - target moved so retargeting').toString(), TJava.Box(Self), 'turnTo');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(associatedAdvancedRTSGameLayer.getName()).append(' - target moved so retargeting').toString(), TJava.Box(Self), 'turnTo');
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTWaypoint2SelectedLogHelper: TObject;

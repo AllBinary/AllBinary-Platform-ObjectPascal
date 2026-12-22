@@ -122,11 +122,13 @@ var
   value: Integer;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         gameConfigurationSingleton_ := TGameConfigurationSingleton.getInstance();
         gameConfiguration_ := gameConfigurationSingleton_.getInstanceByName(gauge.getLabel());
         smallIntegerSingletonFactory_ := TSmallIntegerSingletonFactory.getInstance();
         value := smallIntegerSingletonFactory_.getAt(Integer(TJava.ToIntegral((gauge.getValue()) + ((gameConfiguration_.getMinValue())))));
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(Self.GAUGE_UPDATE);
         stringBuffer.append(gameConfiguration_.getName());
         stringBuffer.append(Self.FROM);
@@ -135,6 +137,9 @@ begin
         stringBuffer.appendint((value));
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), Self.commonStrings.UPDATE);
         gameConfiguration_.setValue(value);
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -145,9 +150,11 @@ var
   gameConfiguration_: TGameConfiguration;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         gameConfigurationSingleton_ := TGameConfigurationSingleton.getInstance();
         gameConfiguration_ := gameConfigurationSingleton_.getInstanceByName(gauge.getLabel());
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Gauge Default: ');
         stringBuffer.append(gameConfiguration_.getName());
         stringBuffer.append(Self.TO_);
@@ -155,6 +162,9 @@ begin
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'setDefault');
         gauge.setValue(((gameConfiguration_.getDefaultValue())) - ((gameConfiguration_.getMinValue())));
         gameConfiguration_.setValue(gameConfiguration_.getDefaultValue());
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

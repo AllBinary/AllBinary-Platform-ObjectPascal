@@ -51,11 +51,16 @@ var
   stringBuffer: TStringMaker;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         for index := 0 to System.Length(floats) - 1 do begin
             stringBuffer.appendfloat(floats[index]);
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTPrimitiveArrayToString: TObject;

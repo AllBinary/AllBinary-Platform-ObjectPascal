@@ -121,7 +121,9 @@ var
   size: Integer;
   name: string;
 begin
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_ := nil;
+    try
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         stringUtil_ := TStringUtil.getInstance();
         TEAM := 'Team ';
         Self.list.clear();
@@ -139,6 +141,9 @@ begin
             Self.list.add(TJava.Box(TGroup.Create(name, SmallInt(((size) + (3))))));
             Inc(size);
         end;
+    finally
+        stringMaker_.Free;
+    end;
 end;
 
 function abConstructTGroupFactory: TObject;

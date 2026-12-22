@@ -93,12 +93,14 @@ var
   stringBuffer: TStringMaker;
   stringValidationUtil_: TObject;
 begin
+        stringBuffer := nil;
+    try
         commonStrings_ := TCommonStrings.getInstance();
         appUrlGlobals_ := TAppUrlGlobals.Create();
         appUrlGlobals_.setWebappPath(pathString);
         TURLGLOBALS.init(appUrlGlobals_);
         TWebappClassLoaderInfo.setLoader(classLoader);
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('Setting Up AllBinary System Configuration Args: ');
         stringBuffer.append(pathString);
         stringBuffer.append(' ClassLoader: ');
@@ -119,6 +121,9 @@ begin
         stringBuffer.append('Webapp Path Set To: ');
         stringBuffer.append(TURLGLOBALS.getWebappPath());
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), commonStrings_.INIT);
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTGlobals: TObject;

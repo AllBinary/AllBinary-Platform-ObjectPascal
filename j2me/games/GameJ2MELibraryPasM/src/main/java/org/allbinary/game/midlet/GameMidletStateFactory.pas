@@ -82,9 +82,16 @@ end;
     
 
 procedure TGameMidletStateFactory.setCurrentGameState(currentGameState: TGameState);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().CURRENT).append(' GameState: ').append(TStringUtil.getInstance().toString(currentGameState)).toString(), TJava.Box(Self), 'setCurrentGameState');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().CURRENT).append(' GameState: ').append(TStringUtil.getInstance().toString(currentGameState)).toString(), TJava.Box(Self), 'setCurrentGameState');
         Self.currentGameState := currentGameState;
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTGameMidletStateFactory: TObject;

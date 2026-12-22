@@ -90,13 +90,18 @@ function TDestroyedEvent.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('DestroyedEvent: '#10'');
         stringBuffer.append('AllBinaryLayerInterface: ');
         stringBuffer.append(Self.allBinaryLayerInterface.toString());
         stringBuffer.append(''#10'AllBinaryGameCanvas: ');
         stringBuffer.append(TStringUtil.getInstance().toString(Self.getAllBinaryGameCanvas()));
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

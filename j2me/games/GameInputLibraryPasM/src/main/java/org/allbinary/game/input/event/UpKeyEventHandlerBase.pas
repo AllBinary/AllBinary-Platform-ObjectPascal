@@ -147,7 +147,9 @@ var
   eventListenerInterface_: IEventListenerInterface;
   index: Integer;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(inherited toString());
         stringBuffer.append(TUpKeyEventHandlerBase.TOTAL_LISTENERS);
         stringBuffer.appendint(Self.list.size());
@@ -163,6 +165,9 @@ begin
             end;
         end;
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTUpKeyEventHandlerBase: TObject;

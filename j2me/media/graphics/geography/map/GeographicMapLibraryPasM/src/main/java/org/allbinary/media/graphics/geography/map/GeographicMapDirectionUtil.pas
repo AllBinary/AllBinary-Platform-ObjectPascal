@@ -182,6 +182,8 @@ var
   stringMaker_: TStringMaker;
   string_: string;
 begin
+        stringMaker_ := nil;
+    try
         fromColumn := fromGeographicMapCellPosition.getColumn();
         fromRow := fromGeographicMapCellPosition.getRow();
         goColumn := toGeographicMapCellPosition.getColumn();
@@ -196,10 +198,13 @@ begin
         end else if (fromRow) < (goRow) then begin
             Exit(directionFactory_.DOWN);
         end;
-        stringMaker_ := TStringMaker.Create();
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         string_ := stringMaker_.append(TCellPosition.toStringCellPosition(fromGeographicMapCellPosition)).append(' == ').append(TCellPosition.toStringCellPosition(toGeographicMapCellPosition)).toString();
         stringMaker_.delete_(0, stringMaker_.length());
         raise SysUtils.Exception.Create(stringMaker_.append('Error: ').append(string_).toString());
+    finally
+        stringMaker_.Free;
+    end;
 end;
     
 
@@ -213,6 +218,8 @@ var
   directionFactory_: TDirectionFactory;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         fromColumn := fromGeographicMapCellPosition.getColumn();
         fromRow := fromGeographicMapCellPosition.getRow();
         goColumn := toGeographicMapCellPosition.getColumn();
@@ -243,12 +250,15 @@ begin
                 Exit(directionFactory_.DOWN);
             end;
         end;
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(Self.ERROR);
         stringBuffer.append(TCellPosition.toStringCellPosition(fromGeographicMapCellPosition));
         stringBuffer.append(Self.EQUAL);
         stringBuffer.append(TCellPosition.toStringCellPosition(toGeographicMapCellPosition));
         raise SysUtils.Exception.Create(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTGeographicMapDirectionUtil: TObject;

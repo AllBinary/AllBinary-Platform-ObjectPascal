@@ -75,15 +75,20 @@ var
   groupCommonFactory_: TGroupCommonFactory;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         commonStrings_ := TCommonStrings.getInstance();
         groupCommonFactory_ := TGroupCommonFactory.getInstance();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(groupCommonFactory_.ADDING_LABEL);
         stringBuffer.append(groupInterface.toString());
         stringBuffer.append(groupCommonFactory_.TO_LABEL);
         stringBuffer.append(TStringUtil.getInstance().toString(Self.groupInterface));
         Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), commonStrings_.ADD);
         Self.list.add(TJava.Box(groupInterface));
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 

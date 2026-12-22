@@ -134,7 +134,9 @@ var
   stringUtil_: TStringUtil;
   list: TBasicArrayList;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringUtil_ := TStringUtil.getInstance();
         stringBuffer.append(TCommonLabels.getInstance().START_LABEL);
         stringBuffer.append(stringUtil_.toString(input_));
@@ -159,6 +161,9 @@ begin
             stringBuffer.append(stringUtil_.toString(mappedToInput));
             Self.logUtil.putF(stringBuffer.toString(), TJava.Box(Self), 'InputMapping::remove');
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
     
 
@@ -291,10 +296,17 @@ end;
     
 
 procedure TInputToGameKeyMapping.remove(input_: TInput; mappedToInput: TInput);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(TCommonLabels.getInstance().START_LABEL).append(TStringUtil.getInstance().toString(input_)).append(' == ').append(TStringUtil.getInstance().toString(mappedToInput)).toString(), TJava.Box(Self), 'InputToGameKeyMapping::remove');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().START_LABEL).append(TStringUtil.getInstance().toString(input_)).append(' == ').append(TStringUtil.getInstance().toString(mappedToInput)).toString(), TJava.Box(Self), 'InputToGameKeyMapping::remove');
         inherited remove(input_, mappedToInput);
         Self.set_(input_, Self.gameKeyFactory.NONE);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -340,7 +352,10 @@ end;
 procedure TInputToGameKeyMapping.initGameKey(canvas_: TCanvas; gameKey_: TGameKey);
 var
   key: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         key := canvas_.getKeyCode(gameKey_.getId());
         if ((key) < (0)) and ((-key) < (System.Length(Self.negativePlatformToGameKeyMapping))) then begin
             Self.negativePlatformToGameKeyMapping[-key] := gameKey_;
@@ -349,8 +364,11 @@ begin
                 Self.platformToGameKeyMapping[key] := gameKey_;
             end;
         end else begin
-            TPreLogUtil.putOE(TStringMaker.Create().append(gameKey_.toString()).append(TCommonSeps.getInstance().COLON_SEP).appendint(key).toString(), TJava.Box(Self), Self.commonStrings.INIT, TJava.Box(SysUtils.Exception.Create('')));
+            TPreLogUtil.putOE(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(gameKey_.toString()).append(TCommonSeps.getInstance().COLON_SEP).appendint(key).toString(), TJava.Box(Self), Self.commonStrings.INIT, TJava.Box(SysUtils.Exception.Create('')));
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

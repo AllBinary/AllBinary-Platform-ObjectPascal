@@ -107,13 +107,15 @@ var
   COLON: string;
   RESOURCE_STRING: string;
 begin
+        stringMaker_ := nil;
+    try
         inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resource);
         if (inputStream) = (nil) then begin
             inputStream := Self.getResourceAsStreamAtStart(resource, 2);
             if (inputStream) = (nil) then begin
                 inputStream := Self.getResourceAsStreamAtStart(resource, 1);
                 if (inputStream) = (nil) then begin
-                    stringMaker_ := TStringMaker.Create();
+                    stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
                     index := (RPos(TJava.ToString('/'), resource) - 1);
                     resourcePath := System.Copy(resource, ((index) + (1)) + 1, MaxInt);
                     inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);
@@ -161,6 +163,9 @@ begin
             end;
         end;
         Exit(inputStream);
+    finally
+        stringMaker_.Free;
+    end;
 end;
     
 
@@ -174,7 +179,7 @@ var
 begin
         stringMaker_ := nil;
     try
-        stringMaker_.Free; stringMaker_ := TStringMaker.Create();
+        stringMaker_.Free; stringMaker_ := nil; stringMaker_ := TStringMaker.Create();
         index := (System.Pos(TJava.ToString(TCommonSeps.getInstance().COLON), resource) - 1);
         resourcePath := System.Copy(resource, ((index) + (startIndex)) + 1, MaxInt);
         inputStream := TClassLoader.getSystemClassLoader().getResourceAsStream(resourcePath);

@@ -136,17 +136,24 @@ end;
     
 
 procedure TPlayerGameNotificationHud.add(string_: string; seconds: Integer; basicColor_: TBasicColor; permanent: Boolean);
+var
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         if (permanent) then begin
             if (Self.lastString) <> (string_) then begin
                 Self.lastString := string_;
-                Self.logUtil.putF(TStringMaker.Create().append(Self.PERMANENT_GAME_NOTIFICATION).append(string_).toString(), TJava.Box(Self), Self.commonStrings.ADD);
+                Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(Self.PERMANENT_GAME_NOTIFICATION).append(string_).toString(), TJava.Box(Self), Self.commonStrings.ADD);
             end;
             Self.permanentGameNotification.add(string_, seconds, basicColor_);
             Self.circularIndexUtil.setSize(Self.permanentGameNotification.getSize());
         end else begin
             Self.gameNotification.add(string_, seconds, basicColor_);
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

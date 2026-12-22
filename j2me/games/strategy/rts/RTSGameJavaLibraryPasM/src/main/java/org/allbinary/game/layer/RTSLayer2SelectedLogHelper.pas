@@ -99,62 +99,132 @@ end;
     
 
 procedure TRTSLayer2SelectedLogHelper.steeringUp(pathFindingLayerInterface_: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(pathFindingLayerInterface_.getName()).append(' steering - Up').toString(), TJava.Box(Self), Self.TRACK_TO_FIRE_OR_MOVE);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(pathFindingLayerInterface_.getName()).append(' steering - Up').toString(), TJava.Box(Self), Self.TRACK_TO_FIRE_OR_MOVE);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayer2SelectedLogHelper.steeringFireOrStop(pathFindingLayerInterface_: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(pathFindingLayerInterface_.getName()).append(' steering - Fire/All Stop').toString(), TJava.Box(Self), Self.TRACK_TO_FIRE_OR_MOVE);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(pathFindingLayerInterface_.getName()).append(' steering - Fire/All Stop').toString(), TJava.Box(Self), Self.TRACK_TO_FIRE_OR_MOVE);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayer2SelectedLogHelper.buildingAbove(pathFindingLayerInterface_: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(pathFindingLayerInterface_.getName()).append(' Building Above').toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(pathFindingLayerInterface_.getName()).append(' Building Above').toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayer2SelectedLogHelper.buildingChaseLeft(pathFindingLayerInterface_: IPathFindingLayerInterface; angle: Integer);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(pathFindingLayerInterface_.getName()).append(' steering - Going Left: ').appendint(angle).toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(pathFindingLayerInterface_.getName()).append(' steering - Going Left: ').appendint(angle).toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayer2SelectedLogHelper.buildingChaseRight(pathFindingLayerInterface_: IPathFindingLayerInterface; angle: Integer);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(pathFindingLayerInterface_.getName()).append(' steering - Going Right: ').appendint(angle).toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(pathFindingLayerInterface_.getName()).append(' steering - Going Right: ').appendint(angle).toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayer2SelectedLogHelper.buildingDown(pathFindingLayerInterface_: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(pathFindingLayerInterface_.getName()).append(' Building Below').toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(pathFindingLayerInterface_.getName()).append(' Building Below').toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayer2SelectedLogHelper.buildingChaseDown(pathFindingLayerInterface_: IPathFindingLayerInterface; angle: Integer);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(pathFindingLayerInterface_.getName()).append(' steering - Going Down: ').appendint(angle).toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(pathFindingLayerInterface_.getName()).append(' steering - Going Down: ').appendint(angle).toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayer2SelectedLogHelper.buildingChaseUp(pathFindingLayerInterface_: IPathFindingLayerInterface; angle: Integer);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(pathFindingLayerInterface_.getName()).append(' steering - Going Up: ').appendint(angle).toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(pathFindingLayerInterface_.getName()).append(' steering - Going Up: ').appendint(angle).toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayer2SelectedLogHelper.buildingLeft(pathFindingLayerInterface_: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(pathFindingLayerInterface_.getName()).append(' Building Left').toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(pathFindingLayerInterface_.getName()).append(' Building Left').toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
 procedure TRTSLayer2SelectedLogHelper.buildingRight(pathFindingLayerInterface_: IPathFindingLayerInterface);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append(pathFindingLayerInterface_.getName()).append(' Building Right').toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(pathFindingLayerInterface_.getName()).append(' Building Right').toString(), TJava.Box(Self), Self.BUILDING_CHASE);
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTRTSLayer2SelectedLogHelper: TObject;

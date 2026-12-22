@@ -219,7 +219,10 @@ var
   commonLabels_: TCommonLabels;
   layer: TAllBinaryLayer;
   foundRTSLayer: TCollidableDestroyableDamageableLayer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         point := motionGestureEvent_.getCurrentPoint();
         geographicMapCompositeInterface_ := (TJava.ToObject(Self.gameCanvas.getLayerManager()) as IGeographicMapCompositeInterface);
         geographicMapInterface := geographicMapCompositeInterface_.getGeographicMapInterface()[0];
@@ -239,8 +242,11 @@ begin
             Self.setSelectedRTSLayer(foundRTSLayer, geographicMapCellPosition_);
         end else begin
             commonLabels_ := TCommonLabels.getInstance();
-            Self.logUtil.putF(TStringMaker.Create().append('Off Of Map -').append(commonLabels_.WIDTH_LABEL).appendint(Integer(TJava.ToIntegral(allBinaryTiledLayer_.getWidth()))).append(commonLabels_.HEIGHT_LABEL).appendint(Integer(TJava.ToIntegral(allBinaryTiledLayer_.getHeight()))).toString(), TJava.Box(Self), 'select');
+            Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Off Of Map -').append(commonLabels_.WIDTH_LABEL).appendint(Integer(TJava.ToIntegral(allBinaryTiledLayer_.getWidth()))).append(commonLabels_.HEIGHT_LABEL).appendint(Integer(TJava.ToIntegral(allBinaryTiledLayer_.getHeight()))).toString(), TJava.Box(Self), 'select');
         end;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -306,9 +312,16 @@ end;
     
 
 procedure TRTSPlayerGameInput.setSelectedRtsFormInput(selectedRtsFormInput: TRTSFormInput);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append('RTSFormInput: ').append(TStringUtil.getInstance().toString(selectedRtsFormInput)).toString(), TJava.Box(Self), 'setSelectedRtsFormInput');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('RTSFormInput: ').append(TStringUtil.getInstance().toString(selectedRtsFormInput)).toString(), TJava.Box(Self), 'setSelectedRtsFormInput');
         Self.selectedRtsFormInput := selectedRtsFormInput;
+    finally
+        abT1.Free;
+    end;
 end;
     
 

@@ -107,10 +107,17 @@ end;
     
 
 procedure TPlayerGameInput.onDownKey(gameKeyEvent_: Integer);
+var
+  abT1: TStringMaker;
 begin
     TJava.MonitorEnter(Self);
     try
-        TPreLogUtil.put(TStringMaker.Create().append(TCommonLabels.getInstance().START_LABEL).append(gameKeyEvent_.toString()).toString(), TJava.Box(Self), Self.gameInputStrings.ON_DOWN_GAME_KEY);
+        abT1 := nil;
+    try
+        TPreLogUtil.put(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(TCommonLabels.getInstance().START_LABEL).append(gameKeyEvent_.toString()).toString(), TJava.Box(Self), Self.gameInputStrings.ON_DOWN_GAME_KEY);
+    finally
+        abT1.Free;
+    end;
     finally
     TJava.MonitorExit(Self);
     end;

@@ -53,9 +53,11 @@ var
   positionStrings_: TPositionStrings;
   stringBuffer: TStringMaker;
 begin
+        stringBuffer := nil;
+    try
         commonSeps_ := TCommonSeps.getInstance();
         positionStrings_ := TPositionStrings.getInstance();
-        stringBuffer := TStringMaker.Create();
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append(TLayerUtil.HASHTABLE);
         stringBuffer.append(TStringUtil.getInstance().toString(hashtable));
         stringBuffer.append(commonSeps_.SPACE);
@@ -68,6 +70,9 @@ begin
         stringBuffer.append(positionStrings_.Z_LABEL);
         stringBuffer.appendint(z);
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTLayerUtil: TObject;

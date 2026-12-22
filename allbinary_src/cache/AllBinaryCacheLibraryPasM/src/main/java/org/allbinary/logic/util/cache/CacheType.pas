@@ -77,12 +77,17 @@ function TCacheType.toString: string;
 var
   stringBuffer: TStringMaker;
 begin
-        stringBuffer := TStringMaker.Create();
+        stringBuffer := nil;
+    try
+        stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
         stringBuffer.append('CacheType: Vendor: ');
         stringBuffer.append(Self.getVendor());
         stringBuffer.append(' Type: ');
         stringBuffer.append(Self.getType());
         Exit(stringBuffer.toString());
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 initialization

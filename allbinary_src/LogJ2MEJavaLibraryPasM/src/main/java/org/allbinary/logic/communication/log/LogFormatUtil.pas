@@ -159,8 +159,10 @@ var
   stringBuffer: TStringMaker;
   exceptionAsString: string;
 begin
+        stringBuffer := nil;
+    try
         if (exception) <> (Self.nullUtil.NULL_OBJECT) then begin
-            stringBuffer := TStringMaker.Create();
+            stringBuffer.Free; stringBuffer := nil; stringBuffer := TStringMaker.Create();
             stringBuffer.append(Self.LOG_ERROR);
             exceptionAsString := exception.toString();
             stringBuffer.append(exceptionAsString);
@@ -174,6 +176,9 @@ begin
         end else begin
             Exit(TStringUtil.getInstance().EMPTY_STRING);
         end;
+    finally
+        stringBuffer.Free;
+    end;
 end;
 
 function abConstructTLogFormatUtil: TObject;

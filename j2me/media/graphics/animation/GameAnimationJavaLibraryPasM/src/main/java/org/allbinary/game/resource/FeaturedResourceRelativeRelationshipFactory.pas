@@ -95,7 +95,10 @@ var
   featureInterface: IResourceRelativeRelationshipFactoryInterface;
   list: TBasicArrayList;
   index: Integer;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         featureReleaseList := Self.getList();
         size := Self.getList().size();
         for index := 0 to size - 1 do begin
@@ -107,7 +110,10 @@ begin
                 end;
             end;
         end;
-        raise SysUtils.Exception.Create(TStringMaker.Create().append('Not available for current feature selection or Resource: ').append(resource).toString());
+        raise SysUtils.Exception.Create(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Not available for current feature selection or Resource: ').append(resource).toString());
+    finally
+        abT1.Free;
+    end;
 end;
     
 

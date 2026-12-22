@@ -86,8 +86,15 @@ end;
     
 
 function TPlatformRecordIdUtil.getRecordId(abeClientInformation: IAbeClientInformationInterface; baseRecordId: string): string;
+var
+  abT1: TStringMaker;
 begin
-        Exit(TStringMaker.Create().append(abeClientInformation.toShortString()).append(TCommonSeps.getInstance().UNDERSCORE).append(Self.PLATFORM_SHORT_NAME).append(baseRecordId).toString());
+        abT1 := nil;
+    try
+        Exit(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append(abeClientInformation.toShortString()).append(TCommonSeps.getInstance().UNDERSCORE).append(Self.PLATFORM_SHORT_NAME).append(baseRecordId).toString());
+    finally
+        abT1.Free;
+    end;
 end;
 
 function abConstructTPlatformRecordIdUtil: TObject;

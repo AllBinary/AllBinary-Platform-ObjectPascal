@@ -76,9 +76,16 @@ end;
     
 
 procedure TResourceUtil.setClassLoader(classLoader: TClassLoader);
+var
+  abT1: TStringMaker;
 begin
-        Self.logUtil.putF(TStringMaker.Create().append('Resource Loader: ').append(TJava.BinaryName(TJava.ToObject(classLoader).ClassType)).toString(), TJava.Box(Self), 'setClassLoader');
+        abT1 := nil;
+    try
+        Self.logUtil.putF(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Resource Loader: ').append(TJava.BinaryName(TJava.ToObject(classLoader).ClassType)).toString(), TJava.Box(Self), 'setClassLoader');
         TResourceUtil.classLoader := classLoader;
+    finally
+        abT1.Free;
+    end;
 end;
     
 
@@ -86,15 +93,21 @@ end;
 function TResourceUtil.getResourceAsStream(resource: string): TInputStream;
 var
   inputStream: TInputStream;
+  abT1: TStringMaker;
 begin
+        abT1 := nil;
+    try
         inputStream := Self.getResourceAsStreamAtStart(resource, 2);
         if (inputStream) = (nil) then begin
             inputStream := Self.getResourceAsStreamAtStart(resource, 1);
             if (inputStream) = (nil) then begin
-                raise SysUtils.Exception.Create(TStringMaker.Create().append('Unable to obtain: ').append(resource).toString());
+                raise SysUtils.Exception.Create(TJava.Assign<TStringMaker>(abT1, TStringMaker.Create()).append('Unable to obtain: ').append(resource).toString());
             end;
         end;
         Exit(inputStream);
+    finally
+        abT1.Free;
+    end;
 end;
     
 
