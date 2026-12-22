@@ -26,3 +26,10 @@ Travis Berthelot travisberthelot@allbinary.com
 ## Instructions
 
 Use the instructions from https://github.com/AllBinary/AllBinary-Platform
+
+<!-- polyglot-cards -->
+## Language Honors
+
+<a href="https://github.com/AllBinary/LanguageCreators/blob/main/LarryTesler_ObjectPascal.png"><img src="https://raw.githubusercontent.com/AllBinary/LanguageCreators/main/LarryTesler_ObjectPascal.png" width="310" alt="Larry Tesler — Object Pascal"></a>
+<a href="https://github.com/AllBinary/LanguageCreators/blob/main/NiklausWirth_ObjectPascal.png"><img src="https://raw.githubusercontent.com/AllBinary/LanguageCreators/main/NiklausWirth_ObjectPascal.png" width="310" alt="Niklaus Wirth — Object Pascal"></a>
+<!-- /polyglot-cards -->
